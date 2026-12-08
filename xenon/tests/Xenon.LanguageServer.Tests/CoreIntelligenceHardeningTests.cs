@@ -450,6 +450,35 @@ public sealed class CoreIntelligenceHardeningTests
     }
 
     [Fact]
+    public async Task ReferencesFromTransitiveConsumersFollowAnUnsavedSignatureChange()
+    {
+        using var directory = new TestDirectory();
+        const string core = "namespace Core; public int Value() { return 1; }";
+        const string app = "using Core; namespace App; long Use() { return Value(); }";
+        directory.Write("Core/Core.xeproj", Project("Core"));
+        string coreUri = DocumentUri.FromPath(directory.Write("Core/src/core.xe", core)).AbsoluteUri;
+        directory.Write("Middle/Middle.xeproj", Project("Middle") + "\n[references]\nprojects = [\"../Core/Core.xeproj\"]");
+        directory.Write("Middle/src/middle.xe", "namespace Middle; public struct Marker {}");
+        string root = directory.Write("App/App.xeproj", Project("App") + "\n[references]\nprojects = [\"../Middle/Middle.xeproj\"]");
+        string appUri = DocumentUri.FromPath(directory.Write("App/src/app.xe", app)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(coreUri, root, core);
+        await AssertReference(core);
+        string updated = core.Replace("int Value", "long Value", StringComparison.Ordinal);
+        await ChangeAsync(session, coreUri, updated, 2);
+        await AssertReference(updated);
+
+        async Task AssertReference(string current)
+        {
+            JsonElement locations = await RequestAtAsync(session, "textDocument/references", coreUri, current,
+                current.IndexOf("Value", StringComparison.Ordinal), new { includeDeclaration = false });
+            JsonElement occurrence = Assert.Single(locations.EnumerateArray());
+            Assert.Equal(appUri, occurrence.GetProperty("uri").GetString());
+            Assert.Equal(app.IndexOf("Value", StringComparison.Ordinal),
+                occurrence.GetProperty("range").GetProperty("start").GetProperty("character").GetInt32());
+        }
+    }
+
+    [Fact]
     public async Task CrossProjectMemberFamilyRenameIsAtomic()
     {
         using var directory = new TestDirectory();

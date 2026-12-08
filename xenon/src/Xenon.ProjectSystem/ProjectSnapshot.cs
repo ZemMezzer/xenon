@@ -26,6 +26,7 @@ public sealed class ProjectSnapshot
         ImmutableArray<DocumentSnapshot> documents, ImmutableArray<ProjectSnapshot> projectReferences,
         string profileName,
         ImmutableDictionary<SourceFileId, (ProjectId ProjectId, DocumentId DocumentId)> sourceMap,
+        XelibMetadataReferences libraries,
         Compilation? reusableCompilation = null,
         ProjectSymbolIndex? reusableSymbolIndex = null,
         ProjectReferenceIndex? reusableReferenceIndex = null,
@@ -62,8 +63,8 @@ public sealed class ProjectSnapshot
             : referenceDocumentsToRebuild ?? documents.Select(item => item.Id).ToImmutableHashSet();
         DeclarationFingerprint = string.Join('|', documents.OrderBy(document => document.Id)
             .Select(document => $"{document.Id}:{document.DeclarationFingerprint}"));
-        LibraryFingerprint = CreateLibraryFingerprint(configuration);
-        DeclarationFingerprint += $"|xelib:{LibraryFingerprint}|defines:{conditional.Identity}";
+        Libraries = libraries;
+        DeclarationFingerprint += $"|xelib:{libraries.Fingerprint}|defines:{conditional.Identity}";
     }
 
     public ProjectId Id { get; }
@@ -72,11 +73,7 @@ public sealed class ProjectSnapshot
     public ImmutableArray<DocumentSnapshot> Documents { get; }
     public ImmutableArray<ProjectSnapshot> ProjectReferences { get; }
     public string DeclarationFingerprint { get; }
-    internal string LibraryFingerprint { get; }
-
-    internal static string CreateLibraryFingerprint(XenonProject project) => string.Join('|',
-        project.XenonLibraries.Select(path => XelibMetadataReader.ReadFile(path).Manifest.ContentIdentity)
-            .Order(StringComparer.Ordinal));
+    internal XelibMetadataReferences Libraries { get; }
 
     public DocumentSnapshot GetDocument(DocumentId id) =>
         _documentsById.TryGetValue(id, out DocumentSnapshot? document) ? document :
@@ -109,9 +106,9 @@ public sealed class ProjectSnapshot
             }
             await Task.Yield();
             cancellationToken.ThrowIfCancellationRequested();
-            Compilation created = XenonProjectCompilationFactory.Create(Configuration, _profileName,
+            Compilation created = XenonProjectCompilationFactory.CreateFromTrees(Configuration, _profileName,
                 Documents.Select(document => document.SyntaxTree), dependencies, cancellationToken,
-                metadataOnlyXelib: true, targetTriple: _targetTriple);
+                dependencyLibraries: null, libraries: Libraries.References, targetTriple: _targetTriple);
             cancellationToken.ThrowIfCancellationRequested();
             Volatile.Write(ref _compilation, created);
             return created;

@@ -22,6 +22,16 @@ public sealed class TextAndRoutingTests
     }
 
     [Fact]
+    public void SpanEndingInsideCrLfMapsToARepresentableUtf16Range()
+    {
+        SourceText source = SourceText.From("😀\r\nnext");
+        var range = LspTextCoordinates.ToRange(source, new TextSpan(0, 3));
+        Assert.Equal(new LspPosition(0, 2), range.End);
+        Assert.Equal(new TextSpan(0, 2), LspTextCoordinates.ToTextSpan(source, range));
+        Assert.Equal(new LspPosition(1, 0), LspTextCoordinates.ToPosition(source, 4));
+    }
+
+    [Fact]
     public void Utf16RejectsLineBreakColumnsAndInvalidRanges()
     {
         SourceText source = SourceText.From("a\r\nb");

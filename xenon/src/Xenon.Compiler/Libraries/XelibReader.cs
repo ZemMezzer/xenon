@@ -24,9 +24,12 @@ public static class XelibReader
         Read(XelibContainer.Read(bytes, path), path, availableDependencies, metadataOnly);
 
     private static LibraryCompilationReference Read(XelibContainer container, string? path,
-        IEnumerable<LibraryCompilationReference>? availableDependencies, bool metadataOnly)
+        IEnumerable<LibraryCompilationReference>? availableDependencies, bool metadataOnly) =>
+        Read(container, XelibMetadataReader.Read(container, path), path, availableDependencies, metadataOnly);
+
+    internal static LibraryCompilationReference Read(XelibContainer container, XelibMetadata metadata,
+        string? path, IEnumerable<LibraryCompilationReference>? availableDependencies, bool metadataOnly)
     {
-        XelibMetadata metadata = XelibMetadataReader.Read(container, path);
         ImmutableArray<string> strings = ReadSection<ImmutableArray<string>>(
             container, XelibSectionKind.Strings, path);
         if (strings.IsDefault || strings.Any(string.IsNullOrEmpty) ||

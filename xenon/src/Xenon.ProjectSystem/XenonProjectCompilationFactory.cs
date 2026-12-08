@@ -43,44 +43,9 @@ public static class XenonProjectCompilationFactory
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(sources);
-        dependencyCompilations ??= new Dictionary<string, Compilation>(ProjectPath.Comparer);
-        dependencyLibraries ??= new Dictionary<string, LibraryCompilationReference>(ProjectPath.Comparer);
-        var references = new List<CompilationReference>(project.ProjectReferences.Length + project.XenonLibraries.Length);
-        var libraryIdentities = new HashSet<string>(StringComparer.Ordinal);
-        var libraryVersions = new Dictionary<(string Name, string? Version), string>();
-        void AddLibraryClosure(LibraryCompilationReference library)
-        {
-            var logicalIdentity = (library.LibraryIdentity.Name, library.LibraryIdentity.Version);
-            if (libraryVersions.TryGetValue(logicalIdentity, out string? existingIdentity) &&
-                !string.Equals(existingIdentity, library.LibraryIdentity.ContentIdentity, StringComparison.Ordinal))
-                throw new XelibFormatException(XelibErrorCode.DuplicateLibraryIdentity,
-                    $"multiple incompatible XELIB artifacts declare '{logicalIdentity.Name}' version '{logicalIdentity.Version}'");
-            libraryVersions.TryAdd(logicalIdentity, library.LibraryIdentity.ContentIdentity);
-            if (!libraryIdentities.Add(library.LibraryIdentity.ContentIdentity)) return;
-            references.Add(library);
-            foreach (LibraryCompilationReference dependency in library.Dependencies)
-                AddLibraryClosure(dependency);
-        }
-        foreach (string identity in project.ProjectReferences)
-        {
-            if (dependencyLibraries.TryGetValue(identity, out LibraryCompilationReference? library))
-            {
-                AddLibraryClosure(library);
-                continue;
-            }
-            if (!dependencyCompilations.TryGetValue(identity, out Compilation? dependency))
-                throw new ProjectSystemException(
-                    $"compilation for project reference '{identity}' is unavailable while compiling '{project.Name}'");
-            references.Add(new SourceCompilationReference(dependency));
-        }
-        foreach (LibraryCompilationReference library in
-                 XelibReferenceLoader.LoadFiles(project.XenonLibraries, metadataOnlyXelib))
-            AddLibraryClosure(library);
-        XenonBuildProfile profile = project.GetProfile(profileName);
-        var options = new CompilationOptions(
-            project.Type == XenonProjectType.Executable
-                ? CompilationOutputKind.Executable : CompilationOutputKind.Library,
-            profile.EnableChecks, GetConditionalOptions(project, profileName, targetTriple, defines));
+        var options = GetOptions(project, profileName, targetTriple, defines);
+        var references = GetReferences(project, dependencyCompilations, dependencyLibraries,
+            XelibReferenceLoader.LoadFiles(project.XenonLibraries, metadataOnlyXelib), cancellationToken);
         return Compilation.Create(options, references, cancellationToken, sources.ToArray());
     }
 
@@ -96,6 +61,34 @@ public static class XenonProjectCompilationFactory
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(syntaxTrees);
+        return CreateFromTrees(project, profileName, syntaxTrees, dependencyCompilations, cancellationToken,
+            dependencyLibraries, XelibReferenceLoader.LoadFiles(project.XenonLibraries, metadataOnlyXelib), targetTriple, defines);
+    }
+
+    internal static Compilation CreateFromTrees(XenonProject project, string profileName,
+        IEnumerable<SyntaxTree> syntaxTrees, IReadOnlyDictionary<string, Compilation>? dependencyCompilations,
+        CancellationToken cancellationToken, IReadOnlyDictionary<string, LibraryCompilationReference>? dependencyLibraries,
+        IEnumerable<LibraryCompilationReference> libraries, string? targetTriple, IEnumerable<string>? defines = null)
+    {
+        var options = GetOptions(project, profileName, targetTriple, defines);
+        var references = GetReferences(project, dependencyCompilations, dependencyLibraries, libraries, cancellationToken);
+        return Compilation.Create(syntaxTrees, options, references, cancellationToken);
+    }
+
+    private static CompilationOptions GetOptions(XenonProject project, string profileName, string? targetTriple,
+        IEnumerable<string>? defines)
+    {
+        XenonBuildProfile profile = project.GetProfile(profileName);
+        return new CompilationOptions(project.Type == XenonProjectType.Executable
+            ? CompilationOutputKind.Executable : CompilationOutputKind.Library,
+            profile.EnableChecks, GetConditionalOptions(project, profileName, targetTriple, defines));
+    }
+
+    private static List<CompilationReference> GetReferences(XenonProject project,
+        IReadOnlyDictionary<string, Compilation>? dependencyCompilations,
+        IReadOnlyDictionary<string, LibraryCompilationReference>? dependencyLibraries,
+        IEnumerable<LibraryCompilationReference> libraries, CancellationToken cancellationToken)
+    {
         dependencyCompilations ??= new Dictionary<string, Compilation>(ProjectPath.Comparer);
         dependencyLibraries ??= new Dictionary<string, LibraryCompilationReference>(ProjectPath.Comparer);
         var references = new List<CompilationReference>(project.ProjectReferences.Length + project.XenonLibraries.Length);
@@ -127,13 +120,8 @@ public static class XenonProjectCompilationFactory
                     $"compilation for project reference '{identity}' is unavailable while compiling '{project.Name}'");
             references.Add(new SourceCompilationReference(dependency));
         }
-        foreach (LibraryCompilationReference library in
-                 XelibReferenceLoader.LoadFiles(project.XenonLibraries, metadataOnlyXelib))
+        foreach (LibraryCompilationReference library in libraries)
             AddLibraryClosure(library);
-        XenonBuildProfile profile = project.GetProfile(profileName);
-        var options = new CompilationOptions(project.Type == XenonProjectType.Executable
-            ? CompilationOutputKind.Executable : CompilationOutputKind.Library,
-            profile.EnableChecks, GetConditionalOptions(project, profileName, targetTriple, defines));
-        return Compilation.Create(syntaxTrees, options, references, cancellationToken);
+        return references;
     }
 }

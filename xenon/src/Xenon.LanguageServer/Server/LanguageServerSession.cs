@@ -397,20 +397,20 @@ public sealed class LanguageServerSession : IAsyncDisposable
             Dictionary<string, XelibFileStamp> current = CaptureReferencedXelibStamps(primary);
             if (XelibFileStampsEqual(previous, current)) return;
 
-            bool reloaded = await TryReloadPrimaryWorkspaceAsync(cancellationToken)
-                .ConfigureAwait(false);
-            if (!reloaded) return;
-
-            Xenon.ProjectSystem.Workspace? refreshed;
-            Dictionary<string, XelibFileStamp> loaded;
-            lock (_publicationGate)
+            // A build may replace a library while its snapshot is being prepared. Retry
+            // once for this request; continuous writes must not starve editor queries.
+            for (int attempt = 0; attempt < 2; attempt++)
             {
-                refreshed = _primaryWorkspace;
-                loaded = _referencedXelibStamps;
+                if (!await TryReloadPrimaryWorkspaceAsync(cancellationToken).ConfigureAwait(false)) return;
+                lock (_publicationGate)
+                {
+                    primary = _primaryWorkspace;
+                    previous = _referencedXelibStamps;
+                }
+                if (primary is null || XelibFileStampsEqual(previous, CaptureReferencedXelibStamps(primary)))
+                    return;
             }
-            if (refreshed is not null &&
-                !XelibFileStampsEqual(loaded, CaptureReferencedXelibStamps(refreshed)))
-                Volatile.Write(ref _nextXelibScanTimestamp, 0);
+            Volatile.Write(ref _nextXelibScanTimestamp, 0);
         }
         finally
         {

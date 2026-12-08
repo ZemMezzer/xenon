@@ -49,12 +49,11 @@ public sealed class SourceText
         return new LinePosition(line, position - _lineStarts[line]);
     }
 
-    public string GetLineText(int line)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegative(line);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(line, _lineStarts.Length);
+    public string GetLineText(int line) => Text.Substring(GetLineStart(line), GetLineLength(line));
 
-        int start = _lineStarts[line];
+    public int GetLineLength(int line)
+    {
+        int start = GetLineStart(line);
         int end = line + 1 < _lineStarts.Length ? _lineStarts[line + 1] : Length;
 
         while (end > start && Text[end - 1] is '\r' or '\n')
@@ -62,7 +61,7 @@ public sealed class SourceText
             end--;
         }
 
-        return Text[start..end];
+        return end - start;
     }
 
     public int GetLineStart(int line)

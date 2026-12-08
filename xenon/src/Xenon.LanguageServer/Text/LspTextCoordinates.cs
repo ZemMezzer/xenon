@@ -16,7 +16,7 @@ public static class LspTextCoordinates
             throw new ArgumentOutOfRangeException(nameof(position), "LSP character cannot be negative.");
 
         int lineStart = source.GetLineStart(position.Line);
-        int lineLength = source.GetLineText(position.Line).Length;
+        int lineLength = source.GetLineLength(position.Line);
         if (position.Character > lineLength)
             throw new ArgumentOutOfRangeException(nameof(position),
                 "LSP character is outside the line's UTF-16 content.");
@@ -26,7 +26,8 @@ public static class LspTextCoordinates
     public static LspPosition ToPosition(SourceText source, int offset)
     {
         LinePosition position = source.GetLinePosition(offset);
-        return new LspPosition(position.Line, position.Character);
+        // LSP positions can denote the end of line content but cannot split CRLF.
+        return new LspPosition(position.Line, Math.Min(position.Character, source.GetLineLength(position.Line)));
     }
 
     public static TextSpan ToTextSpan(SourceText source, LspRange range)

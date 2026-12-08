@@ -1,3 +1,5 @@
+using Xenon.Compiler.Libraries;
+using Xenon.Compiler.Text;
 using Xenon.ProjectSystem;
 using Xunit;
 
@@ -5,6 +7,44 @@ namespace Xenon.Compiler.Tests.ProjectSystem;
 
 public sealed class WorkspaceInvalidationTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LibraryReplacementPinsOldInputsAndRebindsIndexes(bool warm)
+    {
+        using var directory = new WorkspaceTestDirectory();
+        directory.WriteProject("App", "static-library", sources:
+        [
+            ("api.xe", "using Library; namespace App; public Item Echo(Item x) { return x; }"),
+            ("use.xe", "using Library; namespace App; Item Use(Item x) { return Echo(x); }"),
+        ]);
+        File.AppendAllText(directory.PathOf("App/App.xeproj"), "\n[libraries]\nlibraries = [\"Library.xelib\"]\n");
+        void WriteLibrary(string type) => File.WriteAllBytes(directory.PathOf("App/Library.xelib"),
+            XelibWriter.Write(Compilation.Create(SourceText.From($"namespace Library; public struct {type} {{}}")),
+                new XelibWriteOptions("Library")));
+        WriteLibrary("Item");
+        using Workspace workspace = directory.CreateWorkspace();
+        WorkspaceSnapshot old = workspace.CurrentSnapshot;
+        if (warm)
+        {
+            await old.GetSymbolIndexAsync();
+            await old.GetReferenceIndexAsync();
+        }
+        WriteLibrary("Gone");
+        DocumentSnapshot document = old.Documents[0];
+        WorkspaceSnapshot next = workspace.OpenDocument(document.Id, document.EffectiveText.Text, new DocumentVersion(1));
+        Assert.False((await old.RootProject.GetCompilationAsync()).HasErrors);
+        var original = Assert.Single((await old.GetSymbolIndexAsync()).Search(name: "Echo")).Id;
+        Assert.Single((await old.GetReferenceIndexAsync()).FindReferences(original));
+        Compilation rebound = await next.RootProject.GetCompilationAsync();
+        Assert.True(rebound.HasErrors);
+        Assert.True(next.TryGetSymbolId(rebound.SemanticModel.Functions.Single(f => f.Symbol.Name == "Echo").Symbol,
+            out var expected));
+        Assert.NotEqual(original, expected);
+        Assert.Equal(expected, Assert.Single((await next.GetSymbolIndexAsync()).Search(name: "Echo")).Id);
+        Assert.Empty((await next.GetReferenceIndexAsync()).FindReferences(original));
+    }
+
     [Fact]
     public async Task IdenticalDependencyOverlayPreservesCompilationsAcrossDiamond()
     {
@@ -126,6 +166,43 @@ public sealed class WorkspaceInvalidationTests
 
         Assert.NotSame(oldIndex, newIndex);
         Assert.Equal(1, changed.Metrics.SymbolIndexesRebuilt);
+    }
+
+    [Fact]
+    public async Task RemovingTheLastDocumentClearsWarmedIndexesAndRetainsTheOldSnapshot()
+    {
+        using var directory = new WorkspaceTestDirectory();
+        directory.WriteProject("App", sources: [("only.xe", "namespace App; int F() { return 1; } int Use() { return F(); }")]);
+        using Workspace workspace = directory.CreateWorkspace();
+        WorkspaceSnapshot before = workspace.CurrentSnapshot;
+        var original = Assert.Single((await before.GetSymbolIndexAsync()).Search(name: "F")).Id;
+        Assert.Single((await before.GetReferenceIndexAsync()).FindReferences(original));
+        WorkspaceSnapshot after = workspace.RemoveDocument(Assert.Single(before.Documents).Id);
+        Assert.Empty((await after.GetSymbolIndexAsync()).Entries);
+        Assert.Empty((await after.GetReferenceIndexAsync()).FindReferences(original));
+        Assert.Single((await before.GetReferenceIndexAsync()).FindReferences(original));
+    }
+
+    [Fact]
+    public async Task DeclarationChangesInvalidateSemanticIdentitiesInUneditedFiles()
+    {
+        using var directory = new WorkspaceTestDirectory();
+        directory.WriteProject("App", sources:
+        [
+            ("types.xe", "namespace App; struct Item {}"),
+            ("api.xe", "namespace App; Item Echo(Item value) { return value; }"),
+        ]);
+        using Workspace workspace = directory.CreateWorkspace();
+        WorkspaceSnapshot before = workspace.CurrentSnapshot;
+        var previous = Assert.Single((await before.GetSymbolIndexAsync()).Search(name: "Echo"));
+        var types = before.Documents.Single(document => Path.GetFileName(document.PhysicalPath) == "types.xe");
+        WorkspaceSnapshot after = workspace.OpenDocument(types.Id, "namespace App; struct Other {}", new DocumentVersion(1));
+        var compilation = await after.RootProject.GetCompilationAsync();
+        var function = Assert.Single(compilation.SemanticModel.Functions).Symbol;
+        Assert.True(after.TryGetSymbolId(function, out var rebound));
+        Assert.NotEqual(previous.Id, rebound);
+        Assert.Equal(rebound, Assert.Single((await after.GetSymbolIndexAsync()).Search(name: "Echo")).Id);
+        Assert.Equal(previous.Id, Assert.Single((await before.GetSymbolIndexAsync()).Search(name: "Echo")).Id);
     }
 
     [Fact]
