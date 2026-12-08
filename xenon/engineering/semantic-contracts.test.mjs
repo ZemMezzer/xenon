@@ -18,6 +18,13 @@ function experiment(capability, assertion, actual) {
 const workspace = { kind: "workspaceSymbol", name: "~Value", symbolKind: 12, container: "App.Value" };
 const destructor = { name: "~Value", kind: 12, containerName: "App.Value", location: declaration };
 
+test("a second marker at the same source span cannot duplicate a required symbol witness", () => {
+  const data = experiment("workspaceSymbols", workspace, [destructor]);
+  data.context.site = name => name === "alias" ? declaration : sites[name];
+  data.contract.assertions.push({ ...data.contract.assertions[0], id: "child", at: "alias" });
+  assert.throws(data.check, /Duplicate assertion predicate/);
+});
+
 test("contract identity is checked on every axis before evaluating the result", () => {
   for (const key of ["fixture", "feature", "layer", "query", "capability"]) {
     const data = experiment("workspaceSymbols", workspace, [destructor]);

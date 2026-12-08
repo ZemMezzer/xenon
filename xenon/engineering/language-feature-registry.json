@@ -808,6 +808,9 @@
     },
     {
       "id": "destructors",
+      "requiredAssertions": [
+        { "capability": "workspaceSymbols", "layer": "lsp", "fixture": "allocator-lifecycle", "query": "ws-documentValue", "ids": ["value-destructor-declaration"] }
+      ],
       "name": "Object destructors",
       "notApplicable": {
         "signatureHelp": "This operation is invoked by the allocation or cleanup protocol and has no explicit argument list in source.",

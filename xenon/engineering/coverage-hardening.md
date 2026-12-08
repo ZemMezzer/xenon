@@ -35,3 +35,13 @@ From the managed solution directory `xenon/`, each command starts a fresh fixtur
 | `node engineering/feature-coverage.mjs --update-snapshot allocator-lifecycle ../../xenon.vscode` | Refresh one named fixture snapshot locally after checking its behavior. Review the resulting Git diff. |
 
 All 30 fixture snapshots matched. The independent contract command passed. Strict coverage returned exit 1 for the outstanding cells and wrote its report. The full LSP run passed 318 tests, the compiler conversion suite passed ten, and the Node suite passed 28. Following review, CI collects snapshot and contract diagnostics together before the ordinary LSP suite. The updater rejects orphaned snapshots, unexpected output files and missing snapshots belonging to another fixture.
+
+## Stage 3 — Coverage registry validation
+
+Each report records its run UUID, adapter inputs, per-adapter status and assertion outcomes. The collectors return fixture and query identities, observations and fingerprints of the actual fixture bytes. The lexical collector also identifies its grammar. The validator checks both before and after collection. A run during concurrent edits discarded the managed observations. A stable repeat recorded 101 PASS, zero FAIL, 1063 MISSING, zero NOT_RUN and 336 NOT_APPLICABLE and exited 1.
+
+Required assertion IDs live in the feature registry. Removing their implementation yields MISSING. Missing current observations yield NOT_RUN. A present observation violating the predicate yields FAIL. The applicability inventory fixes the exact feature, capability and rationale that must be reviewed together. These records preserve the previous applicability decisions pending semantic revalidation.
+
+Repeated observations on identical source generations and alternate marker names for a single source span cannot create additional proofs. The extension's lexical adapter and the compiler-side consumer must be used together. The LSP suite passed 319 tests on Windows x64 and the extension passed 37 unit tests, grammar validation and compilation.
+
+Independent re-review closed duplicate witnesses within and across queries, including ignored request parameters. All 39 Node tests passed. The paired extension revision is a0c0322.

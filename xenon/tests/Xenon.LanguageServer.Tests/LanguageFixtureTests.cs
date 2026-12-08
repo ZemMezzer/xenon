@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -56,7 +57,12 @@ public sealed class LanguageFixtureTests
     [MemberData(nameof(Cases))]
     public async Task MatchesReviewedSnapshot(string name)
     {
-        var fixture = JsonSerializer.Deserialize<Fixture>(File.ReadAllText(Path.Combine(Fixtures, name + ".fixture.json")), Json)!;
+        byte[] fixtureBytes = File.ReadAllBytes(Path.Combine(Fixtures, name + ".fixture.json"));
+        using var fixtureInput = new MemoryStream(fixtureBytes);
+        var fixture = JsonSerializer.Deserialize<Fixture>(fixtureInput, Json)!;
+        var run = RunIdentity.Parse(Environment.GetEnvironmentVariable("XENON_FEATURE_RUN_ID"),
+            Environment.GetEnvironmentVariable("XENON_FEATURE_INPUT_HASH"));
+        var executed = new List<ExecutedQuery>();
         using var directory = new TestDirectory();
         foreach (var (nameOfLibrary, source) in fixture.Libraries ?? [])
         {
@@ -91,8 +97,9 @@ public sealed class LanguageFixtureTests
         await session.HandleNotificationAsync("initialized", LspTestProtocol.Json(new { }), default);
         var actual = new JsonObject();
         var versions = new Dictionary<string, int>();
-        foreach (var step in fixture.Steps)
+        for (int index = 0; index < fixture.Steps.Length; index++)
         {
+            var step = fixture.Steps[index];
             Assert.Contains(step.File, sources.Keys);
             string uri = DocumentUri.FromPath(directory.PathOf(step.File)).AbsoluteUri;
             var marked = step.Text is null ? sources[step.File] : MarkedText.Parse(step.Text);
@@ -192,21 +199,42 @@ public sealed class LanguageFixtureTests
                     snapshot = new JsonArray(array.OrderBy(node => node?.ToJsonString(), StringComparer.Ordinal)
                         .Select(node => node?.DeepClone()).ToArray());
                 actual.Add(query.Id, snapshot);
+                if (run is not null) executed.Add(new ExecutedQuery(query.Id, query.Method, step.File, index));
             }
         }
 
         Assert.NotEmpty(actual);
         string resultText = actual.ToJsonString(Json).ReplaceLineEndings("\n");
         CheckOrCollectResult(Fixtures, name, resultText, Environment.GetEnvironmentVariable("XENON_FEATURE_RESULTS"),
-            Environment.GetEnvironmentVariable("XENON_FEATURE_COLLECT_ONLY"));
+            Environment.GetEnvironmentVariable("XENON_FEATURE_COLLECT_ONLY"),
+            run?.Report(name, fixtureBytes, executed, resultText));
     }
 
-    private static void CheckOrCollectResult(string fixtures, string name, string resultText, string? output, string? mode)
+    private sealed record ExecutedQuery(string Id, string Method, string File, int Step);
+
+    private sealed record RunIdentity(string RunId, string InputHash)
+    {
+        public static RunIdentity? Parse(string? runId, string? inputHash)
+        {
+            if (runId is null && inputHash is null) return null;
+            if (!Guid.TryParseExact(runId, "D", out var id) || id.ToString("D") != runId ||
+                inputHash is null || !Regex.IsMatch(inputHash, @"\A[0-9a-f]{64}\z"))
+                throw new InvalidOperationException("A collection run requires a UUID XENON_FEATURE_RUN_ID and SHA-256 XENON_FEATURE_INPUT_HASH.");
+            return new RunIdentity(runId!, inputHash);
+        }
+
+        public string Report(string fixture, byte[] bytes, List<ExecutedQuery> queries, string observation) =>
+            JsonSerializer.Serialize(new { RunId, InputHash, layer = "managed", fixture,
+                fixtureHash = Convert.ToHexStringLower(SHA256.HashData(bytes)), queries, observation }, Json);
+    }
+
+    private static void CheckOrCollectResult(string fixtures, string name, string resultText, string? output, string? mode,
+        string? executionReport = null)
     {
         if (mode == "1" && (string.IsNullOrWhiteSpace(output) || !Directory.Exists(output)))
             throw new InvalidOperationException("XENON_FEATURE_COLLECT_ONLY=1 requires an existing XENON_FEATURE_RESULTS directory.");
         if (!string.IsNullOrEmpty(output))
-            File.WriteAllText(Path.Combine(output, name + ".json"), resultText);
+            File.WriteAllText(Path.Combine(output, name + ".json"), executionReport ?? resultText);
         if (mode == "1") return;
         string expectedPath = Path.Combine(fixtures, name + ".snapshot.json");
         string expected = File.Exists(expectedPath) ? File.ReadAllText(expectedPath).ReplaceLineEndings("\n").TrimEnd() : "";
@@ -250,6 +278,36 @@ public sealed class LanguageFixtureTests
             var error = Assert.Throws<InvalidOperationException>(
                 () => CheckOrCollectResult(directory.Path, "sample", "{}", output, "1"));
             Assert.Contains("XENON_FEATURE_RESULTS", error.Message);
+        }
+    }
+
+    [Fact]
+    public void ManagedExecutionReportIdentifiesActualInputAndExecutedRequests()
+    {
+        const string id = "f138888e-cd3a-448a-abbf-e5ec55887deb";
+        string inputHash = new('a', 64);
+        Assert.Null(RunIdentity.Parse(null, null));
+        Assert.Throws<InvalidOperationException>(() => RunIdentity.Parse(id, null));
+        Assert.Throws<InvalidOperationException>(() => RunIdentity.Parse(null, inputHash));
+        Assert.Throws<InvalidOperationException>(() => RunIdentity.Parse(id, "invalid"));
+        var run = Assert.IsType<RunIdentity>(RunIdentity.Parse(id, inputHash));
+        const string observed = """{"resolve":null}""";
+        var report = JsonDocument.Parse(run.Report("sample", "abc"u8.ToArray(),
+            [new ExecutedQuery("resolve", "textDocument/definition", "lib.xe", 2)], observed));
+        using (report)
+        {
+            var root = report.RootElement;
+            Assert.Equal(id, root.GetProperty("runId").GetString());
+            Assert.Equal(inputHash, root.GetProperty("inputHash").GetString());
+            Assert.Equal("managed", root.GetProperty("layer").GetString());
+            Assert.Equal("sample", root.GetProperty("fixture").GetString());
+            Assert.Equal("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", root.GetProperty("fixtureHash").GetString());
+            var query = Assert.Single(root.GetProperty("queries").EnumerateArray());
+            Assert.Equal("resolve", query.GetProperty("id").GetString());
+            Assert.Equal("textDocument/definition", query.GetProperty("method").GetString());
+            Assert.Equal("lib.xe", query.GetProperty("file").GetString());
+            Assert.Equal(2, query.GetProperty("step").GetInt32());
+            Assert.Equal(observed, root.GetProperty("observation").GetString());
         }
     }
 

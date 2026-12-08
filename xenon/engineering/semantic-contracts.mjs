@@ -115,6 +115,7 @@ export function checkContract(contract, context) {
   const label = identity.map(key => contract[key]).join("/");
   if (!Array.isArray(contract.assertions) || !contract.assertions.length) throw new Error(`No assertions for ${label}`);
   const seen = new Set();
+  const predicates = new Set();
   const assertions = contract.assertions.map(assertion => {
     const rule = Object.hasOwn(rules, assertion.kind) && rules[assertion.kind];
     if (!rule || ![rule.capability].flat().includes(contract.capability))
@@ -138,6 +139,17 @@ export function checkContract(contract, context) {
     if (!text(site?.range) || !text(site?.uri)) throw new Error(`Unknown source marker ${assertion.at} for ${label}`);
     if (assertion.target && !context.site(assertion.target))
       throw new Error(`Unknown target marker ${assertion.target} for ${label}`);
+    const { id, ...fieldsAtSite } = assertion;
+    fieldsAtSite.at = [site.uri, site.range];
+    if (assertion.target) {
+      const target = context.site(assertion.target);
+      fieldsAtSite.target = [target.uri, target.range];
+    }
+    if (assertion.modifiers) fieldsAtSite.modifiers = [...assertion.modifiers].sort();
+    const predicate = JSON.stringify(Object.entries(fieldsAtSite).sort(([a], [b]) => a.localeCompare(b, "en")));
+    if (predicates.has(predicate)) throw new Error(`Duplicate assertion predicate ${label}/${id}`);
+    predicates.add(predicate);
+    context.registerPredicate?.(predicate);
     if (context.actual === undefined || !context.anchors?.length)
       return result("NOT_RUN", "Missing current observation or compiler anchor");
     const anchor = context.anchors.find(candidate => sameSite(candidate, site));

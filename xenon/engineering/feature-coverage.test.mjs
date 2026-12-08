@@ -23,13 +23,13 @@ function input() {
 
 test("a required cell derives its outcome from observed results", () => {
   const data = input();
-  assert.equal(data.check().compiler.state, "Passing");
+  assert.equal(data.check().compiler.state, "PASS");
   data.results.sample.resolved.symbol = "bool Item";
-  assert.equal(data.check().compiler.state, "Failing");
+  assert.equal(data.check().compiler.state, "FAIL");
   delete data.results.sample.resolved;
-  assert.equal(data.check().compiler.state, "Missing coverage");
-  assert.equal(data.check().hover.state, "Missing coverage");
-  assert.equal(data.check().signatureHelp.state, "Not applicable");
+  assert.equal(data.check().compiler.state, "NOT_RUN");
+  assert.equal(data.check().hover.state, "MISSING");
+  assert.equal(data.check().signatureHelp.state, "NOT_APPLICABLE");
 });
 
 test("a snapshot entry cannot supply the result of a missing contract or query", () => {
@@ -37,9 +37,9 @@ test("a snapshot entry cannot supply the result of a missing contract or query",
   const queries = data.cases.sample.fixture.steps[0].queries;
   queries.push({ id: "matches", method: "textDocument/references", features: ["fields"] });
   data.results.sample.matches = data.expected.matches = [];
-  assert.equal(data.check().references.state, "Missing coverage");
+  assert.equal(data.check().references.state, "MISSING");
   queries.pop();
-  assert.equal(data.check().references.state, "Missing coverage");
+  assert.equal(data.check().references.state, "MISSING");
 });
 
 test("unknown IDs, duplicate links and unjustified exceptions are rejected", () => {
@@ -62,12 +62,12 @@ test("an error-code annotation alone cannot establish a negative rename contract
   data.cases.sample.fixture.steps[0].queries.push(query);
   const response = { error: -32602, message: "Cannot rename a source-free symbol." };
   data.expected.rejected = data.results.sample.rejected = response;
-  assert.equal(data.check().rename.state, "Missing coverage");
+  assert.equal(data.check().rename.state, "MISSING");
   query.method = "textDocument/hover";
-  assert.equal(data.check().hover.state, "Missing coverage");
+  assert.equal(data.check().hover.state, "MISSING");
   query.method = "textDocument/rename";
   query.errorCode = response.error = -32603;
-  assert.equal(data.check().rename.state, "Missing coverage");
+  assert.equal(data.check().rename.state, "MISSING");
 });
 
 test("document-wide hints and the grammar root cannot establish feature-specific coverage", () => {
@@ -99,15 +99,27 @@ test("relabeling a field fixture cannot establish indexer coverage", () => {
   impostor.anchors[0].query = "resolved";
   impostor.anchors[0].node = "IndexerDeclaration";
   for (const q of data.cases.sample.fixture.steps[0].queries) q.features = ["indexers"];
-  assert.equal(evaluate(data.features, data.cases, data.results, {}).indexers.compiler.state, "Failing");
+  assert.equal(evaluate(data.features, data.cases, data.results, {}).indexers.compiler.state, "FAIL");
 });
 
 test("compiler contracts consume the current response even when the snapshot is absent or stale", () => {
   const data = input();
   data.expected.resolved = { nodes: ["WrongKind"], spelling: "Different" };
-  assert.equal(data.check().compiler.state, "Passing");
+  assert.equal(data.check().compiler.state, "PASS");
   delete data.expected.resolved;
-  assert.equal(data.check().compiler.state, "Passing");
+  assert.equal(data.check().compiler.state, "PASS");
   data.results.sample.resolved.editorKind = "LocalVariable";
-  assert.equal(data.check().compiler.state, "Failing");
+  assert.equal(data.check().compiler.state, "FAIL");
+});
+
+test("repeating a query on unchanged sources cannot assign one compiler site to two features", () => {
+  const data = input();
+  const fixture = data.cases.sample.fixture;
+  fixture.steps.push({ file: "main.xe", queries: [{ id: "again", method: "compiler", at: "field" }] });
+  const twin = structuredClone(data.features[0]);
+  twin.id = "another-field";
+  twin.anchors[0].query = "again";
+  data.features.push(twin);
+  data.results.sample.again = structuredClone(data.results.sample.resolved);
+  assert.throws(data.check, /Duplicate feature anchor/);
 });
