@@ -88,8 +88,8 @@ internal static class LspCoreIntelligence
     private static async Task<object?> HoverAsync(LanguageServerAnalysisContext context, LspPosition lspPosition)
     {
         (SemanticModel model, int position) = await ModelAndPositionAsync(context, lspPosition);
-        Symbol? symbol = FindSymbol(model, context.Document.SyntaxTree, position);
-        if (symbol is null)
+        var occurrence = model.GetEditorSymbolAtPosition(context.Document.SyntaxTree, position, context.CancellationToken);
+        if (occurrence is null)
         {
             LiteralExpressionSyntax? literal = SyntaxNavigator.DescendantNodesAndSelf(context.Document.SyntaxTree.Root)
                 .OfType<LiteralExpressionSyntax>()
@@ -117,24 +117,24 @@ internal static class LspCoreIntelligence
                 new LspMarkupContent("markdown", $"```xenon\n{type.ToDisplayString()}\n```"),
                 ToRange(context.Document.EffectiveText, @lock.LockKeyword.Location.Span));
         }
-        symbol = UnwrapAlias(symbol);
+        Symbol symbol = UnwrapAlias(occurrence.Value.Symbol);
         string display = HoverDisplay(symbol);
         string documentation = DocumentationMarkdown(symbol.Documentation);
         string markdown = $"```xenon\n{display}\n```" +
             (documentation.Length == 0 ? string.Empty : $"\n\n{documentation}");
         return new LspHover(new LspMarkupContent("markdown", markdown),
-            SymbolRangeAtPosition(model, context.Document.SyntaxTree, position));
+            ToRange(context.Document.EffectiveText, occurrence.Value.Span));
     }
 
     private static async Task<object?> DefinitionAsync(LanguageServerAnalysisContext context,
         LspPosition lspPosition, bool typeDefinition)
     {
         (SemanticModel model, int position) = await ModelAndPositionAsync(context, lspPosition);
-        Symbol? symbol = FindSymbol(model, context.Document.SyntaxTree, position);
+        Symbol? symbol = model.GetEditorSymbolAtPosition(context.Document.SyntaxTree, position, context.CancellationToken)?.Symbol;
         if (symbol is null) return null;
         symbol = UnwrapAlias(symbol);
-        symbol = SourceNavigationTarget(symbol);
-        if (typeDefinition) symbol = SemanticModel.GetAssociatedDeclaredType(symbol);
+        symbol = typeDefinition ? SemanticModel.GetAssociatedDeclaredType(symbol)?.GetOriginalDefinition() :
+            symbol.GetOriginalDefinition();
         if (symbol is null || !symbol.IsSourceDefined) return null;
         SourceReference[] workspaceDeclarations = context.Snapshot.TryGetSymbolId(symbol,
             out WorkspaceSymbolId id)
@@ -152,9 +152,9 @@ internal static class LspCoreIntelligence
         LspPosition lspPosition, bool includeDeclaration)
     {
         (SemanticModel model, int position) = await ModelAndPositionAsync(context, lspPosition);
-        Symbol? symbol = FindSymbol(model, context.Document.SyntaxTree, position);
+        Symbol? symbol = model.GetEditorSymbolAtPosition(context.Document.SyntaxTree, position, context.CancellationToken)?.Symbol;
         if (symbol is null) return Array.Empty<LspLocation>();
-        symbol = SourceNavigationTarget(UnwrapAlias(symbol));
+        symbol = UnwrapAlias(symbol).GetOriginalDefinition();
         if (!context.Snapshot.TryGetSymbolId(symbol, out WorkspaceSymbolId id))
             return Array.Empty<LspLocation>();
         WorkspaceReferenceIndex index = await context.Snapshot.GetReferenceIndexAsync(context.CancellationToken)
@@ -172,7 +172,7 @@ internal static class LspCoreIntelligence
         LspPosition lspPosition)
     {
         (SemanticModel model, int position) = await ModelAndPositionAsync(context, lspPosition);
-        Symbol? symbol = FindSymbol(model, context.Document.SyntaxTree, position);
+        Symbol? symbol = model.GetEditorSymbolAtPosition(context.Document.SyntaxTree, position, context.CancellationToken)?.Symbol;
         if (symbol is null) return Array.Empty<LspLocation>();
         symbol = GetImplementationTarget(UnwrapAlias(symbol));
         if (!context.Snapshot.TryGetSymbolId(symbol, out WorkspaceSymbolId id))
@@ -291,13 +291,8 @@ internal static class LspCoreIntelligence
         {
             info = model.GetSymbolInfoAtPosition(context.Document.SyntaxTree,
                 initializer.BaseKeyword!.Location.Span.Start, context.CancellationToken);
-            FunctionSymbol? declaration = model.GetDeclaredSymbol(initializer,
-                context.CancellationToken) as FunctionSymbol;
-            StructTypeSymbol? candidateType = initializer.HasThisInitializer
-                ? declaration?.ContainingStruct
-                : declaration?.ContainingStruct?.BaseType;
-            available = new[] { info.Symbol }.Concat(candidateType?.Constructors
-                .Where(candidate => !ReferenceEquals(candidate, declaration)).Cast<Symbol?>() ?? []);
+            available = model.GetConstructorInitializerCandidates(initializer, context.CancellationToken)
+                .OrderByDescending(candidate => ReferenceEquals(candidate, info.Symbol));
         }
         else
         {
@@ -399,13 +394,7 @@ internal static class LspCoreIntelligence
 
     private static int LanguageTokenType(SyntaxKind kind) => kind switch
     {
-        SyntaxKind.VoidKeyword or SyntaxKind.BoolKeyword or SyntaxKind.ByteKeyword or
-            SyntaxKind.CharKeyword or
-            SyntaxKind.SByteKeyword or SyntaxKind.ShortKeyword or SyntaxKind.UShortKeyword or
-            SyntaxKind.IntKeyword or SyntaxKind.UIntKeyword or SyntaxKind.LongKeyword or
-            SyntaxKind.ULongKeyword or SyntaxKind.FloatKeyword or SyntaxKind.DoubleKeyword or
-            SyntaxKind.NIntKeyword or SyntaxKind.NUIntKeyword or SyntaxKind.CLongKeyword or
-            SyntaxKind.CULongKeyword => 22,
+        _ when SyntaxFacts.IsPrimitiveTypeKeyword(kind) => 22,
         SyntaxKind.ConstKeyword or SyntaxKind.ReadonlyKeyword or SyntaxKind.StaticKeyword or SyntaxKind.ThreadLocalKeyword or
             SyntaxKind.VirtualKeyword or SyntaxKind.OverrideKeyword or SyntaxKind.AbstractKeyword or
             SyntaxKind.ExternKeyword or SyntaxKind.ExportKeyword or SyntaxKind.PublicKeyword or
@@ -458,19 +447,20 @@ internal static class LspCoreIntelligence
         LspPosition lspPosition)
     {
         (SemanticModel model, int position) = await ModelAndPositionAsync(context, lspPosition);
-        Symbol? symbol = FindSymbol(model, context.Document.SyntaxTree, position);
-        symbol = GetRenameTarget(symbol);
+        var occurrence = model.GetEditorSymbolAtPosition(context.Document.SyntaxTree, position, context.CancellationToken)
+            ?? throw InvalidParams("No resolved symbol exists at the requested position.");
+        Symbol? symbol = GetRenameTarget(occurrence.Symbol);
         EnsureRenameable(symbol);
         return new LspPrepareRename(
-            SymbolRangeAtPosition(model, context.Document.SyntaxTree, position), symbol!.Name);
+            ToRange(context.Document.EffectiveText, occurrence.Span), symbol!.Name);
     }
 
     private static async Task<object?> RenameAsync(LanguageServerAnalysisContext context,
         LspPosition lspPosition, string newName)
     {
-        if (!IsIdentifier(newName)) throw InvalidParams($"'{newName}' is not a valid Xenon identifier.");
+        if (!SyntaxFacts.IsUserIdentifier(newName)) throw InvalidParams($"'{newName}' is not a valid Xenon identifier.");
         (SemanticModel model, int position) = await ModelAndPositionAsync(context, lspPosition);
-        Symbol? symbol = FindSymbol(model, context.Document.SyntaxTree, position);
+        Symbol? symbol = model.GetEditorSymbolAtPosition(context.Document.SyntaxTree, position, context.CancellationToken)?.Symbol;
         symbol = GetRenameTarget(symbol);
         EnsureRenameable(symbol);
         Symbol target = symbol!;
@@ -593,25 +583,7 @@ internal static class LspCoreIntelligence
         return (model, position);
     }
 
-    private static Symbol? FindSymbol(SemanticModel model, SyntaxTree tree, int position)
-    {
-        SymbolInfo info = model.GetSymbolInfoAtPosition(tree, position);
-        if (info.Symbol is null && position > 0) info = model.GetSymbolInfoAtPosition(tree, position - 1);
-        return info.Symbol is { } symbol && EditorSymbolClassifier.IsEditorVisible(symbol) ? symbol : null;
-    }
-
     private static Symbol UnwrapAlias(Symbol symbol) => symbol is AliasSymbol alias ? alias.Target : symbol;
-
-    private static Symbol SourceNavigationTarget(Symbol symbol) => symbol switch
-    {
-        FunctionSymbol { OriginalDefinition: not null } function => function.OriginalDefinition,
-        StructTypeSymbol { GenericDefinition: not null } structure => structure.GenericDefinition,
-        FieldSymbol { GenericDefinition: not null } field => field.GenericDefinition,
-        PropertySymbol { GenericDefinition: not null } property => property.GenericDefinition,
-        IndexerSymbol { GenericDefinition: not null } indexer => indexer.GenericDefinition,
-        ConstantSymbol { GenericDefinition: not null } constant => constant.GenericDefinition,
-        _ => symbol,
-    };
 
     private static Symbol GetImplementationTarget(Symbol symbol) => symbol switch
     {
@@ -639,13 +611,6 @@ internal static class LspCoreIntelligence
         else if (symbol is FieldSymbol { ConstantValue: not null } field)
             display += $" = {field.ConstantValue}";
         return display;
-    }
-
-    private static LspRange? SymbolRangeAtPosition(SemanticModel model, SyntaxTree tree, int position)
-    {
-        SyntaxToken? token = tree.Tokens.Where(candidate => position >= candidate.Location.Span.Start &&
-            position <= candidate.Location.Span.End).OrderBy(candidate => candidate.Location.Span.Length).FirstOrDefault();
-        return token is null ? null : ToRange(tree.Source, token.Location.Span);
     }
 
     private static LspCompletionItem CompletionItem(Symbol symbol, bool instanceCompletion)
@@ -829,10 +794,6 @@ internal static class LspCoreIntelligence
 
     private static int Compare(LspPosition left, LspPosition right) =>
         left.Line != right.Line ? left.Line.CompareTo(right.Line) : left.Character.CompareTo(right.Character);
-
-    private static bool IsIdentifier(string text) =>
-        !SyntaxFacts.IsReservedIdentifier(text) && ConditionalCompilationOptions.IsIdentifier(text) &&
-        SyntaxFacts.GetKeywordKind(text) == SyntaxKind.IdentifierToken;
 
     private static JsonElement RequireObject(JsonElement value, string name) =>
         value.TryGetProperty(name, out JsonElement property) && property.ValueKind == JsonValueKind.Object

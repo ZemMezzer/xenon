@@ -2152,7 +2152,7 @@ internal sealed class Parser
             return new FreeExpressionSyntax(freeKeyword, openParenthesis, pointer, closeParenthesis);
         }
 
-        if ((IsBuiltinTypeKeyword(Current.Kind) &&
+        if ((Current.Kind != SyntaxKind.VoidKeyword && SyntaxFacts.IsPrimitiveTypeKeyword(Current.Kind) &&
              Peek(1).Kind is SyntaxKind.OpenBracketToken or SyntaxKind.StarToken) ||
             Current.Kind == SyntaxKind.AtomicKeyword)
         {
@@ -2397,24 +2397,6 @@ internal sealed class Parser
 
         return Peek(offset).Kind == kind;
     }
-
-    private static bool IsBuiltinTypeKeyword(SyntaxKind kind) => kind is
-        SyntaxKind.BoolKeyword or
-        SyntaxKind.ByteKeyword or
-        SyntaxKind.CharKeyword or
-        SyntaxKind.SByteKeyword or
-        SyntaxKind.ShortKeyword or
-        SyntaxKind.UShortKeyword or
-        SyntaxKind.IntKeyword or
-        SyntaxKind.UIntKeyword or
-        SyntaxKind.LongKeyword or
-        SyntaxKind.ULongKeyword or
-        SyntaxKind.FloatKeyword or
-        SyntaxKind.DoubleKeyword or
-        SyntaxKind.NIntKeyword or
-        SyntaxKind.NUIntKeyword or
-        SyntaxKind.CLongKeyword or
-        SyntaxKind.CULongKeyword;
 
     private SyntaxToken MatchToken(SyntaxKind kind)
     {

@@ -1052,6 +1052,60 @@ public sealed class CoreIntelligenceHardeningTests
     }
 
     [Fact]
+    public async Task HoverAndPrepareRenameUseTheResolvedOccurrenceAtTheClosingIdentifierBoundary()
+    {
+        const string source = "namespace App; int Calc() { return 1; } int Use() { return Calc(); }";
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        foreach (int start in new[] { source.IndexOf("Calc", StringComparison.Ordinal),
+                     source.LastIndexOf("Calc", StringComparison.Ordinal) })
+        {
+            foreach (string method in new[] { "textDocument/hover", "textDocument/prepareRename" })
+            {
+                JsonElement result = await RequestAtAsync(session, method, uri, source, start + "Calc".Length);
+                JsonElement range = result.GetProperty("range");
+                Assert.Equal(start, range.GetProperty("start").GetProperty("character").GetInt32());
+                Assert.Equal(start + 4, range.GetProperty("end").GetProperty("character").GetInt32());
+            }
+        }
+    }
+
+    [Fact]
+    public async Task ConstructedInterfacePropertyNavigatesToTheDeclarationAndSubstitutedType()
+    {
+        const string source = """
+            namespace App;
+            struct Item { }
+            interface Box<T> { T Current { get; } }
+            Item Read(Box<Item> box) { return box.Current; }
+            """;
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        int use = source.LastIndexOf("Current", StringComparison.Ordinal);
+        foreach (var (method, expected) in new[]
+        {
+            ("textDocument/definition", "Current"),
+            ("textDocument/typeDefinition", "Item"),
+        })
+        {
+            JsonElement response = await RequestAtAsync(session, method, uri, source, use);
+            JsonElement target = Assert.Single(response.EnumerateArray());
+            Assert.Equal(uri, target.GetProperty("uri").GetString());
+            var position = LspTextCoordinates.ToPosition(SourceText.From(source),
+                source.IndexOf(expected, StringComparison.Ordinal));
+            JsonElement start = target.GetProperty("range").GetProperty("start");
+            Assert.Equal(position.Line, start.GetProperty("line").GetInt32());
+            Assert.Equal(position.Character, start.GetProperty("character").GetInt32());
+        }
+        JsonElement references = await RequestAtAsync(session, "textDocument/references", uri, source,
+            source.IndexOf("Current", StringComparison.Ordinal), new { includeDeclaration = false });
+        JsonElement occurrence = Assert.Single(references.EnumerateArray());
+        Assert.Equal(3, occurrence.GetProperty("range").GetProperty("start").GetProperty("line").GetInt32());
+    }
+
+    [Fact]
     public async Task BaseConstructorInitializersExposeTheSelectedBaseConstructorSemantics()
     {
         const string source = """
@@ -1059,6 +1113,7 @@ public sealed class CoreIntelligenceHardeningTests
             struct Base
             {
                 public Base(int value, int other) {}
+                private Base(bool secret) {}
             }
             struct Derived : Base
             {
@@ -1079,6 +1134,7 @@ public sealed class CoreIntelligenceHardeningTests
             source, initializer + "base(".Length);
         Assert.Contains("Base(int value, int other)", signature.GetProperty("signatures")[0]
             .GetProperty("label").GetString());
+        Assert.Single(signature.GetProperty("signatures").EnumerateArray());
         JsonElement definition = await RequestAtAsync(session, "textDocument/definition", uri,
             source, initializer);
         JsonElement target = Assert.Single(definition.EnumerateArray());

@@ -49,15 +49,7 @@ public sealed class ConditionalCompilationOptions : IEquatable<ConditionalCompil
     public override bool Equals(object? obj) => obj is ConditionalCompilationOptions other && Equals(other);
     public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Identity);
 
-    public static bool IsIdentifier(string? name)
-    {
-        if (string.IsNullOrEmpty(name) || !IdentifierFacts.TryGetStart(name, 0, out int width))
-            return false;
-        for (int index = width; index < name.Length; index += width)
-            if (!IdentifierFacts.TryGetContinue(name, index, out width))
-                return false;
-        return true;
-    }
+    public static bool IsIdentifier(string? name) => IdentifierFacts.IsIdentifier(name);
 
     public static void ValidateUserDefine(string name)
     {

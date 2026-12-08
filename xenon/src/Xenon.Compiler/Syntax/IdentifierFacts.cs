@@ -6,6 +6,16 @@ namespace Xenon.Compiler.Syntax;
 // Identifier categories are Unicode scalar categories; offsets remain UTF-16 indices.
 internal static class IdentifierFacts
 {
+    public static bool IsIdentifier(string? name)
+    {
+        if (string.IsNullOrEmpty(name) || !TryGetStart(name, 0, out int width))
+            return false;
+        for (int index = width; index < name.Length; index += width)
+            if (!TryGetContinue(name, index, out width))
+                return false;
+        return true;
+    }
+
     public static bool TryGetStart(string text, int index, out int width) =>
         TryGet(text, index, continuation: false, out width);
 

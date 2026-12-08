@@ -25,6 +25,30 @@ public abstract class Symbol
 
     public SymbolDocumentation Documentation { get; private set; }
 
+    /// <summary>The declaration behind a constructed symbol, retaining its source or library origin.</summary>
+    public Symbol GetOriginalDefinition()
+    {
+        Symbol symbol = this;
+        while (true)
+        {
+            Symbol? definition = symbol switch
+            {
+                FunctionSymbol function => function.OriginalDefinition,
+                StructTypeSymbol structure => structure.GenericDefinition,
+                InterfaceTypeSymbol contract => contract.GenericDefinition,
+                FieldSymbol field => field.GenericDefinition,
+                ConstantSymbol constant => constant.GenericDefinition,
+                PropertySymbol property => property.GenericDefinition,
+                InterfacePropertySymbol property => property.GenericDefinition,
+                IndexerSymbol indexer => indexer.GenericDefinition,
+                InterfaceIndexerSymbol indexer => indexer.GenericDefinition,
+                _ => null,
+            };
+            if (definition is null) return symbol;
+            symbol = definition;
+        }
+    }
+
     public SymbolImplementation? Implementation { get; private set; }
 
     protected void SetContainingSymbol(Symbol containingSymbol) => ContainingSymbol = containingSymbol;

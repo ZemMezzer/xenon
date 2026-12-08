@@ -78,6 +78,20 @@ public sealed class SemanticModel
         return _semanticInfo.Conversions.GetValueOrDefault(syntax, SymbolInfo.None);
     }
 
+    /// <summary>Constructors callable from the base or this initializer, including during error recovery.</summary>
+    public ImmutableArray<FunctionSymbol> GetConstructorInitializerCandidates(ConstructorDeclarationSyntax initializer,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(initializer);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (initializer.BaseKeyword is null ||
+            GetDeclaredSymbol(initializer, cancellationToken) is not FunctionSymbol { ContainingStruct: { } owner } caller)
+            return [];
+        StructTypeSymbol? receiver = initializer.HasThisInitializer ? owner : owner.BaseType;
+        return receiver is null ? [] : [.. receiver.Constructors.Where(candidate =>
+            !ReferenceEquals(candidate, caller) && AccessibilityRules.IsAccessible(candidate, caller))];
+    }
+
     public TypeInfo GetTypeInfo(SyntaxNode syntax, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(syntax);
@@ -95,7 +109,21 @@ public sealed class SemanticModel
 
     /// <summary>Resolves the exact semantic identity under an editor position.</summary>
     public SymbolInfo GetSymbolInfoAtPosition(SyntaxTree tree, int position,
+        CancellationToken cancellationToken = default) => GetLocatedSymbolInfo(tree, position, cancellationToken).Info;
+
+    /// <summary>Returns the visible occurrence at the cursor, also accepting a cursor just after its spelling.</summary>
+    public (Symbol Symbol, TextSpan Span)? GetEditorSymbolAtPosition(SyntaxTree tree, int position,
         CancellationToken cancellationToken = default)
+    {
+        var match = GetLocatedSymbolInfo(tree, position, cancellationToken);
+        if (match.Info.Symbol is null && position > 0)
+            match = GetLocatedSymbolInfo(tree, position - 1, cancellationToken);
+        return match.Info.Symbol is { } symbol && EditorSymbolClassifier.IsEditorVisible(symbol)
+            ? (symbol, match.Span) : null;
+    }
+
+    private (SymbolInfo Info, TextSpan Span) GetLocatedSymbolInfo(SyntaxTree tree, int position,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(tree);
         EnsureTree(tree);
@@ -136,9 +164,8 @@ public sealed class SemanticModel
             .OrderBy(item => item.Span.Length)
             .ThenByDescending(item => item.Info.Symbol is not null)
             .ToArray();
-        return matches.FirstOrDefault(item => item.Info.Symbol is not null).Info is { Symbol: not null } resolved
-            ? resolved
-            : matches.FirstOrDefault().Info;
+        var resolved = matches.FirstOrDefault(item => item.Info.Symbol is not null);
+        return resolved.Info.Symbol is not null ? resolved : matches.FirstOrDefault();
 
         static bool IsPositionMatch(TextSpan span, int value) => value >= span.Start &&
             (value < span.End || span.Length == 0 && value == span.Start);
@@ -503,19 +530,7 @@ public sealed class SemanticModel
     private static bool IsReferenceableSymbol(Symbol symbol)
     {
         if (EditorSymbolClassifier.HasReservedName(symbol)) return false;
-        Symbol sourceIdentity = symbol switch
-        {
-            FunctionSymbol { OriginalDefinition: not null } function => function.OriginalDefinition,
-            StructTypeSymbol { GenericDefinition: not null } structure => structure.GenericDefinition,
-            InterfaceTypeSymbol { GenericDefinition: not null } @interface => @interface.GenericDefinition,
-            FieldSymbol { GenericDefinition: not null } field => field.GenericDefinition,
-            PropertySymbol { GenericDefinition: not null } property => property.GenericDefinition,
-            InterfacePropertySymbol { GenericDefinition: not null } property => property.GenericDefinition,
-            IndexerSymbol { GenericDefinition: not null } indexer => indexer.GenericDefinition,
-            InterfaceIndexerSymbol { GenericDefinition: not null } indexer => indexer.GenericDefinition,
-            ConstantSymbol { GenericDefinition: not null } constant => constant.GenericDefinition,
-            _ => symbol,
-        };
+        Symbol sourceIdentity = symbol.GetOriginalDefinition();
         if (sourceIdentity.IsSourceDefined || sourceIdentity.Origin.Kind == SymbolOriginKind.Library) return true;
         if (symbol is SyntheticMemberSymbol) return true;
         if (symbol is not ParameterSymbol { Name: "value", ContainingSymbol: FunctionSymbol accessor })
@@ -815,13 +830,9 @@ public sealed class SemanticModel
                 case AtomicTypeSymbol atomic: type = atomic.ElementType; continue;
                 case OwnershipTypeSymbol ownership: type = ownership.ElementType; continue;
                 case LifetimeModifierTypeSymbol modifier: type = modifier.ElementType; continue;
-                case StructTypeSymbol { GenericDefinition: { } definition }:
-                    declared = definition;
+                case DeclaredTypeSymbol result:
+                    declared = (DeclaredTypeSymbol)result.GetOriginalDefinition();
                     return true;
-                case InterfaceTypeSymbol { GenericDefinition: { } definition }:
-                    declared = definition;
-                    return true;
-                case DeclaredTypeSymbol result: declared = result; return true;
                 default: declared = null!; return false;
             }
         }

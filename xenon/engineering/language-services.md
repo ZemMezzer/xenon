@@ -80,3 +80,9 @@ The independent reviewer reproduced both missing signatures with empty published
 The reviewer also checked the inventory against compiler source, found additional gaps in signature help, token ranges, conditional highlighting and rename support, and approved the revised Stage 0 audit. No language behavior changed during this stage.
 
 Post-review Release verification passed with zero build warnings/errors, 1,978 compiler syntax/semantics/workspace tests and all 223 language server tests.
+
+## Stage 1 · Shared frontend queries
+
+The compiler now returns a resolved symbol together with its occurrence span. Hover and prepare-rename use that span even when the cursor touches the next token. Definition and reference indexes follow the same original definition through a generic specialization; type definition obtains the substituted type first. Constructor initializer candidates use compiler accessibility rules, including on incomplete calls. The lexer, parser, conditional names and rename share identifier and primitive-type facts.
+
+Independent review approved the changes, including a real stdio request on a derived generic type with an inaccessible base constructor. Regression tests check the selected identifier range at the declaration and use, generic interface property definition, references and substituted type, plus inaccessible constructor overloads. Post-review Release build had zero warnings/errors. All 1,978 compiler syntax/semantics/workspace tests and all 225 LSP tests passed.

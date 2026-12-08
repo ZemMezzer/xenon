@@ -2,6 +2,7 @@ using Xenon.CodeGen.LLVM;
 using Xenon.Compiler.Diagnostics;
 using Xenon.Compiler.Libraries;
 using Xenon.Compiler.Semantics.Symbols;
+using Xenon.Compiler.Syntax;
 using Xenon.Compiler.Text;
 using Xunit;
 
@@ -91,8 +92,13 @@ public sealed class GenericInterfaceTests
         InterfaceIndexerSymbol indexer = Assert.Single(container.Indexers);
         Assert.Same(BuiltinTypes.Int, indexer.Type);
         Assert.Same(BuiltinTypes.Int, Assert.Single(indexer.Parameters).Type);
+        var declaration = Assert.Single(Assert.Single(compilation.SyntaxTrees).Root.Members.OfType<InterfaceDeclarationSyntax>());
+        var definition = Assert.IsType<InterfaceTypeSymbol>(compilation.SemanticModel.GetDeclaredSymbol(declaration));
         Assert.NotNull(Assert.Single(container.Properties).GenericDefinition);
         Assert.NotNull(indexer.GenericDefinition);
+        Assert.Same(definition, container.GetOriginalDefinition());
+        Assert.Same(Assert.Single(definition.Properties), Assert.Single(container.Properties).GetOriginalDefinition());
+        Assert.Same(Assert.Single(definition.Indexers), indexer.GetOriginalDefinition());
     }
 
     [Fact]
