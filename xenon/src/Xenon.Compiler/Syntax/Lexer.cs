@@ -62,63 +62,7 @@ internal sealed class Lexer
             return LexCharacter(leadingDocumentation);
         }
 
-        SyntaxKind kind = Current switch
-        {
-            '(' => SyntaxKind.OpenParenthesisToken,
-            ')' => SyntaxKind.CloseParenthesisToken,
-            '{' => SyntaxKind.OpenBraceToken,
-            '}' => SyntaxKind.CloseBraceToken,
-            '[' => SyntaxKind.OpenBracketToken,
-            ']' => SyntaxKind.CloseBracketToken,
-            ';' => SyntaxKind.SemicolonToken,
-            ',' => SyntaxKind.CommaToken,
-            ':' => SyntaxKind.ColonToken,
-            '.' => SyntaxKind.DotToken,
-            '~' => SyntaxKind.TildeToken,
-            '@' => SyntaxKind.AtToken,
-            '+' when Lookahead == '+' => SyntaxKind.PlusPlusToken,
-            '+' when Lookahead == '=' => SyntaxKind.PlusEqualsToken,
-            '+' => SyntaxKind.PlusToken,
-            '-' when Lookahead == '-' && Peek(2) == '>' => SyntaxKind.CompareExchangeArrowToken,
-            '-' when Lookahead == '>' => SyntaxKind.ArrowToken,
-            '-' when Lookahead == '-' => SyntaxKind.MinusMinusToken,
-            '-' when Lookahead == '=' => SyntaxKind.MinusEqualsToken,
-            '-' => SyntaxKind.MinusToken,
-            '*' when Lookahead == '=' => SyntaxKind.StarEqualsToken,
-            '*' => SyntaxKind.StarToken,
-            '/' when Lookahead == '=' => SyntaxKind.SlashEqualsToken,
-            '/' => SyntaxKind.SlashToken,
-            '%' when Lookahead == '=' => SyntaxKind.PercentEqualsToken,
-            '%' => SyntaxKind.PercentToken,
-            '=' when Lookahead == '>' => SyntaxKind.FatArrowToken,
-            '=' when Lookahead == '=' => SyntaxKind.EqualsEqualsToken,
-            '=' => SyntaxKind.EqualsToken,
-            '!' when Lookahead == '=' => SyntaxKind.BangEqualsToken,
-            '!' => SyntaxKind.BangToken,
-            '<' when Lookahead == '-' && Peek(2) == '>' => SyntaxKind.SwapToken,
-            '<' when Lookahead == '<' && Peek(2) == '=' => SyntaxKind.LessLessEqualsToken,
-            '<' when Lookahead == '<' => SyntaxKind.LessLessToken,
-            '<' when Lookahead == '=' => SyntaxKind.LessOrEqualsToken,
-            '<' => SyntaxKind.LessToken,
-            '>' when Lookahead == '>' && Peek(2) == '=' => SyntaxKind.GreaterGreaterEqualsToken,
-            '>' when Lookahead == '>' => SyntaxKind.GreaterGreaterToken,
-            '>' when Lookahead == '=' => SyntaxKind.GreaterOrEqualsToken,
-            '>' => SyntaxKind.GreaterToken,
-            '&' when Lookahead == '&' => SyntaxKind.AmpersandAmpersandToken,
-            '&' when Lookahead == '=' => SyntaxKind.AmpersandEqualsToken,
-            '&' => SyntaxKind.AmpersandToken,
-            '|' when Lookahead == '|' => SyntaxKind.PipePipeToken,
-            '|' when Lookahead == '=' => SyntaxKind.PipeEqualsToken,
-            '|' => SyntaxKind.PipeToken,
-            '^' when Lookahead == '=' => SyntaxKind.CaretEqualsToken,
-            '^' => SyntaxKind.CaretToken,
-            _ => SyntaxKind.BadToken,
-        };
-
-        int width = kind is SyntaxKind.SwapToken or SyntaxKind.CompareExchangeArrowToken or
-            SyntaxKind.LessLessEqualsToken or SyntaxKind.GreaterGreaterEqualsToken
-            ? 3
-            : IsTwoCharacterToken(kind) ? 2 : 1;
+        SyntaxKind kind = SyntaxFacts.ReadFixedToken(_text.AsSpan(start), out int width);
 
         if (kind == SyntaxKind.BadToken && char.IsHighSurrogate(Current) &&
             Rune.DecodeFromUtf16(_text.AsSpan(_position), out _, out int scalarWidth) == OperationStatus.Done)
@@ -224,21 +168,10 @@ internal sealed class Lexer
             _position += width;
 
         string suffixText = _source.Text[bodyEnd.._position];
-        NumericLiteralSuffix? parsedSuffix = suffixText.ToLowerInvariant() switch
-        {
-            "" => NumericLiteralSuffix.None,
-            "f" => NumericLiteralSuffix.Float,
-            "d" => NumericLiteralSuffix.Double,
-            "u" => NumericLiteralSuffix.UInt,
-            "l" => NumericLiteralSuffix.Long,
-            "ul" => NumericLiteralSuffix.ULong,
-            "n" => NumericLiteralSuffix.NInt,
-            "un" => NumericLiteralSuffix.NUInt,
-            _ => null,
-        };
-        bool floatingSuffix = parsedSuffix is NumericLiteralSuffix.Float or NumericLiteralSuffix.Double;
-        if (parsedSuffix is null || (floatingSuffix && numberBase != 10) ||
-            (isFloatingPoint && parsedSuffix != NumericLiteralSuffix.None && !floatingSuffix))
+        bool knownSuffix = SyntaxFacts.NumericSuffixes.TryGetValue(suffixText, out var suffix);
+        bool floatingSuffix = suffix is NumericLiteralSuffix.Float or NumericLiteralSuffix.Double;
+        if (!knownSuffix || (floatingSuffix && numberBase != 10) ||
+            (isFloatingPoint && suffix != NumericLiteralSuffix.None && !floatingSuffix))
         {
             SyntaxToken invalidSuffix = MakeToken(isFloatingPoint
                 ? SyntaxKind.FloatingPointLiteralToken : SyntaxKind.IntegerLiteralToken,
@@ -248,7 +181,6 @@ internal sealed class Lexer
             return invalidSuffix;
         }
 
-        NumericLiteralSuffix suffix = parsedSuffix.Value;
         isFloatingPoint |= floatingSuffix;
         string text = _source.Text[start.._position];
         string body = _source.Text[start..bodyEnd];
@@ -585,25 +517,4 @@ internal sealed class Lexer
         return true;
     }
 
-    private static bool IsTwoCharacterToken(SyntaxKind kind) => kind is
-        SyntaxKind.ArrowToken or
-        SyntaxKind.FatArrowToken or
-        SyntaxKind.EqualsEqualsToken or
-        SyntaxKind.BangEqualsToken or
-        SyntaxKind.LessOrEqualsToken or
-        SyntaxKind.GreaterOrEqualsToken or
-        SyntaxKind.AmpersandAmpersandToken or
-        SyntaxKind.PipePipeToken or
-        SyntaxKind.LessLessToken or
-        SyntaxKind.GreaterGreaterToken or
-        SyntaxKind.PlusPlusToken or
-        SyntaxKind.MinusMinusToken or
-        SyntaxKind.PlusEqualsToken or
-        SyntaxKind.MinusEqualsToken or
-        SyntaxKind.StarEqualsToken or
-        SyntaxKind.SlashEqualsToken or
-        SyntaxKind.PercentEqualsToken or
-        SyntaxKind.AmpersandEqualsToken or
-        SyntaxKind.PipeEqualsToken or
-        SyntaxKind.CaretEqualsToken;
 }

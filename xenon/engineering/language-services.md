@@ -66,6 +66,8 @@ The compiler syntax, semantics and project-system suites passed 1,978/1,978 with
 
 The unfiltered Debug compiler project completed with 4,898 passes, zero failures and zero skips in 20 min 39 s.
 
+The same baseline run finished with all 300 end-to-end tests (37 min 53 s) and all 223 LSP tests passing. The solution test command exited successfully.
+
 An independent probe with the same Oniguruma and TextMate libraries used by the extension returned only the root `source.xenon` scope on the character literal in `char c = 'a';`, the numeric literal in `ulong n = 42ul;`, and the namespace name in `namespace Мир;`.
 
 Against the freshly built `xenon lsp` process, open the following document and request `textDocument/signatureHelp` just inside the opening parenthesis of each call in a function body. Both replies at baseline have `result: null`. This reproduces the structural-template and indirect-call gaps in otherwise complete source.
@@ -112,3 +114,9 @@ Review found that direct clients needed an occurrence lookup and a type result o
 Bound targets classify import components, type names, aliases and captures. The compiler retains preprocessor directive spans. The editor reports literals, operators, directives, assignment occurrences and static, readonly, abstract, async and built-in modifiers. It uses parser delimiter spans to distinguish generic and cast brackets from shifts and comparisons, including when the parser splits a compound token. Inactive source and unresolved names contribute no inferred symbol token. Comments retain lexical highlighting. Xenon currently has no general attribute or deprecation metadata. The protocol advertises full token responses.
 
 Review reproduced lost readonly flags on structures and properties and incorrect operator tokens on nested generic closers. The reviewer approved both fixes after retesting the real server. A regression fixture also exposed a compiler crash during analysis of an invalid mixed-type compound assignment. The binder retains the invalid-operator diagnostic and recovers the operands for both variable and accessor assignments. Post-review Release build had zero warnings/errors. All 2,716 selected compiler, MIR and Workspace tests and all 231 LSP tests passed.
+
+## Stage 6 · Offline lexical highlighting
+
+The lexer and vocabulary exporter use the same fixed-token and numeric-suffix tables. The exporter reads keyword categories from Language Services. The extension generates its shipped grammar from the exported vocabulary and a handwritten TextMate template. Separate checks compare the compiler with the exported JSON and the template with the generated grammar. Coverage runs in Oniguruma without a server, including supplementary letters, fixed operators, literals, declaration names, contextual calls and reserved identifiers.
+
+Independent review found contextual identifiers colored as operations and reserved names swallowed by surrounding declaration rules. Tests now include parameter declarations and uses, qualified methods, contextual function definitions with user-defined return types and reserved names in type, namespace and generic contexts. Post-review Release build had zero warnings/errors. All 2,176 selected compiler tests, 232 LSP tests and 33 extension tests passed, along with compiler-vocabulary and generated-grammar checks, TypeScript checking and bundling. The development extension also ran successfully in VS Code 1.135.0 with the Release CLI.

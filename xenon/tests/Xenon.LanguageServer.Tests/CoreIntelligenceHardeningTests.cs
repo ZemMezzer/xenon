@@ -14,6 +14,21 @@ namespace Xenon.LanguageServer.Tests;
 public sealed class CoreIntelligenceHardeningTests
 {
     [Fact]
+    public async Task UnicodeNamespacesAndSuffixedLiteralsKeepTheirExactSemanticRanges()
+    {
+        const string source = "namespace Мир.𐐀; ulong Value() { return 0xFAul; }";
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("ranges.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        var result = Result(await session.HandleRequestAsync("textDocument/semanticTokens/full",
+            LspTestProtocol.Json(new { textDocument = new { uri } }), default));
+        var tokens = DecodeTokens(source, result.GetProperty("data"));
+        foreach (string name in new[] { "Мир", "𐐀" })
+            Assert.Contains(tokens, token => token.Text == name && LspCoreIntelligence.SemanticTokenTypes[token.Type] == "namespace");
+        Assert.Contains(tokens, token => token.Text == "0xFAul" && LspCoreIntelligence.SemanticTokenTypes[token.Type] == "number");
+    }
+
+    [Fact]
     public async Task ReadonlyMemberTokensAndShiftOperatorsRespectBoundAndParsedContext()
     {
         const string source = """

@@ -103,7 +103,7 @@ public sealed partial class DocumentLanguageServices
         foreach (SyntaxToken token in tree.Tokens)
         {
             CancellationToken.ThrowIfCancellationRequested();
-            if (LanguageTokenType(token.Kind) is not { } type) continue;
+            if (ClassifyLanguageToken(token.Kind) is not { } type) continue;
             TextSpan span = token.Location.Span;
             if (contextualIdentifiers.Contains(span.Start)) continue;
             int start = span.Start;
@@ -134,7 +134,7 @@ public sealed partial class DocumentLanguageServices
         }
     }
 
-    private static ClassificationKind? LanguageTokenType(SyntaxKind kind) => kind switch
+    public static ClassificationKind? ClassifyLanguageToken(SyntaxKind kind) => kind switch
     {
         _ when SyntaxFacts.IsPrimitiveTypeKeyword(kind) => ClassificationKind.BaseTypeKeyword,
         SyntaxKind.ConstKeyword or SyntaxKind.ReadonlyKeyword or SyntaxKind.StaticKeyword or SyntaxKind.ThreadLocalKeyword or

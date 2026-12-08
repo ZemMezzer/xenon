@@ -2,10 +2,24 @@ using System.Collections.Frozen;
 
 namespace Xenon.Compiler.Syntax;
 
-public static class SyntaxFacts
+public static partial class SyntaxFacts
 {
+    public static IReadOnlyDictionary<string, NumericLiteralSuffix> NumericSuffixes { get; } =
+        new Dictionary<string, NumericLiteralSuffix>(StringComparer.OrdinalIgnoreCase)
+        {
+            [""] = NumericLiteralSuffix.None,
+            ["f"] = NumericLiteralSuffix.Float,
+            ["d"] = NumericLiteralSuffix.Double,
+            ["u"] = NumericLiteralSuffix.UInt,
+            ["l"] = NumericLiteralSuffix.Long,
+            ["ul"] = NumericLiteralSuffix.ULong,
+            ["n"] = NumericLiteralSuffix.NInt,
+            ["un"] = NumericLiteralSuffix.NUInt,
+        }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Whether a source identifier belongs to the reserved compiler/runtime namespace.</summary>
     public static bool IsReservedIdentifier(string text) => RuntimeAbiNames.IsReservedIdentifier(text);
+    public const string ReservedIdentifierPrefix = RuntimeAbiNames.Prefix;
 
     /// <summary>Whether the lexer can read the entire spelling as one user-declarable name.</summary>
     public static bool IsUserIdentifier(string text) => IdentifierFacts.IsIdentifier(text) &&
