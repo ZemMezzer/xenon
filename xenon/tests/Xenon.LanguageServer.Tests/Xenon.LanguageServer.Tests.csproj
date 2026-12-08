@@ -13,6 +13,7 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <None Include="../../engineering/language-entities.json" Link="language-entities.json" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../../src/Xenon.Cli/Xenon.Cli.csproj" />
     <ProjectReference Include="../../src/Xenon.LanguageServer/Xenon.LanguageServer.csproj" />
   </ItemGroup>

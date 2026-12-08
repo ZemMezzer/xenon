@@ -33,37 +33,49 @@ public static class EditorSymbolClassifier
         ArgumentNullException.ThrowIfNull(symbol);
         return symbol switch
         {
-            NamespaceSymbol => EditorSymbolKind.Namespace,
             StructTypeSymbol => EditorSymbolKind.Struct,
             InterfaceTypeSymbol => EditorSymbolKind.Interface,
-            TemplateSymbol => EditorSymbolKind.Template,
-            GenericParameterSymbol => EditorSymbolKind.TypeParameter,
             EnumTypeSymbol => EditorSymbolKind.Enum,
+            GenericParameterSymbol => EditorSymbolKind.TypeParameter,
+            ErrorTypeSymbol => EditorSymbolKind.Unclassified,
             ConstantSymbol { ContainingSymbol: EnumTypeSymbol } => EditorSymbolKind.EnumMember,
-            ConstantSymbol => EditorSymbolKind.Constant,
-            FunctionSymbol { FunctionKind: FunctionKind.Constructor or FunctionKind.AllocationConstructor } => EditorSymbolKind.Constructor,
-            FunctionSymbol { FunctionKind: FunctionKind.Destructor } => EditorSymbolKind.Destructor,
-            FunctionSymbol { FunctionKind: FunctionKind.Method } => EditorSymbolKind.Method,
-            FunctionSymbol => EditorSymbolKind.Function,
-            FieldSymbol => EditorSymbolKind.Field,
-            IndexerSymbol or InterfaceIndexerSymbol => EditorSymbolKind.Indexer,
-            PropertySymbol or InterfacePropertySymbol => EditorSymbolKind.Property,
+            FunctionSymbol function => GetFunctionKind(function.FunctionKind),
+            IndexerSymbol or InterfaceIndexerSymbol or TemplateIndexerRequirementSymbol => EditorSymbolKind.Indexer,
             TemplateMethodRequirementSymbol => EditorSymbolKind.Method,
             TemplateConstructorRequirementSymbol => EditorSymbolKind.Constructor,
-            TemplateIndexerRequirementSymbol => EditorSymbolKind.Indexer,
-            TemplatePropertyRequirementSymbol => EditorSymbolKind.Property,
             SyntheticMemberSymbol { MemberKind: SyntheticMemberKind.Method } => EditorSymbolKind.Method,
-            SyntheticMemberSymbol => EditorSymbolKind.Property,
-            ParameterSymbol => EditorSymbolKind.Parameter,
-            LocalVariableSymbol => EditorSymbolKind.LocalVariable,
             AliasSymbol alias => GetKind(alias.Target),
-            CaptureVariableSymbol capture => capture.Kind == SymbolKind.Parameter
-                ? EditorSymbolKind.Parameter : EditorSymbolKind.LocalVariable,
-            ErrorSymbol or ErrorTypeSymbol => EditorSymbolKind.Unclassified,
-            TypeSymbol => EditorSymbolKind.Type,
-            _ => throw new NotSupportedException($"No editor category for {symbol.GetType().Name}."),
+            _ => GetCategory(symbol.Kind),
         };
     }
+
+    // Constructors only supply named enum values. Missing named members are build errors (CS8509).
+#pragma warning disable CS8524
+    private static EditorSymbolKind GetFunctionKind(FunctionKind kind) => kind switch
+    {
+        FunctionKind.Constructor or FunctionKind.AllocationConstructor => EditorSymbolKind.Constructor,
+        FunctionKind.Destructor => EditorSymbolKind.Destructor,
+        FunctionKind.Method => EditorSymbolKind.Method,
+        FunctionKind.Ordinary or FunctionKind.InstanceInitializer or FunctionKind.ThreadLocalInitializer or
+            FunctionKind.DestructorGlue or FunctionKind.OwnershipDestructor or FunctionKind.StorageDestructor or
+            FunctionKind.FunctionValueDestructor => EditorSymbolKind.Function,
+    };
+
+    private static EditorSymbolKind GetCategory(SymbolKind kind) => kind switch
+    {
+        SymbolKind.Namespace => EditorSymbolKind.Namespace,
+        SymbolKind.Type => EditorSymbolKind.Type,
+        SymbolKind.Function => EditorSymbolKind.Function,
+        SymbolKind.Field => EditorSymbolKind.Field,
+        SymbolKind.Property => EditorSymbolKind.Property,
+        SymbolKind.Constant => EditorSymbolKind.Constant,
+        SymbolKind.Parameter => EditorSymbolKind.Parameter,
+        SymbolKind.LocalVariable => EditorSymbolKind.LocalVariable,
+        SymbolKind.Template => EditorSymbolKind.Template,
+        SymbolKind.TypeParameter => EditorSymbolKind.TypeParameter,
+        SymbolKind.Error or SymbolKind.Alias => EditorSymbolKind.Unclassified,
+    };
+#pragma warning restore CS8524
 
     public static bool IsEditorVisible(Symbol symbol)
     {

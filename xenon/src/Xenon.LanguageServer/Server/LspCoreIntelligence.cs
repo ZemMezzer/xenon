@@ -117,7 +117,7 @@ internal static class LspCoreIntelligence
         return (await services.GetDiagnosticsAsync())
             .Select(diagnostic => new LspDiagnostic(
                 ToRange(diagnostic.Location.Source, diagnostic.Location.Span),
-                diagnostic.Severity == DiagnosticSeverity.Error ? 1 : 2,
+                SeverityNumber(diagnostic.Severity),
                 diagnostic.Id,
                 "xenon",
                 diagnostic.Message,
@@ -162,6 +162,13 @@ internal static class LspCoreIntelligence
         return string.Join("\n\n", sections);
     }
 
+#pragma warning disable CS8524 // Only named compiler/editor values reach the wire mappings.
+    private static int SeverityNumber(DiagnosticSeverity severity) => severity switch
+    {
+        DiagnosticSeverity.Error => 1,
+        DiagnosticSeverity.Warning => 2,
+    };
+
     private static int SymbolKindNumber(EditorSymbolKind kind) => kind switch
     {
         EditorSymbolKind.Namespace => 3,
@@ -180,8 +187,10 @@ internal static class LspCoreIntelligence
         EditorSymbolKind.Parameter or EditorSymbolKind.LocalVariable => 13,
         EditorSymbolKind.TypeParameter => 26,
         EditorSymbolKind.Type => 5,
-        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Symbol has no outline category."),
+        EditorSymbolKind.Unclassified => 19, // Object
     };
+#pragma warning restore CS8524
+
     private static bool IsTriggerCharacter(JsonElement parameters, string character) =>
         parameters.TryGetProperty("context", out JsonElement context) &&
         context.TryGetProperty("triggerKind", out JsonElement kind) && kind.GetInt32() == 2 &&

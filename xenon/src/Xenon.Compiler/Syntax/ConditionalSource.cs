@@ -37,7 +37,7 @@ internal sealed class ConditionalSource
 
     private bool Active => _stack.Count == 0 || _stack.Peek().Active;
     private void Error(int start, int length, string message) => _diagnostics.Report(
-        new TextLocation(_source, new TextSpan(start, length)), message, "XE1100");
+        new TextLocation(_source, new TextSpan(start, length)), message, DiagnosticIds.InvalidConditionalDirective);
 
     private (string, ImmutableArray<Diagnostic>, bool, ImmutableArray<TextSpan>) Scan(CancellationToken cancellationToken)
     {

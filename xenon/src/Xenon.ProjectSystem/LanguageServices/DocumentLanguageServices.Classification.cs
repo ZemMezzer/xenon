@@ -165,10 +165,10 @@ public sealed partial class DocumentLanguageServices
             SyntaxKind.SwapToken or SyntaxKind.AtToken => ClassificationKind.Operator,
         _ when SyntaxFacts.GetUnaryOperatorPrecedence(kind) != 0 || SyntaxFacts.GetBinaryOperatorPrecedence(kind) != 0 ||
             SyntaxFacts.IsAssignmentOperator(kind) => ClassificationKind.Operator,
-        _ when SyntaxFacts.IsKeyword(kind) => ClassificationKind.Keyword,
         _ => null,
     };
 
+#pragma warning disable CS8524 // Only named internal categories reach this switch.
     private static ClassificationKind? SemanticTokenType(EditorSymbolKind kind) => kind switch
     {
         EditorSymbolKind.Namespace => ClassificationKind.Namespace,
@@ -189,8 +189,8 @@ public sealed partial class DocumentLanguageServices
         EditorSymbolKind.Constant => ClassificationKind.Constant,
         EditorSymbolKind.TypeParameter => ClassificationKind.TypeParameter,
         EditorSymbolKind.Unclassified => null,
-        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown editor symbol kind."),
     };
+#pragma warning restore CS8524
 
     private static ClassificationKind? SemanticTokenType(Symbol symbol, bool declaration)
     {

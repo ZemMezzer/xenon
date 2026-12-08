@@ -8,6 +8,7 @@ namespace Xenon.LanguageServer;
 /// </summary>
 internal static class LspCompletionItemKindAdapter
 {
+#pragma warning disable CS8524 // Internal enum values are named. CS8509 guards new members.
     public static int ToCompletionItemKind(EditorSymbolKind kind) => kind switch
     {
         EditorSymbolKind.Namespace => 9,      // Module
@@ -28,7 +29,7 @@ internal static class LspCompletionItemKindAdapter
         EditorSymbolKind.Enum => 13,           // Enum
         EditorSymbolKind.EnumMember => 20,     // EnumMember
         EditorSymbolKind.Type => 22,           // Struct: built-in and other value-like types
-        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Symbol has no completion category."),
+        EditorSymbolKind.Unclassified => 1,     // Text
     };
 
     public static string XenonKindName(EditorSymbolKind kind) => kind switch
@@ -51,6 +52,7 @@ internal static class LspCompletionItemKindAdapter
         EditorSymbolKind.Enum => "enum",
         EditorSymbolKind.EnumMember => "enum member",
         EditorSymbolKind.Type => "type",
-        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Symbol has no display category."),
+        EditorSymbolKind.Unclassified => "unclassified",
     };
+#pragma warning restore CS8524
 }
