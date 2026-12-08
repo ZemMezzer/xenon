@@ -350,7 +350,7 @@ public sealed class CoreIntelligenceTests
         await using var session = new LanguageServerSession((_, _) => Task.CompletedTask,
             diagnosticDebounce: TimeSpan.Zero);
         JsonElement initialize = Result(await session.HandleRequestAsync("initialize",
-            LspTestProtocol.Json(new { rootUri = uri }), default));
+            LspTestProtocol.Json(new { rootUri = uri, capabilities = new { textDocument = LspTestProtocol.HierarchicalDocumentSymbols } }), default));
         Assert.True(initialize.GetProperty("capabilities").GetProperty("hoverProvider").GetBoolean());
         string? informationalVersion = typeof(LanguageServerSession).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()

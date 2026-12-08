@@ -10,6 +10,10 @@ TextMate snapshots run in the extension repository through `npm test`. Pair a so
 
 ## Feature coverage
 
+Every cell has a `layers` object in the JSON report. For a semantic editor operation, first check the feature's compiler prerequisite, then the direct Language Services call, the stdio request and the editor provider. A `session` result records an optional call to the in-process handler. The `lsp` collector starts the CLI, negotiates capabilities, opens or edits the fixture, waits for versioned diagnostics and reads the JSON-RPC response. The `editor` collector builds the extension and opens the source in an isolated VS Code development host. These collectors require an installed .NET SDK, the extension's locked dependencies and, for VS Code, a graphical session or Xvfb.
+
+Inspect `cell.evidence` for the assertion IDs and observed layer. A layer marked `MISSING` needs a reviewed contract. A registered assertion whose producer did not return a current observation is `NOT_RUN`. The outer cell requires all mandatory layers. Each prerequisite in the layer totals refers to an existing compiler cell. Lexical scopes come from the TextMate grammar and are reported separately.
+
 Register a feature ID and display name in `engineering/language-feature-registry.json`. Each operation in the coverage report is required by default. Record a specific language-level reason for every exception in `notApplicable`. Link an individual query to the feature with `"features": ["free-functions"]`. A compiler query records bound symbol display and compilation diagnostics. A completion query may specify an exact `label` for a focused assertion. Use `inlayHints` for the direct Workspace service. The full completion snapshot keeps ranking visible when the order matters.
 
 For lexical evidence, add an entry to the step's `lexical` array with an ID, cursor marker, expected token text, expected TextMate scope, and feature IDs. The extension tokenizer uses the same buffer and markers as the LSP fixture. Empty results can assert error recovery in a snapshot. Positive registry evidence requires an observable result of the relevant kind.

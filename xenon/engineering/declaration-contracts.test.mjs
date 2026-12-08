@@ -8,9 +8,9 @@ const read = relative => JSON.parse(readFileSync(new URL(relative, import.meta.u
 
 // Replay reviewed responses as controlled unit inputs. The coverage CLI
 // obtains its own compiler observations and protocol results on every run.
-function experiment(feature, fixture, query) {
+function experiment(feature, fixture, query, layer = "session") {
   const contract = read("./language-service-contracts.json").find(c =>
-    c.feature === feature && c.fixture === fixture && c.query === query);
+    c.layer === layer && c.feature === feature && c.fixture === fixture && c.query === query);
   assert.ok(contract, `Missing reviewed contract for ${feature}/${fixture}/${query}`);
   const path = `../tests/Xenon.LanguageServer.Tests/Fixtures/${fixture}`;
   const sites = fixtureSites(read(path + ".fixture.json"));
@@ -20,7 +20,7 @@ function experiment(feature, fixture, query) {
     .filter(a => a.fixture === fixture && entry.sharesSource(sites.get(a.query)))
     .map(anchor => ({ ...responses[anchor.query], ...sites.get(anchor.query).tokenSite(responses[anchor.query]) }));
   const actual = responses[query];
-  const check = () => checkContract(contract, { feature, fixture, query, layer: "lsp", capability: contract.capability,
+  const check = () => checkContract(contract, { feature, fixture, query, layer, capability: contract.capability,
     actual, anchors, site: entry.site, queryAt: entry.query.at });
   assert.equal(check().state, "PASS");
   return { actual, check };
@@ -69,4 +69,13 @@ test("the derived destructor must be nested in its declaring type", () => {
   assert.ok(index >= 0);
   base.children.push(...derived.children.splice(index, 1));
   assert.equal(check().state, "FAIL");
+});
+
+test("the direct language-service outline verifies the base and derived destructor independently", () => {
+  const { actual, check } = experiment("destructors", "allocator-lifecycle", "direct-destructor-outline", "languageServices");
+  const derived = actual.find(ns => ns.name === "Allocation").children.find(type => type.name === "ChildValue");
+  derived.children = derived.children.filter(member => member.name !== "~ChildValue");
+  assert.deepEqual(check().assertions.map(a => [a.id, a.state]), [
+    ["value-destructor-declaration", "PASS"], ["child-destructor-override", "FAIL"],
+  ]);
 });

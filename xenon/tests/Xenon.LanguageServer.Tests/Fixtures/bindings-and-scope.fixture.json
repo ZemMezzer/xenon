@@ -360,6 +360,11 @@
           "features": [
             "type-inference"
           ]
+        },
+        {
+          "id": "compiler-inferred-result",
+          "method": "compiler",
+          "at": "result"
         }
       ],
       "lexical": [

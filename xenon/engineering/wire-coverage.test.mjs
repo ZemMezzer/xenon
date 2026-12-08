@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { acceptWire } from "./wire-coverage.mjs";
+
+test("wire evidence requires an actual stdio report with the current fixture, query, method and run", () => {
+  const run = { id: "this-run", inputHash: "source-hash" };
+  const queries = [{ id: "outline", method: "textDocument/documentSymbol", file: "main.xe", step: 0 }];
+  const cases = {
+    program: { hash: "fixture-hash", fixture: { steps: [{ file: "main.xe", queries: [
+      { id: "binding", method: "compiler" }, { id: "outline", method: "textDocument/documentSymbol" },
+    ] }] } },
+    lexical: { hash: "other-hash", fixture: { steps: [{ file: "lib.xe", queries: [] }] } },
+  };
+  const envelope = { layer: "lsp", fixture: "program", runId: run.id, inputHash: run.inputHash,
+    fixtureHash: cases.program.hash, queries, observation: JSON.stringify({ outline: [] }) };
+  assert.deepEqual(acceptWire({ program: envelope }, cases, run), { program: { outline: [] } });
+  for (const change of [{ layer: "managed" }, { runId: "older" }, { fixtureHash: "stale" }, { queries: [] },
+    { queries: [{ ...queries[0], method: "textDocument/hover" }] }, { observation: "{}" }])
+    assert.throws(() => acceptWire({ program: { ...envelope, ...change } }, cases, run));
+  assert.throws(() => acceptWire({}, cases, run));
+});

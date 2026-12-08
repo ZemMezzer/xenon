@@ -24,7 +24,8 @@ export function inputFingerprint(root, extension, layer, sdkVersion, filter) {
   const engineering = join(root, "engineering");
   const inputs = readdirSync(engineering).sort().filter(name => name.endsWith(".json") || name.endsWith(".mjs"))
     .map(name => ["engineering/" + name, join(engineering, name)]);
-  if (layer === "managed") {
+  const dotnet = layer === "managed" || layer === "lsp";
+  if (dotnet) {
     for (const name of ["src", "tests/Xenon.LanguageServer.Tests", ...readdirSync(root).sort().filter(name =>
       /\.(props|targets|sln)$/i.test(name) || /^(global\.json|NuGet\.config|Directory\.Packages\.props)$/i.test(name))])
       inputs.push([name, join(root, name)]);
@@ -36,14 +37,14 @@ export function inputFingerprint(root, extension, layer, sdkVersion, filter) {
       inputs.push(["extension/" + name, join(extension, name)]);
     inputs.push(["Fixtures", join(root, "tests/Xenon.LanguageServer.Tests/Fixtures")]);
   }
-  return fingerprintInputs(inputs, { layer, sdkVersion: layer === "managed" ? sdkVersion : undefined,
-    filter: layer === "managed" ? filter : undefined, configuration: "Release", node: process.version,
+  return fingerprintInputs(inputs, { layer, sdkVersion: dotnet ? sdkVersion : undefined,
+    filter: dotnet ? filter : undefined, configuration: "Release", node: process.version,
     platform: process.platform, architecture: process.arch });
 }
 
 function declaredQueries(fixture, layer, name) {
   return fixture.steps.flatMap((step, index) =>
-    (layer === "managed" ? step.queries : step.lexical ?? []).map(query => layer === "managed"
+    (layer === "lexical" ? step.lexical ?? [] : step.queries).map(query => layer !== "lexical"
       ? { id: query.id, method: query.method, file: step.file, step: index }
       : { fixture: name, id: query.id, method: "textmate", file: step.file, step: index }));
 }
@@ -53,7 +54,7 @@ function checkEnvelope(envelope, run, layer, queries, scope) {
       !isDeepStrictEqual(envelope.queries, queries) || typeof envelope.observation !== "string")
     throw new Error(`Unexpected run identity, source fingerprint or query ledger at ${scope}`);
   const values = JSON.parse(envelope.observation);
-  const keys = queries.map(q => layer === "managed" ? q.id : q.fixture + "#" + q.id);
+  const keys = queries.map(q => layer === "lexical" ? q.fixture + "#" + q.id : q.id);
   if (new Set(keys).size !== keys.length || values === null || typeof values !== "object" || Array.isArray(values) ||
       !isDeepStrictEqual(Object.keys(values).sort(), keys.sort()))
     throw new Error(`Observation identities differ from the executed query ledger at ${scope}`);
@@ -61,12 +62,16 @@ function checkEnvelope(envelope, run, layer, queries, scope) {
 }
 
 export function acceptManaged(envelopes, cases, run) {
-  if (!isDeepStrictEqual(Object.keys(envelopes).sort(), Object.keys(cases).sort())) throw new Error("Managed fixture inventory changed");
+  return acceptFixtureResults(envelopes, cases, run, "managed", () => true);
+}
+
+export function acceptFixtureResults(envelopes, cases, run, layer, include) {
+  if (!isDeepStrictEqual(Object.keys(envelopes).sort(), Object.keys(cases).sort())) throw new Error("Fixture inventory changed: " + layer);
   const observations = {}, results = {};
   for (const [name, { fixture, hash }] of Object.entries(cases)) {
     const envelope = envelopes[name];
-    if (envelope?.fixture !== name || envelope.fixtureHash !== hash) throw new Error(`Managed fixture identity mismatch for ${name}`);
-    results[name] = checkEnvelope(envelope, run, "managed", declaredQueries(fixture, "managed", name), name);
+    if (envelope?.fixture !== name || envelope.fixtureHash !== hash) throw new Error(`Fixture identity mismatch for ${layer}/${name}`);
+    results[name] = checkEnvelope(envelope, run, layer, declaredQueries(fixture, layer, name).filter(include), name);
     observations[name] = envelope.observation;
   }
   return { results, observations };

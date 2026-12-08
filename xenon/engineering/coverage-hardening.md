@@ -53,3 +53,13 @@ The [query-by-query audit](coverage-multifeature.md) traces 129 historical assig
 Strict validation recorded 140 PASS, 1024 MISSING, zero FAIL, zero NOT_RUN and 336 NOT_APPLICABLE. Its exit code was 1. The increase from 101 to 140 passing cells follows from the 39 additional contract bindings. On Windows x64, the full LSP suite passed 319 tests, the compiler conversion selection passed 85 and the validator passed 48 Node tests.
 
 The independent reviewer demonstrated that a correct overload accompanied by a wrong overload and a derived destructor under the wrong parent both survived the initial contracts. After requiring unique destinations and declaring parents, each mutation failed and the unmodified responses passed. The reviewer approved the revised audit and predicates.
+
+## Stage 5 — Layered IDE coverage
+
+The report records direct compiler observations, lexical scopes, typed Language Services calls, in-process dispatch, stdio and the VS Code extension host. For the destructor outline, direct, dispatch, stdio and editor assertions all locate both destructors under their declaring types. For the inferred local `result`, the direct API returns `Data` immediately after its name. Its protocol and editor layers are MISSING at this revision.
+
+The stricter aggregate counts are 101 PASS, 1063 MISSING, zero FAIL, zero NOT_RUN and 336 NOT_APPLICABLE. All 83 registered contracts and 30 snapshots passed. Across the individual layers, 100 compiler, two direct, 40 session, 40 stdio and one editor cell passed. The remaining layer requirements kept the aggregate check at exit 1. These totals use a different definition of PASS from Stage 4.
+
+On Windows x64 the full LSP suite passed 350 tests, the compiler inference selection passed 66, the Node validator passed 57 and the extension passed 37 unit tests, grammar validation and compilation. The wire adapter made 203 requests across 27 fixtures. The editor collector used the built CLI and VS Code 1.135.0. Its paired commit is `93d73c9`.
+
+Independent review found that clients declining hierarchical symbols still received a tree. Separate Release processes now verify hierarchy for a supporting client and flat symbols with UTF-16 locations when support is false or omitted. The reviewer also checked the direct typed API path, rejected substituted session evidence and verified that all 105 existing allocator snapshot entries retained their values.

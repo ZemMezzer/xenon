@@ -18,6 +18,19 @@ function experiment(capability, assertion, actual) {
 const workspace = { kind: "workspaceSymbol", name: "~Value", symbolKind: 12, container: "App.Value" };
 const destructor = { name: "~Value", kind: 12, containerName: "App.Value", location: declaration };
 
+test("an inferred type hint matches the compiler's declared type and the end of the same local name", () => {
+  const data = experiment("inlayHints", { kind: "inferredLocalHint", type: "Data" },
+    [{ position: declaration.offset + 5, type: "Data" }]);
+  const local = { ...anchor, editorKind: "LocalVariable", symbol: "Data Value" };
+  data.context.anchors = [local];
+  assert.equal(data.check().state, "PASS");
+  data.context.anchors = [{ ...local, symbol: "int Value" }];
+  assert.equal(data.check().state, "FAIL");
+  data.context.anchors = [local];
+  data.context.actual[0].position--;
+  assert.equal(data.check().state, "FAIL");
+});
+
 test("outline declarations retain their owner and mandatory child signatures", () => {
   const node = { name: "Result", kind: 23, detail: "Result", selectionRange: declaration.range,
     children: [{ detail: "int Value" }] };

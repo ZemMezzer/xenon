@@ -154,6 +154,10 @@
           "method": "textDocument/documentSymbol"
         },
         {
+          "id": "direct-destructor-outline",
+          "method": "directDocumentSymbols"
+        },
+        {
           "id": "ws-documentHeap",
           "method": "workspace/symbol",
           "features": [

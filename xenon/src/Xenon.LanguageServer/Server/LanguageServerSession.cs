@@ -48,6 +48,7 @@ public sealed class LanguageServerSession : IAsyncDisposable
     private long _workspaceSetGeneration;
     private long _reloadSequence;
     private bool _pendingSourceReconciliation;
+    private bool _hierarchicalDocumentSymbols;
     private bool _pendingConfigurationReconciliation;
     private Dictionary<string, XelibFileStamp> _referencedXelibStamps =
         new(DocumentUri.PathComparer);
@@ -149,7 +150,7 @@ public sealed class LanguageServerSession : IAsyncDisposable
         await RefreshChangedXelibReferencesAsync(cancellationToken).ConfigureAwait(false);
         string uri = RequireDocumentUri(RequireObject(parameters, "textDocument"));
         return await ExecuteSemanticRequestAsync(uri,
-            context => LspCoreIntelligence.HandleDocumentRequestAsync(context, method, parameters),
+            context => LspCoreIntelligence.HandleDocumentRequestAsync(context, method, parameters, _hierarchicalDocumentSymbols),
             cancellationToken).ConfigureAwait(false);
     }
 
@@ -315,6 +316,11 @@ public sealed class LanguageServerSession : IAsyncDisposable
         if (State != LanguageServerLifecycleState.Uninitialized)
             throw new JsonRpcException(LspErrorCodes.InvalidRequest, "Initialize may only be requested once.");
         JsonElement value = RequireParams(parameters);
+        _hierarchicalDocumentSymbols = value.TryGetProperty("capabilities", out var capabilities) &&
+            capabilities.ValueKind == JsonValueKind.Object && capabilities.TryGetProperty("textDocument", out var textDocument) &&
+            textDocument.ValueKind == JsonValueKind.Object && textDocument.TryGetProperty("documentSymbol", out var documentSymbol) &&
+            documentSymbol.ValueKind == JsonValueKind.Object && documentSymbol.TryGetProperty("hierarchicalDocumentSymbolSupport", out var support) &&
+            support.ValueKind == JsonValueKind.True;
         string? rootUri = GetOptionalString(value, "rootUri");
         string? rootPath = GetOptionalString(value, "rootPath");
         if (string.IsNullOrWhiteSpace(rootUri))

@@ -24,6 +24,10 @@ function parseFile(marked, uri) {
   return { source, markers };
 }
 
+export function fixtureSource(marked, uri) {
+  return parseFile(marked, fileUri(uri)).source;
+}
+
 function fileUri(path) {
   if (typeof path !== "string" || !path || /^[a-z]:/i.test(path))
     throw new Error("Invalid fixture file: " + path);

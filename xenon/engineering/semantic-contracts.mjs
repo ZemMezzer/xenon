@@ -110,6 +110,12 @@ const rules = {
     capability: "inlayHints", fields: { type: text },
     matches: (a, value, site) => integer(site.offset) && any(value, item => item?.position === site.offset && item.type === a.type),
   },
+  inferredLocalHint: {
+    capability: "inlayHints", fields: { type: text },
+    matches: (a, value, site, anchor) => anchor.editorKind === "LocalVariable" &&
+      anchor.symbol === a.type + " " + anchor.spelling && integer(site.offset) && any(value,
+        item => item?.position === site.offset + anchor.spelling.length && item.type === a.type),
+  },
 };
 
 export function checkContract(contract, context) {

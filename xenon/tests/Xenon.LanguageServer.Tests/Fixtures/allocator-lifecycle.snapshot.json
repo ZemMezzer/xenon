@@ -389,6 +389,160 @@
       "selectionRange": "0:10..0:20"
     }
   ],
+  "direct-destructor-outline": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Count",
+              "kind": 8,
+              "name": "Count",
+              "range": "2:4..2:21",
+              "selectionRange": "2:15..2:20"
+            },
+            {
+              "detail": "+Heap(nuint size, nuint alignment)",
+              "kind": 6,
+              "name": "+Heap",
+              "range": "3:4..3:74",
+              "selectionRange": "3:5..3:9"
+            },
+            {
+              "detail": "-Heap(void* block)",
+              "kind": 6,
+              "name": "-Heap",
+              "range": "4:4..4:39",
+              "selectionRange": "4:5..4:9"
+            }
+          ],
+          "detail": "Heap",
+          "kind": 23,
+          "name": "Heap",
+          "range": "1:0..5:1",
+          "selectionRange": "1:10..1:14"
+        },
+        {
+          "children": [
+            {
+              "detail": "+ChildHeap(nuint size, nuint alignment)",
+              "kind": 6,
+              "name": "+ChildHeap",
+              "range": "7:4..7:79",
+              "selectionRange": "7:5..7:14"
+            },
+            {
+              "detail": "-ChildHeap(void* block)",
+              "kind": 6,
+              "name": "-ChildHeap",
+              "range": "8:4..8:44",
+              "selectionRange": "8:5..8:14"
+            }
+          ],
+          "detail": "ChildHeap",
+          "kind": 23,
+          "name": "ChildHeap",
+          "range": "6:0..9:1",
+          "selectionRange": "6:10..6:19"
+        },
+        {
+          "children": [
+            {
+              "detail": "Heap* context",
+              "kind": 8,
+              "name": "context",
+              "range": "11:4..11:35",
+              "selectionRange": "11:27..11:34"
+            },
+            {
+              "detail": "int Count",
+              "kind": 8,
+              "name": "Count",
+              "range": "12:4..12:21",
+              "selectionRange": "12:15..12:20"
+            },
+            {
+              "detail": "@Value(Heap* provider)",
+              "kind": 9,
+              "name": "@Value",
+              "range": "13:4..13:57",
+              "selectionRange": "13:12..13:17"
+            },
+            {
+              "detail": "Value(int n)",
+              "kind": 9,
+              "name": "Value",
+              "range": "14:4..14:38",
+              "selectionRange": "14:11..14:16"
+            },
+            {
+              "detail": "Value()",
+              "kind": 9,
+              "name": "Value",
+              "range": "15:4..15:31",
+              "selectionRange": "15:11..15:16"
+            },
+            {
+              "detail": "~Value()",
+              "kind": 12,
+              "name": "~Value",
+              "range": "16:4..16:49",
+              "selectionRange": "16:20..16:25"
+            }
+          ],
+          "detail": "Value",
+          "kind": 23,
+          "name": "Value",
+          "range": "10:0..17:1",
+          "selectionRange": "10:7..10:12"
+        },
+        {
+          "children": [
+            {
+              "detail": "~ChildValue()",
+              "kind": 12,
+              "name": "~ChildValue",
+              "range": "18:28..18:60",
+              "selectionRange": "18:45..18:55"
+            }
+          ],
+          "detail": "ChildValue",
+          "kind": 23,
+          "name": "ChildValue",
+          "range": "18:0..18:62",
+          "selectionRange": "18:7..18:17"
+        },
+        {
+          "children": [
+            {
+              "detail": "T",
+              "kind": 26,
+              "name": "T",
+              "range": "19:16..19:17",
+              "selectionRange": "19:16..19:17"
+            }
+          ],
+          "detail": "int ReadContext<T>(T* ptr)",
+          "kind": 12,
+          "name": "ReadContext",
+          "range": "19:0..19:74",
+          "selectionRange": "19:4..19:15"
+        },
+        {
+          "detail": "void Run()",
+          "kind": 12,
+          "name": "Run",
+          "range": "20:0..27:1",
+          "selectionRange": "20:5..20:8"
+        }
+      ],
+      "detail": "Allocation",
+      "kind": 3,
+      "name": "Allocation",
+      "range": "0:0..28:0",
+      "selectionRange": "0:10..0:20"
+    }
+  ],
   "ws-documentHeap": [
     {
       "containerName": "Allocation",

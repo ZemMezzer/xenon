@@ -114,7 +114,7 @@ public sealed class ProcessProtocolParityTests
         using var directory = new TestDirectory();
         string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
         await using var client = new LspProcessClient(Path.Combine(AppContext.BaseDirectory, "xenon.dll"));
-        await client.RequestAsync("initialize", new { rootUri = uri });
+        await client.RequestAsync("initialize", new { rootUri = uri, capabilities = new { textDocument = LspTestProtocol.HierarchicalDocumentSymbols } });
         await client.NotifyAsync("initialized", new { });
         await client.NotifyAsync("textDocument/didOpen", new { textDocument = new { uri, version = 1, text = source } });
         var outline = await client.RequestAsync("textDocument/documentSymbol", new { textDocument = new { uri } });
@@ -142,7 +142,8 @@ public sealed class ProcessProtocolParityTests
         JsonElement capabilities = (await client.RequestAsync("initialize", new
         {
             rootUri = uri,
-            capabilities = new { general = new { positionEncodings = new[] { "utf-8", "utf-16" } } },
+            capabilities = new { general = new { positionEncodings = new[] { "utf-8", "utf-16" } },
+                textDocument = LspTestProtocol.HierarchicalDocumentSymbols },
         })).GetProperty("result").GetProperty("capabilities");
         Assert.Equal("utf-16", capabilities.GetProperty("positionEncoding").GetString());
         Assert.True(capabilities.GetProperty("renameProvider").GetProperty("prepareProvider").GetBoolean());

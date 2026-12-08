@@ -6,8 +6,11 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { checkContract } from "./semantic-contracts.mjs";
 import { fixtureSites } from "./fixture-sites.mjs";
+import { acceptsLayer, applyLayers, layerObservation, layers } from "./coverage-layers.mjs";
 import { inventoryErrors, readSnapshot, updateSnapshot, verifySnapshots } from "./fixture-snapshots.mjs";
 import { acceptLexical, acceptManaged, collectLayer, confirmInputs, digest, inputFingerprint, writeRunReport } from "./coverage-run.mjs";
+import { collectWireCoverage, wireFingerprint } from "./wire-coverage.mjs";
+import { collectEditorCoverage, confirmEditorInputs } from "./editor-coverage.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const testProject = resolve(here, "../tests/Xenon.LanguageServer.Tests");
@@ -18,10 +21,10 @@ const methods = {
   "textDocument/definition": "definition", "textDocument/typeDefinition": "typeDefinition",
   "textDocument/implementation": "implementation", "textDocument/references": "references",
   "textDocument/rename": "rename", "textDocument/signatureHelp": "signatureHelp",
-  diagnostics: "diagnostics", "textDocument/documentSymbol": "documentSymbols",
+  diagnostics: "diagnostics", "textDocument/documentSymbol": "documentSymbols", directDocumentSymbols: "documentSymbols",
   "workspace/symbol": "workspaceSymbols", inlayHints: "inlayHints",
 };
-const operations = Object.values(methods);
+const operations = [...new Set(Object.values(methods))];
 const read = file => JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
 
 export function checkInventory(families, features) {
@@ -52,10 +55,6 @@ export function checkApplicability(inventory, features) {
   }
   if (approved.size) throw new Error(`Unused applicability decisions: ${[...approved.keys()].join(", ")}`);
 }
-
-const layerFor = operation => ({
-  compiler: "compiler", lexical: "lexical", inlayHints: "languageServices"
-})[operation] ?? "lsp";
 
 function requiredCell() {
   return { requirement: "Required", state: "MISSING", evidence: [] };
@@ -106,7 +105,7 @@ function compilerAnchor(feature, anchor, sites, results, owners) {
     evidence: { check: key, layer: "compiler", fixture, query, assertions: [{ id: query, state, message }], state } };
 }
 
-export function evaluate(features, cases, results, lexical, contracts = []) {
+export function evaluate(features, cases, results, lexical, contracts = [], external = {}) {
   if (!features.length) throw new Error("Empty feature registry");
   const rows = new Map();
   const anchors = new Map();
@@ -127,7 +126,7 @@ export function evaluate(features, cases, results, lexical, contracts = []) {
       const { fixture, query, capability, layer, ids } = obligation;
       const identity = JSON.stringify([feature.id, capability, layer, fixture, query]);
       if (!operations.includes(capability) || cells[capability].requirement !== "Required" ||
-          layer !== layerFor(capability) || !fixture || !query ||
+          !acceptsLayer(capability, layer) || !fixture || !query ||
           !Array.isArray(ids) || !ids.length || ids.some(id => typeof id !== "string" || !id.trim()) ||
           new Set(ids).size !== ids.length || required.has(identity))
         throw new Error(`Invalid required assertion binding: ${identity}`);
@@ -161,12 +160,11 @@ export function evaluate(features, cases, results, lexical, contracts = []) {
   const identities = new Set();
   const witnesses = new Map();
   for (const contract of contracts) {
-    const { feature, capability, fixture, query } = contract;
+    const { feature, capability, fixture, query, layer } = contract;
     const entry = sites.get(fixture)?.get(query);
     const cell = rows.get(feature)?.[capability];
-    if (!entry || !cell || cell.requirement !== "Required" || methods[entry.query.method] !== capability)
+    if (!entry || !cell || cell.requirement !== "Required" || methods[entry.query.method] !== capability || !acceptsLayer(capability, layer))
       throw new Error(`Invalid contract binding: ${feature}/${capability} at ${fixture}#${query}`);
-    const layer = layerFor(capability);
     const identity = JSON.stringify([feature, capability, layer, fixture, query]);
     if (identities.has(identity)) throw new Error(`Duplicate contract: ${identity}`);
     identities.add(identity);
@@ -175,7 +173,7 @@ export function evaluate(features, cases, results, lexical, contracts = []) {
       throw new Error(`Unregistered assertion: ${identity}`);
     const evidence = anchors.get(feature).filter(a => a.fixture === fixture);
     if (!evidence.length) throw new Error(`Missing feature anchor: ${identity}`);
-    const actual = capability === "lexical" ? lexical[fixture + "#" + query] : results[fixture]?.[query];
+    const actual = layerObservation(layer, entry.query.method, fixture, query, results, lexical, external);
     const registerPredicate = predicate => {
       const key = JSON.stringify([feature, layer, capability, fixture, requestIdentity(entry, capability), predicate]);
       const prior = witnesses.get(key) ?? [];
@@ -199,9 +197,7 @@ export function evaluate(features, cases, results, lexical, contracts = []) {
     rows.get(feature)[capability].evidence.push({ fixture, query, check: fixture + "#" + query, layer, state: "MISSING",
       assertions: ids.map(id => ({ id, state: "MISSING", message: "Required contract has no definition" })) });
   }
-  for (const cells of rows.values()) {
-    for (const cell of Object.values(cells)) if (cell.requirement === "Required") cell.state = combinedState(cell.evidence);
-  }
+  for (const cells of rows.values()) applyLayers(cells, combinedState);
   return Object.fromEntries(rows);
 }
 
@@ -257,15 +253,12 @@ function main() {
     }));
     const root = resolve(here, "..");
     const filter = "FullyQualifiedName~LanguageFixtureTests";
-    const fingerprint = layer => {
-      let version;
-      if (layer === "managed") {
-        const sdk = spawnSync("dotnet", ["--version"], { cwd: root, encoding: "utf8", windowsHide: true });
-        if (sdk.status !== 0) throw new Error("Could not resolve the active .NET SDK");
-        version = sdk.stdout.trim();
-      }
-      return inputFingerprint(root, extension, layer, version, filter);
+    const sdkVersion = () => {
+      const sdk = spawnSync("dotnet", ["--version"], { cwd: root, encoding: "utf8", windowsHide: true });
+      if (sdk.status !== 0) throw new Error("Could not resolve the active .NET SDK");
+      return sdk.stdout.trim();
     };
+    const fingerprint = layer => inputFingerprint(root, extension, layer, layer === "managed" ? sdkVersion() : undefined, filter);
     const environment = current => ({ ...process.env, XENON_FEATURE_RESULTS: temp, XENON_FEATURE_COLLECT_ONLY: "1",
       XENON_FEATURE_RUN_ID: current.id, XENON_FEATURE_INPUT_HASH: current.inputHash });
     const managed = collectLayer("managed", execution, () => fingerprint("managed"),
@@ -293,21 +286,39 @@ function main() {
       current => run(process.execPath, [join(extension, "scripts/check-feature-scopes.mjs"), fixtures, scopeFile], environment(current)),
       current => acceptLexical(read(scopeFile), cases, current, digest(readFileSync(join(extension, "syntaxes/xenon.tmLanguage.json")))));
     execution.layers.lexical = lexical.execution;
-    if (!lexical.data) console.error(`LEXICAL NOT_RUN: ${lexical.execution.message}`);
-    confirmInputs(managed, () => fingerprint("managed"));
-    const snapshotErrors = checkSnapshots();
     const contracts = read(join(here, "language-service-contracts.json"));
     if (!Array.isArray(contracts) || !contracts.length) throw new Error("No reviewed semantic contracts");
-    const report = evaluate(features, cases,
-      managed.data?.results ?? {}, lexical.data ?? {}, contracts);
+    const args = { root, extension, execution, cases, contracts, temp };
+    const external = {};
+    if (contracts.some(c => c.layer === "lsp")) {
+      try { external.lsp = collectWireCoverage({ ...args, sdkVersion: sdkVersion() }); }
+      catch (error) { external.lsp = { execution: { layer: "lsp", state: "NOT_RUN", message: error.message } }; }
+    }
+    if (contracts.some(c => c.layer === "editor")) external.editor = collectEditorCoverage(args);
+    if (external.editor) confirmEditorInputs(external.editor, args);
+    if (external.lsp) confirmInputs(external.lsp, () => wireFingerprint(root, extension, sdkVersion()));
+    confirmInputs(lexical, () => fingerprint("lexical"));
+    confirmInputs(managed, () => fingerprint("managed"));
+    const snapshotErrors = checkSnapshots();
+    if (!lexical.data) console.error(`LEXICAL NOT_RUN: ${lexical.execution.message}`);
+    const observations = {};
     let contractsOk = Boolean(managed.data && lexical.data);
+    for (const [layer, collected] of Object.entries(external)) {
+      execution.layers[layer] = collected.execution;
+      if (collected.data) observations[layer] = collected.data;
+      else {
+        contractsOk = false;
+        console.error(`${layer} NOT_RUN: ${collected.execution.message}`);
+      }
+    }
+    const report = evaluate(features, cases, managed.data?.results ?? {}, lexical.data ?? {}, contracts, observations);
     for (const [feature, cells] of Object.entries(report)) {
       for (const [operation, cell] of Object.entries(cells)) {
         for (const evidence of cell.evidence) {
           if (evidence.state === "PASS") continue;
           contractsOk = false;
           const detail = evidence.assertions?.filter(a => a.state !== "PASS").map(a => a.message).join("; ");
-          console.error(`CONTRACT ${evidence.state}: ${feature}/${operation} ${evidence.check} ${detail ?? ""}`);
+          console.error(`CONTRACT ${evidence.state}: ${feature}/${operation}/${evidence.layer} ${evidence.check} ${detail ?? ""}`);
         }
       }
     }
@@ -323,14 +334,21 @@ function main() {
     for (const [id, cells] of Object.entries(report))
       console.log([id, ...operations.map(op => cells[op].state)].join("\t"));
     const counts = { PASS: 0, FAIL: 0, MISSING: 0, NOT_RUN: 0, NOT_APPLICABLE: 0 };
+    const layerCounts = Object.fromEntries(layers.map(layer => [layer, { ...counts, PREREQUISITE: 0 }]));
     for (const cell of Object.values(report).flatMap(Object.values)) {
       if (!Object.hasOwn(counts, cell.state)) throw new Error(`Unknown coverage state ${cell.state}`);
       counts[cell.state]++;
+      for (const layer of layers) {
+        const result = cell.layers[layer];
+        // A row refers back to its compiler check. Count that check only once.
+        layerCounts[layer][result.prerequisite ? "PREREQUISITE" : result.state]++;
+      }
     }
     console.log("Coverage totals", counts);
+    console.table(layerCounts);
     const ok = contractsOk && !snapshotErrors.length && !counts.FAIL && !counts.MISSING && !counts.NOT_RUN;
     execution.state = ok ? "PASS" : "FAIL";
-    writeRunReport(outputFile, { run: execution, counts, snapshotErrors, features: report });
+    writeRunReport(outputFile, { run: execution, counts, layerCounts, snapshotErrors, features: report });
     return ok;
   } catch (error) {
     execution.state = "FAIL";

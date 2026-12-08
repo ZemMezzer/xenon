@@ -16,7 +16,7 @@ using Xenon.ProjectSystem.LanguageServices;
 
 namespace Xenon.LanguageServer.Tests;
 
-public sealed class LanguageFixtureTests
+public sealed partial class LanguageFixtureTests
 {
     private static readonly string Fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures");
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
@@ -53,17 +53,15 @@ public sealed class LanguageFixtureTests
         Assert.Empty(concrete.Except(observed).Select(type => type.Name).Order());
     }
 
-    [Theory]
-    [MemberData(nameof(Cases))]
-    public async Task MatchesReviewedSnapshot(string name)
+    private static Fixture ReadFixture(string name, out byte[] fixtureBytes)
     {
-        byte[] fixtureBytes = File.ReadAllBytes(Path.Combine(Fixtures, name + ".fixture.json"));
+        fixtureBytes = File.ReadAllBytes(Path.Combine(Fixtures, name + ".fixture.json"));
         using var fixtureInput = new MemoryStream(fixtureBytes);
-        var fixture = JsonSerializer.Deserialize<Fixture>(fixtureInput, Json)!;
-        var run = RunIdentity.Parse(Environment.GetEnvironmentVariable("XENON_FEATURE_RUN_ID"),
-            Environment.GetEnvironmentVariable("XENON_FEATURE_INPUT_HASH"));
-        var executed = new List<ExecutedQuery>();
-        using var directory = new TestDirectory();
+        return JsonSerializer.Deserialize<Fixture>(fixtureInput, Json)!;
+    }
+
+    private static Dictionary<string, MarkedText> WriteFixture(Fixture fixture, TestDirectory directory)
+    {
         foreach (var (nameOfLibrary, source) in fixture.Libraries ?? [])
         {
             Assert.Equal(Path.GetFileName(nameOfLibrary), nameOfLibrary);
@@ -79,6 +77,19 @@ public sealed class LanguageFixtureTests
             Assert.False(Path.IsPathRooted(file) || file.Split('/', '\\').Contains(".."), file);
             directory.Write(file, marked.Source.Text);
         }
+        return sources;
+    }
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public async Task MatchesReviewedSnapshot(string name)
+    {
+        var fixture = ReadFixture(name, out var fixtureBytes);
+        var run = RunIdentity.Parse(Environment.GetEnvironmentVariable("XENON_FEATURE_RUN_ID"),
+            Environment.GetEnvironmentVariable("XENON_FEATURE_INPUT_HASH"));
+        var executed = new List<ExecutedQuery>();
+        using var directory = new TestDirectory();
+        var sources = WriteFixture(fixture, directory);
         var publications = Channel.CreateUnbounded<JsonElement>();
         await using var session = new LanguageServerSession((method, payload) =>
         {
@@ -88,9 +99,10 @@ public sealed class LanguageFixtureTests
         }, diagnosticDebounce: TimeSpan.Zero);
 
         var entry = directory.PathOf(fixture.Entry);
+        var capabilities = new { textDocument = LspTestProtocol.HierarchicalDocumentSymbols };
         var initParams = Path.GetExtension(entry) == ".xe"
-            ? LspTestProtocol.Json(new { rootUri = DocumentUri.FromPath(entry).AbsoluteUri })
-            : LspTestProtocol.Json(new { initializationOptions = new { workspacePath = entry } });
+            ? LspTestProtocol.Json(new { capabilities, rootUri = DocumentUri.FromPath(entry).AbsoluteUri })
+            : LspTestProtocol.Json(new { capabilities, initializationOptions = new { workspacePath = entry } });
         var init = await session.HandleRequestAsync("initialize", initParams, default);
         var legend = JsonSerializer.SerializeToElement(init, Json).GetProperty("capabilities")
             .GetProperty("semanticTokensProvider").GetProperty("legend");
@@ -123,7 +135,7 @@ public sealed class LanguageFixtureTests
                 var parameters = LspTestProtocol.Json(new { textDocument = new { uri }, position,
                     newName = query.NewName, query = query.Search ?? "", context = new { includeDeclaration = true } });
                 JsonElement result;
-                if (query.Method is "compiler" or "inlayHints")
+                if (query.Method is "compiler" or "inlayHints" or "directDocumentSymbols")
                 {
                     var path = Path.GetFullPath(directory.PathOf(step.File));
                     var workspace = session.Workspaces.Select(workspace => workspace.CurrentSnapshot)
@@ -148,6 +160,13 @@ public sealed class LanguageFixtureTests
                             tokenKind = token?.Kind.ToString(), spelling = token?.Text, tokenStart = token?.Location.Span.Start, nodes,
                             diagnostics = compilation.Diagnostics.Select(d => d.Id).Order(StringComparer.Ordinal).ToArray(),
                         }, Json);
+                    }
+                    else if (query.Method == "directDocumentSymbols")
+                    {
+                        var services = new DocumentLanguageServices(workspace, doc.Id);
+                        var outline = await services.GetDocumentSymbolsAsync();
+                        result = JsonSerializer.SerializeToElement(outline.Select(item =>
+                            LspCoreIntelligence.DocumentSymbol(item, doc.EffectiveText)), Json);
                     }
                     else
                     {
@@ -193,11 +212,7 @@ public sealed class LanguageFixtureTests
                     Assert.Equal(new LspRange(marked.Position(query.Selection + ".start"), marked.Position(query.Selection + ".end")), selection);
                 }
                 var snapshot = query.Method == "textDocument/semanticTokens/full" ? DecodeTokens(result, marked.Source, legend, position: query.At is null ? null : position) :
-                    Normalize(result, directory.Path);
-                if (snapshot is JsonArray array && query.Method is "diagnostics" or "textDocument/references" or
-                    "textDocument/definition" or "textDocument/typeDefinition" or "textDocument/implementation")
-                    snapshot = new JsonArray(array.OrderBy(node => node?.ToJsonString(), StringComparer.Ordinal)
-                        .Select(node => node?.DeepClone()).ToArray());
+                    NormalizeResult(query.Method, result, directory.Path);
                 actual.Add(query.Id, snapshot);
                 if (run is not null) executed.Add(new ExecutedQuery(query.Id, query.Method, step.File, index));
             }
@@ -223,8 +238,8 @@ public sealed class LanguageFixtureTests
             return new RunIdentity(runId!, inputHash);
         }
 
-        public string Report(string fixture, byte[] bytes, List<ExecutedQuery> queries, string observation) =>
-            JsonSerializer.Serialize(new { RunId, InputHash, layer = "managed", fixture,
+        public string Report(string fixture, byte[] bytes, List<ExecutedQuery> queries, string observation, string layer = "managed") =>
+            JsonSerializer.Serialize(new { RunId, InputHash, layer, fixture,
                 fixtureHash = Convert.ToHexStringLower(SHA256.HashData(bytes)), queries, observation }, Json);
     }
 
@@ -332,6 +347,16 @@ public sealed class LanguageFixtureTests
             tokens.Add($"{line}:{character}-{character + length} {text} | {string.Join(" ", flags.Prepend(types[data[i + 3]]))}");
         }
         return tokens;
+    }
+
+    private static JsonNode? NormalizeResult(string method, JsonElement value, string root)
+    {
+        var normalized = Normalize(value, root);
+        if (normalized is JsonArray array && method is "diagnostics" or "textDocument/references" or
+            "textDocument/definition" or "textDocument/typeDefinition" or "textDocument/implementation")
+            return new JsonArray(array.OrderBy(node => node?.ToJsonString(), StringComparer.Ordinal)
+                .Select(node => node?.DeepClone()).ToArray());
+        return normalized;
     }
 
     private static JsonNode? Normalize(JsonElement value, string root)

@@ -208,6 +208,25 @@
           "query": "compiler-type-inference",
           "node": "InferredType",
           "tokenKind": "VarKeyword"
+        },
+        {
+          "fixture": "bindings-and-scope",
+          "query": "compiler-inferred-result",
+          "node": "VariableDeclarationStatement",
+          "editorKind": "LocalVariable",
+          "spelling": "result",
+          "symbol": "Data result"
+        }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "inlayHints",
+          "layer": "languageServices",
+          "fixture": "bindings-and-scope",
+          "query": "check-n-hint-result-type-inference",
+          "ids": [
+            "inferred-data-after-result"
+          ]
         }
       ]
     },
@@ -278,6 +297,15 @@
         }
       ],
       "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "bindings-and-scope",
+          "query": "declared-constants",
+          "ids": [
+            "const-decl-outline"
+          ]
+        },
         {
           "capability": "documentSymbols",
           "layer": "lsp",
@@ -476,6 +504,15 @@
       "requiredAssertions": [
         {
           "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "hierarchy-members",
+          "query": "ds-document",
+          "ids": [
+            "item-outline"
+          ]
+        },
+        {
+          "capability": "documentSymbols",
           "layer": "lsp",
           "fixture": "hierarchy-members",
           "query": "ds-document",
@@ -498,6 +535,15 @@
         }
       ],
       "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "hierarchy-members",
+          "query": "ds-document",
+          "ids": [
+            "iface-outline"
+          ]
+        },
         {
           "capability": "documentSymbols",
           "layer": "lsp",
@@ -573,6 +619,15 @@
       "requiredAssertions": [
         {
           "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "hierarchy-members",
+          "query": "ds-document",
+          "ids": [
+            "prop-outline"
+          ]
+        },
+        {
+          "capability": "documentSymbols",
           "layer": "lsp",
           "fixture": "hierarchy-members",
           "query": "ds-document",
@@ -624,6 +679,15 @@
         }
       ],
       "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "hierarchy-members",
+          "query": "ds-document",
+          "ids": [
+            "index-outline"
+          ]
+        },
         {
           "capability": "documentSymbols",
           "layer": "lsp",
@@ -691,6 +755,15 @@
         }
       ],
       "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "generic-callables",
+          "query": "ds-document",
+          "ids": [
+            "generic-outline"
+          ]
+        },
         {
           "capability": "documentSymbols",
           "layer": "lsp",
@@ -772,6 +845,24 @@
       "requiredAssertions": [
         {
           "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "allocator-lifecycle",
+          "query": "ds-document",
+          "ids": [
+            "heap-declaration"
+          ]
+        },
+        {
+          "capability": "workspaceSymbols",
+          "layer": "session",
+          "fixture": "allocator-lifecycle",
+          "query": "ws-documentHeap",
+          "ids": [
+            "heap-declaration"
+          ]
+        },
+        {
+          "capability": "documentSymbols",
           "layer": "lsp",
           "fixture": "allocator-lifecycle",
           "query": "ds-document",
@@ -809,6 +900,24 @@
       "requiredAssertions": [
         {
           "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "allocator-lifecycle",
+          "query": "ds-document",
+          "ids": [
+            "heap-allocate"
+          ]
+        },
+        {
+          "capability": "workspaceSymbols",
+          "layer": "session",
+          "fixture": "allocator-lifecycle",
+          "query": "ws-document+Heap",
+          "ids": [
+            "heap-allocate"
+          ]
+        },
+        {
+          "capability": "documentSymbols",
           "layer": "lsp",
           "fixture": "allocator-lifecycle",
           "query": "ds-document",
@@ -844,6 +953,24 @@
         }
       ],
       "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "allocator-lifecycle",
+          "query": "ds-document",
+          "ids": [
+            "heap-deallocate"
+          ]
+        },
+        {
+          "capability": "workspaceSymbols",
+          "layer": "session",
+          "fixture": "allocator-lifecycle",
+          "query": "ws-document-Heap",
+          "ids": [
+            "heap-deallocate"
+          ]
+        },
         {
           "capability": "documentSymbols",
           "layer": "lsp",
@@ -884,6 +1011,24 @@
       "requiredAssertions": [
         {
           "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "allocator-lifecycle",
+          "query": "ds-document",
+          "ids": [
+            "provider-constructor"
+          ]
+        },
+        {
+          "capability": "workspaceSymbols",
+          "layer": "session",
+          "fixture": "allocator-lifecycle",
+          "query": "ws-document@Value",
+          "ids": [
+            "provider-constructor"
+          ]
+        },
+        {
+          "capability": "documentSymbols",
           "layer": "lsp",
           "fixture": "allocator-lifecycle",
           "query": "ds-document",
@@ -919,6 +1064,24 @@
         }
       ],
       "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "allocator-lifecycle",
+          "query": "ds-document",
+          "ids": [
+            "context-field"
+          ]
+        },
+        {
+          "capability": "workspaceSymbols",
+          "layer": "session",
+          "fixture": "allocator-lifecycle",
+          "query": "ws-documentcontext",
+          "ids": [
+            "context-field"
+          ]
+        },
         {
           "capability": "documentSymbols",
           "layer": "lsp",
@@ -965,6 +1128,26 @@
       "requiredAssertions": [
         {
           "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "allocator-lifecycle",
+          "query": "ds-document",
+          "ids": [
+            "value-integer-constructor",
+            "value-default-constructor"
+          ]
+        },
+        {
+          "capability": "workspaceSymbols",
+          "layer": "session",
+          "fixture": "allocator-lifecycle",
+          "query": "ws-documentValue",
+          "ids": [
+            "value-integer-constructor",
+            "value-default-constructor"
+          ]
+        },
+        {
+          "capability": "documentSymbols",
           "layer": "lsp",
           "fixture": "allocator-lifecycle",
           "query": "ds-document",
@@ -1004,6 +1187,15 @@
       "requiredAssertions": [
         {
           "capability": "definition",
+          "layer": "session",
+          "fixture": "allocator-lifecycle",
+          "query": "df-delegate",
+          "ids": [
+            "delegation-selects-integer-overload"
+          ]
+        },
+        {
+          "capability": "definition",
           "layer": "lsp",
           "fixture": "allocator-lifecycle",
           "query": "df-delegate",
@@ -1016,6 +1208,45 @@
     {
       "id": "destructors",
       "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "languageServices",
+          "fixture": "allocator-lifecycle",
+          "query": "direct-destructor-outline",
+          "ids": [
+            "value-destructor-declaration",
+            "child-destructor-override"
+          ]
+        },
+        {
+          "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "allocator-lifecycle",
+          "query": "ds-document",
+          "ids": [
+            "value-destructor-declaration",
+            "child-destructor-override"
+          ]
+        },
+        {
+          "capability": "workspaceSymbols",
+          "layer": "session",
+          "fixture": "allocator-lifecycle",
+          "query": "ws-documentValue",
+          "ids": [
+            "value-destructor-declaration",
+            "child-destructor-override"
+          ]
+        },
+        {
+          "capability": "implementation",
+          "layer": "session",
+          "fixture": "allocator-lifecycle",
+          "query": "im-dtor",
+          "ids": [
+            "derived-destructor"
+          ]
+        },
         {
           "capability": "documentSymbols",
           "layer": "lsp",
@@ -1043,6 +1274,16 @@
           "query": "im-dtor",
           "ids": [
             "derived-destructor"
+          ]
+        },
+        {
+          "capability": "documentSymbols",
+          "layer": "editor",
+          "fixture": "allocator-lifecycle",
+          "query": "ds-document",
+          "ids": [
+            "value-destructor-declaration",
+            "child-destructor-override"
           ]
         }
       ],
@@ -1137,6 +1378,33 @@
       "requiredAssertions": [
         {
           "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "user-operators",
+          "query": "ds-document",
+          "ids": [
+            "number-addition"
+          ]
+        },
+        {
+          "capability": "workspaceSymbols",
+          "layer": "session",
+          "fixture": "user-operators",
+          "query": "ws-documentoperator +",
+          "ids": [
+            "number-addition"
+          ]
+        },
+        {
+          "capability": "definition",
+          "layer": "session",
+          "fixture": "user-operators",
+          "query": "df-op",
+          "ids": [
+            "selected-operator-declaration"
+          ]
+        },
+        {
+          "capability": "documentSymbols",
           "layer": "lsp",
           "fixture": "user-operators",
           "query": "ds-document",
@@ -1189,6 +1457,33 @@
         }
       ],
       "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "user-operators",
+          "query": "ds-document",
+          "ids": [
+            "from-integer"
+          ]
+        },
+        {
+          "capability": "workspaceSymbols",
+          "layer": "session",
+          "fixture": "user-operators",
+          "query": "ws-documentoperator implicit",
+          "ids": [
+            "from-integer"
+          ]
+        },
+        {
+          "capability": "definition",
+          "layer": "session",
+          "fixture": "user-operators",
+          "query": "df-input",
+          "ids": [
+            "selected-operator-declaration"
+          ]
+        },
         {
           "capability": "documentSymbols",
           "layer": "lsp",
@@ -1250,6 +1545,33 @@
         }
       ],
       "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "user-operators",
+          "query": "ds-document",
+          "ids": [
+            "to-integer"
+          ]
+        },
+        {
+          "capability": "workspaceSymbols",
+          "layer": "session",
+          "fixture": "user-operators",
+          "query": "ws-documentoperator explicit",
+          "ids": [
+            "to-integer"
+          ]
+        },
+        {
+          "capability": "definition",
+          "layer": "session",
+          "fixture": "user-operators",
+          "query": "df-cast",
+          "ids": [
+            "selected-operator-declaration"
+          ]
+        },
         {
           "capability": "documentSymbols",
           "layer": "lsp",
@@ -1320,6 +1642,15 @@
       "requiredAssertions": [
         {
           "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "async-exceptions",
+          "query": "ds-document",
+          "ids": [
+            "task-outline"
+          ]
+        },
+        {
+          "capability": "documentSymbols",
           "layer": "lsp",
           "fixture": "async-exceptions",
           "query": "ds-document",
@@ -1354,6 +1685,15 @@
         }
       ],
       "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "async-exceptions",
+          "query": "ds-document",
+          "ids": [
+            "resolve-outline"
+          ]
+        },
         {
           "capability": "documentSymbols",
           "layer": "lsp",
@@ -1392,6 +1732,15 @@
       "requiredAssertions": [
         {
           "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "async-exceptions",
+          "query": "ds-document",
+          "ids": [
+            "reject-outline"
+          ]
+        },
+        {
+          "capability": "documentSymbols",
           "layer": "lsp",
           "fixture": "async-exceptions",
           "query": "ds-document",
@@ -1419,6 +1768,15 @@
         }
       ],
       "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "async-exceptions",
+          "query": "ds-document",
+          "ids": [
+            "awaiter-outline"
+          ]
+        },
         {
           "capability": "documentSymbols",
           "layer": "lsp",
@@ -1726,6 +2084,15 @@
       "requiredAssertions": [
         {
           "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "declarations-and-control-flow",
+          "query": "ds-document",
+          "ids": [
+            "enum-outline"
+          ]
+        },
+        {
+          "capability": "documentSymbols",
           "layer": "lsp",
           "fixture": "declarations-and-control-flow",
           "query": "ds-document",
@@ -1752,6 +2119,15 @@
         }
       ],
       "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "declarations-and-control-flow",
+          "query": "ds-document",
+          "ids": [
+            "enumMember-outline"
+          ]
+        },
         {
           "capability": "documentSymbols",
           "layer": "lsp",
@@ -1979,6 +2355,15 @@
         }
       ],
       "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "imports-and-profiles",
+          "query": "ds-document",
+          "ids": [
+            "namespace-outline"
+          ]
+        },
         {
           "capability": "documentSymbols",
           "layer": "lsp",
@@ -2297,6 +2682,15 @@
       "requiredAssertions": [
         {
           "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "expressions-and-accessors",
+          "query": "ds-document",
+          "ids": [
+            "field-outline"
+          ]
+        },
+        {
+          "capability": "documentSymbols",
           "layer": "lsp",
           "fixture": "expressions-and-accessors",
           "query": "ds-document",
@@ -2523,6 +2917,15 @@
         }
       ],
       "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "constrained-interfaces",
+          "query": "ds-document",
+          "ids": [
+            "reader-outline"
+          ]
+        },
         {
           "capability": "documentSymbols",
           "layer": "lsp",

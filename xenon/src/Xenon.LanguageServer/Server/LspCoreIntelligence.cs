@@ -22,7 +22,7 @@ internal static class LspCoreIntelligence
         .Select(value => JsonNamingPolicy.CamelCase.ConvertName(value.ToString())).ToArray();
 
     public static async Task<object?> HandleDocumentRequestAsync(LanguageServerAnalysisContext context,
-        string method, JsonElement parameters)
+        string method, JsonElement parameters, bool hierarchicalDocumentSymbols)
     {
         var services = new DocumentLanguageServices(context.Snapshot, context.Document.Id, context.CancellationToken);
         var source = context.Document.EffectiveText;
@@ -56,7 +56,10 @@ internal static class LspCoreIntelligence
                 case "textDocument/implementation":
                     return (await services.GetImplementationsAsync(position)).Select(ToLocation).ToArray();
                 case "textDocument/documentSymbol":
-                    return (await services.GetDocumentSymbolsAsync()).Select(item => DocumentSymbol(item, source)).ToList();
+                    var outline = await services.GetDocumentSymbolsAsync();
+                    if (hierarchicalDocumentSymbols) return outline.Select(item => DocumentSymbol(item, source)).ToList();
+                    string uri = RequireDocumentUri(RequireObject(parameters, "textDocument"));
+                    return FlatDocumentSymbols(outline, source, uri, null).ToArray();
                 case "textDocument/completion":
                     var items = await services.GetCompletionsAsync(position, IsTriggerCharacter(parameters, ">") ? ">" : null);
                     return new LspCompletionList(false, items.Select(CompletionItem).ToArray());
@@ -86,7 +89,7 @@ internal static class LspCoreIntelligence
         catch (RenameException exception) { throw InvalidParams(exception.Message); }
     }
 
-    private static LspDocumentSymbol DocumentSymbol(DocumentOutline node, SourceText source) => new()
+    internal static LspDocumentSymbol DocumentSymbol(DocumentOutline node, SourceText source) => new()
     {
         Name = node.Symbol.ToDisplayString(SymbolDisplayFormat.ShortName),
         Detail = node.Symbol.ToDisplayString(SymbolDisplayFormat.Signature),
@@ -95,6 +98,18 @@ internal static class LspCoreIntelligence
         SelectionRange = ToRange(source, node.Selection),
         Children = node.Children.Count == 0 ? null : node.Children.Select(child => DocumentSymbol(child, source)).ToList(),
     };
+
+    private static IEnumerable<LspWorkspaceSymbol> FlatDocumentSymbols(IEnumerable<DocumentOutline> outline,
+        SourceText source, string uri, string? container)
+    {
+        foreach (var node in outline)
+        {
+            string name = node.Symbol.ToDisplayString(SymbolDisplayFormat.ShortName);
+            yield return new LspWorkspaceSymbol(name, SymbolKindNumber(EditorSymbolClassifier.GetKind(node.Symbol)),
+                new LspLocation(uri, ToRange(source, node.Selection)), container);
+            foreach (var child in FlatDocumentSymbols(node.Children, source, uri, name)) yield return child;
+        }
+    }
 
     private static LspCompletionItem CompletionItem(CompletionCandidate candidate)
     {

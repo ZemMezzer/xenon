@@ -7,7 +7,7 @@ function readJson(relativePath) {
   return JSON.parse(readFileSync(new URL(relativePath, import.meta.url), "utf8"));
 }
 
-const destructorSearch = contract => contract.feature === "destructors" && contract.capability === "workspaceSymbols";
+const destructorSearch = contract => contract.feature === "destructors" && contract.capability === "workspaceSymbols" && contract.layer === "session";
 
 function allocatorExperiment() {
   const name = "allocator-lifecycle";
@@ -38,10 +38,10 @@ test("an unrelated struct completion cannot establish destructor coverage", () =
 test("registered but unexecuted workspace assertions and absent definitions are different outcomes", () => {
   const { check, observed, contracts } = allocatorExperiment();
   delete observed["ws-documentValue"];
-  assert.equal(check().destructors.workspaceSymbols.state, "NOT_RUN");
+  assert.equal(check().destructors.workspaceSymbols.layers.session.state, "NOT_RUN");
   contracts.splice(contracts.findIndex(destructorSearch), 1);
   const missing = check().destructors.workspaceSymbols;
-  assert.equal(missing.state, "MISSING");
+  assert.equal(missing.layers.session.state, "MISSING");
   assert.equal(missing.evidence[0].assertions[0].id, "value-destructor-declaration");
 });
 
@@ -94,13 +94,13 @@ test("the destructor contract survives approval of an incomplete workspace symbo
   const { expected, observed, check } = allocatorExperiment();
   const id = "ws-documentValue";
   const before = check();
-  assert.equal(before.destructors.workspaceSymbols.state, "PASS");
+  assert.equal(before.destructors.workspaceSymbols.layers.session.state, "PASS");
   const isDestructor = symbol => symbol.name.startsWith("~");
   assert.deepEqual(observed[id].filter(isDestructor).map(symbol => symbol.name).sort(), ["~ChildValue", "~Value"]);
   observed[id] = observed[id].filter(symbol => !isDestructor(symbol));
-  assert.equal(check().destructors.workspaceSymbols.state, "FAIL");
+  assert.equal(check().destructors.workspaceSymbols.layers.session.state, "FAIL");
   expected[id] = structuredClone(observed[id]);
-  assert.equal(check().destructors.workspaceSymbols.state, "FAIL");
+  assert.equal(check().destructors.workspaceSymbols.layers.session.state, "FAIL");
 });
 
 test("a fixture selecting one completion cannot prove another item is absent", () => {
@@ -111,19 +111,19 @@ test("a fixture selecting one completion cannot prove another item is absent", (
   const features = readJson("./language-feature-registry.json").features.filter(f => f.id === "free-functions");
   const query = "function-completion";
   const at = "fn.start";
-  const contract = { feature: "free-functions", capability: "completion", layer: "lsp", fixture: name, query,
+  const contract = { feature: "free-functions", capability: "completion", layer: "session", fixture: name, query,
     assertions: [
       { id: "callable", kind: "completion", at, label: "Twice", itemKind: 3, detail: "int Twice(int n) · function" },
       { id: "invalid-keyword", kind: "forbiddenCompletion", at, label: "namespace" },
     ] };
   const evaluateCompletion = () => evaluate(features, { [name]: { fixture, expected } },
     { [name]: expected }, {}, [contract])["free-functions"].completion;
-  features[0].requiredAssertions = [{ fixture: name, query, capability: "completion", layer: "lsp", ids: ["callable", "invalid-keyword"] }];
-  assert.equal(evaluateCompletion().state, "FAIL");
+  features[0].requiredAssertions = [{ fixture: name, query, capability: "completion", layer: "session", ids: ["callable", "invalid-keyword"] }];
+  assert.equal(evaluateCompletion().layers.session.state, "FAIL");
   contract.assertions.pop();
-  assert.equal(evaluateCompletion().state, "MISSING");
+  assert.equal(evaluateCompletion().layers.session.state, "MISSING");
   features[0].requiredAssertions[0].ids.pop();
-  assert.equal(evaluateCompletion().state, "PASS");
+  assert.equal(evaluateCompletion().layers.session.state, "PASS");
 });
 
 test("an ignored rename parameter does not distinguish two hover requests", () => {
@@ -136,7 +136,7 @@ test("an ignored rename parameter does not distinguish two hover requests", () =
   step.queries.push({ ...step.queries.find(q => q.id === "hover"), id: "again", newName: "ignored" });
   actual.again = actual.hover;
   const contracts = ["hover", "again"].map(query => ({ fixture: name, query, feature: "free-functions", capability: "hover",
-    layer: "lsp", assertions: [{ id: query, kind: "hover", at: "fn.start", signature: "public int Twice(int n)" }] }));
+    layer: "session", assertions: [{ id: query, kind: "hover", at: "fn.start", signature: "public int Twice(int n)" }] }));
   features[0].requiredAssertions = contracts.map(({fixture, query, capability, layer}) => ({fixture, query, capability, layer, ids: [query]}));
   assert.throws(() => evaluate(features, { [name]: { fixture } }, { [name]: actual }, {}, contracts), /Duplicate assertion witness/);
 });

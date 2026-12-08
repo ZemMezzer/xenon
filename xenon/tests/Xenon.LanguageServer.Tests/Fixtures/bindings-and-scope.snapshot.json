@@ -432,6 +432,20 @@
       "type": "Data"
     }
   ],
+  "compiler-inferred-result": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "result",
+    "symbol": "Data result",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 127
+  },
   "locals-invalid": [
     {
       "code": "XE2003",

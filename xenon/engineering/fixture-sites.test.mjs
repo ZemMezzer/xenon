@@ -82,10 +82,10 @@ test("changing an imported declaration invalidates completion evidence against a
       nodes: ["CallExpression"], editorKind: "Function", symbol: "int Read()" },
     complete: { isIncomplete: false, items: [{ label: "Read", kind: 3, detail: "int Read() · function" }] },
   };
-  const contract = { feature: feature.id, fixture: "imports", query: "complete", capability: "completion", layer: "lsp",
+  const contract = { feature: feature.id, fixture: "imports", query: "complete", capability: "completion", layer: "session",
     assertions: [{ id: "read-signature", kind: "completion", at: "call", label: "Read", itemKind: 3,
       detail: "int Read() · function" }] };
-  feature.requiredAssertions = [{ capability: "completion", layer: "lsp", fixture: "imports", query: "complete", ids: ["read-signature"] }];
+  feature.requiredAssertions = [{ capability: "completion", layer: "session", fixture: "imports", query: "complete", ids: ["read-signature"] }];
   const check = () => evaluate([feature], { imports: { fixture, expected: structuredClone(observed) } },
     { imports: observed }, {}, [contract])[feature.id].completion.evidence[0].assertions[0].state;
   assert.equal(check(), "PASS");

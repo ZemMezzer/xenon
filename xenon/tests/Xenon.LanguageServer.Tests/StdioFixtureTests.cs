@@ -1,0 +1,181 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Xenon.LanguageServer.Protocol;
+using Xenon.LanguageServer.Text;
+
+namespace Xenon.LanguageServer.Tests;
+
+public sealed class StdioFixtureTests
+{
+    public static IEnumerable<object[]> Cases() => LanguageFixtureTests.WireCases();
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public Task RegisteredMethodsReturnReviewedWireResults(string name) => LanguageFixtureTests.RunWireFixture(name);
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(null)]
+    public async Task DocumentSymbolNegotiatesTheRequestedShape(bool? hierarchical)
+    {
+        const string source = "namespace Shapes;\r\nstruct Box { /*🌒*/ public int Value; }";
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var client = new LspProcessClient(Path.Combine(AppContext.BaseDirectory, "xenon.dll"));
+        object init = hierarchical.HasValue
+            ? new { rootUri = uri, capabilities = new { textDocument = new { documentSymbol = new { hierarchicalDocumentSymbolSupport = hierarchical.Value } } } }
+            : new { rootUri = uri };
+        var capabilities = (await client.RequestAsync("initialize", init)).GetProperty("result").GetProperty("capabilities");
+        Assert.True(capabilities.GetProperty("documentSymbolProvider").GetBoolean());
+        await client.NotifyAsync("initialized", new { });
+        await client.NotifyAsync("textDocument/didOpen", new { textDocument = new { uri, version = 1, text = source } });
+        var symbols = (await client.RequestAsync("textDocument/documentSymbol", new { textDocument = new { uri } }))
+            .GetProperty("result");
+        int column = source.Split('\n')[1].IndexOf("Value", StringComparison.Ordinal);
+        var fieldRange = new LspRange(new LspPosition(1, column), new LspPosition(1, column + "Value".Length));
+        if (hierarchical == true)
+        {
+            var ns = Assert.Single(symbols.EnumerateArray());
+            Assert.Equal("Shapes", ns.GetProperty("name").GetString());
+            var type = Assert.Single(ns.GetProperty("children").EnumerateArray());
+            Assert.Equal("Box", type.GetProperty("name").GetString());
+            var field = Assert.Single(type.GetProperty("children").EnumerateArray());
+            Assert.Equal("Value", field.GetProperty("name").GetString());
+            Assert.Equal(8, field.GetProperty("kind").GetInt32());
+            Assert.Equal(fieldRange, field.GetProperty("selectionRange").Deserialize<LspRange>());
+            Assert.False(field.TryGetProperty("location", out _));
+        }
+        else
+        {
+            var items = symbols.EnumerateArray().ToArray();
+            Assert.Equal(new[] { "Shapes", "Box", "Value" }, items.Select(i => i.GetProperty("name").GetString()));
+            Assert.All(items, item =>
+            {
+                Assert.Equal(uri, item.GetProperty("location").GetProperty("uri").GetString());
+                Assert.False(item.TryGetProperty("children", out _));
+                Assert.False(item.TryGetProperty("selectionRange", out _));
+            });
+            Assert.Equal("Shapes", items[1].GetProperty("containerName").GetString());
+            Assert.Equal("Box", items[2].GetProperty("containerName").GetString());
+            Assert.Equal(8, items[2].GetProperty("kind").GetInt32());
+            Assert.Equal(fieldRange, items[2].GetProperty("location").GetProperty("range").Deserialize<LspRange>());
+        }
+        Assert.Equal((0, string.Empty), await client.ShutdownAsync());
+    }
+
+    [Fact]
+    public void AnUnadvertisedMethodCannotPassEvenWhenItsResponseContainsTheExpectedSymbols()
+    {
+        using var directory = new TestDirectory();
+        var location = new { uri = DocumentUri.FromPath(directory.PathOf("main.xe")).AbsoluteUri,
+            range = new { start = new { line = 0, character = 7 }, end = new { line = 0, character = 12 } } };
+        var response = JsonSerializer.SerializeToElement(new { jsonrpc = "2.0", id = 1,
+            result = new[] { new { name = "Value", kind = 23, location } } });
+        var supported = LanguageFixtureTests.WireObservation("workspace/symbol", response,
+            JsonSerializer.SerializeToElement(new { workspaceSymbolProvider = true }), directory.Path);
+        Assert.Equal("0:7..0:12", supported![0]!["location"]!["range"]!.GetValue<string>());
+        var observation = LanguageFixtureTests.WireObservation("workspace/symbol", response,
+            JsonSerializer.SerializeToElement(new { workspaceSymbolProvider = false }), directory.Path);
+        Assert.Equal("Missing workspaceSymbolProvider", observation!["wireError"]!.GetValue<string>());
+    }
+}
+
+public sealed partial class LanguageFixtureTests
+{
+    private static readonly Dictionary<string, string> WireProviders = new()
+    {
+        ["textDocument/documentSymbol"] = "documentSymbolProvider",
+        ["workspace/symbol"] = "workspaceSymbolProvider",
+        ["textDocument/definition"] = "definitionProvider",
+        ["textDocument/implementation"] = "implementationProvider",
+    };
+
+    internal static IEnumerable<object[]> WireCases() => Cases().Where(row =>
+        ReadFixture((string)row[0], out _).Steps.SelectMany(s => s.Queries).Any(q => WireProviders.ContainsKey(q.Method)));
+
+    internal static async Task RunWireFixture(string name)
+    {
+        var fixture = ReadFixture(name, out var bytes);
+        string? output = Environment.GetEnvironmentVariable("XENON_WIRE_RESULTS");
+        var run = RunIdentity.Parse(Environment.GetEnvironmentVariable("XENON_FEATURE_RUN_ID"),
+            Environment.GetEnvironmentVariable("XENON_FEATURE_INPUT_HASH"));
+        if (run is not null && !Directory.Exists(output))
+            throw new InvalidOperationException("Wire collection requires an existing XENON_WIRE_RESULTS directory.");
+        using var directory = new TestDirectory();
+        var sources = WriteFixture(fixture, directory);
+        string entry = directory.PathOf(fixture.Entry);
+        var clientCaps = new
+        {
+            general = new { positionEncodings = new[] { "utf-16" } },
+            textDocument = LspTestProtocol.HierarchicalDocumentSymbols,
+        };
+        object init = Path.GetExtension(entry) == ".xe"
+            ? new { capabilities = clientCaps, rootUri = DocumentUri.FromPath(entry).AbsoluteUri }
+            : new { capabilities = clientCaps, initializationOptions = new { workspacePath = entry } };
+        await using var client = new LspProcessClient(Path.Combine(AppContext.BaseDirectory, "xenon.dll"));
+        var initialized = await client.RequestAsync("initialize", init);
+        Assert.Equal("2.0", initialized.GetProperty("jsonrpc").GetString());
+        var capabilities = initialized.GetProperty("result").GetProperty("capabilities");
+        Assert.Equal("utf-16", capabilities.GetProperty("positionEncoding").GetString());
+        await client.NotifyAsync("initialized", new { });
+        var versions = new Dictionary<string, int>();
+        var executed = new List<ExecutedQuery>();
+        var actual = new JsonObject();
+        for (int index = 0; index < fixture.Steps.Length; index++)
+        {
+            var step = fixture.Steps[index];
+            string uri = DocumentUri.FromPath(directory.PathOf(step.File)).AbsoluteUri;
+            var marked = sources[step.File] = step.Text is null ? sources[step.File] : MarkedText.Parse(step.Text);
+            int version = versions[step.File] = versions.GetValueOrDefault(step.File) + 1;
+            if (version == 1)
+                await client.NotifyAsync("textDocument/didOpen", new
+                    { textDocument = new { uri, languageId = "xenon", version, text = marked.Source.Text } });
+            else
+                await client.NotifyAsync("textDocument/didChange", new { textDocument = new { uri, version },
+                    contentChanges = new[] { new { text = marked.Source.Text } } });
+            await client.WaitForNotificationAsync("textDocument/publishDiagnostics", message =>
+            {
+                var parameters = message.GetProperty("params");
+                return parameters.GetProperty("uri").GetString() == uri &&
+                    parameters.TryGetProperty("version", out var v) && v.ValueKind == JsonValueKind.Number && v.GetInt32() == version;
+            });
+            foreach (var query in step.Queries.Where(q => WireProviders.ContainsKey(q.Method)))
+            {
+                var document = new { uri };
+                object parameters = query.Method switch
+                {
+                    "workspace/symbol" => new { query = query.Search ?? "" },
+                    "textDocument/documentSymbol" => new { textDocument = document },
+                    _ => new { textDocument = document, position = marked.Position(query.At!) },
+                };
+                var response = await client.RequestAsync(query.Method, parameters);
+                actual.Add(query.Id, WireObservation(query.Method, response, capabilities, directory.Path));
+                executed.Add(new ExecutedQuery(query.Id, query.Method, step.File, index));
+            }
+        }
+        Assert.Equal((0, string.Empty), await client.ShutdownAsync());
+        Assert.NotEmpty(actual);
+        if (run is not null)
+        {
+            string report = run.Report(name, bytes, executed, actual.ToJsonString(Json), "lsp");
+            File.WriteAllText(Path.Combine(output!, name + ".json"), report);
+            return;
+        }
+        var expected = JsonNode.Parse(File.ReadAllText(Path.Combine(Fixtures, name + ".snapshot.json")))!.AsObject();
+        foreach (var (id, value) in actual)
+            Assert.True(expected.ContainsKey(id) && JsonNode.DeepEquals(expected[id], value),
+                $"{name}#{id}: expected {expected[id]}, received {value}");
+    }
+
+    internal static JsonNode? WireObservation(string method, JsonElement response, JsonElement capabilities, string root)
+    {
+        Assert.Equal("2.0", response.GetProperty("jsonrpc").GetString());
+        if (!capabilities.TryGetProperty(WireProviders[method], out var provider) ||
+            provider.ValueKind is not (JsonValueKind.True or JsonValueKind.Object))
+            return new JsonObject { ["wireError"] = "Missing " + WireProviders[method] };
+        if (response.TryGetProperty("error", out var error))
+            return new JsonObject { ["wireError"] = Normalize(error, root) };
+        return NormalizeResult(method, response.GetProperty("result"), root);
+    }
+}
