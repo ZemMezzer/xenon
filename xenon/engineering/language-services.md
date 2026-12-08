@@ -1,0 +1,82 @@
+# Language services migration journal
+
+## Stage 0 · Baseline
+
+The compiler baseline is `cc8a0aa` on `feature/language-services-infrastructure`. The VS Code extension lives in a separate repository at `73818e1`. Its working tree already contained edits to `test/runTest.ts` and `test/suite/index.ts`. Editor measurements refer to that working tree. See [the feature inventory](language-features.md) for the language surface at these revisions.
+
+### Architecture
+
+| Component | Data flow and ownership |
+| --- | --- |
+| Compiler syntax | `ConditionalSource` masks inactive regions without moving offsets. `Lexer` uses `SyntaxFacts`, and `Parser` produces immutable records, missing tokens and diagnostics. `SyntaxTree` retains source and tokens. `SyntaxNavigator` traverses record properties. |
+| Compiler semantics | `Compilation` and `SemanticAnalyzer` build namespaces, import scopes, generic specializations, overload sets and bound bodies. Per-tree `SemanticModel` views expose declarations, position lookup, member completion, types, candidate symbols, resolved references, documentation through symbols, and diagnostics. Error types and symbols exist. |
+| Diagnostics and build | Model construction itself runs MIR-based move, borrow, storage, readonly and pointer analyses. Resumable functions can also trigger MIR exception-effect inference. A cold hover therefore can pay MIR costs. Emission and native linking are separate paths in CodeGen and Driver. Changes to query latency must preserve the compiler's ownership checks. |
+| Workspace | `DocumentSnapshot` carries backing and effective source. `Workspace.RebuildAndPublish` constructs new immutable project/dependency generations, distinguishes body and declaration changes, and uses declaration and library fingerprints for reuse. `ProjectSnapshot.GetCompilationAsync` serializes cold binding and opens XELIB metadata for the editor. Workspace snapshots own symbol, reference, type and member relationship indexes. Shared physical paths can have multiple semantic owners. |
+| Server | `LspFraming` and `LspServerHost` handle JSON-RPC and lifecycle. `LanguageServerSession` coordinates context, edits and cancellation. `DiagnosticScheduler` schedules publication. `LspTextCoordinates` converts UTF-16 to source offsets. `LspCoreIntelligence` constructs results from compiler and workspace data, and also implements some query policy. |
+| Extension | `src/languageClient.ts` launches the configured CLI with `lsp`, routes folder and standalone files, and manages client lifetime. VS Code consumes the server's results. The manifest maps semantic token names to theme scopes independently of the server legend. The separate TextMate grammar provides lexical highlighting before binding, in incomplete files, and in signature snippets. No second binder was found in the extension. |
+
+### Protocol surface at baseline
+
+| Advertised support | Implementation and baseline checks |
+| --- | --- |
+| UTF-16, incremental sync, open/close and save without text | `LspTextCoordinates`, session change handling and document versions. `TextAndRoutingTests` and `SynchronizationTests` cover positions, shared paths, transactional changes and stale versions. |
+| Hover, definition, type definition | `HoverAsync` and `DefinitionAsync` use position lookup, declaration locations and associated types. Core intelligence tests include concrete generic aliases and same-offset cross-file lookup. |
+| References, implementation, document/workspace symbols | Workspace identity and relationship indexes supply matches. Document outline and workspace ranking live in the adapter. Core intelligence and index tests exercise these routes. |
+| Completion with dot and greater-than triggers, no resolve | The adapter distinguishes pointer access and walks the AST for a receiver. SemanticModel handles member visibility and extension lookup. |
+| Signature help on opening parenthesis, comma and opening bracket | The adapter locates calls, constructors and indexers, looks up candidates and counts commas. Base/this initializer candidates are also collected locally. |
+| Full semantic tokens | Declarations, resolved references, lexical tokens and two AST-specific overrides are merged, prioritized and delta-encoded. Range and delta requests are not advertised. |
+| Prepare rename and rename | The adapter validates spelling, expands relationship families, checks conflicts/shared declarations and groups physical edits. Constructors, allocation operations and destructors redirect to the owner type. Aliases bind through their targets, and namespaces can span multiple declarations, so the server rejects rename for both. Compiler-generated, synthetic, extern and other non-editable symbols have guards. Stage 8 must preserve or explicitly revisit these restrictions. |
+| Push diagnostics | The scheduler uses model diagnostics filtered by source file ID and publishes compiler IDs, severity, ranges and related locations. Publication is independent of the document request switch. |
+
+### Findings and migration order
+
+| Priority | Evidence and effect | Owning stage |
+| --- | --- | --- |
+| P1 | `LspCoreIntelligence.SourceNavigationTarget` and `WorkspaceIndexes.SourceIdentity` each match six generic symbol forms. Only the workspace helper follows chains recursively. A third list in `SemanticModel.IsReferenceableSymbol` includes constructed interfaces, interface properties and interface indexers missing from both other lists. These paths can disagree on the identity associated with a reference. | 1, 8 |
+| P1 | `EditorSymbolClassifier.GetKind` defaults to Type even for an unrecognized symbol. The protocol mappings default to class or skip a token. Adding a symbol can silently publish an incorrect kind or disappear from highlighting. | 1, 5, 10 |
+| P1 | The grammar contains only a double-quoted string rule and a limited suffix pattern. A Xenon character literal or an integer such as `42ul` has no corresponding lexical literal match. Exception keywords are control keywords in TextMate and generic keywords in LSP. | 5, 6 |
+| P1 | `SignatureHelpAsync` adds constructors from the containing/base type locally. With a public `Parent(int a)`, a private `Parent(bool secret)` and a derived constructor calling `base(1)`, real stdio signature help returned both overloads. It also limits the active parameter by the maximum arity of *all* signatures, a separate risk for overloads. | 1, 7 |
+| P1 | `GenericConstraintMemberLookup` supplies structural template methods, constructors and indexers as requirement symbols. The signature-help candidate filter and parameter extractor omit all three types. Constrained calls need a regression that checks the parameters and selected overload. | 7 |
+| P1 | `FindSymbol` retries one character to the left but `SymbolRangeAtPosition` separately picks the shortest token containing the original cursor, including the right endpoint. On `return Calc(1);` the reviewer reproduced `prepareRename` returning placeholder `Calc` with the range of `(` when queried immediately after the identifier. Hover uses the same range helper. | 2, 8 |
+| P2 | `LanguageTokenType` repeats primitive keyword membership from `SyntaxFacts`. `AddLanguageTokens` repeats six contextual builtin spellings. Symbol and lexical classification, overlap handling and wire encoding live together. A symbol-free syntax node can still matter to context or highlighting. | 4–6, 10 |
+| P2 | `IdentifierFacts` accepts Unicode scalar letters. The TextMate qualified-namespace pattern starts with ASCII letters or underscore, so a name such as `namespace Мир;` loses the namespace scope before binding. | 6 |
+| P2 | `ConditionalSource` masks directives and inactive text before lexing. The grammar has no directive rule. Directive markers and names such as `#elif` lack directive scopes and the lexical grammar treats excluded branch contents as normal code. Only the compiler knows which branch is active for the project/target. | 5, 6 |
+| P2 | Many language distinctions share AST kinds (allocator/struct, extension/free function, using/local declaration). Enumeration coverage alone cannot detect lost editor support for them. Existing feature tests and real-process checks cover selected scenarios. CI in the compiler repo calls the solution tests, without checking the other repo's grammar against the compiler. | 11–14, 16 |
+| P3 | `SyntaxNavigator.GetSpan` materializes descendant tokens and some queries walk the entire document. Keyword completion sorts and allocates the same vocabulary on each call. Measure cold model cost and warm request costs independently before changing caches. | 15 |
+
+The audit did not establish a P0 state-corruption defect. Protocol routing was inspected for every advertised provider. A routed method alone does not establish feature-by-feature correctness. Stage 2 targets incomplete constructs, Stage 3 targets source versions and cross-project invalidation, and Stage 9 compares diagnostics before the coverage gates. Stages 17 and 18 verify those gates by mutation and record the final architecture and measurements.
+
+### Baseline commands
+
+Run from the compiler repository with the locally restored SDK assets, then run the extension command from its repository.
+
+```powershell
+dotnet build xenon/Xenon.sln --no-restore -m:1
+dotnet test xenon/tests/Xenon.Compiler.Tests --no-build -m:1
+dotnet test xenon/tests/Xenon.LanguageServer.Tests --no-build -m:1
+dotnet test xenon/tests/Xenon.EndToEnd.Tests --no-build -m:1
+npm.cmd test
+```
+
+The first default-parallel build ended with exit 1 and reported zero compiler errors. The serialized Debug build with .NET SDK 10.0.302 succeeded with zero warnings and errors. The extension passed 30 unit tests, TypeScript checking and bundling. Its grammar tests exercise the real Oniguruma/TextMate engine. The development and installed-extension suites use VS Code Electron, separately from `npm test`.
+
+All three initial test runs inside the sandbox timed out during VSTest's connection to testhost (90 seconds, zero tests executed). Rerunning the complete LSP test project outside the sandbox passed 223/223 with no skips. The development-extension integration runner also exited successfully using the locally built Debug CLI and VS Code 1.135.0. The installed-VSIX suite was not run in this baseline.
+
+The compiler syntax, semantics and project-system suites passed 1,978/1,978 with no skips (`--filter "FullyQualifiedName~.Syntax.|FullyQualifiedName~.Semantics.|FullyQualifiedName~.ProjectSystem."`). A separate, unfiltered Debug solution run was started on the same baseline binaries. Its TRX files are written under `build/ide-audit/verified`. Later changes use Release binaries so they cannot replace the Debug assemblies under test.
+
+An independent probe with the same Oniguruma and TextMate libraries used by the extension returned only the root `source.xenon` scope on the character literal in `char c = 'a';`, the numeric literal in `ulong n = 42ul;`, and the namespace name in `namespace Мир;`.
+
+Against the freshly built `xenon lsp` process, open the following document and request `textDocument/signatureHelp` just inside the opening parenthesis of each call in a function body. Both replies at baseline have `result: null`. This reproduces the structural-template and indirect-call gaps in otherwise complete source.
+
+```xenon
+namespace Sample;
+template Contract { void Run(int n); }
+void Invoke<T>(T value) where T : Contract { value.Run(1); }
+int Apply(function int(int) callback) { return callback(1); }
+```
+
+The independent reviewer reproduced both missing signatures with empty published diagnostics. A direct call to `int D(int v)` returned its signature and active parameter 0 in the same probe.
+
+The reviewer also checked the inventory against compiler source, found additional gaps in signature help, token ranges, conditional highlighting and rename support, and approved the revised Stage 0 audit. No language behavior changed during this stage.
+
+Post-review Release verification passed with zero build warnings/errors, 1,978 compiler syntax/semantics/workspace tests and all 223 language server tests.
