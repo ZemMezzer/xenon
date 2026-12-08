@@ -108,6 +108,24 @@ public sealed class RealProcessRuntimeTests
                 message.GetProperty("params").GetProperty("version").GetInt32() == 3);
         Assert.Empty(currentDiagnostics.GetProperty("params").GetProperty("diagnostics").EnumerateArray());
 
+        // Closing an unsaved dependency restores disk content without changing the caller's version.
+        await client.NotifyAsync("textDocument/didOpen", new
+        {
+            textDocument = new { uri = coreUri, version = 11, text = coreSource.Replace("Utility", "Other") },
+        });
+        bool IsAppVersionThree(JsonElement message)
+        {
+            var publication = message.GetProperty("params");
+            return publication.GetProperty("uri").GetString() == appUri &&
+                publication.GetProperty("version").GetInt32() == 3;
+        }
+        JsonElement broken = await client.WaitForNotificationAsync("textDocument/publishDiagnostics", IsAppVersionThree);
+        Assert.Contains(broken.GetProperty("params").GetProperty("diagnostics").EnumerateArray(),
+            diagnostic => diagnostic.GetProperty("code").GetString() == "XE2060");
+        await client.NotifyAsync("textDocument/didClose", new { textDocument = new { uri = coreUri } });
+        JsonElement restored = await client.WaitForNotificationAsync("textDocument/publishDiagnostics", IsAppVersionThree);
+        Assert.Empty(restored.GetProperty("params").GetProperty("diagnostics").EnumerateArray());
+
         directory.Write("Core/src/core.xe", coreSource + "\npublic int Added() { return 2; }\n");
         await client.NotifyAsync("workspace/didChangeWatchedFiles", new
         {

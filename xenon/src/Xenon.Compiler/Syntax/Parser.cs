@@ -2464,7 +2464,14 @@ internal sealed class Parser
 
     private SyntaxToken MissingToken(SyntaxKind kind)
     {
-        Diagnostics.ReportUnexpectedToken(Current.Location, Current.Kind, kind);
+        if (_position > 0 && (Current.Kind == kind ||
+            HasInterveningLineBreak(Peek(-1), Current) && StartsEnclosingDeclaration()))
+        {
+            var previous = Peek(-1).Location;
+            var insertion = new TextLocation(previous.Source, new TextSpan(previous.Span.End, 0));
+            Diagnostics.Report(insertion, $"expected '{kind}' before the following declaration", DiagnosticIds.UnexpectedToken);
+        }
+        else Diagnostics.ReportUnexpectedToken(Current.Location, Current.Kind, kind);
         return new SyntaxToken(
             kind,
             new TextLocation(Current.Location.Source, new TextSpan(Current.Location.Span.Start, 0)),

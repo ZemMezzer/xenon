@@ -1,4 +1,5 @@
 using Xenon.Compiler.Semantics.Symbols;
+using Xenon.Compiler.Diagnostics;
 using Xenon.Compiler.Syntax;
 using Xenon.Compiler.Text;
 using Xunit;
@@ -7,6 +8,22 @@ namespace Xenon.Compiler.Tests.Syntax;
 
 public sealed class EditorRecoveryTests
 {
+    [Fact]
+    public void MissingMemberPointsToInsertionAndPreservesDistinctRecoveryDiagnostics()
+    {
+        const string source = "namespace A; struct Box {} void F(Box b) { b.\r\nBox Next() { return Box(); }";
+        var compilation = Compilation.Create(SourceText.From(source));
+        var expected = Assert.Single(compilation.Diagnostics, d => d.Message.Contains("'IdentifierToken' before the following declaration"));
+        Assert.Equal(new TextSpan(source.IndexOf("b.", StringComparison.Ordinal) + 2, 0), expected.Location.Span);
+        Assert.Equal(DiagnosticIds.UnexpectedToken, expected.Id);
+        Assert.All(compilation.Diagnostics.Where(d => d.Id == DiagnosticIds.UnexpectedToken),
+            diagnostic => Assert.Equal(expected.Location.Span, diagnostic.Location.Span));
+        var incomplete = Compilation.Create(SourceText.From("namespace A; void F() { if ("));
+        Assert.Equal(incomplete.Diagnostics.Length, incomplete.Diagnostics.Select(d => (d.Location, d.Id, d.Message)).Distinct().Count());
+        Assert.Contains(incomplete.Diagnostics, d => d.Message.Contains("CloseParenthesisToken"));
+        Assert.Contains(incomplete.Diagnostics, d => d.Message.Contains("CloseBraceToken"));
+    }
+
     [Theory]
     [InlineData("T Next<T>(T arg) { return arg; }", "T")]
     [InlineData("Item* Next(Item* arg) { return arg; }", "Item*")]

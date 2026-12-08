@@ -1130,6 +1130,7 @@ public sealed class GenericTemplateSemanticTests
             .Where(item => item.Id == DiagnosticIds.GenericConstraintNotSatisfied).ToArray();
         Assert.Equal(2, diagnostics.Length);
         Assert.All(diagnostics, diagnostic => Assert.Equal(new LinePosition(7, 9), diagnostic.Location.Start));
+        Assert.Equal(new[] { 2, 3 }, diagnostics.Select(d => Assert.Single(d.RelatedLocations).Location.Start.Line).Order());
     }
 
     [Fact]

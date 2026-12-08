@@ -47,11 +47,8 @@ public sealed class SyntaxTree
         cancellationToken.ThrowIfCancellationRequested();
         var parser = new Parser(lexed.Tokens);
         CompilationUnitSyntax root = parser.ParseCompilationUnit();
-        var diagnostics = ImmutableArray.CreateBuilder<Diagnostic>();
-        diagnostics.AddRange(lexed.Diagnostics);
-        diagnostics.AddRange(parser.Diagnostics);
-
-        return new SyntaxTree(source, root, lexed.Tokens, diagnostics.ToImmutable(), conditionalOptions,
+        var diagnostics = Diagnostic.CollectSyntaxDiagnostics(lexed.Diagnostics.Concat(parser.Diagnostics));
+        return new SyntaxTree(source, root, lexed.Tokens, diagnostics, conditionalOptions,
             lexed.IsTargetDependent, lexed.ConditionalDirectives);
     }
 }

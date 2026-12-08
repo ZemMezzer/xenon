@@ -598,6 +598,7 @@ public sealed class LanguageServerSession : IAsyncDisposable
         await _sendNotification("textDocument/publishDiagnostics",
             new LspPublishDiagnostics(uri, null, [])).ConfigureAwait(false);
         PruneClosedAuxiliaryWorkspaces();
+        ScheduleAffectedOpenDiagnostics(contexts.Select(item => item.Workspace));
     }
 
     private async Task DidChangeWatchedFilesAsync(JsonElement parameters,

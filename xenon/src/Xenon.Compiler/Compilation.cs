@@ -55,7 +55,8 @@ public sealed partial class Compilation
         }
         // Never bind source against an incompatible imported ABI.
         SemanticModel = targetDiagnostics.Count != 0
-            ? SemanticAnalyzer.Analyze([], TypeFactory).WithAdditionalDiagnostics([.. targetDiagnostics])
+            ? new SemanticModel(new NamespaceSymbol(string.Empty, null), TypeFactory, [], [.. targetDiagnostics],
+                syntaxTrees, new SemanticInfoStore())
             : SemanticAnalyzer.Analyze(syntaxTrees, TypeFactory,
                 references.Select(reference => reference.GlobalNamespace).ToImmutableArray(),
                 references.Select(reference => reference.GenericImplementations).ToImmutableArray(),

@@ -682,10 +682,8 @@ internal sealed class GenericStructSpecializer
                     SubstituteConstraint);
             if (validation.IsValid) continue;
             isValid = false;
-            _diagnostics.Report(_originLocations[specialized],
-                GenericConstraintDiagnostics.Format(definition.TypeParameters[index],
-                    specialized.TypeArguments[index], validation),
-                DiagnosticIds.GenericConstraintNotSatisfied);
+            GenericConstraintDiagnostics.Report(_diagnostics, _originLocations[specialized], definition.TypeParameters[index],
+                specialized.TypeArguments[index], validation);
         }
         if (isValid && specialized.IsConcreteType && _publishSpecializations)
             specialized.ContainingNamespace.TryDeclareType(specialized);
