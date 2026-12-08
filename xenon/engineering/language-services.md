@@ -170,3 +170,20 @@ Independent review rejected the first matrix for false credits on unrelated vari
 Four new tests run the Release CLI over framed stdio. They compare all semantic token positions, kinds and modifier bits against the typed service on CRLF text containing an astral character. They check hover, definition, prepare-rename, the document outline, negotiation, duplicate initialization, recovery after cancellation of a cold 3,000-function index, and two independent server lifetimes using the same files. Repeated empty, malformed and corrected overlays produce versioned diagnostics and restore disk symbols when closed. The VS Code extension-host allocator test reads the live legend and token payload and checks the source span, classification and default-library modifier of malloc. Extension companion commit 367f2c6 contains only that additional assertion block.
 
 Independent review reproduced an internal error for unsupported document URIs and partial acceptance of a malformed ranged change. Request shapes now use shared typed readers. A two-edit regression checks rejected batches leave text and version intact and accepts a corrected retry with the same version and UTF-16 coordinates. The reviewer independently ran the four new process tests and confirmed both fixes over stdio. Post-review Release build had zero warnings and errors. All 354 selected compiler and Workspace tests, all 307 LSP tests and the actual VS Code allocator scenario passed.
+
+## Stage 15 · Performance and long-lived stability
+
+Run `dotnet test xenon/tests/Xenon.Compiler.Tests -c Release --filter FullyQualifiedName~LanguageServicesPerformanceTests --logger "console;verbosity=detailed"` from the compiler checkout. On Windows x64 / .NET 10.0.15, the 17-file, two-project workload produced the following typed API timings in milliseconds. Warm operations use the median of seven calls. Single observations also include process warm-up and scheduling.
+
+| Operation | Before | After |
+| --- | ---: | ---: |
+| Lex / parse, warm | 0.507 / 0.831 | 0.643 / 0.866 |
+| Load / first bind | 99.774 / 466.988 | 92.938 / 456.721 |
+| Classification, first / warm | 32.837 / 2.440 | 33.169 / 0.002 |
+| Completion / hover / diagnostics, warm | 0.616 / 0.355 / 0.001 | 0.576 / 0.252 / 0.001 |
+| Edit active document / rebind | 15.975 / 92.549 | 17.112 / 86.319 |
+| Edit library / dependent diagnostics | 0.835 / 41.149 | 0.788 / 34.982 |
+
+Repeated highlighting previously traversed the AST, symbols and references on every call. A weak cache keyed by the per-tree compilation model now returns a defensive copy of the completed result. Warm classification allocations fell from 761,112 to 13,712 process-wide bytes per call. Dependency edits change the model even when the source tree is reused. Cold binding remains the largest cost and includes compiler safety analysis. Timings describe this workload, with no timing threshold in CI.
+
+Across two batches of 32 edits with concurrent classification requests, stale requests were canceled and all 192 weakly tracked snapshots, syntax trees and models became collectible. The measured managed heap after collection was 17,468,072 and 17,458,296 bytes. The first version of the stress test collected while an async request could still be returning; this was a test timing issue, not evidence of a production leak. Independent review repeated both tests, measured 13,616 bytes per warm request and approved. Post-review Release build had zero warnings and errors; all 356 selected compiler/Workspace tests and all 307 LSP tests passed, including the stdio semantic-token and cancellation regressions.

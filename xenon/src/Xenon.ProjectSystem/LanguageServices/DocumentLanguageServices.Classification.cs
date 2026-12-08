@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Xenon.Compiler.Semantics;
 using Xenon.Compiler.Semantics.Symbols;
 using Xenon.Compiler.Syntax;
@@ -7,9 +8,20 @@ namespace Xenon.ProjectSystem.LanguageServices;
 
 public sealed partial class DocumentLanguageServices
 {
+    // A compiler model belongs to one tree in one compilation, including its dependencies.
+    private static readonly ConditionalWeakTable<SemanticModel, ClassifiedSpan[]> Classifications = new();
+
     public async Task<ClassifiedSpan[]> GetSemanticClassificationsAsync()
     {
         SemanticModel model = await GetModelAsync().ConfigureAwait(false);
+        if (!Classifications.TryGetValue(model, out var spans))
+            spans = Classifications.GetValue(model, Classify);
+        CancellationToken.ThrowIfCancellationRequested();
+        return (ClassifiedSpan[])spans.Clone();
+    }
+
+    private ClassifiedSpan[] Classify(SemanticModel model)
+    {
         var tokens = new List<(TextSpan Span, ClassificationKind Type, ClassificationModifiers Modifiers, int Priority)>();
         var writes = new HashSet<TextSpan>();
         AddLanguageTokens(Document.SyntaxTree, tokens, writes, model);
