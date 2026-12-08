@@ -1,0 +1,438 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Variants;\nenum Tone { Dark, Light }\nconst Tone /*@constant*/DefaultTone = Tone.Dark;\nstruct Item {\n    public int N;\n    public static Item operator explicit(int n) { return Item { n }; }\n}\ninterface View { Item /*@interface-prop*/Current { get; } Item /*@interface-index*/this[int index] { get; } }\nstruct Holder : View {\n    protected Item /*@field*/Field;\n    public Item Extra;\n    public Item Current { /*@get*/get { return /*@field-use*/Field; } set { Field = value; } }\n    public Item this[int index] { get { return Field; } }\n}\nint Shadow(function int(Item) malloc, Item argument) { return /*@shadow-call*/malloc(/*@shadow-arg*/argument); }\n/*@extern*/extern Item* Native();\n/*@export*/export Item* Bridge() { var foreign/*@hint-foreign*/ = /*@native-use*/Native(); return foreign; }\nItem Sample(/*@this*/this View& view) { return view.Current; }\nstruct Task {\n    public static void operator /*@resolve*/resolve(Task& task, Item value) {}\n    public static void operator /*@reject*/reject(Task& task, Item error) {}\n    public static bool operator /*@await-op*/await(readonly Task& task, storage<Item>& result, function void() next) { result = Item { 1 }; return true; }\n}\nTask Create(Item item) { function Task() fn = /*@async-lambda*/async [move /*@move-capture*/item]() => { return item; }; return fn(); }\nint Captures(int n) {\n    { function void() write = [&/*@mut-capture*/n]() => { n++; }; write(); }\n    function int() read = [readonly &/*@ro-capture*/n]() => { return n; };\n    return read();\n}\nasync Task Read(Task task) { var result = /*@await*/await task; return result; }\nvoid Complete(Task task, Item value) { /*@call-resolve*/resolve(task, /*@resolve-arg*/value); /*@call-reject*/reject(task, /*@reject-arg*/value); }\nItem Inspect(View& view, Holder holder, int n) {\n    var fallback/*@hint-fallback*/ = holder./*@property-use*/Current;\n    var fromField/*@hint-fromField*/ = holder.Extra;\n    var converted = /*@cast*/cast<Item>(n);\n    var field = holder.Current;\n    var projection = view./*@extension-use*/Sample();\n    /*@fn-value*/function Item() read = [field]() => { return field; };\n    var fromCall = /*@indirect*/read();\n    /*@loop*/for (var /*@cursor*/cursor/*@hint-cursor*/ = field; /*@cursor-use*/cursor.N < n; cursor.N++) { if (cursor.N == 2) break; }\n    try { if (n == 1) throw converted; }\n    /*@catch*/catch (readonly Item& error) { var copy/*@hint-catch*/ = /*@caught*/error; return copy; }\n    /*@catch-all*/catch (...) { /*@rethrow*/throw; }\n    finally { n++; }\n    var castOffset = /*@layout*/offsetof(Holder, /*@offset-field*/Extra);\n    var fromAbi = /*@export-use*/Bridge();\n    var tag = /*@constant-use*/DefaultTone;\n    return fromCall;\n}\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "method": "compiler",
+          "id": "compiler-constant",
+          "at": "constant",
+          "features": [
+            "constants"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-field",
+          "at": "field",
+          "features": [
+            "instance-fields"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-layout",
+          "at": "layout",
+          "features": [
+            "layout-intrinsics"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-get",
+          "at": "get",
+          "features": [
+            "property-accessors"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-interface-prop",
+          "at": "interface-prop",
+          "features": [
+            "properties"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-interface-index",
+          "at": "interface-index",
+          "features": [
+            "indexers"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-cast",
+          "at": "cast",
+          "features": [
+            "explicit-conversions"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-this",
+          "at": "this",
+          "features": [
+            "interface-extensions"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-extern",
+          "at": "extern",
+          "features": [
+            "extern-declarations"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-export",
+          "at": "export",
+          "features": [
+            "export-declarations"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-fn-value",
+          "at": "fn-value",
+          "features": [
+            "function-values"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-loop",
+          "at": "loop",
+          "features": [
+            "loops"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-resolve",
+          "at": "resolve",
+          "features": [
+            "resolve-operators"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-reject",
+          "at": "reject",
+          "features": [
+            "reject-operators"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-await",
+          "at": "await",
+          "features": [
+            "await-expressions"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-catch",
+          "at": "catch",
+          "features": [
+            "typed-exceptions"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-catch-all",
+          "at": "catch-all",
+          "features": [
+            "typed-exceptions"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-rethrow",
+          "at": "rethrow",
+          "features": [
+            "typed-exceptions"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-async-lambda",
+          "at": "async-lambda",
+          "features": [
+            "async-functions"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-move-capture",
+          "at": "move-capture",
+          "features": [
+            "lambda-captures"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-mut-capture",
+          "at": "mut-capture",
+          "features": [
+            "lambda-captures"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-ro-capture",
+          "at": "ro-capture",
+          "features": [
+            "lambda-captures"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-shadow-call",
+          "at": "shadow-call",
+          "features": [
+            "raw-malloc"
+          ]
+        },
+        {
+          "id": "td-constant-use",
+          "method": "textDocument/typeDefinition",
+          "at": "constant-use",
+          "features": [
+            "constants"
+          ]
+        },
+        {
+          "id": "td-field-use",
+          "method": "textDocument/typeDefinition",
+          "at": "field-use",
+          "features": [
+            "instance-fields"
+          ]
+        },
+        {
+          "id": "td-property-use",
+          "method": "textDocument/typeDefinition",
+          "at": "property-use",
+          "features": [
+            "property-accessors"
+          ]
+        },
+        {
+          "id": "td-offset-field",
+          "method": "textDocument/typeDefinition",
+          "at": "offset-field",
+          "features": [
+            "layout-intrinsics"
+          ]
+        },
+        {
+          "id": "td-cast",
+          "method": "textDocument/typeDefinition",
+          "at": "cast",
+          "features": [
+            "explicit-conversions"
+          ]
+        },
+        {
+          "id": "td-extension-use",
+          "method": "textDocument/typeDefinition",
+          "at": "extension-use",
+          "features": [
+            "interface-extensions"
+          ]
+        },
+        {
+          "id": "td-native-use",
+          "method": "textDocument/typeDefinition",
+          "at": "native-use",
+          "features": [
+            "extern-declarations"
+          ]
+        },
+        {
+          "id": "td-export-use",
+          "method": "textDocument/typeDefinition",
+          "at": "export-use",
+          "features": [
+            "export-declarations"
+          ]
+        },
+        {
+          "id": "td-indirect",
+          "method": "textDocument/typeDefinition",
+          "at": "indirect",
+          "features": [
+            "function-values"
+          ]
+        },
+        {
+          "id": "td-cursor-use",
+          "method": "textDocument/typeDefinition",
+          "at": "cursor-use",
+          "features": [
+            "loops"
+          ]
+        },
+        {
+          "id": "td-await",
+          "method": "textDocument/typeDefinition",
+          "at": "await",
+          "features": [
+            "await-expressions"
+          ]
+        },
+        {
+          "id": "td-caught",
+          "method": "textDocument/typeDefinition",
+          "at": "caught",
+          "features": [
+            "typed-exceptions"
+          ]
+        },
+        {
+          "id": "i-interface-prop",
+          "method": "textDocument/implementation",
+          "at": "interface-prop",
+          "features": [
+            "properties"
+          ]
+        },
+        {
+          "id": "i-interface-index",
+          "method": "textDocument/implementation",
+          "at": "interface-index",
+          "features": [
+            "indexers"
+          ]
+        },
+        {
+          "id": "s-resolve-arg",
+          "method": "textDocument/signatureHelp",
+          "at": "resolve-arg",
+          "features": [
+            "resolve-operators"
+          ]
+        },
+        {
+          "id": "s-reject-arg",
+          "method": "textDocument/signatureHelp",
+          "at": "reject-arg",
+          "features": [
+            "reject-operators"
+          ]
+        },
+        {
+          "id": "d-move-capture",
+          "method": "textDocument/definition",
+          "at": "move-capture",
+          "features": [
+            "lambda-captures"
+          ]
+        },
+        {
+          "id": "d-mut-capture",
+          "method": "textDocument/definition",
+          "at": "mut-capture",
+          "features": [
+            "lambda-captures"
+          ]
+        },
+        {
+          "id": "d-ro-capture",
+          "method": "textDocument/definition",
+          "at": "ro-capture",
+          "features": [
+            "lambda-captures"
+          ]
+        },
+        {
+          "id": "t-async-lambda",
+          "method": "textDocument/semanticTokens/full",
+          "at": "async-lambda",
+          "features": [
+            "async-functions"
+          ]
+        },
+        {
+          "id": "t-rethrow",
+          "method": "textDocument/semanticTokens/full",
+          "at": "rethrow",
+          "features": [
+            "typed-exceptions"
+          ]
+        },
+        {
+          "id": "t-catch-all",
+          "method": "textDocument/semanticTokens/full",
+          "at": "catch-all",
+          "features": [
+            "typed-exceptions"
+          ]
+        },
+        {
+          "id": "t-shadow-call",
+          "method": "textDocument/semanticTokens/full",
+          "at": "shadow-call",
+          "features": [
+            "raw-malloc"
+          ]
+        },
+        {
+          "id": "s-shadow-arg",
+          "method": "textDocument/signatureHelp",
+          "at": "shadow-arg",
+          "features": [
+            "raw-malloc"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-cursor-loops",
+          "at": "hint-cursor",
+          "features": [
+            "loops"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-foreign-extern-declarations",
+          "at": "hint-foreign",
+          "features": [
+            "extern-declarations"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-fallback-property-accessors",
+          "at": "hint-fallback",
+          "features": [
+            "property-accessors"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-fromField-instance-fields",
+          "at": "hint-fromField",
+          "features": [
+            "instance-fields"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-catch-typed-exceptions",
+          "at": "hint-catch",
+          "features": [
+            "typed-exceptions"
+          ]
+        },
+        {
+          "method": "textDocument/implementation",
+          "id": "check-im-interface-prop-property-accessors",
+          "at": "interface-prop",
+          "features": [
+            "property-accessors"
+          ]
+        }
+      ],
+      "lexical": []
+    }
+  ]
+}

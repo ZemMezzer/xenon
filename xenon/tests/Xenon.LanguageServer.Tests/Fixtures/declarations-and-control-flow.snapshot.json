@@ -1,0 +1,1117 @@
+{
+  "compiler-loops": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ForStatement"
+    ],
+    "spelling": "for",
+    "tokenKind": "ForKeyword",
+    "tokenStart": 793
+  },
+  "compiler-lambda-captures": {
+    "diagnostics": [],
+    "editorKind": "Parameter",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "LambdaExpression",
+      "LambdaCapture"
+    ],
+    "spelling": "data",
+    "symbol": "Record data",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 654
+  },
+  "compiler-function-values": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "FunctionValueType"
+    ],
+    "spelling": "function",
+    "tokenKind": "FunctionKeyword",
+    "tokenStart": 604
+  },
+  "compiler-switch-statements": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "SwitchStatement"
+    ],
+    "spelling": "switch",
+    "tokenKind": "SwitchKeyword",
+    "tokenStart": 511
+  },
+  "compiler-export-declarations": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "export",
+    "tokenKind": "ExportKeyword",
+    "tokenStart": 325
+  },
+  "compiler-extern-declarations": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "extern",
+    "tokenKind": "ExternKeyword",
+    "tokenStart": 291
+  },
+  "compiler-access-modifiers": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "protected",
+    "tokenKind": "ProtectedKeyword",
+    "tokenStart": 157
+  },
+  "compiler-thread-local-storage": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "threadlocal",
+    "tokenKind": "ThreadLocalKeyword",
+    "tokenStart": 126
+  },
+  "compiler-enum-members": {
+    "diagnostics": [],
+    "editorKind": "EnumMember",
+    "nodes": [
+      "CompilationUnit",
+      "EnumDeclaration",
+      "EnumMemberDeclaration"
+    ],
+    "spelling": "Ready",
+    "symbol": "const State Ready",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 46
+  },
+  "compiler-enums": {
+    "diagnostics": [],
+    "editorKind": "Enum",
+    "nodes": [
+      "CompilationUnit",
+      "EnumDeclaration"
+    ],
+    "spelling": "State",
+    "symbol": "State",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 25
+  },
+  "st-stateType": [
+    "11:11-16 State | enum"
+  ],
+  "ho-stateType": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic enum State\n```"
+    },
+    "range": "11:11..11:16"
+  },
+  "df-stateType": [
+    {
+      "range": "1:5..1:10",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-stateType": [
+    {
+      "range": "11:11..11:16",
+      "uri": "main.xe"
+    },
+    {
+      "range": "12:19..12:24",
+      "uri": "main.xe"
+    },
+    {
+      "range": "16:13..16:18",
+      "uri": "main.xe"
+    },
+    {
+      "range": "1:5..1:10",
+      "uri": "main.xe"
+    },
+    {
+      "range": "33:18..33:23",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-stateTyperenamedState": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "renamedState",
+          "range": "33:18..33:23"
+        },
+        {
+          "newText": "renamedState",
+          "range": "16:13..16:18"
+        },
+        {
+          "newText": "renamedState",
+          "range": "12:19..12:24"
+        },
+        {
+          "newText": "renamedState",
+          "range": "11:11..11:16"
+        },
+        {
+          "newText": "renamedState",
+          "range": "1:5..1:10"
+        }
+      ]
+    }
+  },
+  "co-stateTypeState": [
+    {
+      "detail": "State · enum",
+      "filterText": "State",
+      "insertText": "State",
+      "kind": 13,
+      "label": "State",
+      "sortText": "0_State"
+    }
+  ],
+  "td-stateType": [
+    {
+      "range": "1:5..1:10",
+      "uri": "main.xe"
+    }
+  ],
+  "ws-documentState": [
+    {
+      "containerName": "Platform",
+      "kind": 10,
+      "location": {
+        "range": "1:5..1:10",
+        "uri": "main.xe"
+      },
+      "name": "State"
+    },
+    {
+      "containerName": "Platform.State",
+      "kind": 22,
+      "location": {
+        "range": "1:20..1:24",
+        "uri": "main.xe"
+      },
+      "name": "Idle"
+    },
+    {
+      "containerName": "Platform.State",
+      "kind": 22,
+      "location": {
+        "range": "1:26..1:31",
+        "uri": "main.xe"
+      },
+      "name": "Ready"
+    }
+  ],
+  "ds-document": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "const State Idle",
+              "kind": 22,
+              "name": "Idle",
+              "range": "1:20..1:24",
+              "selectionRange": "1:20..1:24"
+            },
+            {
+              "detail": "const State Ready",
+              "kind": 22,
+              "name": "Ready",
+              "range": "1:26..1:35",
+              "selectionRange": "1:26..1:31"
+            }
+          ],
+          "detail": "State",
+          "kind": 10,
+          "name": "State",
+          "range": "1:0..1:35",
+          "selectionRange": "1:5..1:10"
+        },
+        {
+          "children": [
+            {
+              "detail": "int Value",
+              "kind": 8,
+              "name": "Value",
+              "range": "2:16..2:33",
+              "selectionRange": "2:27..2:32"
+            }
+          ],
+          "detail": "Record",
+          "kind": 23,
+          "name": "Record",
+          "range": "2:0..2:35",
+          "selectionRange": "2:7..2:13"
+        },
+        {
+          "children": [
+            {
+              "detail": "Record Cached",
+              "kind": 8,
+              "name": "Cached",
+              "range": "4:4..4:44",
+              "selectionRange": "4:37..4:43"
+            },
+            {
+              "detail": "Record Stored",
+              "kind": 8,
+              "name": "Stored",
+              "range": "5:4..5:28",
+              "selectionRange": "5:21..5:27"
+            },
+            {
+              "detail": "Record Peek()",
+              "kind": 6,
+              "name": "Peek",
+              "range": "6:4..6:43",
+              "selectionRange": "6:18..6:22"
+            }
+          ],
+          "detail": "Host",
+          "kind": 23,
+          "name": "Host",
+          "range": "3:0..7:1",
+          "selectionRange": "3:7..3:11"
+        },
+        {
+          "children": [
+            {
+              "detail": "Record Get()",
+              "kind": 6,
+              "name": "Get",
+              "range": "8:22..8:60",
+              "selectionRange": "8:36..8:39"
+            }
+          ],
+          "detail": "Child",
+          "kind": 23,
+          "name": "Child",
+          "range": "8:0..8:62",
+          "selectionRange": "8:7..8:12"
+        },
+        {
+          "detail": "int ReadNative(int value)",
+          "kind": 12,
+          "name": "ReadNative",
+          "range": "9:0..9:33",
+          "selectionRange": "9:11..9:21"
+        },
+        {
+          "detail": "int Bridge(int input)",
+          "kind": 12,
+          "name": "Bridge",
+          "range": "10:0..10:58",
+          "selectionRange": "10:11..10:17"
+        },
+        {
+          "detail": "int Choose(State state)",
+          "kind": 12,
+          "name": "Choose",
+          "range": "11:0..19:1",
+          "selectionRange": "11:4..11:10"
+        },
+        {
+          "detail": "function int(int) Make(Record data)",
+          "kind": 12,
+          "name": "Make",
+          "range": "20:0..22:1",
+          "selectionRange": "20:18..20:22"
+        },
+        {
+          "detail": "int Run()",
+          "kind": 12,
+          "name": "Run",
+          "range": "23:0..34:1",
+          "selectionRange": "23:4..23:7"
+        }
+      ],
+      "detail": "Platform",
+      "kind": 3,
+      "name": "Platform",
+      "range": "0:0..35:0",
+      "selectionRange": "0:10..0:18"
+    }
+  ],
+  "ih-document": [
+    {
+      "position": 426,
+      "type": "State"
+    },
+    {
+      "position": 454,
+      "type": "Record"
+    },
+    {
+      "position": 484,
+      "type": "int"
+    },
+    {
+      "position": 736,
+      "type": "function int(int)"
+    },
+    {
+      "position": 773,
+      "type": "int"
+    }
+  ],
+  "st-ready": [
+    "16:19-24 Ready | enumMember readonly"
+  ],
+  "ho-ready": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nconst State Ready = 2\n```"
+    },
+    "range": "16:19..16:24"
+  },
+  "df-ready": [
+    {
+      "range": "1:26..1:31",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-ready": [
+    {
+      "range": "12:25..12:30",
+      "uri": "main.xe"
+    },
+    {
+      "range": "16:19..16:24",
+      "uri": "main.xe"
+    },
+    {
+      "range": "1:26..1:31",
+      "uri": "main.xe"
+    },
+    {
+      "range": "33:24..33:29",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-readyrenamedReady": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "renamedReady",
+          "range": "33:24..33:29"
+        },
+        {
+          "newText": "renamedReady",
+          "range": "16:19..16:24"
+        },
+        {
+          "newText": "renamedReady",
+          "range": "12:25..12:30"
+        },
+        {
+          "newText": "renamedReady",
+          "range": "1:26..1:31"
+        }
+      ]
+    }
+  },
+  "co-readyReady": [
+    {
+      "detail": "const State Ready · enum member",
+      "filterText": "Ready",
+      "insertText": "Ready",
+      "kind": 20,
+      "label": "Ready",
+      "sortText": "0_Ready"
+    }
+  ],
+  "td-ready": [
+    {
+      "range": "1:5..1:10",
+      "uri": "main.xe"
+    }
+  ],
+  "ws-documentReady": [
+    {
+      "containerName": "Platform.State",
+      "kind": 22,
+      "location": {
+        "range": "1:26..1:31",
+        "uri": "main.xe"
+      },
+      "name": "Ready"
+    }
+  ],
+  "st-tlsUse": [
+    "13:20-26 Cached | field static"
+  ],
+  "ho-tlsUse": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic static threadlocal Record Cached\n```"
+    },
+    "range": "13:20..13:26"
+  },
+  "df-tlsUse": [
+    {
+      "range": "4:37..4:43",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-tlsUse": [
+    {
+      "range": "13:20..13:26",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:37..4:43",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-tlsUserenamedCached": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "renamedCached",
+          "range": "13:20..13:26"
+        },
+        {
+          "newText": "renamedCached",
+          "range": "4:37..4:43"
+        }
+      ]
+    }
+  },
+  "co-tlsUseCached": [
+    {
+      "detail": "Record Cached · field",
+      "filterText": "Cached",
+      "insertText": "Cached",
+      "kind": 5,
+      "label": "Cached",
+      "sortText": "0_Cached"
+    }
+  ],
+  "td-tlsUse": [
+    {
+      "range": "2:7..2:13",
+      "uri": "main.xe"
+    }
+  ],
+  "ws-documentCached": [
+    {
+      "containerName": "Platform.Host",
+      "kind": 8,
+      "location": {
+        "range": "4:37..4:43",
+        "uri": "main.xe"
+      },
+      "name": "Cached"
+    }
+  ],
+  "st-accessible": [
+    "6:34-40 Stored | field"
+  ],
+  "ho-accessible": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nprotected Record Stored\n```"
+    },
+    "range": "6:34..6:40"
+  },
+  "df-accessible": [
+    {
+      "range": "5:21..5:27",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-accessible": [
+    {
+      "range": "5:21..5:27",
+      "uri": "main.xe"
+    },
+    {
+      "range": "6:34..6:40",
+      "uri": "main.xe"
+    },
+    {
+      "range": "8:51..8:57",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-accessiblerenamedStored": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "renamedStored",
+          "range": "8:51..8:57"
+        },
+        {
+          "newText": "renamedStored",
+          "range": "6:34..6:40"
+        },
+        {
+          "newText": "renamedStored",
+          "range": "5:21..5:27"
+        }
+      ]
+    }
+  },
+  "co-accessibleStored": [
+    {
+      "detail": "Record Stored · field",
+      "filterText": "Stored",
+      "insertText": "Stored",
+      "kind": 5,
+      "label": "Stored",
+      "sortText": "0_Stored"
+    }
+  ],
+  "td-accessible": [
+    {
+      "range": "2:7..2:13",
+      "uri": "main.xe"
+    }
+  ],
+  "ws-documentStored": [
+    {
+      "containerName": "Platform.Host",
+      "kind": 8,
+      "location": {
+        "range": "5:21..5:27",
+        "uri": "main.xe"
+      },
+      "name": "Stored"
+    }
+  ],
+  "st-nativeUse": [
+    "10:38-48 ReadNative | function"
+  ],
+  "ho-nativeUse": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nprivate extern int ReadNative(int value)\n```"
+    },
+    "range": "10:38..10:48"
+  },
+  "df-nativeUse": [
+    {
+      "range": "9:11..9:21",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-nativeUse": [
+    {
+      "range": "10:38..10:48",
+      "uri": "main.xe"
+    },
+    {
+      "range": "9:11..9:21",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-nativeUseUpdated": {
+    "error": -32602,
+    "message": "The symbol has no safe user-editable identifier."
+  },
+  "co-nativeUseReadNative": [
+    {
+      "detail": "int ReadNative(int value) · function",
+      "filterText": "ReadNative",
+      "insertText": "ReadNative",
+      "kind": 3,
+      "label": "ReadNative",
+      "sortText": "0_ReadNative"
+    }
+  ],
+  "ws-documentReadNative": [
+    {
+      "containerName": "Platform",
+      "kind": 12,
+      "location": {
+        "range": "9:11..9:21",
+        "uri": "main.xe"
+      },
+      "name": "ReadNative"
+    }
+  ],
+  "sg-nativeArg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "int ReadNative(int value)",
+        "parameters": [
+          {
+            "label": "int value"
+          }
+        ]
+      }
+    ]
+  },
+  "st-bridgeUse": [
+    "14:17-23 Bridge | function"
+  ],
+  "ho-bridgeUse": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic export int Bridge(int input)\n```"
+    },
+    "range": "14:17..14:23"
+  },
+  "df-bridgeUse": [
+    {
+      "range": "10:11..10:17",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-bridgeUse": [
+    {
+      "range": "10:11..10:17",
+      "uri": "main.xe"
+    },
+    {
+      "range": "14:17..14:23",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-bridgeUserenamedBridge": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "renamedBridge",
+          "range": "14:17..14:23"
+        },
+        {
+          "newText": "renamedBridge",
+          "range": "10:11..10:17"
+        }
+      ]
+    }
+  },
+  "co-bridgeUseBridge": [
+    {
+      "detail": "int Bridge(int input) · function",
+      "filterText": "Bridge",
+      "insertText": "Bridge",
+      "kind": 3,
+      "label": "Bridge",
+      "sortText": "0_Bridge"
+    }
+  ],
+  "ws-documentBridge": [
+    {
+      "containerName": "Platform",
+      "kind": 12,
+      "location": {
+        "range": "10:11..10:17",
+        "uri": "main.xe"
+      },
+      "name": "Bridge"
+    }
+  ],
+  "sg-bridgeArg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "int Bridge(int input)",
+        "parameters": [
+          {
+            "label": "int input"
+          }
+        ]
+      }
+    ]
+  },
+  "st-fnUse": [
+    "25:17-25 callback | variable"
+  ],
+  "ho-fnUse": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nfunction int(int) callback\n```"
+    },
+    "range": "25:17..25:25"
+  },
+  "df-fnUse": [
+    {
+      "range": "24:8..24:16",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-fnUse": [
+    {
+      "range": "24:8..24:16",
+      "uri": "main.xe"
+    },
+    {
+      "range": "25:17..25:25",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-fnUserenamedcallback": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "renamedcallback",
+          "range": "25:17..25:25"
+        },
+        {
+          "newText": "renamedcallback",
+          "range": "24:8..24:16"
+        }
+      ]
+    }
+  },
+  "co-fnUsecallback": [
+    {
+      "detail": "function int(int) callback · local",
+      "filterText": "callback",
+      "insertText": "callback",
+      "kind": 6,
+      "label": "callback",
+      "sortText": "0_callback"
+    }
+  ],
+  "sg-fnArg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "function int(int)",
+        "parameters": [
+          {
+            "label": "int"
+          }
+        ]
+      }
+    ]
+  },
+  "st-inCapture": [
+    "21:41-45 data | parameter"
+  ],
+  "ho-inCapture": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nRecord data\n```"
+    },
+    "range": "21:41..21:45"
+  },
+  "df-inCapture": [
+    {
+      "range": "20:30..20:34",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-inCapture": [
+    {
+      "range": "20:30..20:34",
+      "uri": "main.xe"
+    },
+    {
+      "range": "21:12..21:16",
+      "uri": "main.xe"
+    },
+    {
+      "range": "21:41..21:45",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-inCapturerenameddata": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "renameddata",
+          "range": "21:41..21:45"
+        },
+        {
+          "newText": "renameddata",
+          "range": "21:12..21:16"
+        },
+        {
+          "newText": "renameddata",
+          "range": "20:30..20:34"
+        }
+      ]
+    }
+  },
+  "co-inCapturedata": [
+    {
+      "detail": "Record data · parameter",
+      "filterText": "data",
+      "insertText": "data",
+      "kind": 12,
+      "label": "data",
+      "sortText": "0_data"
+    }
+  ],
+  "td-inCapture": [
+    {
+      "range": "2:7..2:13",
+      "uri": "main.xe"
+    }
+  ],
+  "sg-newarg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "function int(int) Make(Record data)",
+        "parameters": [
+          {
+            "label": "Record data"
+          }
+        ]
+      }
+    ]
+  },
+  "st-loopvar": [
+    "28:18-19 i | variable"
+  ],
+  "ho-loopvar": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nint i\n```"
+    },
+    "range": "28:18..28:19"
+  },
+  "df-loopvar": [
+    {
+      "range": "26:13..26:14",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-loopvar": [
+    {
+      "range": "26:13..26:14",
+      "uri": "main.xe"
+    },
+    {
+      "range": "26:20..26:21",
+      "uri": "main.xe"
+    },
+    {
+      "range": "26:27..26:28",
+      "uri": "main.xe"
+    },
+    {
+      "range": "27:12..27:13",
+      "uri": "main.xe"
+    },
+    {
+      "range": "28:18..28:19",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-loopvarrenamedi": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "renamedi",
+          "range": "28:18..28:19"
+        },
+        {
+          "newText": "renamedi",
+          "range": "27:12..27:13"
+        },
+        {
+          "newText": "renamedi",
+          "range": "26:27..26:28"
+        },
+        {
+          "newText": "renamedi",
+          "range": "26:20..26:21"
+        },
+        {
+          "newText": "renamedi",
+          "range": "26:13..26:14"
+        }
+      ]
+    }
+  },
+  "co-loopvari": [
+    {
+      "detail": "int i · local",
+      "filterText": "i",
+      "insertText": "i",
+      "kind": 6,
+      "label": "i",
+      "sortText": "0_i"
+    }
+  ],
+  "check-n-hint-selected-enums": [
+    {
+      "position": 426,
+      "type": "State"
+    }
+  ],
+  "check-n-hint-selected-enum-members": [
+    {
+      "position": 426,
+      "type": "State"
+    }
+  ],
+  "check-n-hint-item-thread-local-storage": [
+    {
+      "position": 454,
+      "type": "Record"
+    }
+  ],
+  "check-n-hint-result-export-declarations": [
+    {
+      "position": 484,
+      "type": "int"
+    }
+  ],
+  "check-n-hint-callback-function-values": [
+    {
+      "position": 736,
+      "type": "function int(int)"
+    }
+  ],
+  "check-n-hint-callback-lambda-captures": [
+    {
+      "position": 736,
+      "type": "function int(int)"
+    }
+  ],
+  "enums-invalid": [
+    {
+      "code": "XE2034",
+      "message": "enum underlying type must be an integer type",
+      "range": "1:5..1:10",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "enum-members-invalid": [
+    {
+      "code": "XE2009",
+      "message": "enum 'State' has no valid member 'Ready'",
+      "range": "15:19..15:24",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2009",
+      "message": "enum 'State' has no valid member 'Ready'",
+      "range": "32:24..32:29",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2012",
+      "message": "case value must be an integer, char, or enum compile-time constant",
+      "range": "15:8..15:12",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2036",
+      "message": "enum value is out of range for 'byte'",
+      "range": "1:26..1:31",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "thread-local-storage-invalid": [
+    {
+      "code": "XE2002",
+      "message": "unknown identifier 'Host'",
+      "range": "12:15..12:19",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2261",
+      "message": "threadlocal fields must be static",
+      "range": "4:11..4:22",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "access-modifiers-invalid": [
+    {
+      "code": "XE2004",
+      "message": "field 'Stored' is private in struct 'Host'",
+      "range": "8:51..8:57",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "extern-declarations-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'int'",
+      "range": "10:49..10:54",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "export-declarations-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'int'",
+      "range": "13:24..13:29",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "switch-statements-invalid": [
+    {
+      "code": "XE2012",
+      "message": "case value must be an integer, char, or enum compile-time constant",
+      "range": "15:8..15:12",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "function-values-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'int'",
+      "range": "24:26..24:31",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "lambda-captures-invalid": [
+    {
+      "code": "XE2276",
+      "message": "'data' was not explicitly captured",
+      "range": "20:37..20:41",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "loops-invalid": [
+    {
+      "code": "XE2050",
+      "message": "binary operator '<' is not defined for types 'int' and 'bool'",
+      "range": "25:22..25:23",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

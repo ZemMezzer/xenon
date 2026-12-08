@@ -60,6 +60,7 @@ internal sealed class GenericStructSpecializer
     }
 
     public IEnumerable<StructTypeSymbol> Specializations => _cache.Values;
+    public bool OwnsSpecialization(StructTypeSymbol type) => _states.ContainsKey(type);
     public IEnumerable<InterfaceTypeSymbol> InterfaceSpecializations => _interfaceCache.Values;
     internal TypeFactory Types => _types;
     public int SpecializationCount => _cache.Count;
@@ -497,7 +498,7 @@ internal sealed class GenericStructSpecializer
         _constantsCompletedCallback?.Invoke(specialized);
     }
 
-    private void EnsureMembers(StructTypeSymbol specialized)
+    internal void EnsureMembers(StructTypeSymbol specialized)
     {
         EnsureFields(specialized);
         GenericStructSpecializationState state = _states[specialized];

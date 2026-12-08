@@ -1,0 +1,490 @@
+{
+  "entry": "Palette.xeproj",
+  "files": {
+    "main.xe": "/*@using*/using Palette.Tools;\nusing /*@alias*/P = Palette.Tools.Paint;\nusing Q = /*@importns*/Palette.Tools;\nnamespace /*@namespace*/Canvas;\nstruct Tag {}\n/*@if*/#if NEVER_DEFINED\nbroken inactive Ω {{{\n// offsets after this branch belong to the original document\n#else\n/*@doc*//// Prepares a paint value.\nP /*@active*/Build(Tag tag) { return /*@aliasUse*/P { 1 }; }\n#endif\nP Use(Tag tag) {\n    var color/*@hint-color*/ = /*@call*/Build(/*@buildarg*/tag);\n    var mixed/*@hint-mixed*/ = Q./*@mixed*/Mix(/*@mixarg*/color);\n    return /*@qualified*/Palette.Tools.Mix(mixed);\n}\n",
+    "Palette.xeproj": "[project]\nname=\"Palette\"\ntype=\"static-library\"\n[source]\nroot=\".\"\n",
+    "tools.xe": "namespace Palette.Tools;\npublic struct Paint { public int Shade; }\n/// Returns the input color.\npublic Paint Mix(Paint color) { return color; }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-documentation",
+          "method": "compiler",
+          "at": "mixed",
+          "features": [
+            "documentation"
+          ]
+        },
+        {
+          "id": "compiler-conditional-source",
+          "method": "compiler",
+          "at": "active",
+          "features": [
+            "conditional-source"
+          ]
+        },
+        {
+          "id": "compiler-aliases",
+          "method": "compiler",
+          "at": "alias",
+          "features": [
+            "aliases"
+          ]
+        },
+        {
+          "id": "compiler-imports",
+          "method": "compiler",
+          "at": "using",
+          "features": [
+            "imports"
+          ]
+        },
+        {
+          "id": "compiler-namespaces",
+          "method": "compiler",
+          "at": "namespace",
+          "features": [
+            "namespaces"
+          ]
+        },
+        {
+          "id": "st-qualified",
+          "method": "textDocument/semanticTokens/full",
+          "at": "qualified",
+          "features": [
+            "namespaces"
+          ]
+        },
+        {
+          "id": "ho-qualified",
+          "method": "textDocument/hover",
+          "at": "qualified",
+          "features": [
+            "namespaces"
+          ]
+        },
+        {
+          "id": "df-qualified",
+          "method": "textDocument/definition",
+          "at": "qualified",
+          "features": [
+            "namespaces"
+          ]
+        },
+        {
+          "id": "rf-qualified",
+          "method": "textDocument/references",
+          "at": "qualified",
+          "features": [
+            "namespaces"
+          ]
+        },
+        {
+          "id": "rn-qualifiedUpdated",
+          "method": "textDocument/rename",
+          "at": "qualified",
+          "features": [
+            "namespaces"
+          ],
+          "newName": "Updated",
+          "errorCode": -32602
+        },
+        {
+          "id": "co-qualifiedPalette",
+          "method": "textDocument/completion",
+          "at": "qualified",
+          "features": [
+            "namespaces"
+          ],
+          "label": "Palette"
+        },
+        {
+          "id": "ws-documentPalette",
+          "method": "workspace/symbol",
+          "features": [
+            "namespaces"
+          ],
+          "search": "Palette"
+        },
+        {
+          "id": "ds-document",
+          "method": "textDocument/documentSymbol",
+          "features": [
+            "namespaces",
+            "imports",
+            "aliases",
+            "conditional-source"
+          ],
+          "outlineItems": {
+            "namespaces": "Canvas",
+            "imports": "Q",
+            "aliases": "P",
+            "conditional-source": "Build"
+          }
+        },
+        {
+          "id": "st-mixed",
+          "method": "textDocument/semanticTokens/full",
+          "at": "mixed",
+          "features": [
+            "imports",
+            "documentation"
+          ]
+        },
+        {
+          "id": "ho-mixed",
+          "method": "textDocument/hover",
+          "at": "mixed",
+          "features": [
+            "imports",
+            "documentation"
+          ]
+        },
+        {
+          "id": "df-mixed",
+          "method": "textDocument/definition",
+          "at": "mixed",
+          "features": [
+            "imports",
+            "documentation"
+          ]
+        },
+        {
+          "id": "rf-mixed",
+          "method": "textDocument/references",
+          "at": "mixed",
+          "features": [
+            "imports",
+            "documentation"
+          ]
+        },
+        {
+          "id": "rn-mixedRenamedMix",
+          "method": "textDocument/rename",
+          "at": "mixed",
+          "features": [
+            "imports",
+            "documentation"
+          ],
+          "newName": "RenamedMix"
+        },
+        {
+          "id": "co-mixedMix",
+          "method": "textDocument/completion",
+          "at": "mixed",
+          "features": [
+            "imports",
+            "documentation"
+          ],
+          "label": "Mix"
+        },
+        {
+          "id": "td-mixed",
+          "method": "textDocument/typeDefinition",
+          "at": "mixed",
+          "features": [
+            "imports",
+            "documentation"
+          ]
+        },
+        {
+          "id": "ws-documentMix",
+          "method": "workspace/symbol",
+          "features": [
+            "imports",
+            "documentation"
+          ],
+          "search": "Mix"
+        },
+        {
+          "id": "sg-mixarg",
+          "method": "textDocument/signatureHelp",
+          "at": "mixarg",
+          "features": [
+            "imports",
+            "documentation"
+          ]
+        },
+        {
+          "id": "ih-document",
+          "method": "inlayHints"
+        },
+        {
+          "id": "st-aliasUse",
+          "method": "textDocument/semanticTokens/full",
+          "at": "aliasUse",
+          "features": [
+            "aliases"
+          ]
+        },
+        {
+          "id": "ho-aliasUse",
+          "method": "textDocument/hover",
+          "at": "aliasUse",
+          "features": [
+            "aliases"
+          ]
+        },
+        {
+          "id": "df-aliasUse",
+          "method": "textDocument/definition",
+          "at": "aliasUse",
+          "features": [
+            "aliases"
+          ]
+        },
+        {
+          "id": "rf-aliasUse",
+          "method": "textDocument/references",
+          "at": "aliasUse",
+          "features": [
+            "aliases"
+          ]
+        },
+        {
+          "id": "rn-aliasUseRenamedP",
+          "method": "textDocument/rename",
+          "at": "aliasUse",
+          "features": [
+            "aliases"
+          ],
+          "newName": "RenamedP"
+        },
+        {
+          "id": "co-aliasUseP",
+          "method": "textDocument/completion",
+          "at": "aliasUse",
+          "features": [
+            "aliases"
+          ],
+          "label": "P"
+        },
+        {
+          "id": "td-aliasUse",
+          "method": "textDocument/typeDefinition",
+          "at": "aliasUse",
+          "features": [
+            "aliases"
+          ]
+        },
+        {
+          "id": "st-call",
+          "method": "textDocument/semanticTokens/full",
+          "at": "call",
+          "features": [
+            "conditional-source"
+          ]
+        },
+        {
+          "id": "ho-call",
+          "method": "textDocument/hover",
+          "at": "call",
+          "features": [
+            "conditional-source"
+          ]
+        },
+        {
+          "id": "df-call",
+          "method": "textDocument/definition",
+          "at": "call",
+          "features": [
+            "conditional-source"
+          ]
+        },
+        {
+          "id": "rf-call",
+          "method": "textDocument/references",
+          "at": "call",
+          "features": [
+            "conditional-source"
+          ]
+        },
+        {
+          "id": "rn-callRenamedBuild",
+          "method": "textDocument/rename",
+          "at": "call",
+          "features": [
+            "conditional-source"
+          ],
+          "newName": "RenamedBuild"
+        },
+        {
+          "id": "co-callBuild",
+          "method": "textDocument/completion",
+          "at": "call",
+          "features": [
+            "conditional-source"
+          ],
+          "label": "Build"
+        },
+        {
+          "id": "td-call",
+          "method": "textDocument/typeDefinition",
+          "at": "call",
+          "features": [
+            "conditional-source"
+          ]
+        },
+        {
+          "id": "ws-documentBuild",
+          "method": "workspace/symbol",
+          "features": [
+            "conditional-source"
+          ],
+          "search": "Build"
+        },
+        {
+          "id": "sg-buildarg",
+          "method": "textDocument/signatureHelp",
+          "at": "buildarg",
+          "features": [
+            "conditional-source"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-color-aliases",
+          "at": "hint-color",
+          "features": [
+            "aliases"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-color-conditional-source",
+          "at": "hint-color",
+          "features": [
+            "conditional-source"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-mixed-imports",
+          "at": "hint-mixed",
+          "features": [
+            "imports"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-mixed-documentation",
+          "at": "hint-mixed"
+        }
+      ],
+      "lexical": [
+        {
+          "id": "namespaces-lex",
+          "at": "namespace",
+          "text": "Canvas",
+          "scope": "entity.name.namespace.xenon",
+          "features": [
+            "namespaces"
+          ]
+        },
+        {
+          "id": "imports-lex",
+          "at": "using",
+          "text": "using",
+          "scope": "storage.modifier.declaration.using.xenon",
+          "features": [
+            "imports"
+          ]
+        },
+        {
+          "id": "aliases-lex",
+          "at": "alias",
+          "text": "P",
+          "scope": "entity.name.alias.xenon",
+          "features": [
+            "aliases"
+          ]
+        },
+        {
+          "id": "conditional-source-lex",
+          "at": "if",
+          "text": "#if",
+          "scope": "keyword.control.directive.xenon",
+          "features": [
+            "conditional-source"
+          ]
+        },
+        {
+          "id": "documentation-lex",
+          "at": "doc",
+          "text": "//",
+          "scope": "comment.line.double-slash.xenon",
+          "features": [
+            "documentation"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "/*@using*/using Palette.Tools;\nusing /*@alias*/P = Palette.Tools.Paint;\nusing Q = /*@importns*/Palette.Tools;\nnamespace Canvas.;\nstruct Tag {}\n/*@if*/#if NEVER_DEFINED\nbroken inactive Ω {{{\n// offsets after this branch belong to the original document\n#else\n/*@doc*//// Prepares a paint value.\nP /*@active*/Build(Tag tag) { return /*@aliasUse*/P { 1 }; }\n#endif\nP Use(Tag tag) {\n    var color = /*@call*/Build(/*@buildarg*/tag);\n    var mixed = Q./*@mixed*/Mix(/*@mixarg*/color);\n    return /*@qualified*/Palette.Tools.Mix(mixed);\n}\n",
+      "queries": [
+        {
+          "id": "namespaces-invalid",
+          "method": "diagnostics",
+          "features": [
+            "namespaces"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "using Palette.Missing;\nusing /*@alias*/P = Palette.Tools.Paint;\nusing Q = /*@importns*/Palette.Tools;\nnamespace /*@namespace*/Canvas;\nstruct Tag {}\n/*@if*/#if NEVER_DEFINED\nbroken inactive Ω {{{\n// offsets after this branch belong to the original document\n#else\n/*@doc*//// Prepares a paint value.\nP /*@active*/Build(Tag tag) { return /*@aliasUse*/P { 1 }; }\n#endif\nP Use(Tag tag) {\n    var color = /*@call*/Build(/*@buildarg*/tag);\n    var mixed = Q./*@mixed*/Mix(/*@mixarg*/color);\n    return /*@qualified*/Palette.Tools.Mix(mixed);\n}\n",
+      "queries": [
+        {
+          "id": "imports-invalid",
+          "method": "diagnostics",
+          "features": [
+            "imports"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "/*@using*/using Palette.Tools;\nusing /*@alias*/P = Palette.Tools.Missing;\nusing Q = /*@importns*/Palette.Tools;\nnamespace /*@namespace*/Canvas;\nstruct Tag {}\n/*@if*/#if NEVER_DEFINED\nbroken inactive Ω {{{\n// offsets after this branch belong to the original document\n#else\n/*@doc*//// Prepares a paint value.\nP /*@active*/Build(Tag tag) { return /*@aliasUse*/P { 1 }; }\n#endif\nP Use(Tag tag) {\n    var color = /*@call*/Build(/*@buildarg*/tag);\n    var mixed = Q./*@mixed*/Mix(/*@mixarg*/color);\n    return /*@qualified*/Palette.Tools.Mix(mixed);\n}\n",
+      "queries": [
+        {
+          "id": "aliases-invalid",
+          "method": "diagnostics",
+          "features": [
+            "aliases"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "/*@using*/using Palette.Tools;\nusing /*@alias*/P = Palette.Tools.Paint;\nusing Q = /*@importns*/Palette.Tools;\nnamespace /*@namespace*/Canvas;\nstruct Tag {}\n/*@if*/#if !NEVER_DEFINED\nbroken inactive Ω {{{\n// offsets after this branch belong to the original document\n#else\n/*@doc*//// Prepares a paint value.\nP /*@active*/Build(Tag tag) { return /*@aliasUse*/P { 1 }; }\n#endif\nP Use(Tag tag) {\n    var color = /*@call*/Build(/*@buildarg*/tag);\n    var mixed = Q./*@mixed*/Mix(/*@mixarg*/color);\n    return /*@qualified*/Palette.Tools.Mix(mixed);\n}\n",
+      "queries": [
+        {
+          "id": "conditional-source-invalid",
+          "method": "diagnostics",
+          "features": [
+            "conditional-source"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "/*@using*/using Palette.Tools;\nusing /*@alias*/P = Palette.Tools.Paint;\nusing Q = /*@importns*/Palette.Tools;\nnamespace /*@namespace*/Canvas;\nstruct Tag {}\n/*@if*/#if NEVER_DEFINED\nbroken inactive Ω {{{\n// offsets after this branch belong to the original document\n#else\n/*@doc*//// Prepares a paint value.\nP /*@active*/Build(Tag tag) { return /*@aliasUse*/P { 1 }; }\n#endif\nP Use(Tag tag) {\n    var color = /*@call*/Build(/*@buildarg*/tag);\n    var mixed = Q./*@mixed*/Mix(true);\n    return /*@qualified*/Palette.Tools.Mix(mixed);\n}\n",
+      "queries": [
+        {
+          "id": "documentation-invalid",
+          "method": "diagnostics",
+          "features": [
+            "documentation"
+          ]
+        }
+      ]
+    }
+  ]
+}

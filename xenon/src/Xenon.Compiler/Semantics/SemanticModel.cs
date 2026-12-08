@@ -120,8 +120,20 @@ public sealed class SemanticModel
     {
         var match = GetLocatedSymbolInfo(tree, position, cancellationToken, useSpellingIdentity);
         if (match.Info.Symbol is null && position > 0)
-            match = GetLocatedSymbolInfo(tree, position - 1, cancellationToken, useSpellingIdentity);
-        return match.Info.Symbol is { } symbol && EditorSymbolClassifier.IsEditorVisible(symbol)
+        {
+            SyntaxKind? kind = tree.GetTokenAtPosition(position)?.Kind;
+            bool operatorToken = kind is { } token && (SyntaxFacts.GetUnaryOperatorPrecedence(token) != 0 ||
+                SyntaxFacts.GetBinaryOperatorPrecedence(token) != 0 || SyntaxFacts.IsAssignmentOperator(token) ||
+                token is SyntaxKind.SwapToken or SyntaxKind.CompareExchangeArrowToken);
+            if (!operatorToken || !SyntaxNavigator.DescendantNodesAndSelf(tree.Root).OfType<ExpressionSyntax>()
+                .Where(expression => expression is BinaryExpressionSyntax or UnaryExpressionSyntax or PostfixUnaryExpressionSyntax
+                    or AssignmentExpressionSyntax or SwapExpressionSyntax or CompareExchangeExpressionSyntax)
+                .Any(expression => SyntaxNavigator.GetExpressionToken(expression).Location.Span.Start == position ||
+                    expression is CompareExchangeExpressionSyntax exchange && exchange.ArrowToken.Location.Span.Start == position))
+                match = GetLocatedSymbolInfo(tree, position - 1, cancellationToken, useSpellingIdentity);
+        }
+        Symbol? symbol = match.Info.Symbol is DeclaredTypeSymbol type ? type.GetOriginalDefinition() : match.Info.Symbol;
+        return symbol is not null && EditorSymbolClassifier.IsEditorVisible(symbol)
             ? (symbol, match.Span) : null;
     }
 
@@ -622,6 +634,9 @@ public sealed class SemanticModel
             ConstantSymbol constant => constant.Type,
             IndexerSymbol indexer => indexer.Type,
             InterfaceIndexerSymbol indexer => indexer.Type,
+            TemplateMethodRequirementSymbol method => method.ReturnType,
+            TemplatePropertyRequirementSymbol property => property.Type,
+            TemplateIndexerRequirementSymbol indexer => indexer.Type,
             SyntheticMemberSymbol member => member.Type,
             _ => null,
         };
@@ -629,7 +644,7 @@ public sealed class SemanticModel
 
     public static DeclaredTypeSymbol? GetAssociatedDeclaredType(Symbol symbol)
     {
-        TypeSymbol? type = GetAssociatedType(symbol);
+        TypeSymbol? type = symbol as TypeSymbol ?? GetAssociatedType(symbol);
         return type is not null && TryGetDeclaredType(type, out DeclaredTypeSymbol declared)
             ? declared : null;
     }
@@ -850,6 +865,7 @@ public sealed class SemanticModel
             UnaryExpressionSyntax value => value.OperatorToken,
             AssignmentExpressionSyntax value => value.OperatorToken,
             CastExpressionSyntax value => value.CastKeyword,
+            AwaitExpressionSyntax value => value.AwaitKeyword,
             LiteralExpressionSyntax value => value.LiteralToken,
             IndexExpressionSyntax value => value.OpenBracketToken,
             ThisExpressionSyntax value => value.ThisKeyword,

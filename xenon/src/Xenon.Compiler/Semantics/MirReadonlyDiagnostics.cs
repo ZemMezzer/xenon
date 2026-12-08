@@ -19,8 +19,7 @@ internal static class MirReadonlyDiagnostics
     {
         var checkedFunctions = targets.ToArray();
         if (checkedFunctions.Length == 0) return;
-        var bodies = functions.Where(function => !TypeIdentity.AreSame(function.Symbol.ReturnType, BuiltinTypes.Error) &&
-                !function.Symbol.Parameters.Any(parameter => TypeIdentity.AreSame(parameter.Type, BuiltinTypes.Error) || TypeIdentity.AreSame(parameter.Type, BuiltinTypes.Void)))
+        var bodies = functions.Where(function => function.HasValidSignature)
             .ToDictionary(function => function.Symbol,
                 function => MirLowerer.Lower(function, types, locations, cancellation, diagnosticRecovery: true));
         foreach (var (function, location) in checkedFunctions)

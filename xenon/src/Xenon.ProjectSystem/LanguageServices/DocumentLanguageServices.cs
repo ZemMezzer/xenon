@@ -31,22 +31,10 @@ public sealed partial class DocumentLanguageServices
         CancellationToken.ThrowIfCancellationRequested();
     }
 
-    /// <summary>Returns the token containing the offset, including the zero-width end-of-file token at EOF.</summary>
     public SyntaxToken? GetTokenAtPosition(int position)
     {
         CheckPosition(position);
-        var tokens = Document.SyntaxTree.Tokens;
-        int low = 0, high = tokens.Length - 1;
-        while (low <= high)
-        {
-            int middle = low + (high - low) / 2;
-            var token = tokens[middle];
-            var span = token.Location.Span;
-            if (position < span.Start) high = middle - 1;
-            else if (position == span.Start || position < span.End) return token;
-            else low = middle + 1;
-        }
-        return null;
+        return Document.SyntaxTree.GetTokenAtPosition(position);
     }
 
     public SyntaxNode? GetNodeAtPosition(int position, Func<SyntaxNode, bool>? predicate = null)
@@ -105,6 +93,6 @@ public sealed record RenameTarget(TextSpan Span, string Name);
 public sealed class RenameException(string message) : Exception(message);
 public sealed record CompletionCandidate(string Name, EditorSymbolKind? Kind, string Detail, SymbolDocumentation? Documentation);
 public sealed record SignatureParameter(string? Name, string Display, string? Documentation);
-public sealed record SignatureCandidate(Symbol Symbol, string Display, SignatureParameter[] Parameters);
+public sealed record SignatureCandidate(Symbol? Symbol, string Display, SignatureParameter[] Parameters);
 public sealed record SignatureResult(SignatureCandidate[] Candidates, int ActiveSignature, int ActiveParameter);
 public sealed record DocumentOutline(Symbol Symbol, TextSpan Span, TextSpan Selection, List<DocumentOutline> Children);

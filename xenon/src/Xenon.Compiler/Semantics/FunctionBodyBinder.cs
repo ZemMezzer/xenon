@@ -1694,7 +1694,7 @@ internal sealed partial class FunctionBodyBinder
                 : _fileScope.ResolveQualifiedType(receiverParts);
             candidates = receiverType is DeclaredTypeSymbol declaredType
                 ? declaredType.LookupMethods(nameToken.Text).ToArray()
-                : _fileScope.ResolveQualifiedFunctions(parts.Select(part => part.Text).ToArray()).ToArray();
+                : _fileScope.ResolveQualifiedFunctions(parts).ToArray();
         }
         else
         {
@@ -2935,6 +2935,7 @@ internal sealed partial class FunctionBodyBinder
                 DiagnosticIds.OffsetOfUnknownField);
             return new BoundErrorExpression();
         }
+        SetSelectedSymbolPreservingCandidates(syntax, field);
         return new BoundTypeLayoutExpression(syntax.Keyword.Kind, type, field);
     }
 
@@ -3073,12 +3074,14 @@ internal sealed partial class FunctionBodyBinder
             RollbackUnmaterializedContextualArguments(arguments);
             return new BoundErrorExpression();
         }
-        BoundExpression index = arguments[0];
-
-        foreach (BoundExpression argument in arguments)
+        bool invalidIndex = false;
+        for (int i = 0; i < arguments.Length; i++)
         {
-            if (!TypeFacts.IsInteger(argument.Type) && !TypeIdentity.AreSame(argument.Type, BuiltinTypes.Error))
-                _diagnostics.Report(GetLocation(syntax.Index), $"array index must be an integer, but has type '{argument.Type.ToDisplayString()}'",
+            TypeSymbol type = arguments[i].Type;
+            if (TypeFacts.IsInteger(type)) continue;
+            invalidIndex = true;
+            if (!TypeIdentity.AreSame(type, BuiltinTypes.Error))
+                _diagnostics.Report(GetLocation(syntax.Arguments[i]), $"array index must be an integer, but has type '{type.ToDisplayString()}'",
                     DiagnosticIds.IndexMustBeInteger);
         }
 
@@ -3110,7 +3113,8 @@ internal sealed partial class FunctionBodyBinder
             RollbackUnmaterializedContextualArguments(arguments);
             return new BoundErrorExpression();
         }
-        return new BoundIndexExpression(receiver, index, elementType) { Indices = arguments };
+        if (invalidIndex) return new BoundErrorExpression();
+        return new BoundIndexExpression(receiver, arguments[0], elementType) { Indices = arguments };
     }
 
     private BoundExpression? TryBindIndexerAssignment(AssignmentExpressionSyntax syntax, bool isSimpleAssignment)
@@ -3420,20 +3424,42 @@ internal sealed partial class FunctionBodyBinder
                 DiagnosticIds.ArrayDimensionRequired);
             return new BoundErrorExpression();
         }
-        for (int i = 0; i < dimensions.Length; i++) ValidateArrayLength(dimensions[i], dimensionSyntax[i]);
-
         System.Numerics.BigInteger totalLength = 1;
         bool constantDimensions = true;
-        foreach (BoundExpression dimension in dimensions)
+        bool valid = true;
+        for (int i = 0; i < dimensions.Length; i++)
         {
-            if (TypeFacts.IsInteger(dimension.Type) && _constants.TryFold(dimension, out object? value))
-                totalLength *= SemanticAnalyzer.ToInteger(value);
-            else
+            BoundExpression dimension = dimensions[i];
+            if (!TypeFacts.IsInteger(dimension.Type))
+            {
+                if (!TypeIdentity.AreSame(dimension.Type, BuiltinTypes.Error))
+                    _diagnostics.Report(GetLocation(dimensionSyntax[i]),
+                        $"array length must be an integer, but has type '{dimension.Type.ToDisplayString()}'",
+                        DiagnosticIds.ArrayLengthMustBeInteger);
+                valid = false;
+                continue;
+            }
+            if (!_constants.TryFold(dimension, out object? value))
+            {
                 constantDimensions = false;
+                continue;
+            }
+            var size = SemanticAnalyzer.ToInteger(value);
+            if (size < 0 || size > int.MaxValue)
+            {
+                _diagnostics.Report(GetLocation(dimensionSyntax[i]), "array length must be between zero and int.MaxValue",
+                    DiagnosticIds.ArrayLengthOutOfRange);
+                valid = false;
+            }
+            totalLength *= size;
         }
+        if (!valid) return new BoundErrorExpression();
         if (constantDimensions && totalLength > int.MaxValue)
+        {
             _diagnostics.Report(allocationLocation, "total array length exceeds int.MaxValue",
                 DiagnosticIds.TotalArrayLengthOverflow);
+            return new BoundErrorExpression();
+        }
 
         ArrayTypeSymbol arrayType = _fileScope.TypeFactory.ArrayOf(elementType, dimensions.Length);
         return new BoundArrayCreationExpression(elementType, dimensions[0], arrayType, storage) { Dimensions = dimensions };
@@ -3445,8 +3471,11 @@ internal sealed partial class FunctionBodyBinder
             ReportUnsupportedLambdaCapture(capturedName.IdentifierToken)) return new BoundErrorExpression();
         string? coreOperation = syntax.TypeArguments is null && syntax.Target is NameExpressionSyntax coreName
             ? coreName.IdentifierToken.Text : null;
-        bool isLifetimeOperation = coreOperation is "destruct" or "delete";
-        bool isRawAllocation = coreOperation is "malloc" or "calloc";
+        bool indirectName = syntax.Target is NameExpressionSyntax namedTarget &&
+            (_scope.Lookup(namedTarget.IdentifierToken.Text)?.Type is FunctionPointerTypeSymbol or FunctionValueTypeSymbol ||
+             _function.ContainingType?.FindInstanceField(namedTarget.IdentifierToken.Text)?.Type is FunctionPointerTypeSymbol or FunctionValueTypeSymbol);
+        bool isLifetimeOperation = !indirectName && coreOperation is "destruct" or "delete";
+        bool isRawAllocation = !indirectName && coreOperation is "malloc" or "calloc";
         BoundExpression? expressionTarget = syntax.TypeArguments is null &&
             syntax.Target is not (NameExpressionSyntax or MemberAccessExpressionSyntax)
                 ? BindExpression(syntax.Target) : null;
@@ -3550,9 +3579,7 @@ internal sealed partial class FunctionBodyBinder
                 extensions is null ? null : () => BindExtensionCall(extensions, originalArguments, memberTarget));
         }
 
-        if (syntax.Target is NameExpressionSyntax variableName &&
-            (_scope.Lookup(variableName.IdentifierToken.Text)?.Type is FunctionPointerTypeSymbol or FunctionValueTypeSymbol ||
-             _function.ContainingType?.FindInstanceField(variableName.IdentifierToken.Text)?.Type is FunctionPointerTypeSymbol or FunctionValueTypeSymbol))
+        if (indirectName && syntax.Target is NameExpressionSyntax variableName)
         {
             BoundExpression target = BindNameExpression(variableName);
             return InvokeCallable(target, variableName.IdentifierToken.Location);
@@ -3576,6 +3603,11 @@ internal sealed partial class FunctionBodyBinder
             return new BoundErrorExpression();
         }
 
+        if (isLifetimeOperation || isRawAllocation)
+            _semanticInfo.Symbols[name] = SymbolInfo.None with
+            {
+                Intrinsic = new(name.IdentifierToken.Text, arguments.FirstOrDefault()?.Type),
+            };
         if (name.IdentifierToken.Text == "destruct")
             return BindLifetimeOperation(syntax, name, arguments);
         if (name.IdentifierToken.Text == "delete")
@@ -3868,7 +3900,7 @@ internal sealed partial class FunctionBodyBinder
             }
             else if (TryGetDottedName(member, out ImmutableArray<SyntaxToken> parts))
             {
-                candidates.AddRange(_fileScope.ResolveQualifiedFunctions(parts.Select(part => part.Text).ToArray()));
+                candidates.AddRange(_fileScope.ResolveQualifiedFunctions(parts));
             }
         }
 
@@ -4238,7 +4270,7 @@ internal sealed partial class FunctionBodyBinder
         {
             location = member.MemberToken.Location;
             if (!HasValueSymbol(parts[0].Text, parts[0].Location))
-                candidates = _fileScope.ResolveQualifiedFunctions(parts.Select(part => part.Text).ToArray()).ToArray();
+                candidates = _fileScope.ResolveQualifiedFunctions(parts).ToArray();
         }
         if (candidates.Length == 0)
         {
@@ -4551,7 +4583,7 @@ internal sealed partial class FunctionBodyBinder
             return new BoundConstructorCallExpression(structType, constructor, arguments);
         }
 
-        FunctionSymbol[] functionCandidates = _fileScope.ResolveQualifiedFunctions(parts).ToArray();
+        FunctionSymbol[] functionCandidates = _fileScope.ResolveQualifiedFunctions(nameParts).ToArray();
         FunctionSymbol? function = functionCandidates.Length == 0 ? null : ResolveCallableOverload(
             functionCandidates, arguments, target.MemberToken.Location,
             $"function '{string.Join('.', parts)}'", target, out _,
@@ -5190,6 +5222,7 @@ internal sealed partial class FunctionBodyBinder
     private BoundExpression BindFreeExpression(FreeExpressionSyntax syntax)
     {
         BoundExpression pointer = BindExpression(syntax.Pointer);
+        _semanticInfo.Symbols[syntax] = SymbolInfo.None with { Intrinsic = new("free", pointer.Type) };
         if (pointer is BoundNewExpression { Allocator: not null } or BoundArrayCreationExpression { Allocator: not null })
             _diagnostics.Report(syntax.FreeKeyword.Location, "custom allocator allocations require delete to restore the allocator", DiagnosticIds.InvalidFreeOperand);
         if (TypeIdentity.AreSame(pointer.Type, BuiltinTypes.Null))
@@ -6660,30 +6693,6 @@ internal sealed partial class FunctionBodyBinder
         return type;
     }
 
-    private void ValidateArrayLength(BoundExpression length, ExpressionSyntax syntax)
-    {
-        if (TypeFacts.IsInteger(length.Type) && _constants.TryFold(length, out object? value) &&
-            (SemanticAnalyzer.ToInteger(value) < 0 || SemanticAnalyzer.ToInteger(value) > int.MaxValue))
-            _diagnostics.Report(GetLocation(syntax), "array length must be between zero and int.MaxValue",
-                DiagnosticIds.ArrayLengthOutOfRange);
-        if (!TypeFacts.IsInteger(length.Type) && !TypeIdentity.AreSame(length.Type, BuiltinTypes.Error))
-        {
-            _diagnostics.Report(GetLocation(syntax), $"array length must be an integer, but has type '{length.Type.ToDisplayString()}'",
-                DiagnosticIds.ArrayLengthMustBeInteger);
-        }
-
-        if (length is BoundLiteralExpression { Value: int intValue } && intValue < 0)
-        {
-            _diagnostics.Report(GetLocation(syntax), "array length cannot be negative",
-                DiagnosticIds.ArrayLengthOutOfRange);
-        }
-        else if (length is BoundLiteralExpression { Value: long longValue } && longValue < 0)
-        {
-            _diagnostics.Report(GetLocation(syntax), "array length cannot be negative",
-                DiagnosticIds.ArrayLengthOutOfRange);
-        }
-    }
-
     private static TypeSymbol? GetBinaryResultType(TypeSymbol left, SyntaxKind operatorKind, TypeSymbol right)
     {
         if (TypeIdentity.AreSame(left, BuiltinTypes.Error) || TypeIdentity.AreSame(right, BuiltinTypes.Error))
@@ -6773,34 +6782,7 @@ internal sealed partial class FunctionBodyBinder
         _diagnostics.Report(location, $"cannot implicitly convert '{source.ToDisplayString()}' to '{destination.ToDisplayString()}'",
             DiagnosticIds.TypeMismatch);
 
-    private static TextLocation GetLocation(ExpressionSyntax syntax) => syntax switch
-    {
-        MissingExpressionSyntax missing => missing.MissingToken.Location,
-        LambdaExpressionSyntax lambda => lambda.IntroducerToken.Location,
-        LiteralExpressionSyntax literal => literal.LiteralToken.Location,
-        NameExpressionSyntax name => name.IdentifierToken.Location,
-        ThisExpressionSyntax @this => @this.ThisKeyword.Location,
-        ParenthesizedExpressionSyntax parenthesized => parenthesized.OpenParenthesisToken.Location,
-        AwaitExpressionSyntax awaitExpression => awaitExpression.AwaitKeyword.Location,
-        MoveExpressionSyntax move => move.MoveKeyword.Location,
-        LockExpressionSyntax @lock => @lock.LockKeyword.Location,
-        UnaryExpressionSyntax unary => unary.OperatorToken.Location,
-        PostfixUnaryExpressionSyntax postfix => postfix.OperatorToken.Location,
-        BinaryExpressionSyntax binary => binary.OperatorToken.Location,
-        AssignmentExpressionSyntax assignment => assignment.OperatorToken.Location,
-        CompareExchangeExpressionSyntax compareExchange => compareExchange.ColonToken.Location,
-        SwapExpressionSyntax swap => swap.OperatorToken.Location,
-        CallExpressionSyntax call => call.OpenParenthesisToken.Location,
-        MemberAccessExpressionSyntax member => member.OperatorToken.Location,
-        IndexExpressionSyntax index => index.OpenBracketToken.Location,
-        StructPositionalConstructionExpressionSyntax construction => construction.Type.NameToken.Location,
-        StackArrayCreationExpressionSyntax stackArray => stackArray.OpenBracketToken.Location,
-        NewExpressionSyntax @new => @new.NewKeyword.Location,
-        FreeExpressionSyntax free => free.FreeKeyword.Location,
-        TypeLayoutExpressionSyntax layout => layout.Keyword.Location,
-        CastExpressionSyntax cast => cast.CastKeyword.Location,
-        _ => throw new InvalidOperationException($"Unexpected expression syntax '{syntax.Kind}'."),
-    };
+    private static TextLocation GetLocation(ExpressionSyntax syntax) => SyntaxNavigator.GetExpressionToken(syntax).Location;
 
     private void RecordScope(BlockStatementSyntax syntax, BoundScope scope)
     {

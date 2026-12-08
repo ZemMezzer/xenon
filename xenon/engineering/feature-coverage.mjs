@@ -57,6 +57,11 @@ function compilerSite(scenario, queryId) {
   }
 }
 
+function containsOutlineItem(items, selected) {
+  return Array.isArray(items) && items.some(item => item.name === selected || item.detail === selected ||
+    containsOutlineItem(item.children, selected));
+}
+
 export function evaluate(features, cases, results, lexical) {
   if (!features.length) throw new Error("Empty feature registry");
   const rows = new Map();
@@ -115,15 +120,18 @@ export function evaluate(features, cases, results, lexical) {
         const operation = methods[check.method];
         if (!operation) throw new Error(`Unknown coverage method: ${key}/${check.method}`);
         const wanted = isLexical ? { text: check.text, scope: check.scope } : expected[check.id];
-        if (isLexical && (!check.at || !check.text?.trim() || !check.scope?.trim()))
+        if (isLexical && (!check.at || !check.text?.trim() || !check.scope?.trim() || check.scope === "source.xenon"))
           throw new Error(`Incomplete lexical assertion: ${key}`);
+        if (operation === "inlayHints" && !check.at)
+          throw new Error(`Inlay hint needs the inferred binding's position: ${key}`);
         const actual = isLexical ? lexical[key] : results[name]?.[check.id];
         let state = "Missing coverage";
         if (wanted !== undefined && actual !== undefined) {
           const matches = isLexical ? actual.text === wanted.text && actual.scopes?.includes(wanted.scope)
             : isDeepStrictEqual(actual, wanted);
           if (!matches) state = "Failing";
-          else if (hasEvidence(operation, wanted)) state = "Passing";
+          else if (hasEvidence(operation, wanted) || (operation === "rename" && check.errorCode === -32602 &&
+            wanted?.error === check.errorCode && wanted?.message?.trim())) state = "Passing";
         }
         for (const id of check.features) {
           const cell = rows.get(id)?.[operation];
@@ -131,7 +139,13 @@ export function evaluate(features, cases, results, lexical) {
           if (cell.requirement === "Not applicable") throw new Error(`Evidence contradicts exception: ${id}/${operation}`);
           const checks = anchors.get(id).get(name);
           if (!checks) throw new Error(`No compiler anchor links ${id} to ${name}`);
-          const statuses = [...checks, state];
+          let featureState = state;
+          if (operation === "documentSymbols") {
+            const selected = check.outlineItems?.[id];
+            if (!selected?.trim()) throw new Error(`No document symbol selected for ${id} in ${key}`);
+            if (state === "Passing" && !containsOutlineItem(wanted, selected)) featureState = "Missing coverage";
+          }
+          const statuses = [...checks, featureState];
           cell.evidence.push({ check: key, state: statuses.includes("Failing") ? "Failing" :
             statuses.includes("Missing coverage") ? "Missing coverage" : "Passing" });
         }

@@ -64,7 +64,7 @@ internal static class LspCoreIntelligence
                             candidate.Parameters.Select(parameter => new LspParameterInformation(
                                 parameter.Display, string.IsNullOrWhiteSpace(parameter.Documentation) ? null :
                                     new LspMarkupContent("markdown", parameter.Documentation))).ToArray(),
-                            Markup(candidate.Symbol.Documentation))).ToArray(), help.ActiveSignature, help.ActiveParameter);
+                            candidate.Symbol is { } symbol ? Markup(symbol.Documentation) : null)).ToArray(), help.ActiveSignature, help.ActiveParameter);
                 case "textDocument/semanticTokens/full":
                     return Encode(source, await services.GetSemanticClassificationsAsync());
                 case "textDocument/prepareRename":

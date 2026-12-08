@@ -550,11 +550,14 @@ internal sealed class FileSymbolScope
     private bool IsNamespaceAccessible(Symbol symbol) =>
         AccessibilityRules.IsAccessible(symbol, ContainingNamespace);
 
-    public IReadOnlyList<FunctionSymbol> ResolveQualifiedFunctions(IReadOnlyList<string> parts)
+    public IReadOnlyList<FunctionSymbol> ResolveQualifiedFunctions(ImmutableArray<SyntaxToken> parts)
     {
-        if (parts.Count < 2) return [];
-        NamespaceSymbol? containingNamespace = ResolveNamespacePrefix(parts, parts.Count - 1);
-        return containingNamespace?.FindFunctions(parts[^1]) ?? [];
+        if (parts.Length < 2) return [];
+        NamespaceSymbol? containingNamespace = ResolveNamespacePrefix(parts.Select(part => part.Text).ToArray(), parts.Length - 1);
+        if (containingNamespace is null) return [];
+        var functions = containingNamespace.FindFunctions(parts[^1].Text);
+        if (functions.Count > 0) SemanticInfo?.RecordNamespaceQualifiers(parts, functions[0]);
+        return functions;
     }
 
     public bool CanStartQualifiedName(string name) =>

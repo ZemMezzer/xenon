@@ -49,6 +49,30 @@ test("unknown IDs, duplicate links and unjustified exceptions are rejected", () 
   assert.throws(data.check, /contradicts exception/);
 });
 
+test("only an expected InvalidParams rename rejection counts as a negative operation", () => {
+  const data = input();
+  const query = { id: "rejected", method: "textDocument/rename", errorCode: -32602, features: ["fields"] };
+  data.cases.sample.fixture.steps[0].queries.push(query);
+  const response = { error: -32602, message: "Cannot rename a source-free symbol." };
+  data.expected.rejected = data.results.sample.rejected = response;
+  assert.equal(data.check().rename.state, "Passing");
+  query.method = "textDocument/hover";
+  assert.equal(data.check().hover.state, "Missing coverage");
+  query.method = "textDocument/rename";
+  query.errorCode = response.error = -32603;
+  assert.equal(data.check().rename.state, "Missing coverage");
+});
+
+test("document-wide hints and the grammar root cannot establish feature-specific coverage", () => {
+  const data = input();
+  const step = data.cases.sample.fixture.steps[0];
+  step.queries.push({ id: "hints", method: "inlayHints", features: ["fields"] });
+  assert.throws(data.check, /inferred binding's position/);
+  step.queries.pop();
+  step.lexical = [{ id: "scope", at: "field", text: "Item", scope: "source.xenon", features: ["fields"] }];
+  assert.throws(data.check, /Incomplete lexical assertion/);
+});
+
 test("relabeling a field fixture cannot establish indexer coverage", () => {
   const data = input();
   const impostor = structuredClone(data.features[0]);

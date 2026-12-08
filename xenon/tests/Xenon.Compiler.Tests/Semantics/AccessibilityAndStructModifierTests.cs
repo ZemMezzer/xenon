@@ -490,6 +490,23 @@ public sealed class AccessibilityAndStructModifierTests
     }
 
     [Fact]
+    public void OverrideOfClosedGenericBaseUsesTheSpecializedDispatchSlot()
+    {
+        Compilation compilation = Create("""
+            namespace Cases;
+            struct Leaf : Middle<int> { public override int Read(int input) { return input; } }
+            struct Middle<T> : Root<T> {}
+            struct Root<T> { public virtual T Read(T input) { return move input; } }
+            """);
+        Assert.Empty(compilation.Diagnostics);
+        StructTypeSymbol leaf = compilation.SemanticModel.GlobalNamespace.FindNamespace("Cases")!
+            .Structs.Single(type => type.Name == "Leaf");
+        FunctionSymbol implementation = Assert.Single(leaf.VirtualMethods);
+        Assert.Same(leaf, implementation.ContainingType);
+        Assert.Equal(Assert.Single(leaf.BaseType!.VirtualMethods).VTableSlot, implementation.VTableSlot);
+    }
+
+    [Fact]
     public void XelibProtectedInternalOverrideReusesSlotWhileProtectedAndInternalControlsHold()
     {
         Compilation library = Create("""

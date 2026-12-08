@@ -1,0 +1,997 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Allocation;\n/*@alloc-key*/allocator /*@heap*/Heap {\n    public int Count;\n    +/*@plus*/Heap(nuint size, nuint alignment) { return /*@malloc*/malloc(size, alignment); }\n    -/*@minus*/Heap(void* block) { /*@free*/free(block); }\n}\nallocator ChildHeap : /*@parent*/Heap {\n    +ChildHeap(nuint size, nuint alignment) { return malloc(size, alignment); }\n    -ChildHeap(void* block) { free(block); }\n}\nstruct Value {\n    public /*@field-key*/allocator Heap* /*@field*/context;\n    public int Count;\n    public @/*@ctx*/Value(Heap* provider) { /*@setctx*/context = provider; }\n    public /*@ctor*/Value(int n) { Count = n; }\n    public Value() : /*@delegate*/this(/*@delarg*/1) {}\n    public virtual ~/*@dtor*/Value() { context->Count++; }\n}\nstruct ChildValue : Value { public override ~ChildValue() {} }\nint ReadContext<T>(T* ptr) where T : Value { return ptr->context->Count; }\nvoid Run() {\n    var heap/*@hint-heap*/ = new /*@newheap*/Heap();\n    var p/*@hint-p*/ = /*@new*/new(/*@provider*/heap) /*@newvalue*/Value(/*@arg*/2);\n    var generic = ReadContext<Value>(p);\n    var count/*@hint-count*/ = p->/*@getctx*/context->/*@count*/Count;\n    /*@delete*/delete(/*@victim*/p);\n    delete(heap);\n}\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-explicit-delete",
+          "method": "compiler",
+          "at": "delete",
+          "features": [
+            "explicit-delete"
+          ]
+        },
+        {
+          "id": "compiler-custom-allocation",
+          "method": "compiler",
+          "at": "new",
+          "features": [
+            "custom-allocation"
+          ]
+        },
+        {
+          "id": "compiler-destructors",
+          "method": "compiler",
+          "at": "dtor",
+          "features": [
+            "destructors"
+          ]
+        },
+        {
+          "id": "compiler-constructor-delegation",
+          "method": "compiler",
+          "at": "delegate",
+          "features": [
+            "constructor-delegation"
+          ]
+        },
+        {
+          "id": "compiler-constructors",
+          "method": "compiler",
+          "at": "ctor",
+          "features": [
+            "constructors"
+          ]
+        },
+        {
+          "id": "compiler-allocator-fields",
+          "method": "compiler",
+          "at": "field",
+          "features": [
+            "allocator-fields"
+          ]
+        },
+        {
+          "id": "compiler-context-constructors",
+          "method": "compiler",
+          "at": "ctx",
+          "features": [
+            "context-constructors"
+          ]
+        },
+        {
+          "id": "compiler-allocator-deallocation",
+          "method": "compiler",
+          "at": "minus",
+          "features": [
+            "allocator-deallocation"
+          ]
+        },
+        {
+          "id": "compiler-allocator-allocation",
+          "method": "compiler",
+          "at": "plus",
+          "features": [
+            "allocator-allocation"
+          ]
+        },
+        {
+          "id": "compiler-allocator-types",
+          "method": "compiler",
+          "at": "heap",
+          "features": [
+            "allocator-types"
+          ]
+        },
+        {
+          "id": "st-newheap",
+          "method": "textDocument/semanticTokens/full",
+          "at": "newheap",
+          "features": [
+            "allocator-types"
+          ]
+        },
+        {
+          "id": "ho-newheap",
+          "method": "textDocument/hover",
+          "at": "newheap",
+          "features": [
+            "allocator-types"
+          ]
+        },
+        {
+          "id": "df-newheap",
+          "method": "textDocument/definition",
+          "at": "newheap",
+          "features": [
+            "allocator-types"
+          ]
+        },
+        {
+          "id": "td-newheap",
+          "method": "textDocument/typeDefinition",
+          "at": "newheap",
+          "features": [
+            "allocator-types"
+          ]
+        },
+        {
+          "id": "rf-newheap",
+          "method": "textDocument/references",
+          "at": "newheap",
+          "features": [
+            "allocator-types"
+          ]
+        },
+        {
+          "id": "rn-newheapPool",
+          "method": "textDocument/rename",
+          "at": "newheap",
+          "features": [
+            "allocator-types"
+          ],
+          "newName": "Pool"
+        },
+        {
+          "id": "co-newheapHeap",
+          "method": "textDocument/completion",
+          "at": "newheap",
+          "features": [
+            "allocator-types"
+          ],
+          "label": "Heap"
+        },
+        {
+          "id": "ih-document",
+          "method": "inlayHints"
+        },
+        {
+          "id": "ds-document",
+          "method": "textDocument/documentSymbol",
+          "features": [
+            "allocator-types",
+            "allocator-allocation",
+            "allocator-deallocation",
+            "context-constructors",
+            "allocator-fields",
+            "constructors",
+            "constructor-delegation",
+            "destructors"
+          ],
+          "outlineItems": {
+            "allocator-types": "Heap",
+            "allocator-allocation": "+Heap",
+            "allocator-deallocation": "-Heap",
+            "context-constructors": "@Value",
+            "allocator-fields": "context",
+            "constructors": "Value(int n)",
+            "constructor-delegation": "Value()",
+            "destructors": "~Value"
+          }
+        },
+        {
+          "id": "ws-documentHeap",
+          "method": "workspace/symbol",
+          "features": [
+            "allocator-types"
+          ],
+          "search": "Heap"
+        },
+        {
+          "id": "im-parent",
+          "method": "textDocument/implementation",
+          "at": "parent",
+          "features": [
+            "allocator-types"
+          ]
+        },
+        {
+          "id": "sg-arg",
+          "method": "textDocument/signatureHelp",
+          "at": "arg",
+          "features": [
+            "allocator-types",
+            "constructors",
+            "custom-allocation"
+          ]
+        },
+        {
+          "id": "st-plus",
+          "method": "textDocument/semanticTokens/full",
+          "at": "plus",
+          "features": [
+            "allocator-allocation"
+          ]
+        },
+        {
+          "id": "ho-plus",
+          "method": "textDocument/hover",
+          "at": "plus",
+          "features": [
+            "allocator-allocation"
+          ]
+        },
+        {
+          "id": "df-plus",
+          "method": "textDocument/definition",
+          "at": "plus",
+          "features": [
+            "allocator-allocation"
+          ]
+        },
+        {
+          "id": "td-plus",
+          "method": "textDocument/typeDefinition",
+          "at": "plus",
+          "features": [
+            "allocator-allocation"
+          ]
+        },
+        {
+          "id": "rf-plus",
+          "method": "textDocument/references",
+          "at": "plus",
+          "features": [
+            "allocator-allocation"
+          ]
+        },
+        {
+          "id": "rn-plusPool",
+          "method": "textDocument/rename",
+          "at": "plus",
+          "features": [
+            "allocator-allocation"
+          ],
+          "newName": "Pool"
+        },
+        {
+          "id": "co-providerheap",
+          "method": "textDocument/completion",
+          "at": "provider",
+          "features": [
+            "allocator-allocation",
+            "allocator-deallocation",
+            "context-constructors"
+          ],
+          "label": "heap"
+        },
+        {
+          "id": "ws-document+Heap",
+          "method": "workspace/symbol",
+          "features": [
+            "allocator-allocation"
+          ],
+          "search": "+Heap"
+        },
+        {
+          "id": "im-plus",
+          "method": "textDocument/implementation",
+          "at": "plus",
+          "features": [
+            "allocator-allocation"
+          ]
+        },
+        {
+          "id": "st-minus",
+          "method": "textDocument/semanticTokens/full",
+          "at": "minus",
+          "features": [
+            "allocator-deallocation"
+          ]
+        },
+        {
+          "id": "ho-minus",
+          "method": "textDocument/hover",
+          "at": "minus",
+          "features": [
+            "allocator-deallocation"
+          ]
+        },
+        {
+          "id": "df-minus",
+          "method": "textDocument/definition",
+          "at": "minus",
+          "features": [
+            "allocator-deallocation"
+          ]
+        },
+        {
+          "id": "td-minus",
+          "method": "textDocument/typeDefinition",
+          "at": "minus",
+          "features": [
+            "allocator-deallocation"
+          ]
+        },
+        {
+          "id": "rf-minus",
+          "method": "textDocument/references",
+          "at": "minus",
+          "features": [
+            "allocator-deallocation"
+          ]
+        },
+        {
+          "id": "rn-minusPool",
+          "method": "textDocument/rename",
+          "at": "minus",
+          "features": [
+            "allocator-deallocation"
+          ],
+          "newName": "Pool"
+        },
+        {
+          "id": "ws-document-Heap",
+          "method": "workspace/symbol",
+          "features": [
+            "allocator-deallocation"
+          ],
+          "search": "-Heap"
+        },
+        {
+          "id": "im-minus",
+          "method": "textDocument/implementation",
+          "at": "minus",
+          "features": [
+            "allocator-deallocation"
+          ]
+        },
+        {
+          "id": "st-ctx",
+          "method": "textDocument/semanticTokens/full",
+          "at": "ctx",
+          "features": [
+            "context-constructors"
+          ]
+        },
+        {
+          "id": "ho-ctx",
+          "method": "textDocument/hover",
+          "at": "ctx",
+          "features": [
+            "context-constructors"
+          ]
+        },
+        {
+          "id": "df-ctx",
+          "method": "textDocument/definition",
+          "at": "ctx",
+          "features": [
+            "context-constructors"
+          ]
+        },
+        {
+          "id": "td-ctx",
+          "method": "textDocument/typeDefinition",
+          "at": "ctx",
+          "features": [
+            "context-constructors"
+          ]
+        },
+        {
+          "id": "rf-ctx",
+          "method": "textDocument/references",
+          "at": "ctx",
+          "features": [
+            "context-constructors"
+          ]
+        },
+        {
+          "id": "rn-ctxResource",
+          "method": "textDocument/rename",
+          "at": "ctx",
+          "features": [
+            "context-constructors"
+          ],
+          "newName": "Resource"
+        },
+        {
+          "id": "ws-document@Value",
+          "method": "workspace/symbol",
+          "features": [
+            "context-constructors"
+          ],
+          "search": "@Value"
+        },
+        {
+          "id": "st-getctx",
+          "method": "textDocument/semanticTokens/full",
+          "at": "getctx",
+          "features": [
+            "allocator-fields"
+          ]
+        },
+        {
+          "id": "ho-getctx",
+          "method": "textDocument/hover",
+          "at": "getctx",
+          "features": [
+            "allocator-fields"
+          ]
+        },
+        {
+          "id": "df-getctx",
+          "method": "textDocument/definition",
+          "at": "getctx",
+          "features": [
+            "allocator-fields"
+          ]
+        },
+        {
+          "id": "td-getctx",
+          "method": "textDocument/typeDefinition",
+          "at": "getctx",
+          "features": [
+            "allocator-fields"
+          ]
+        },
+        {
+          "id": "rf-getctx",
+          "method": "textDocument/references",
+          "at": "getctx",
+          "features": [
+            "allocator-fields"
+          ]
+        },
+        {
+          "id": "rn-getctxstorageContext",
+          "method": "textDocument/rename",
+          "at": "getctx",
+          "features": [
+            "allocator-fields"
+          ],
+          "newName": "storageContext"
+        },
+        {
+          "id": "co-getctxcontext",
+          "method": "textDocument/completion",
+          "at": "getctx",
+          "features": [
+            "allocator-fields"
+          ],
+          "label": "context"
+        },
+        {
+          "id": "ws-documentcontext",
+          "method": "workspace/symbol",
+          "features": [
+            "allocator-fields"
+          ],
+          "search": "context"
+        },
+        {
+          "id": "st-newvalue",
+          "method": "textDocument/semanticTokens/full",
+          "at": "newvalue",
+          "features": [
+            "constructors",
+            "custom-allocation"
+          ]
+        },
+        {
+          "id": "ho-newvalue",
+          "method": "textDocument/hover",
+          "at": "newvalue",
+          "features": [
+            "constructors",
+            "custom-allocation"
+          ]
+        },
+        {
+          "id": "df-newvalue",
+          "method": "textDocument/definition",
+          "at": "newvalue",
+          "features": [
+            "constructors",
+            "custom-allocation"
+          ]
+        },
+        {
+          "id": "td-newvalue",
+          "method": "textDocument/typeDefinition",
+          "at": "newvalue",
+          "features": [
+            "constructors",
+            "custom-allocation"
+          ]
+        },
+        {
+          "id": "rf-newvalue",
+          "method": "textDocument/references",
+          "at": "newvalue",
+          "features": [
+            "constructors",
+            "custom-allocation"
+          ]
+        },
+        {
+          "id": "rn-newvalueResource",
+          "method": "textDocument/rename",
+          "at": "newvalue",
+          "features": [
+            "constructors",
+            "custom-allocation"
+          ],
+          "newName": "Resource"
+        },
+        {
+          "id": "co-newvalueValue",
+          "method": "textDocument/completion",
+          "at": "newvalue",
+          "features": [
+            "constructors",
+            "constructor-delegation",
+            "destructors",
+            "custom-allocation"
+          ],
+          "label": "Value"
+        },
+        {
+          "id": "ws-documentValue",
+          "method": "workspace/symbol",
+          "features": [
+            "constructors",
+            "constructor-delegation",
+            "destructors"
+          ],
+          "search": "Value"
+        },
+        {
+          "id": "st-delegate",
+          "method": "textDocument/semanticTokens/full",
+          "at": "delegate",
+          "features": [
+            "constructor-delegation"
+          ]
+        },
+        {
+          "id": "ho-delegate",
+          "method": "textDocument/hover",
+          "at": "delegate",
+          "features": [
+            "constructor-delegation"
+          ]
+        },
+        {
+          "id": "df-delegate",
+          "method": "textDocument/definition",
+          "at": "delegate",
+          "features": [
+            "constructor-delegation"
+          ]
+        },
+        {
+          "id": "td-delegate",
+          "method": "textDocument/typeDefinition",
+          "at": "delegate",
+          "features": [
+            "constructor-delegation"
+          ]
+        },
+        {
+          "id": "rf-delegate",
+          "method": "textDocument/references",
+          "at": "delegate",
+          "features": [
+            "constructor-delegation"
+          ]
+        },
+        {
+          "id": "rn-delegateResource",
+          "method": "textDocument/rename",
+          "at": "delegate",
+          "features": [
+            "constructor-delegation"
+          ],
+          "newName": "Resource",
+          "errorCode": -32602
+        },
+        {
+          "id": "sg-delarg",
+          "method": "textDocument/signatureHelp",
+          "at": "delarg",
+          "features": [
+            "constructor-delegation"
+          ]
+        },
+        {
+          "id": "st-dtor",
+          "method": "textDocument/semanticTokens/full",
+          "at": "dtor",
+          "features": [
+            "destructors"
+          ]
+        },
+        {
+          "id": "ho-dtor",
+          "method": "textDocument/hover",
+          "at": "dtor",
+          "features": [
+            "destructors"
+          ]
+        },
+        {
+          "id": "df-dtor",
+          "method": "textDocument/definition",
+          "at": "dtor",
+          "features": [
+            "destructors"
+          ]
+        },
+        {
+          "id": "td-dtor",
+          "method": "textDocument/typeDefinition",
+          "at": "dtor",
+          "features": [
+            "destructors"
+          ]
+        },
+        {
+          "id": "rf-dtor",
+          "method": "textDocument/references",
+          "at": "dtor",
+          "features": [
+            "destructors"
+          ]
+        },
+        {
+          "id": "rn-dtorResource",
+          "method": "textDocument/rename",
+          "at": "dtor",
+          "features": [
+            "destructors"
+          ],
+          "newName": "Resource"
+        },
+        {
+          "id": "im-dtor",
+          "method": "textDocument/implementation",
+          "at": "dtor",
+          "features": [
+            "destructors"
+          ]
+        },
+        {
+          "id": "st-victim",
+          "method": "textDocument/semanticTokens/full",
+          "at": "victim",
+          "features": [
+            "explicit-delete"
+          ]
+        },
+        {
+          "id": "ho-victim",
+          "method": "textDocument/hover",
+          "at": "victim"
+        },
+        {
+          "id": "df-victim",
+          "method": "textDocument/definition",
+          "at": "victim"
+        },
+        {
+          "id": "td-victim",
+          "method": "textDocument/typeDefinition",
+          "at": "victim"
+        },
+        {
+          "id": "rf-victim",
+          "method": "textDocument/references",
+          "at": "victim"
+        },
+        {
+          "id": "rn-victimallocated",
+          "method": "textDocument/rename",
+          "at": "victim",
+          "newName": "allocated"
+        },
+        {
+          "id": "co-deletedelete",
+          "method": "textDocument/completion",
+          "at": "delete",
+          "label": "delete"
+        },
+        {
+          "id": "sg-victim",
+          "method": "textDocument/signatureHelp",
+          "at": "victim",
+          "features": [
+            "explicit-delete"
+          ]
+        },
+        {
+          "method": "textDocument/definition",
+          "id": "explicit-delete-no-definition",
+          "at": "delete"
+        },
+        {
+          "method": "textDocument/references",
+          "id": "explicit-delete-no-references",
+          "at": "delete"
+        },
+        {
+          "method": "textDocument/rename",
+          "id": "explicit-delete-rename-rejected",
+          "at": "delete",
+          "newName": "renamed",
+          "errorCode": -32602
+        },
+        {
+          "method": "textDocument/hover",
+          "id": "check-h-delete-explicit-delete",
+          "at": "delete",
+          "features": [
+            "explicit-delete"
+          ]
+        },
+        {
+          "method": "textDocument/completion",
+          "id": "check-o-delete-explicit-delete",
+          "at": "delete",
+          "features": [
+            "explicit-delete"
+          ],
+          "label": "delete"
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-heap-allocator-types",
+          "at": "hint-heap",
+          "features": [
+            "allocator-types"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-p-constructors",
+          "at": "hint-p",
+          "features": [
+            "constructors"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-p-custom-allocation",
+          "at": "hint-p",
+          "features": [
+            "custom-allocation"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-count-allocator-fields",
+          "at": "hint-count",
+          "features": [
+            "allocator-fields"
+          ]
+        }
+      ],
+      "lexical": [
+        {
+          "id": "allocator-types-lex",
+          "at": "heap",
+          "text": "Heap",
+          "scope": "entity.name.type.xenon",
+          "features": [
+            "allocator-types"
+          ]
+        },
+        {
+          "id": "allocator-allocation-lex",
+          "at": "plus",
+          "text": "Heap",
+          "scope": "entity.name.function.xenon",
+          "features": [
+            "allocator-allocation"
+          ]
+        },
+        {
+          "id": "allocator-deallocation-lex",
+          "at": "minus",
+          "text": "Heap",
+          "scope": "entity.name.function.xenon",
+          "features": [
+            "allocator-deallocation"
+          ]
+        },
+        {
+          "id": "context-constructors-lex",
+          "at": "ctx",
+          "text": "Value",
+          "scope": "entity.name.function.xenon",
+          "features": [
+            "context-constructors"
+          ]
+        },
+        {
+          "id": "allocator-fields-lex",
+          "at": "field-key",
+          "text": "allocator",
+          "scope": "storage.modifier.declaration.xenon",
+          "features": [
+            "allocator-fields"
+          ]
+        },
+        {
+          "id": "constructors-lex",
+          "at": "ctor",
+          "text": "Value",
+          "scope": "entity.name.function.xenon",
+          "features": [
+            "constructors"
+          ]
+        },
+        {
+          "id": "constructor-delegation-lex",
+          "at": "delegate",
+          "text": "this",
+          "scope": "storage.modifier.expression.xenon",
+          "features": [
+            "constructor-delegation"
+          ]
+        },
+        {
+          "id": "destructors-lex",
+          "at": "dtor",
+          "text": "Value",
+          "scope": "entity.name.function.xenon",
+          "features": [
+            "destructors"
+          ]
+        },
+        {
+          "id": "custom-allocation-lex",
+          "at": "new",
+          "text": "new",
+          "scope": "storage.modifier.value-forming.xenon",
+          "features": [
+            "custom-allocation"
+          ]
+        },
+        {
+          "id": "explicit-delete-lex",
+          "at": "delete",
+          "text": "delete",
+          "scope": "storage.modifier.lifetime.xenon",
+          "features": [
+            "explicit-delete"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Allocation;\n/*@alloc-key*/allocator /*@heap*/Heap {\n    public int Count;\n    +/*@plus*/Heap(nuint size, nuint alignment) { return /*@malloc*/malloc(size, alignment); }\n    -/*@minus*/Heap(void* block) { /*@free*/free(block); }\n}\nallocator ChildHeap : Unknown {\n    +ChildHeap(nuint size, nuint alignment) { return malloc(size, alignment); }\n    -ChildHeap(void* block) { free(block); }\n}\nstruct Value {\n    public /*@field-key*/allocator Heap* /*@field*/context;\n    public int Count;\n    public @/*@ctx*/Value(Heap* provider) { /*@setctx*/context = provider; }\n    public /*@ctor*/Value(int n) { Count = n; }\n    public Value() : /*@delegate*/this(/*@delarg*/1) {}\n    public virtual ~/*@dtor*/Value() { context->Count++; }\n}\nstruct ChildValue : Value { public override ~ChildValue() {} }\nint ReadContext<T>(T* ptr) where T : Value { return ptr->context->Count; }\nvoid Run() {\n    var heap = new /*@newheap*/Heap();\n    var p = /*@new*/new(/*@provider*/heap) /*@newvalue*/Value(/*@arg*/2);\n    var generic = ReadContext<Value>(p);\n    var count = p->/*@getctx*/context->/*@count*/Count;\n    /*@delete*/delete(/*@victim*/p);\n    delete(heap);\n}\n",
+      "queries": [
+        {
+          "id": "allocator-types-invalid",
+          "method": "diagnostics",
+          "features": [
+            "allocator-types"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Allocation;\n/*@alloc-key*/allocator /*@heap*/Heap {\n    public int Count;\n    +/*@plus*/Heap(nuint size, nuint alignment) { return false; }\n    -/*@minus*/Heap(void* block) { /*@free*/free(block); }\n}\nallocator ChildHeap : /*@parent*/Heap {\n    +ChildHeap(nuint size, nuint alignment) { return malloc(size, alignment); }\n    -ChildHeap(void* block) { free(block); }\n}\nstruct Value {\n    public /*@field-key*/allocator Heap* /*@field*/context;\n    public int Count;\n    public @/*@ctx*/Value(Heap* provider) { /*@setctx*/context = provider; }\n    public /*@ctor*/Value(int n) { Count = n; }\n    public Value() : /*@delegate*/this(/*@delarg*/1) {}\n    public virtual ~/*@dtor*/Value() { context->Count++; }\n}\nstruct ChildValue : Value { public override ~ChildValue() {} }\nint ReadContext<T>(T* ptr) where T : Value { return ptr->context->Count; }\nvoid Run() {\n    var heap = new /*@newheap*/Heap();\n    var p = /*@new*/new(/*@provider*/heap) /*@newvalue*/Value(/*@arg*/2);\n    var generic = ReadContext<Value>(p);\n    var count = p->/*@getctx*/context->/*@count*/Count;\n    /*@delete*/delete(/*@victim*/p);\n    delete(heap);\n}\n",
+      "queries": [
+        {
+          "id": "allocator-allocation-invalid",
+          "method": "diagnostics",
+          "features": [
+            "allocator-allocation"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Allocation;\n/*@alloc-key*/allocator /*@heap*/Heap {\n    public int Count;\n    +/*@plus*/Heap(nuint size, nuint alignment) { return /*@malloc*/malloc(size, alignment); }\n    -/*@minus*/Heap(void* block) { free(true); }\n}\nallocator ChildHeap : /*@parent*/Heap {\n    +ChildHeap(nuint size, nuint alignment) { return malloc(size, alignment); }\n    -ChildHeap(void* block) { free(block); }\n}\nstruct Value {\n    public /*@field-key*/allocator Heap* /*@field*/context;\n    public int Count;\n    public @/*@ctx*/Value(Heap* provider) { /*@setctx*/context = provider; }\n    public /*@ctor*/Value(int n) { Count = n; }\n    public Value() : /*@delegate*/this(/*@delarg*/1) {}\n    public virtual ~/*@dtor*/Value() { context->Count++; }\n}\nstruct ChildValue : Value { public override ~ChildValue() {} }\nint ReadContext<T>(T* ptr) where T : Value { return ptr->context->Count; }\nvoid Run() {\n    var heap = new /*@newheap*/Heap();\n    var p = /*@new*/new(/*@provider*/heap) /*@newvalue*/Value(/*@arg*/2);\n    var generic = ReadContext<Value>(p);\n    var count = p->/*@getctx*/context->/*@count*/Count;\n    /*@delete*/delete(/*@victim*/p);\n    delete(heap);\n}\n",
+      "queries": [
+        {
+          "id": "allocator-deallocation-invalid",
+          "method": "diagnostics",
+          "features": [
+            "allocator-deallocation"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Allocation;\n/*@alloc-key*/allocator /*@heap*/Heap {\n    public int Count;\n    +/*@plus*/Heap(nuint size, nuint alignment) { return /*@malloc*/malloc(size, alignment); }\n    -/*@minus*/Heap(void* block) { /*@free*/free(block); }\n}\nallocator ChildHeap : /*@parent*/Heap {\n    +ChildHeap(nuint size, nuint alignment) { return malloc(size, alignment); }\n    -ChildHeap(void* block) { free(block); }\n}\nstruct Value {\n    public /*@field-key*/allocator Heap* /*@field*/context;\n    public int Count;\n    public @/*@ctx*/Value(Heap* provider) { context = false; }\n    public /*@ctor*/Value(int n) { Count = n; }\n    public Value() : /*@delegate*/this(/*@delarg*/1) {}\n    public virtual ~/*@dtor*/Value() { context->Count++; }\n}\nstruct ChildValue : Value { public override ~ChildValue() {} }\nint ReadContext<T>(T* ptr) where T : Value { return ptr->context->Count; }\nvoid Run() {\n    var heap = new /*@newheap*/Heap();\n    var p = /*@new*/new(/*@provider*/heap) /*@newvalue*/Value(/*@arg*/2);\n    var generic = ReadContext<Value>(p);\n    var count = p->/*@getctx*/context->/*@count*/Count;\n    /*@delete*/delete(/*@victim*/p);\n    delete(heap);\n}\n",
+      "queries": [
+        {
+          "id": "context-constructors-invalid",
+          "method": "diagnostics",
+          "features": [
+            "context-constructors"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Allocation;\n/*@alloc-key*/allocator /*@heap*/Heap {\n    public int Count;\n    +/*@plus*/Heap(nuint size, nuint alignment) { return /*@malloc*/malloc(size, alignment); }\n    -/*@minus*/Heap(void* block) { /*@free*/free(block); }\n}\nallocator ChildHeap : /*@parent*/Heap {\n    +ChildHeap(nuint size, nuint alignment) { return malloc(size, alignment); }\n    -ChildHeap(void* block) { free(block); }\n}\nstruct Value {\n    public /*@field-key*/allocator Heap* /*@field*/context;\n    public int Count;\n    public @/*@ctx*/Value(Heap* provider) { /*@setctx*/context = provider; }\n    public /*@ctor*/Value(int n) { Count = n; }\n    public Value() : /*@delegate*/this(/*@delarg*/1) {}\n    public virtual ~/*@dtor*/Value() { context->Count++; }\n}\nstruct ChildValue : Value { public override ~ChildValue() {} }\nint ReadContext<T>(T* ptr) where T : Value { return ptr->context->Count; }\nvoid Run() {\n    var heap = new /*@newheap*/Heap();\n    var p = /*@new*/new(/*@provider*/heap) /*@newvalue*/Value(/*@arg*/2);\n    var generic = ReadContext<Value>(p);\n    p->context = heap; var count = p->/*@getctx*/context->/*@count*/Count;\n    /*@delete*/delete(/*@victim*/p);\n    delete(heap);\n}\n",
+      "queries": [
+        {
+          "id": "allocator-fields-invalid",
+          "method": "diagnostics",
+          "features": [
+            "allocator-fields"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Allocation;\n/*@alloc-key*/allocator /*@heap*/Heap {\n    public int Count;\n    +/*@plus*/Heap(nuint size, nuint alignment) { return /*@malloc*/malloc(size, alignment); }\n    -/*@minus*/Heap(void* block) { /*@free*/free(block); }\n}\nallocator ChildHeap : /*@parent*/Heap {\n    +ChildHeap(nuint size, nuint alignment) { return malloc(size, alignment); }\n    -ChildHeap(void* block) { free(block); }\n}\nstruct Value {\n    public /*@field-key*/allocator Heap* /*@field*/context;\n    public int Count;\n    public @/*@ctx*/Value(Heap* provider) { /*@setctx*/context = provider; }\n    public /*@ctor*/Value(int n) { Count = n; }\n    public Value() : /*@delegate*/this(/*@delarg*/1) {}\n    public virtual ~/*@dtor*/Value() { context->Count++; }\n}\nstruct ChildValue : Value { public override ~ChildValue() {} }\nint ReadContext<T>(T* ptr) where T : Value { return ptr->context->Count; }\nvoid Run() {\n    var heap = new /*@newheap*/Heap();\n    var p = /*@new*/new(/*@provider*/heap) /*@newvalue*/Value(false);\n    var generic = ReadContext<Value>(p);\n    var count = p->/*@getctx*/context->/*@count*/Count;\n    /*@delete*/delete(/*@victim*/p);\n    delete(heap);\n}\n",
+      "queries": [
+        {
+          "id": "constructors-invalid",
+          "method": "diagnostics",
+          "features": [
+            "constructors"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Allocation;\n/*@alloc-key*/allocator /*@heap*/Heap {\n    public int Count;\n    +/*@plus*/Heap(nuint size, nuint alignment) { return /*@malloc*/malloc(size, alignment); }\n    -/*@minus*/Heap(void* block) { /*@free*/free(block); }\n}\nallocator ChildHeap : /*@parent*/Heap {\n    +ChildHeap(nuint size, nuint alignment) { return malloc(size, alignment); }\n    -ChildHeap(void* block) { free(block); }\n}\nstruct Value {\n    public /*@field-key*/allocator Heap* /*@field*/context;\n    public int Count;\n    public @/*@ctx*/Value(Heap* provider) { /*@setctx*/context = provider; }\n    public /*@ctor*/Value(int n) { Count = n; }\n    public Value() : /*@delegate*/this(false) {}\n    public virtual ~/*@dtor*/Value() { context->Count++; }\n}\nstruct ChildValue : Value { public override ~ChildValue() {} }\nint ReadContext<T>(T* ptr) where T : Value { return ptr->context->Count; }\nvoid Run() {\n    var heap = new /*@newheap*/Heap();\n    var p = /*@new*/new(/*@provider*/heap) /*@newvalue*/Value(/*@arg*/2);\n    var generic = ReadContext<Value>(p);\n    var count = p->/*@getctx*/context->/*@count*/Count;\n    /*@delete*/delete(/*@victim*/p);\n    delete(heap);\n}\n",
+      "queries": [
+        {
+          "id": "constructor-delegation-invalid",
+          "method": "diagnostics",
+          "features": [
+            "constructor-delegation"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Allocation;\n/*@alloc-key*/allocator /*@heap*/Heap {\n    public int Count;\n    +/*@plus*/Heap(nuint size, nuint alignment) { return /*@malloc*/malloc(size, alignment); }\n    -/*@minus*/Heap(void* block) { /*@free*/free(block); }\n}\nallocator ChildHeap : /*@parent*/Heap {\n    +ChildHeap(nuint size, nuint alignment) { return malloc(size, alignment); }\n    -ChildHeap(void* block) { free(block); }\n}\nstruct Value {\n    public /*@field-key*/allocator Heap* /*@field*/context;\n    public int Count;\n    public @/*@ctx*/Value(Heap* provider) { /*@setctx*/context = provider; }\n    public /*@ctor*/Value(int n) { Count = n; }\n    public Value() : /*@delegate*/this(/*@delarg*/1) {}\n    public virtual ~/*@dtor*/Value() { context->Missing++; }\n}\nstruct ChildValue : Value { public override ~ChildValue() {} }\nint ReadContext<T>(T* ptr) where T : Value { return ptr->context->Count; }\nvoid Run() {\n    var heap = new /*@newheap*/Heap();\n    var p = /*@new*/new(/*@provider*/heap) /*@newvalue*/Value(/*@arg*/2);\n    var generic = ReadContext<Value>(p);\n    var count = p->/*@getctx*/context->/*@count*/Count;\n    /*@delete*/delete(/*@victim*/p);\n    delete(heap);\n}\n",
+      "queries": [
+        {
+          "id": "destructors-invalid",
+          "method": "diagnostics",
+          "features": [
+            "destructors"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Allocation;\n/*@alloc-key*/allocator /*@heap*/Heap {\n    public int Count;\n    +/*@plus*/Heap(nuint size, nuint alignment) { return /*@malloc*/malloc(size, alignment); }\n    -/*@minus*/Heap(void* block) { /*@free*/free(block); }\n}\nallocator ChildHeap : /*@parent*/Heap {\n    +ChildHeap(nuint size, nuint alignment) { return malloc(size, alignment); }\n    -ChildHeap(void* block) { free(block); }\n}\nstruct Value {\n    public /*@field-key*/allocator Heap* /*@field*/context;\n    public int Count;\n    public @/*@ctx*/Value(Heap* provider) { /*@setctx*/context = provider; }\n    public /*@ctor*/Value(int n) { Count = n; }\n    public Value() : /*@delegate*/this(/*@delarg*/1) {}\n    public virtual ~/*@dtor*/Value() { context->Count++; }\n}\nstruct ChildValue : Value { public override ~ChildValue() {} }\nint ReadContext<T>(T* ptr) where T : Value { return ptr->context->Count; }\nvoid Run() {\n    var heap = new /*@newheap*/Heap();\n    var p = /*@new*/new(false) /*@newvalue*/Value(/*@arg*/2);\n    var generic = ReadContext<Value>(p);\n    var count = p->/*@getctx*/context->/*@count*/Count;\n    /*@delete*/delete(/*@victim*/p);\n    delete(heap);\n}\n",
+      "queries": [
+        {
+          "id": "custom-allocation-invalid",
+          "method": "diagnostics",
+          "features": [
+            "custom-allocation"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Allocation;\n/*@alloc-key*/allocator /*@heap*/Heap {\n    public int Count;\n    +/*@plus*/Heap(nuint size, nuint alignment) { return /*@malloc*/malloc(size, alignment); }\n    -/*@minus*/Heap(void* block) { /*@free*/free(block); }\n}\nallocator ChildHeap : /*@parent*/Heap {\n    +ChildHeap(nuint size, nuint alignment) { return malloc(size, alignment); }\n    -ChildHeap(void* block) { free(block); }\n}\nstruct Value {\n    public /*@field-key*/allocator Heap* /*@field*/context;\n    public int Count;\n    public @/*@ctx*/Value(Heap* provider) { /*@setctx*/context = provider; }\n    public /*@ctor*/Value(int n) { Count = n; }\n    public Value() : /*@delegate*/this(/*@delarg*/1) {}\n    public virtual ~/*@dtor*/Value() { context->Count++; }\n}\nstruct ChildValue : Value { public override ~ChildValue() {} }\nint ReadContext<T>(T* ptr) where T : Value { return ptr->context->Count; }\nvoid Run() {\n    var heap = new /*@newheap*/Heap();\n    var p = /*@new*/new(/*@provider*/heap) /*@newvalue*/Value(/*@arg*/2);\n    var generic = ReadContext<Value>(p);\n    var count = p->/*@getctx*/context->/*@count*/Count;\n    delete(true);\n    delete(heap);\n}\n",
+      "queries": [
+        {
+          "id": "explicit-delete-invalid",
+          "method": "diagnostics",
+          "features": [
+            "explicit-delete"
+          ]
+        }
+      ]
+    }
+  ]
+}

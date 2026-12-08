@@ -9,6 +9,18 @@ namespace Xenon.Compiler.Tests.Syntax;
 public sealed class EditorRecoveryTests
 {
     [Fact]
+    public void TraversalVisitsMethodBodyOnceAndPreservesOptionalModifierTokens()
+    {
+        const string source = "namespace A; struct Box { protected internal int Read() { var value = 1; return value; } }";
+        var tree = SyntaxTree.Parse(SourceText.From(source));
+        var nodes = SyntaxNavigator.DescendantNodesAndSelf(tree.Root);
+        Assert.Single(nodes.OfType<VariableDeclarationStatementSyntax>());
+        var tokens = SyntaxNavigator.GetTokens(tree.Root).ToArray();
+        Assert.Single(tokens, token => token.Kind == SyntaxKind.InternalKeyword);
+        Assert.Equal(2, tokens.Count(token => token.Text == "value"));
+    }
+
+    [Fact]
     public void MissingMemberPointsToInsertionAndPreservesDistinctRecoveryDiagnostics()
     {
         const string source = "namespace A; struct Box {} void F(Box b) { b.\r\nBox Next() { return Box(); }";

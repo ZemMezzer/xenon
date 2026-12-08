@@ -1,0 +1,182 @@
+{
+  "compiler-booleans": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "true",
+    "tokenKind": "TrueKeyword",
+    "tokenStart": 120
+  },
+  "compiler-strings": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "\"Xenon\"",
+    "tokenKind": "StringLiteralToken",
+    "tokenStart": 93
+  },
+  "compiler-unicode-characters": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "'\uD83C\uDF12'",
+    "tokenKind": "CharacterLiteralToken",
+    "tokenStart": 71
+  },
+  "compiler-numeric-suffixes": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "42ul",
+    "tokenKind": "IntegerLiteralToken",
+    "tokenStart": 50
+  },
+  "numeric-suffixes-token": [
+    "2:16-20 42ul | number"
+  ],
+  "numeric-suffixes-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nulong\n```"
+    },
+    "range": "2:16..2:20"
+  },
+  "unicode-characters-token": [
+    "3:15-19 '\uD83C\uDF12' | string"
+  ],
+  "unicode-characters-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nchar\n```"
+    },
+    "range": "3:15..3:19"
+  },
+  "strings-token": [
+    "4:16-23 \"Xenon\" | string"
+  ],
+  "strings-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nreadonly byte*\n```"
+    },
+    "range": "4:16..4:23"
+  },
+  "booleans-token": [
+    "5:18-22 true | literalKeyword"
+  ],
+  "booleans-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nbool\n```"
+    },
+    "range": "5:18..5:22"
+  },
+  "true-completion": [
+    {
+      "detail": "literal keyword",
+      "filterText": "true",
+      "insertText": "true",
+      "kind": 14,
+      "label": "true",
+      "sortText": "9_true"
+    }
+  ],
+  "inferred-literal-types": [
+    {
+      "position": 47,
+      "type": "ulong"
+    },
+    {
+      "position": 68,
+      "type": "char"
+    },
+    {
+      "position": 90,
+      "type": "readonly byte*"
+    },
+    {
+      "position": 117,
+      "type": "bool"
+    }
+  ],
+  "check-n-hint-count-numeric-suffixes": [
+    {
+      "position": 47,
+      "type": "ulong"
+    }
+  ],
+  "check-n-hint-rune-unicode-characters": [
+    {
+      "position": 68,
+      "type": "char"
+    }
+  ],
+  "check-n-hint-label-strings": [
+    {
+      "position": 90,
+      "type": "readonly byte*"
+    }
+  ],
+  "check-n-hint-enabled-booleans": [
+    {
+      "position": 117,
+      "type": "bool"
+    }
+  ],
+  "numeric-suffixes-diagnostic": [
+    {
+      "code": "XE0011",
+      "message": "invalid numeric suffix 'zzz'",
+      "range": "2:18..2:21",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "unicode-characters-diagnostic": [
+    {
+      "code": "XE0008",
+      "message": "character literal must contain exactly one Unicode scalar value",
+      "range": "3:15..3:19",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "strings-diagnostic": [
+    {
+      "code": "XE0004",
+      "message": "unknown escape sequence '\\q'",
+      "range": "4:20..4:22",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "booleans-diagnostic": [
+    {
+      "code": "XE2050",
+      "message": "binary operator '+' is not defined for types 'bool' and 'int'",
+      "range": "5:23..5:24",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

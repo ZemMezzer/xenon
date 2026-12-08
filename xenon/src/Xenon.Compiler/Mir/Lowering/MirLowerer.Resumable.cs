@@ -46,6 +46,12 @@ public sealed partial class MirLowerer
         if (statement.Expression is null)
             throw new InvalidOperationException("An async return must invoke its bound completion operator.");
         BoundExpression call = Unwrap(statement.Expression);
+        if (_diagnosticRecovery && InvalidCall(call))
+        {
+            RecoverExpression(call);
+            End(new MirUnreachable(Source(call)));
+            return;
+        }
         FunctionSymbol completion = call switch
         {
             BoundCallExpression direct => direct.Function,

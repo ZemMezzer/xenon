@@ -1,0 +1,178 @@
+{
+  "compiler-pointers": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration",
+      "PointerType"
+    ],
+    "spelling": "*",
+    "symbol": "Node",
+    "tokenKind": "StarToken",
+    "tokenStart": 172
+  },
+  "ho": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic Node* Value\n```"
+    },
+    "range": "3:44..3:49"
+  },
+  "df": [
+    {
+      "range": "2:29..2:34",
+      "uri": "main.xe"
+    }
+  ],
+  "td": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "rf": [
+    {
+      "range": "2:29..2:34",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:44..3:49",
+      "uri": "main.xe"
+    }
+  ],
+  "rn": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "Payload",
+          "range": "3:44..3:49"
+        },
+        {
+          "newText": "Payload",
+          "range": "2:29..2:34"
+        }
+      ]
+    }
+  },
+  "st": [
+    "3:44-49 Value | field"
+  ],
+  "co": [
+    {
+      "detail": "int readonly Read() · method",
+      "filterText": "Read",
+      "insertText": "Read",
+      "kind": 3,
+      "label": "Read",
+      "sortText": "0_Read"
+    }
+  ],
+  "sg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "int readonly Read()",
+        "parameters": []
+      }
+    ]
+  },
+  "ds": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Count",
+              "kind": 8,
+              "name": "Count",
+              "range": "1:14..1:31",
+              "selectionRange": "1:25..1:30"
+            },
+            {
+              "detail": "int readonly Read()",
+              "kind": 6,
+              "name": "Read",
+              "range": "1:32..1:76",
+              "selectionRange": "1:52..1:56"
+            },
+            {
+              "detail": "int Change()",
+              "kind": 6,
+              "name": "Change",
+              "range": "1:77..1:125",
+              "selectionRange": "1:88..1:94"
+            }
+          ],
+          "detail": "Node",
+          "kind": 23,
+          "name": "Node",
+          "range": "1:0..1:127",
+          "selectionRange": "1:7..1:11"
+        },
+        {
+          "children": [
+            {
+              "detail": "Node* Value",
+              "kind": 8,
+              "name": "Value",
+              "range": "2:16..2:35",
+              "selectionRange": "2:29..2:34"
+            }
+          ],
+          "detail": "Holder",
+          "kind": 23,
+          "name": "Holder",
+          "range": "2:0..2:37",
+          "selectionRange": "2:7..2:13"
+        },
+        {
+          "detail": "int Visit(Holder& bag)",
+          "kind": 12,
+          "name": "Visit",
+          "range": "3:0..3:77",
+          "selectionRange": "3:4..3:9"
+        }
+      ],
+      "detail": "Types",
+      "kind": 3,
+      "name": "Types",
+      "range": "0:0..4:0",
+      "selectionRange": "0:10..0:15"
+    }
+  ],
+  "ws": [
+    {
+      "containerName": "Types.Holder",
+      "kind": 8,
+      "location": {
+        "range": "2:29..2:34",
+        "uri": "main.xe"
+      },
+      "name": "Value"
+    }
+  ],
+  "ih": [
+    {
+      "position": 220,
+      "type": "int"
+    }
+  ],
+  "check-n-hint-observed-pointers": [
+    {
+      "position": 220,
+      "type": "int"
+    }
+  ],
+  "invalid": [
+    {
+      "code": "XE2008",
+      "message": "operator '.' requires a struct, but has type 'Node*'",
+      "range": "3:49..3:50",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

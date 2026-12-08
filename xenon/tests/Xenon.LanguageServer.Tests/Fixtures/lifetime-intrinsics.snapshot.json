@@ -1,0 +1,1008 @@
+{
+  "compiler-synthetic-members": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "GetLength",
+    "symbol": "int GetLength(int dimension)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 565
+  },
+  "compiler-pointer-dereference": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "IfStatement",
+      "ExpressionStatement",
+      "AssignmentExpression",
+      "MemberAccessExpression",
+      "ParenthesizedExpression",
+      "UnaryExpression"
+    ],
+    "spelling": "*",
+    "tokenKind": "StarToken",
+    "tokenStart": 454
+  },
+  "compiler-null-literals": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "null",
+    "tokenKind": "NullKeyword",
+    "tokenStart": 412
+  },
+  "compiler-explicit-destruction": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "destruct",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 377
+  },
+  "compiler-raw-free": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "FreeExpression"
+    ],
+    "spelling": "free",
+    "tokenKind": "FreeKeyword",
+    "tokenStart": 300
+  },
+  "compiler-raw-calloc": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "calloc",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 282
+  },
+  "compiler-raw-malloc": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "malloc",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 249
+  },
+  "compiler-weak-lock": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LockExpression"
+    ],
+    "spelling": "lock",
+    "tokenKind": "LockKeyword",
+    "tokenStart": 185
+  },
+  "st-lock": [
+    "3:17-21 lock | valueKeyword"
+  ],
+  "ho-lock": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nshared<Item>\n```"
+    },
+    "range": "3:17..3:21"
+  },
+  "df-weak": [
+    {
+      "range": "2:20..2:28",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-weak": [
+    {
+      "range": "2:20..2:28",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:22..3:30",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-weakupdatedobserver": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "updatedobserver",
+          "range": "3:22..3:30"
+        },
+        {
+          "newText": "updatedobserver",
+          "range": "2:20..2:28"
+        }
+      ]
+    }
+  },
+  "co-weakobserver": [
+    {
+      "detail": "weak<Item> observer · parameter",
+      "filterText": "observer",
+      "insertText": "observer",
+      "kind": 12,
+      "label": "observer",
+      "sortText": "0_observer"
+    }
+  ],
+  "td-weak": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "sg-readarg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "int Read(int offset)",
+        "parameters": [
+          {
+            "label": "int offset"
+          }
+        ]
+      }
+    ]
+  },
+  "ih-document": [
+    {
+      "position": 182,
+      "type": "shared<Item>"
+    },
+    {
+      "position": 213,
+      "type": "int"
+    },
+    {
+      "position": 246,
+      "type": "void*"
+    },
+    {
+      "position": 279,
+      "type": "void*"
+    },
+    {
+      "position": 489,
+      "type": "Item*"
+    },
+    {
+      "position": 557,
+      "type": "int"
+    },
+    {
+      "position": 599,
+      "type": "Item"
+    },
+    {
+      "position": 621,
+      "type": "int"
+    }
+  ],
+  "st-malloc": [
+    "5:16-22 malloc | lifetimeOperation defaultLibrary"
+  ],
+  "ho-malloc": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nvoid* malloc(nuint size)\nvoid* malloc(nuint size, nuint alignment)\n```"
+    },
+    "range": "5:16..5:22"
+  },
+  "df-freearg": [
+    {
+      "range": "5:8..5:13",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-freearg": [
+    {
+      "range": "5:8..5:13",
+      "uri": "main.xe"
+    },
+    {
+      "range": "7:9..7:14",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-freeargupdatedbytes": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "updatedbytes",
+          "range": "7:9..7:14"
+        },
+        {
+          "newText": "updatedbytes",
+          "range": "5:8..5:13"
+        }
+      ]
+    }
+  },
+  "co-freeargbytes": [
+    {
+      "detail": "void* bytes · local",
+      "filterText": "bytes",
+      "insertText": "bytes",
+      "kind": 6,
+      "label": "bytes",
+      "sortText": "0_bytes"
+    }
+  ],
+  "sg-alignment": {
+    "activeParameter": 1,
+    "activeSignature": 1,
+    "signatures": [
+      {
+        "label": "void* malloc(nuint size)",
+        "parameters": [
+          {
+            "label": "nuint size"
+          }
+        ]
+      },
+      {
+        "label": "void* malloc(nuint size, nuint alignment)",
+        "parameters": [
+          {
+            "label": "nuint size"
+          },
+          {
+            "label": "nuint alignment"
+          }
+        ]
+      }
+    ]
+  },
+  "st-calloc": [
+    "6:18-24 calloc | lifetimeOperation defaultLibrary"
+  ],
+  "ho-calloc": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nvoid* calloc(nuint count, nuint size)\n```"
+    },
+    "range": "6:18..6:24"
+  },
+  "df-zeroarg": [
+    {
+      "range": "6:8..6:15",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-zeroarg": [
+    {
+      "range": "6:8..6:15",
+      "uri": "main.xe"
+    },
+    {
+      "range": "8:9..8:16",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-zeroargupdatedcleared": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "updatedcleared",
+          "range": "8:9..8:16"
+        },
+        {
+          "newText": "updatedcleared",
+          "range": "6:8..6:15"
+        }
+      ]
+    }
+  },
+  "co-zeroargcleared": [
+    {
+      "detail": "void* cleared · local",
+      "filterText": "cleared",
+      "insertText": "cleared",
+      "kind": 6,
+      "label": "cleared",
+      "sortText": "0_cleared"
+    }
+  ],
+  "sg-sizearg": {
+    "activeParameter": 1,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "void* calloc(nuint count, nuint size)",
+        "parameters": [
+          {
+            "label": "nuint count"
+          },
+          {
+            "label": "nuint size"
+          }
+        ]
+      }
+    ]
+  },
+  "st-free": [
+    "7:4-8 free | lifetimeOperation"
+  ],
+  "ho-free": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nvoid free(void* pointer)\n```"
+    },
+    "range": "7:4..7:8"
+  },
+  "sg-freearg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "void free(void* pointer)",
+        "parameters": [
+          {
+            "label": "void* pointer"
+          }
+        ]
+      }
+    ]
+  },
+  "st-destruct": [
+    "10:4-12 destruct | lifetimeOperation defaultLibrary"
+  ],
+  "ho-destruct": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nvoid destruct(storage<Item> value)\n```"
+    },
+    "range": "10:4..10:12"
+  },
+  "df-slot": [
+    {
+      "range": "9:18..9:22",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-slot": [
+    {
+      "range": "10:13..10:17",
+      "uri": "main.xe"
+    },
+    {
+      "range": "9:18..9:22",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-slotupdatedslot": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "updatedslot",
+          "range": "10:13..10:17"
+        },
+        {
+          "newText": "updatedslot",
+          "range": "9:18..9:22"
+        }
+      ]
+    }
+  },
+  "co-slotslot": [
+    {
+      "detail": "storage<Item> slot · local",
+      "filterText": "slot",
+      "insertText": "slot",
+      "kind": 6,
+      "label": "slot",
+      "sortText": "0_slot"
+    }
+  ],
+  "td-slot": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "sg-slot": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "void destruct(storage<Item> value)",
+        "parameters": [
+          {
+            "label": "storage<Item> value"
+          }
+        ]
+      }
+    ]
+  },
+  "st-null": [
+    "11:19-23 null | literalKeyword"
+  ],
+  "ho-null": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\n<null>\n```"
+    },
+    "range": "11:19..11:23"
+  },
+  "df-absent": [
+    {
+      "range": "11:10..11:16",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-absent": [
+    {
+      "range": "11:10..11:16",
+      "uri": "main.xe"
+    },
+    {
+      "range": "12:16..12:22",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-absentupdatedabsent": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "updatedabsent",
+          "range": "12:16..12:22"
+        },
+        {
+          "newText": "updatedabsent",
+          "range": "11:10..11:16"
+        }
+      ]
+    }
+  },
+  "co-absentabsent": [
+    {
+      "detail": "Item* absent · local",
+      "filterText": "absent",
+      "insertText": "absent",
+      "kind": 6,
+      "label": "absent",
+      "sortText": "0_absent"
+    }
+  ],
+  "td-absent": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "st-data": [
+    "12:37-41 data | parameter"
+  ],
+  "ho-data": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nItem* data\n```"
+    },
+    "range": "12:37..12:41"
+  },
+  "df-data": [
+    {
+      "range": "2:36..2:40",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-data": [
+    {
+      "range": "12:37..12:41",
+      "uri": "main.xe"
+    },
+    {
+      "range": "12:8..12:12",
+      "uri": "main.xe"
+    },
+    {
+      "range": "13:22..13:26",
+      "uri": "main.xe"
+    },
+    {
+      "range": "17:24..17:28",
+      "uri": "main.xe"
+    },
+    {
+      "range": "2:36..2:40",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-dataupdateddata": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "updateddata",
+          "range": "17:24..17:28"
+        },
+        {
+          "newText": "updateddata",
+          "range": "13:22..13:26"
+        },
+        {
+          "newText": "updateddata",
+          "range": "12:37..12:41"
+        },
+        {
+          "newText": "updateddata",
+          "range": "12:8..12:12"
+        },
+        {
+          "newText": "updateddata",
+          "range": "2:36..2:40"
+        }
+      ]
+    }
+  },
+  "co-datadata": [
+    {
+      "detail": "Item* data · parameter",
+      "filterText": "data",
+      "insertText": "data",
+      "kind": 12,
+      "label": "data",
+      "sortText": "0_data"
+    }
+  ],
+  "td-data": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "st-getlen": [
+    "16:22-31 GetLength | method defaultLibrary"
+  ],
+  "ho-getlen": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nint GetLength(int dimension)\n```"
+    },
+    "range": "16:22..16:31"
+  },
+  "rf-getlen": [
+    {
+      "range": "16:22..16:31",
+      "uri": "main.xe"
+    },
+    {
+      "range": "18:20..18:29",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-getlenUpdated": {
+    "error": -32602,
+    "message": "The symbol has no safe user-editable identifier."
+  },
+  "co-getlenGetLength": [
+    {
+      "detail": "int GetLength(int dimension) · method",
+      "filterText": "GetLength",
+      "insertText": "GetLength",
+      "kind": 3,
+      "label": "GetLength",
+      "sortText": "0_GetLength"
+    }
+  ],
+  "sg-dim": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "int GetLength(int dimension)",
+        "parameters": [
+          {
+            "label": "int dimension"
+          }
+        ]
+      }
+    ]
+  },
+  "null-literals-no-definition": null,
+  "null-literals-no-references": [],
+  "null-literals-rename-rejected": {
+    "error": -32602,
+    "message": "No resolved symbol exists at the requested position."
+  },
+  "check-h-null-null-literals": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\n<null>\n```"
+    },
+    "range": "11:19..11:23"
+  },
+  "check-o-null-null-literals": [
+    {
+      "detail": "literal keyword",
+      "filterText": "null",
+      "insertText": "null",
+      "kind": 14,
+      "label": "null",
+      "sortText": "9_null"
+    }
+  ],
+  "raw-malloc-no-definition": null,
+  "raw-malloc-no-references": [],
+  "raw-malloc-rename-rejected": {
+    "error": -32602,
+    "message": "No resolved symbol exists at the requested position."
+  },
+  "check-h-malloc-raw-malloc": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nvoid* malloc(nuint size)\nvoid* malloc(nuint size, nuint alignment)\n```"
+    },
+    "range": "5:16..5:22"
+  },
+  "check-o-malloc-raw-malloc": [
+    {
+      "detail": "lifetime operation keyword",
+      "filterText": "malloc",
+      "insertText": "malloc",
+      "kind": 14,
+      "label": "malloc",
+      "sortText": "9_malloc"
+    }
+  ],
+  "raw-calloc-no-definition": null,
+  "raw-calloc-no-references": [],
+  "raw-calloc-rename-rejected": {
+    "error": -32602,
+    "message": "No resolved symbol exists at the requested position."
+  },
+  "check-h-calloc-raw-calloc": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nvoid* calloc(nuint count, nuint size)\n```"
+    },
+    "range": "6:18..6:24"
+  },
+  "check-o-calloc-raw-calloc": [
+    {
+      "detail": "lifetime operation keyword",
+      "filterText": "calloc",
+      "insertText": "calloc",
+      "kind": 14,
+      "label": "calloc",
+      "sortText": "9_calloc"
+    }
+  ],
+  "raw-free-no-definition": null,
+  "raw-free-no-references": [],
+  "raw-free-rename-rejected": {
+    "error": -32602,
+    "message": "No resolved symbol exists at the requested position."
+  },
+  "check-h-free-raw-free": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nvoid free(void* pointer)\n```"
+    },
+    "range": "7:4..7:8"
+  },
+  "check-o-free-raw-free": [
+    {
+      "detail": "lifetime operation keyword",
+      "filterText": "free",
+      "insertText": "free",
+      "kind": 14,
+      "label": "free",
+      "sortText": "9_free"
+    }
+  ],
+  "explicit-destruction-no-definition": null,
+  "explicit-destruction-no-references": [],
+  "explicit-destruction-rename-rejected": {
+    "error": -32602,
+    "message": "No resolved symbol exists at the requested position."
+  },
+  "check-h-destruct-explicit-destruction": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nvoid destruct(storage<Item> value)\n```"
+    },
+    "range": "10:4..10:12"
+  },
+  "check-o-destruct-explicit-destruction": [
+    {
+      "detail": "lifetime operation keyword",
+      "filterText": "destruct",
+      "insertText": "destruct",
+      "kind": 14,
+      "label": "destruct",
+      "sortText": "9_destruct"
+    }
+  ],
+  "weak-lock-no-definition": null,
+  "weak-lock-no-references": [],
+  "weak-lock-rename-rejected": {
+    "error": -32602,
+    "message": "No resolved symbol exists at the requested position."
+  },
+  "check-h-lock-weak-lock": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nshared<Item>\n```"
+    },
+    "range": "3:17..3:21"
+  },
+  "check-o-lock-weak-lock": [
+    {
+      "detail": "value-forming keyword",
+      "filterText": "lock",
+      "insertText": "lock",
+      "kind": 14,
+      "label": "lock",
+      "sortText": "9_lock"
+    }
+  ],
+  "pointer-dereference-no-definition": null,
+  "pointer-dereference-no-references": [],
+  "pointer-dereference-rename-rejected": {
+    "error": -32602,
+    "message": "No resolved symbol exists at the requested position."
+  },
+  "check-h-deref-pointer-dereference": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nItem\n```"
+    },
+    "range": "12:36..12:37"
+  },
+  "check-td-lock-weak-lock": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "check-td-deref-pointer-dereference": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "check-s-bytesArg-raw-malloc": {
+    "activeParameter": 0,
+    "activeSignature": 1,
+    "signatures": [
+      {
+        "label": "void* malloc(nuint size)",
+        "parameters": [
+          {
+            "label": "nuint size"
+          }
+        ]
+      },
+      {
+        "label": "void* malloc(nuint size, nuint alignment)",
+        "parameters": [
+          {
+            "label": "nuint size"
+          },
+          {
+            "label": "nuint alignment"
+          }
+        ]
+      }
+    ]
+  },
+  "check-n-hint-strong-weak-lock": [
+    {
+      "position": 182,
+      "type": "shared<Item>"
+    }
+  ],
+  "check-n-hint-bytes-raw-malloc": [
+    {
+      "position": 246,
+      "type": "void*"
+    }
+  ],
+  "check-n-hint-cleared-raw-calloc": [
+    {
+      "position": 279,
+      "type": "void*"
+    }
+  ],
+  "check-n-hint-dereferenced-pointer-dereference": [
+    {
+      "position": 599,
+      "type": "Item"
+    }
+  ],
+  "check-n-hint-length-synthetic-members": [
+    {
+      "position": 557,
+      "type": "int"
+    }
+  ],
+  "compiler-ptr-arithmetic": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "BinaryExpression"
+    ],
+    "spelling": "+",
+    "tokenKind": "PlusToken",
+    "tokenStart": 497
+  },
+  "check-td-ptr-arithmetic-arithmetic-operators": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "compiler-ptr-compound": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "AssignmentExpression"
+    ],
+    "spelling": "+=",
+    "tokenKind": "PlusEqualsToken",
+    "tokenStart": 518
+  },
+  "check-td-ptr-compound-compound-assignments": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "compiler-ptr-post": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "PostfixUnaryExpression"
+    ],
+    "spelling": "++",
+    "tokenKind": "PlusPlusToken",
+    "tokenStart": 539
+  },
+  "check-td-ptr-post-increments": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "weak-lock-invalid": [
+    {
+      "code": "XE2237",
+      "message": "cannot invoke the destructor of empty storage",
+      "range": "10:12..10:13",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2246",
+      "message": "'lock' requires a weak<T> value, but has type 'int'",
+      "range": "3:17..3:21",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "raw-malloc-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'nuint'",
+      "range": "5:26..5:30",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "raw-calloc-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'nuint'",
+      "range": "6:25..6:30",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "raw-free-invalid": [
+    {
+      "code": "XE2098",
+      "message": "'free' requires a heap pointer or heap array, but has type 'int'",
+      "range": "7:4..7:8",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "explicit-destruction-invalid": [
+    {
+      "code": "XE2202",
+      "message": "'destruct' requires writable addressable storage",
+      "range": "10:13..10:14",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "null-literals-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert '<null>' to 'int'",
+      "range": "11:17..11:21",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2050",
+      "message": "binary operator '!=' is not defined for types 'Item*' and 'int'",
+      "range": "12:13..12:15",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "pointer-dereference-invalid": [
+    {
+      "code": "XE2050",
+      "message": "operator '+=' is not defined for types 'int' and '<error>'",
+      "range": "12:32..12:34",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2050",
+      "message": "unary operator '*' is not defined for type 'int'",
+      "range": "12:36..12:37",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "synthetic-members-invalid": [
+    {
+      "code": "XE2067",
+      "message": "GetLength dimension must be between 0 and 1",
+      "range": "13:22..13:31",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

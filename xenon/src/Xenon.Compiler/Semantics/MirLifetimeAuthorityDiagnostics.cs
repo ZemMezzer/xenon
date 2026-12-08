@@ -21,8 +21,6 @@ internal static class MirLifetimeAuthorityDiagnostics
         foreach (var function in functions.DistinctBy(function => function.Symbol))
         {
             cancellation.ThrowIfCancellationRequested();
-            if (function.Symbol.Parameters.Any(parameter => TypeIdentity.AreSame(parameter.Type, BuiltinTypes.Error) ||
-                TypeIdentity.AreSame(parameter.Type, BuiltinTypes.Void))) continue;
             if (!BoundTree.DescendantsAndSelf(function.Body).Any(node => node is BoundMoveExpression or BoundStorageMoveExpression or
                 BoundExplicitDestructExpression || node is BoundMethodCallExpression call && !call.Method.ReceiverMoveEffects.IsEmpty)) continue;
             var mir = MirLowerer.Lower(function, types, locations, cancellation, diagnosticRecovery: true, invalidExpressions: invalid);

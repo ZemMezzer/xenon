@@ -1,0 +1,1042 @@
+{
+  "compiler-increments": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "PostfixUnaryExpression"
+    ],
+    "spelling": "--",
+    "tokenKind": "MinusMinusToken",
+    "tokenStart": 477
+  },
+  "compiler-compound-assignments": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "AssignmentExpression"
+    ],
+    "spelling": "+=",
+    "tokenKind": "PlusEqualsToken",
+    "tokenStart": 421
+  },
+  "compiler-logical-operators": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "BinaryExpression",
+      "ParenthesizedExpression"
+    ],
+    "spelling": "&&",
+    "tokenKind": "AmpersandAmpersandToken",
+    "tokenStart": 384
+  },
+  "compiler-bitwise-operators": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "BinaryExpression",
+      "ParenthesizedExpression"
+    ],
+    "spelling": "<<",
+    "tokenKind": "LessLessToken",
+    "tokenStart": 326
+  },
+  "compiler-arithmetic-operators": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "BinaryExpression"
+    ],
+    "spelling": "*",
+    "tokenKind": "StarToken",
+    "tokenStart": 282
+  },
+  "compiler-address-of": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "UnaryExpression"
+    ],
+    "spelling": "&",
+    "tokenKind": "AmpersandToken",
+    "tokenStart": 252
+  },
+  "compiler-positional-construction": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "StructPositionalConstructionExpression",
+      "NamedType"
+    ],
+    "spelling": "Measure",
+    "symbol": "Measure",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 216
+  },
+  "compiler-property-accessors": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "PropertyDeclaration",
+      "PropertyAccessorDeclaration"
+    ],
+    "spelling": "get",
+    "tokenKind": "GetKeyword",
+    "tokenStart": 86
+  },
+  "compiler-instance-fields": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "Value",
+    "symbol": "int Value",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 50
+  },
+  "st-usefield": [
+    "16:13-18 Value | field modification"
+  ],
+  "ho-usefield": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic int Value\n```"
+    },
+    "range": "16:13..16:18"
+  },
+  "df-usefield": [
+    {
+      "range": "2:15..2:20",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-usefield": [
+    {
+      "range": "16:13..16:18",
+      "uri": "main.xe"
+    },
+    {
+      "range": "17:23..17:28",
+      "uri": "main.xe"
+    },
+    {
+      "range": "2:15..2:20",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:38..3:43",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:53..3:58",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-usefieldmodifiedValue": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "modifiedValue",
+          "range": "17:23..17:28"
+        },
+        {
+          "newText": "modifiedValue",
+          "range": "16:13..16:18"
+        },
+        {
+          "newText": "modifiedValue",
+          "range": "3:53..3:58"
+        },
+        {
+          "newText": "modifiedValue",
+          "range": "3:38..3:43"
+        },
+        {
+          "newText": "modifiedValue",
+          "range": "2:15..2:20"
+        }
+      ]
+    }
+  },
+  "co-usefieldValue": [
+    {
+      "detail": "int Value · field",
+      "filterText": "Value",
+      "insertText": "Value",
+      "kind": 5,
+      "label": "Value",
+      "sortText": "0_Value"
+    }
+  ],
+  "ws-documentValue": [
+    {
+      "containerName": "Values.Measure",
+      "kind": 7,
+      "location": {
+        "range": "3:15..3:22",
+        "uri": "main.xe"
+      },
+      "name": "Current"
+    },
+    {
+      "containerName": "Values",
+      "kind": 12,
+      "location": {
+        "range": "5:4..5:11",
+        "uri": "main.xe"
+      },
+      "name": "Inspect"
+    },
+    {
+      "containerName": "Values",
+      "kind": 23,
+      "location": {
+        "range": "1:7..1:14",
+        "uri": "main.xe"
+      },
+      "name": "Measure"
+    },
+    {
+      "containerName": "Values",
+      "kind": 12,
+      "location": {
+        "range": "6:4..6:8",
+        "uri": "main.xe"
+      },
+      "name": "Test"
+    },
+    {
+      "containerName": "Values.Measure",
+      "kind": 8,
+      "location": {
+        "range": "2:15..2:20",
+        "uri": "main.xe"
+      },
+      "name": "Value"
+    },
+    {
+      "kind": 3,
+      "location": {
+        "range": "0:10..0:16",
+        "uri": "main.xe"
+      },
+      "name": "Values"
+    }
+  ],
+  "ds-document": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Value",
+              "kind": 8,
+              "name": "Value",
+              "range": "2:4..2:25",
+              "selectionRange": "2:15..2:20"
+            },
+            {
+              "detail": "int Current",
+              "kind": 7,
+              "name": "Current",
+              "range": "3:4..3:71",
+              "selectionRange": "3:15..3:22"
+            }
+          ],
+          "detail": "Measure",
+          "kind": 23,
+          "name": "Measure",
+          "range": "1:0..4:1",
+          "selectionRange": "1:7..1:14"
+        },
+        {
+          "detail": "int Inspect(int n)",
+          "kind": 12,
+          "name": "Inspect",
+          "range": "5:0..5:32",
+          "selectionRange": "5:4..5:11"
+        },
+        {
+          "detail": "int Test(int left, int right)",
+          "kind": 12,
+          "name": "Test",
+          "range": "6:0..23:1",
+          "selectionRange": "6:4..6:8"
+        }
+      ],
+      "detail": "Values",
+      "kind": 3,
+      "name": "Values",
+      "range": "0:0..24:0",
+      "selectionRange": "0:10..0:16"
+    }
+  ],
+  "ih-document": [
+    {
+      "position": 213,
+      "type": "Measure"
+    },
+    {
+      "position": 249,
+      "type": "Measure*"
+    },
+    {
+      "position": 273,
+      "type": "int"
+    },
+    {
+      "position": 317,
+      "type": "int"
+    },
+    {
+      "position": 366,
+      "type": "bool"
+    },
+    {
+      "position": 522,
+      "type": "int"
+    },
+    {
+      "position": 554,
+      "type": "int"
+    },
+    {
+      "position": 587,
+      "type": "int"
+    }
+  ],
+  "st-property": [
+    "20:10-17 Current | property modification"
+  ],
+  "ho-property": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic int Current\n```"
+    },
+    "range": "20:10..20:17"
+  },
+  "df-property": [
+    {
+      "range": "3:15..3:22",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-property": [
+    {
+      "range": "20:10..20:17",
+      "uri": "main.xe"
+    },
+    {
+      "range": "20:18..20:20",
+      "uri": "main.xe"
+    },
+    {
+      "range": "21:25..21:32",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:15..3:22",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-propertymodifiedCurrent": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "modifiedCurrent",
+          "range": "21:25..21:32"
+        },
+        {
+          "newText": "modifiedCurrent",
+          "range": "20:10..20:17"
+        },
+        {
+          "newText": "modifiedCurrent",
+          "range": "3:15..3:22"
+        }
+      ]
+    }
+  },
+  "co-propertyCurrent": [
+    {
+      "detail": "int Current · property",
+      "filterText": "Current",
+      "insertText": "Current",
+      "kind": 10,
+      "label": "Current",
+      "sortText": "0_Current"
+    }
+  ],
+  "ws-documentCurrent": [
+    {
+      "containerName": "Values.Measure",
+      "kind": 7,
+      "location": {
+        "range": "3:15..3:22",
+        "uri": "main.xe"
+      },
+      "name": "Current"
+    }
+  ],
+  "st-construct": [
+    "7:16-23 Measure | type"
+  ],
+  "ho-construct": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic struct Measure\n```"
+    },
+    "range": "7:16..7:23"
+  },
+  "df-construct": [
+    {
+      "range": "1:7..1:14",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-construct": [
+    {
+      "range": "1:7..1:14",
+      "uri": "main.xe"
+    },
+    {
+      "range": "7:16..7:23",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-constructmodifiedMeasure": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "modifiedMeasure",
+          "range": "7:16..7:23"
+        },
+        {
+          "newText": "modifiedMeasure",
+          "range": "1:7..1:14"
+        }
+      ]
+    }
+  },
+  "co-constructMeasure": [
+    {
+      "detail": "Measure · struct",
+      "filterText": "Measure",
+      "insertText": "Measure",
+      "kind": 22,
+      "label": "Measure",
+      "sortText": "0_Measure"
+    }
+  ],
+  "td-construct": [
+    {
+      "range": "1:7..1:14",
+      "uri": "main.xe"
+    }
+  ],
+  "ws-documentMeasure": [
+    {
+      "containerName": "Values",
+      "kind": 23,
+      "location": {
+        "range": "1:7..1:14",
+        "uri": "main.xe"
+      },
+      "name": "Measure"
+    },
+    {
+      "containerName": "Values.Measure",
+      "kind": 7,
+      "location": {
+        "range": "3:15..3:22",
+        "uri": "main.xe"
+      },
+      "name": "Current"
+    },
+    {
+      "containerName": "Values.Measure",
+      "kind": 8,
+      "location": {
+        "range": "2:15..2:20",
+        "uri": "main.xe"
+      },
+      "name": "Value"
+    }
+  ],
+  "st-addrof": [
+    "8:18-19 & | operator"
+  ],
+  "ho-addrof": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nMeasure*\n```"
+    },
+    "range": "8:18..8:19"
+  },
+  "df-binding": [
+    {
+      "range": "7:8..7:13",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-binding": [
+    {
+      "range": "17:17..17:22",
+      "uri": "main.xe"
+    },
+    {
+      "range": "20:4..20:9",
+      "uri": "main.xe"
+    },
+    {
+      "range": "21:19..21:24",
+      "uri": "main.xe"
+    },
+    {
+      "range": "7:8..7:13",
+      "uri": "main.xe"
+    },
+    {
+      "range": "8:19..8:24",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-bindingmodifiedvalue": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "modifiedvalue",
+          "range": "21:19..21:24"
+        },
+        {
+          "newText": "modifiedvalue",
+          "range": "20:4..20:9"
+        },
+        {
+          "newText": "modifiedvalue",
+          "range": "17:17..17:22"
+        },
+        {
+          "newText": "modifiedvalue",
+          "range": "8:19..8:24"
+        },
+        {
+          "newText": "modifiedvalue",
+          "range": "7:8..7:13"
+        }
+      ]
+    }
+  },
+  "co-bindingvalue": [
+    {
+      "detail": "Measure value · local",
+      "filterText": "value",
+      "insertText": "value",
+      "kind": 6,
+      "label": "value",
+      "sortText": "0_value"
+    }
+  ],
+  "td-binding": [
+    {
+      "range": "1:7..1:14",
+      "uri": "main.xe"
+    }
+  ],
+  "st-times": [
+    "9:22-23 * | operator"
+  ],
+  "ho-times": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nint\n```"
+    },
+    "range": "9:22..9:23"
+  },
+  "df-lhs": [
+    {
+      "range": "6:13..6:17",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-lhs": [
+    {
+      "range": "10:16..10:20",
+      "uri": "main.xe"
+    },
+    {
+      "range": "11:46..11:50",
+      "uri": "main.xe"
+    },
+    {
+      "range": "12:4..12:8",
+      "uri": "main.xe"
+    },
+    {
+      "range": "13:4..13:8",
+      "uri": "main.xe"
+    },
+    {
+      "range": "14:6..14:10",
+      "uri": "main.xe"
+    },
+    {
+      "range": "19:24..19:28",
+      "uri": "main.xe"
+    },
+    {
+      "range": "20:21..20:25",
+      "uri": "main.xe"
+    },
+    {
+      "range": "6:13..6:17",
+      "uri": "main.xe"
+    },
+    {
+      "range": "7:26..7:30",
+      "uri": "main.xe"
+    },
+    {
+      "range": "9:17..9:21",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-lhsmodifiedleft": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "modifiedleft",
+          "range": "20:21..20:25"
+        },
+        {
+          "newText": "modifiedleft",
+          "range": "19:24..19:28"
+        },
+        {
+          "newText": "modifiedleft",
+          "range": "14:6..14:10"
+        },
+        {
+          "newText": "modifiedleft",
+          "range": "13:4..13:8"
+        },
+        {
+          "newText": "modifiedleft",
+          "range": "12:4..12:8"
+        },
+        {
+          "newText": "modifiedleft",
+          "range": "11:46..11:50"
+        },
+        {
+          "newText": "modifiedleft",
+          "range": "10:16..10:20"
+        },
+        {
+          "newText": "modifiedleft",
+          "range": "9:17..9:21"
+        },
+        {
+          "newText": "modifiedleft",
+          "range": "7:26..7:30"
+        },
+        {
+          "newText": "modifiedleft",
+          "range": "6:13..6:17"
+        }
+      ]
+    }
+  },
+  "co-lhsleft": [
+    {
+      "detail": "int left · parameter",
+      "filterText": "left",
+      "insertText": "left",
+      "kind": 12,
+      "label": "left",
+      "sortText": "0_left"
+    }
+  ],
+  "st-shift": [
+    "10:21-23 << | operator"
+  ],
+  "ho-shift": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nint\n```"
+    },
+    "range": "10:21..10:23"
+  },
+  "st-logical": [
+    "11:28-30 && | operator"
+  ],
+  "ho-logical": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nbool\n```"
+    },
+    "range": "11:28..11:30"
+  },
+  "st-compound": [
+    "12:9-11 += | operator"
+  ],
+  "ho-compound": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nint\n```"
+    },
+    "range": "12:9..12:11"
+  },
+  "sg-arg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "int Inspect(int n)",
+        "parameters": [
+          {
+            "label": "int n"
+          }
+        ]
+      }
+    ]
+  },
+  "st-dec": [
+    "15:9-11 -- | operator"
+  ],
+  "ho-dec": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nint\n```"
+    },
+    "range": "15:9..15:11"
+  },
+  "df-postfix": [
+    {
+      "range": "6:23..6:28",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-postfix": [
+    {
+      "range": "10:30..10:35",
+      "uri": "main.xe"
+    },
+    {
+      "range": "11:31..11:36",
+      "uri": "main.xe"
+    },
+    {
+      "range": "15:4..15:9",
+      "uri": "main.xe"
+    },
+    {
+      "range": "18:19..18:24",
+      "uri": "main.xe"
+    },
+    {
+      "range": "6:23..6:28",
+      "uri": "main.xe"
+    },
+    {
+      "range": "9:25..9:30",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-postfixmodifiedright": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "modifiedright",
+          "range": "18:19..18:24"
+        },
+        {
+          "newText": "modifiedright",
+          "range": "15:4..15:9"
+        },
+        {
+          "newText": "modifiedright",
+          "range": "11:31..11:36"
+        },
+        {
+          "newText": "modifiedright",
+          "range": "10:30..10:35"
+        },
+        {
+          "newText": "modifiedright",
+          "range": "9:25..9:30"
+        },
+        {
+          "newText": "modifiedright",
+          "range": "6:23..6:28"
+        }
+      ]
+    }
+  },
+  "co-postfixright": [
+    {
+      "detail": "int right · parameter",
+      "filterText": "right",
+      "insertText": "right",
+      "kind": 12,
+      "label": "right",
+      "sortText": "0_right"
+    }
+  ],
+  "implicit-value-refs": [
+    {
+      "range": "3:61..3:66",
+      "uri": "main.xe"
+    }
+  ],
+  "implicit-value-rename": {
+    "error": -32602,
+    "message": "The symbol has no safe user-editable identifier."
+  },
+  "address-of-no-definition": null,
+  "address-of-no-references": [],
+  "address-of-rename-rejected": {
+    "error": -32602,
+    "message": "No resolved symbol exists at the requested position."
+  },
+  "check-h-addrof-address-of": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nMeasure*\n```"
+    },
+    "range": "8:18..8:19"
+  },
+  "arithmetic-operators-no-definition": null,
+  "arithmetic-operators-no-references": [],
+  "arithmetic-operators-rename-rejected": {
+    "error": -32602,
+    "message": "No resolved symbol exists at the requested position."
+  },
+  "check-h-times-arithmetic-operators": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nint\n```"
+    },
+    "range": "9:22..9:23"
+  },
+  "bitwise-operators-no-definition": null,
+  "bitwise-operators-no-references": [],
+  "bitwise-operators-rename-rejected": {
+    "error": -32602,
+    "message": "No resolved symbol exists at the requested position."
+  },
+  "check-h-shift-bitwise-operators": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nint\n```"
+    },
+    "range": "10:21..10:23"
+  },
+  "logical-operators-no-definition": null,
+  "logical-operators-no-references": [],
+  "logical-operators-rename-rejected": {
+    "error": -32602,
+    "message": "No resolved symbol exists at the requested position."
+  },
+  "check-h-logical-logical-operators": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nbool\n```"
+    },
+    "range": "11:28..11:30"
+  },
+  "compound-assignments-no-definition": null,
+  "compound-assignments-no-references": [],
+  "compound-assignments-rename-rejected": {
+    "error": -32602,
+    "message": "No resolved symbol exists at the requested position."
+  },
+  "check-h-compound-compound-assignments": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nint\n```"
+    },
+    "range": "12:9..12:11"
+  },
+  "increments-no-definition": null,
+  "increments-no-references": [],
+  "increments-rename-rejected": {
+    "error": -32602,
+    "message": "No resolved symbol exists at the requested position."
+  },
+  "check-h-dec-increments": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nint\n```"
+    },
+    "range": "15:9..15:11"
+  },
+  "check-td-addrof-address-of": [
+    {
+      "range": "1:7..1:14",
+      "uri": "main.xe"
+    }
+  ],
+  "check-n-hint-value-positional-construction": [
+    {
+      "position": 213,
+      "type": "Measure"
+    }
+  ],
+  "check-n-hint-address-address-of": [
+    {
+      "position": 249,
+      "type": "Measure*"
+    }
+  ],
+  "check-n-hint-scale-arithmetic-operators": [
+    {
+      "position": 273,
+      "type": "int"
+    }
+  ],
+  "check-n-hint-mask-bitwise-operators": [
+    {
+      "position": 317,
+      "type": "int"
+    }
+  ],
+  "check-n-hint-ok-logical-operators": [
+    {
+      "position": 366,
+      "type": "bool"
+    }
+  ],
+  "check-n-hint-member-instance-fields": [
+    {
+      "position": 522,
+      "type": "int"
+    }
+  ],
+  "check-n-hint-previous-increments": [
+    {
+      "position": 554,
+      "type": "int"
+    }
+  ],
+  "check-n-hint-compoundValue-compound-assignments": [
+    {
+      "position": 587,
+      "type": "int"
+    }
+  ],
+  "instance-fields-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'int'",
+      "range": "2:23..2:28",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "property-accessors-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'int'",
+      "range": "3:61..3:66",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "positional-construction-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'int'",
+      "range": "7:26..7:31",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2008",
+      "message": "operator '->' requires a pointer to struct, but has type '<error>*'",
+      "range": "16:11..16:13",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "address-of-invalid": [
+    {
+      "code": "XE2050",
+      "message": "unary operator '&' is not defined for type 'int'",
+      "range": "8:18..8:19",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "arithmetic-operators-invalid": [
+    {
+      "code": "XE2050",
+      "message": "binary operator '+' is not defined for types 'bool' and 'int'",
+      "range": "9:30..9:31",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "bitwise-operators-invalid": [
+    {
+      "code": "XE2050",
+      "message": "binary operator '<<' is not defined for types 'int' and 'bool'",
+      "range": "10:21..10:23",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "logical-operators-invalid": [
+    {
+      "code": "XE2050",
+      "message": "binary operator '&&' is not defined for types 'bool' and 'int'",
+      "range": "11:28..11:30",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "compound-assignments-invalid": [
+    {
+      "code": "XE2050",
+      "message": "operator '+=' is not defined for types 'int' and 'bool'",
+      "range": "12:9..12:11",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "increments-invalid": [
+    {
+      "code": "XE2050",
+      "message": "unary operator '--' is not defined for type 'bool'",
+      "range": "15:8..15:10",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

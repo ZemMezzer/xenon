@@ -1,0 +1,122 @@
+{
+  "entry": "Consumer.xeproj",
+  "files": {
+    "main.xe": "/*@import*/using Resources;\nnamespace Consumer;\nItem Use(Item input) {\n    var first/*@hint-first*/ = /*@load*/Load(/*@arg*/input);\n    var second = Load(first);\n    return second;\n}\n",
+    "Consumer.xeproj": "[project]\nname=\"Consumer\"\ntype=\"static-library\"\n[source]\nroot=\".\"\n[libraries]\nlibraries=[\"Resources.xelib\"]\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-binary-libraries",
+          "method": "compiler",
+          "at": "load",
+          "features": [
+            "binary-libraries"
+          ]
+        },
+        {
+          "id": "resolved-hover",
+          "method": "textDocument/hover",
+          "at": "load",
+          "features": [
+            "binary-libraries"
+          ]
+        },
+        {
+          "id": "library-refs",
+          "method": "textDocument/references",
+          "at": "load",
+          "features": [
+            "binary-libraries"
+          ]
+        },
+        {
+          "id": "immutable-library",
+          "method": "textDocument/rename",
+          "at": "load",
+          "features": [
+            "binary-libraries"
+          ],
+          "newName": "Other",
+          "errorCode": -32602
+        },
+        {
+          "id": "loaded-type",
+          "method": "inlayHints"
+        },
+        {
+          "id": "library-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "load",
+          "features": [
+            "binary-libraries"
+          ]
+        },
+        {
+          "id": "imported-call",
+          "method": "textDocument/completion",
+          "at": "load",
+          "features": [
+            "binary-libraries"
+          ],
+          "label": "Load"
+        },
+        {
+          "id": "call-signature",
+          "method": "textDocument/signatureHelp",
+          "at": "arg",
+          "features": [
+            "binary-libraries"
+          ]
+        },
+        {
+          "id": "no-source",
+          "method": "textDocument/definition",
+          "at": "load"
+        },
+        {
+          "id": "no-source-type",
+          "method": "textDocument/typeDefinition",
+          "at": "load"
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-first-binary-libraries",
+          "at": "hint-first",
+          "features": [
+            "binary-libraries"
+          ]
+        }
+      ],
+      "lexical": [
+        {
+          "id": "import",
+          "at": "import",
+          "text": "using",
+          "scope": "storage.modifier.declaration.using.xenon",
+          "features": [
+            "binary-libraries"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "/*@import*/using Resources;\nnamespace Consumer;\nItem Use(Item input) {\n    var first = /*@load*/Load(true);\n    var second = Load(first);\n    return second;\n}\n",
+      "queries": [
+        {
+          "id": "incompatible-input",
+          "method": "diagnostics",
+          "features": [
+            "binary-libraries"
+          ]
+        }
+      ]
+    }
+  ],
+  "libraries": {
+    "Resources": "namespace Resources;\npublic struct Item { public int Count; }\n/// <summary>Loads the resource identified by its input.</summary>\npublic Item Load(Item item) { return item; }\n"
+  }
+}

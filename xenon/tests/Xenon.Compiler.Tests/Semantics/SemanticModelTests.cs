@@ -10,6 +10,25 @@ namespace Xenon.Compiler.Tests.Semantics;
 
 public sealed class SemanticModelTests
 {
+    [Theory]
+    [InlineData("new int[1, false]")]
+    [InlineData("int[1, false]")]
+    public void NonIntegerArrayDimensionReportsItsSourceRange(string allocation)
+    {
+        string source = $"namespace Probe; void Test() {{ var matrix = {allocation}; }}";
+        var diagnostic = Assert.Single(Create(source).Diagnostics, item => item.Id == DiagnosticIds.ArrayLengthMustBeInteger);
+        Assert.Equal("false", diagnostic.Location.Source.GetText(diagnostic.Location.Span));
+    }
+
+    [Fact]
+    public void NonIntegerArraySubscriptReportsTheFailingDimensionBeforeMirVerification()
+    {
+        const string source = "namespace A; struct S { public int Value; } int F(S[,] items) { return items[0, false].Value; }";
+        Compilation compilation = Create(source);
+        Diagnostic problem = Assert.Single(compilation.Diagnostics, d => d.Id == DiagnosticIds.IndexMustBeInteger);
+        Assert.Equal("false", problem.Location.Source.GetText(problem.Location.Span));
+    }
+
     [Fact]
     public void AliasSpellingRetainsItsFileLocalIdentityAcrossDocuments()
     {

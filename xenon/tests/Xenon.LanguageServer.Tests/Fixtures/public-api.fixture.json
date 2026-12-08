@@ -138,7 +138,10 @@
           "method": "textDocument/documentSymbol",
           "features": [
             "free-functions"
-          ]
+          ],
+          "outlineItems": {
+            "free-functions": "Twice"
+          }
         },
         {
           "id": "function-result-type",
@@ -176,14 +179,15 @@
     },
     {
       "file": "App/src/main.xe",
-      "text": "using Core; namespace App; int Read() { var value = Twice(2); return value; }",
+      "text": "using Core; namespace App; int Read() { var value/*@hint-value*/ = Twice(2); return value; }",
       "queries": [
         {
           "id": "inferred-call-result",
           "method": "inlayHints",
           "features": [
             "free-functions"
-          ]
+          ],
+          "at": "hint-value"
         }
       ]
     }

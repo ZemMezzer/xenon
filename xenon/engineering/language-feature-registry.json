@@ -15,6 +15,2091 @@
           "spelling": "Twice"
         }
       ]
+    },
+    {
+      "id": "numeric-suffixes",
+      "name": "Numeric bases, exponents and typed suffixes",
+      "notApplicable": {
+        "completion": "The editor does not enumerate possible literal spellings as completion items.",
+        "definition": "Literal values have no source declaration.",
+        "typeDefinition": "The compiler's intrinsic literal type has no source definition.",
+        "implementation": "Literal values introduce no dispatch or implementation relationship.",
+        "references": "A literal occurrence has a value and no reference identity.",
+        "rename": "Literal source text has no editable declaration name.",
+        "signatureHelp": "Literal expressions have no parameter list.",
+        "documentSymbols": "Literal expressions introduce no document outline entry.",
+        "workspaceSymbols": "Literal expressions introduce no workspace symbol."
+      },
+      "anchors": [
+        {
+          "fixture": "literal-expressions",
+          "query": "compiler-numeric-suffixes",
+          "node": "LiteralExpression",
+          "tokenKind": "IntegerLiteralToken",
+          "spelling": "42ul"
+        },
+        {
+          "fixture": "literal-spellings",
+          "query": "compiler-hex",
+          "node": "LiteralExpression",
+          "spelling": "0xFFu",
+          "tokenKind": "IntegerLiteralToken"
+        },
+        {
+          "fixture": "literal-spellings",
+          "query": "compiler-bin",
+          "node": "LiteralExpression",
+          "spelling": "0b1010L",
+          "tokenKind": "IntegerLiteralToken"
+        },
+        {
+          "fixture": "literal-spellings",
+          "query": "compiler-exp",
+          "node": "LiteralExpression",
+          "spelling": "1e3",
+          "tokenKind": "FloatingPointLiteralToken"
+        },
+        {
+          "fixture": "literal-spellings",
+          "query": "compiler-signedExp",
+          "node": "LiteralExpression",
+          "spelling": "2.5E-2F",
+          "tokenKind": "FloatingPointLiteralToken"
+        },
+        {
+          "fixture": "literal-spellings",
+          "query": "compiler-native",
+          "node": "LiteralExpression",
+          "spelling": "4n",
+          "tokenKind": "IntegerLiteralToken"
+        },
+        {
+          "fixture": "literal-spellings",
+          "query": "compiler-unsignedNative",
+          "node": "LiteralExpression",
+          "spelling": "5UN",
+          "tokenKind": "IntegerLiteralToken"
+        },
+        {
+          "fixture": "literal-spellings",
+          "query": "compiler-dbl",
+          "node": "LiteralExpression",
+          "spelling": "6d",
+          "tokenKind": "FloatingPointLiteralToken"
+        }
+      ]
+    },
+    {
+      "id": "unicode-characters",
+      "name": "Unicode scalar character literals and escapes",
+      "notApplicable": {
+        "completion": "The editor does not enumerate possible literal spellings as completion items.",
+        "definition": "Literal values have no source declaration.",
+        "typeDefinition": "The compiler's intrinsic literal type has no source definition.",
+        "implementation": "Literal values introduce no dispatch or implementation relationship.",
+        "references": "A literal occurrence has a value and no reference identity.",
+        "rename": "Literal source text has no editable declaration name.",
+        "signatureHelp": "Literal expressions have no parameter list.",
+        "documentSymbols": "Literal expressions introduce no document outline entry.",
+        "workspaceSymbols": "Literal expressions introduce no workspace symbol."
+      },
+      "anchors": [
+        {
+          "fixture": "literal-expressions",
+          "query": "compiler-unicode-characters",
+          "node": "LiteralExpression",
+          "tokenKind": "CharacterLiteralToken",
+          "spelling": "'🌒'"
+        },
+        {
+          "fixture": "literal-spellings",
+          "query": "compiler-char",
+          "node": "LiteralExpression",
+          "spelling": "'\\n'",
+          "tokenKind": "CharacterLiteralToken"
+        }
+      ]
+    },
+    {
+      "id": "strings",
+      "name": "String literals and escapes",
+      "notApplicable": {
+        "completion": "The editor does not enumerate possible literal spellings as completion items.",
+        "definition": "Literal values have no source declaration.",
+        "typeDefinition": "The compiler's intrinsic literal type has no source definition.",
+        "implementation": "Literal values introduce no dispatch or implementation relationship.",
+        "references": "A literal occurrence has a value and no reference identity.",
+        "rename": "Literal source text has no editable declaration name.",
+        "signatureHelp": "Literal expressions have no parameter list.",
+        "documentSymbols": "Literal expressions introduce no document outline entry.",
+        "workspaceSymbols": "Literal expressions introduce no workspace symbol."
+      },
+      "anchors": [
+        {
+          "fixture": "literal-expressions",
+          "query": "compiler-strings",
+          "node": "LiteralExpression",
+          "tokenKind": "StringLiteralToken",
+          "spelling": "\"Xenon\""
+        },
+        {
+          "fixture": "literal-spellings",
+          "query": "compiler-str",
+          "node": "LiteralExpression",
+          "spelling": "\"A\\tB\"",
+          "tokenKind": "StringLiteralToken"
+        }
+      ]
+    },
+    {
+      "id": "booleans",
+      "name": "Boolean literal values",
+      "notApplicable": {
+        "definition": "Literal values have no source declaration.",
+        "typeDefinition": "The compiler's intrinsic literal type has no source definition.",
+        "implementation": "Literal values introduce no dispatch or implementation relationship.",
+        "references": "A literal occurrence has a value and no reference identity.",
+        "rename": "Literal source text has no editable declaration name.",
+        "signatureHelp": "Literal expressions have no parameter list.",
+        "documentSymbols": "Literal expressions introduce no document outline entry.",
+        "workspaceSymbols": "Literal expressions introduce no workspace symbol."
+      },
+      "anchors": [
+        {
+          "fixture": "literal-expressions",
+          "query": "compiler-booleans",
+          "node": "LiteralExpression",
+          "tokenKind": "TrueKeyword",
+          "spelling": "true"
+        }
+      ]
+    },
+    {
+      "id": "locals",
+      "name": "Explicit locals",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "signatureHelp": "Reading a storage binding does not invoke a callable.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index.",
+        "inlayHints": "The declaration spells its type explicitly."
+      },
+      "anchors": [
+        {
+          "fixture": "bindings-and-scope",
+          "query": "compiler-locals",
+          "node": "VariableDeclarationStatement",
+          "editorKind": "LocalVariable"
+        }
+      ]
+    },
+    {
+      "id": "type-inference",
+      "name": "Inferred local types",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "signatureHelp": "Reading a storage binding does not invoke a callable.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index."
+      },
+      "anchors": [
+        {
+          "fixture": "bindings-and-scope",
+          "query": "compiler-type-inference",
+          "node": "InferredType",
+          "tokenKind": "VarKeyword"
+        }
+      ]
+    },
+    {
+      "id": "parameters",
+      "name": "Parameter bindings",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "workspaceSymbols": "Parameters are scoped to the callable.",
+        "inlayHints": "The declaration spells its type explicitly."
+      },
+      "anchors": [
+        {
+          "fixture": "bindings-and-scope",
+          "query": "compiler-parameters",
+          "node": "Parameter",
+          "editorKind": "Parameter"
+        }
+      ]
+    },
+    {
+      "id": "shadowing",
+      "name": "Nested scopes and shadowed names",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "signatureHelp": "Reading a storage binding does not invoke a callable.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index.",
+        "inlayHints": "The declaration spells its type explicitly."
+      },
+      "anchors": [
+        {
+          "fixture": "bindings-and-scope",
+          "query": "compiler-shadowing",
+          "node": "VariableDeclarationStatement",
+          "editorKind": "LocalVariable"
+        }
+      ]
+    },
+    {
+      "id": "constants",
+      "name": "Module constants and reads",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "signatureHelp": "Reading a storage binding does not invoke a callable.",
+        "inlayHints": "The declaration spells its type explicitly."
+      },
+      "anchors": [
+        {
+          "fixture": "bindings-and-scope",
+          "query": "compiler-constants",
+          "node": "ConstantDeclaration",
+          "editorKind": "Constant"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-constant",
+          "node": "ConstantDeclaration",
+          "spelling": "DefaultTone",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "arrays",
+      "name": "Ranked array types and element access",
+      "notApplicable": {
+        "implementation": "A type constructor or value projection defines no dispatch slot."
+      },
+      "anchors": [
+        {
+          "fixture": "type-arrays",
+          "query": "compiler-arrays",
+          "node": "ArrayType",
+          "tokenKind": "OpenBracketToken",
+          "spelling": "["
+        }
+      ]
+    },
+    {
+      "id": "pointers",
+      "name": "Raw pointers and arrow projection",
+      "notApplicable": {
+        "implementation": "A type constructor or value projection defines no dispatch slot."
+      },
+      "anchors": [
+        {
+          "fixture": "type-pointers",
+          "query": "compiler-pointers",
+          "node": "PointerType",
+          "tokenKind": "StarToken",
+          "spelling": "*"
+        }
+      ]
+    },
+    {
+      "id": "references",
+      "name": "Mutable references and member projection",
+      "notApplicable": {
+        "implementation": "A type constructor or value projection defines no dispatch slot."
+      },
+      "anchors": [
+        {
+          "fixture": "type-references",
+          "query": "compiler-references",
+          "node": "ReferenceType",
+          "tokenKind": "AmpersandToken",
+          "spelling": "&"
+        }
+      ]
+    },
+    {
+      "id": "readonly-references",
+      "name": "Readonly references and receiver access",
+      "notApplicable": {
+        "implementation": "A type constructor or value projection defines no dispatch slot."
+      },
+      "anchors": [
+        {
+          "fixture": "type-readonly-references",
+          "query": "compiler-readonly-references",
+          "node": "QualifiedType",
+          "tokenKind": "ReadonlyKeyword",
+          "spelling": "readonly"
+        }
+      ]
+    },
+    {
+      "id": "unique-handles",
+      "name": "Unique handles",
+      "notApplicable": {
+        "implementation": "A type constructor or value projection defines no dispatch slot."
+      },
+      "anchors": [
+        {
+          "fixture": "type-unique-handles",
+          "query": "compiler-unique-handles",
+          "node": "NamedType",
+          "tokenKind": "UniqueKeyword",
+          "spelling": "unique"
+        }
+      ]
+    },
+    {
+      "id": "shared-handles",
+      "name": "Shared handles",
+      "notApplicable": {
+        "implementation": "A type constructor or value projection defines no dispatch slot."
+      },
+      "anchors": [
+        {
+          "fixture": "type-shared-handles",
+          "query": "compiler-shared-handles",
+          "node": "NamedType",
+          "tokenKind": "SharedKeyword",
+          "spelling": "shared"
+        }
+      ]
+    },
+    {
+      "id": "weak-handles",
+      "name": "Weak handles and lock",
+      "notApplicable": {
+        "implementation": "A type constructor or value projection defines no dispatch slot."
+      },
+      "anchors": [
+        {
+          "fixture": "type-weak-handles",
+          "query": "compiler-weak-handles",
+          "node": "NamedType",
+          "tokenKind": "WeakKeyword",
+          "spelling": "weak"
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "name": "Storage lifetimes and projections",
+      "notApplicable": {
+        "implementation": "A type constructor or value projection defines no dispatch slot."
+      },
+      "anchors": [
+        {
+          "fixture": "type-storage",
+          "query": "compiler-storage",
+          "node": "NamedType",
+          "tokenKind": "StorageKeyword",
+          "spelling": "storage"
+        }
+      ]
+    },
+    {
+      "id": "pin",
+      "name": "Pinned storage and receiver projection",
+      "notApplicable": {
+        "implementation": "A type constructor or value projection defines no dispatch slot."
+      },
+      "anchors": [
+        {
+          "fixture": "type-pin",
+          "query": "compiler-pin",
+          "node": "NamedType",
+          "tokenKind": "PinKeyword",
+          "spelling": "pin"
+        }
+      ]
+    },
+    {
+      "id": "primitive-types",
+      "name": "Primitive and native ABI scalar types",
+      "notApplicable": {
+        "definition": "Primitive type keywords are compiler-defined and have no source declaration.",
+        "typeDefinition": "The compiler's intrinsic literal type has no source definition.",
+        "implementation": "Literal values introduce no dispatch or implementation relationship.",
+        "references": "Keyword type names do not introduce a source symbol with editable references.",
+        "rename": "Built-in type keywords have fixed spellings.",
+        "signatureHelp": "Primitive types do not declare a callable signature.",
+        "workspaceSymbols": "Compiler-defined primitive types do not add workspace symbols."
+      },
+      "anchors": [
+        {
+          "fixture": "primitive-types",
+          "query": "compiler-primitive-types",
+          "node": "NamedType",
+          "tokenKind": "CLongKeyword"
+        }
+      ]
+    },
+    {
+      "id": "structs",
+      "name": "Struct declarations and construction",
+      "notApplicable": {},
+      "anchors": [
+        {
+          "fixture": "hierarchy-members",
+          "query": "compiler-structs",
+          "node": "StructDeclaration",
+          "editorKind": "Struct"
+        }
+      ]
+    },
+    {
+      "id": "interfaces",
+      "name": "Interface declarations and dispatch",
+      "notApplicable": {},
+      "anchors": [
+        {
+          "fixture": "hierarchy-members",
+          "query": "compiler-interfaces",
+          "node": "InterfaceDeclaration",
+          "editorKind": "Interface"
+        }
+      ]
+    },
+    {
+      "id": "inheritance",
+      "name": "Base types and inherited dispatch",
+      "notApplicable": {},
+      "anchors": [
+        {
+          "fixture": "hierarchy-members",
+          "query": "compiler-inheritance",
+          "node": "StructDeclaration",
+          "editorKind": "Struct"
+        },
+        {
+          "fixture": "generic-base-dispatch",
+          "query": "compiler-abstract",
+          "node": "StructDeclaration",
+          "spelling": "abstract",
+          "tokenKind": "AbstractKeyword"
+        },
+        {
+          "fixture": "generic-base-dispatch",
+          "query": "compiler-sealed",
+          "node": "StructDeclaration",
+          "spelling": "sealed",
+          "tokenKind": "SealedKeyword"
+        }
+      ]
+    },
+    {
+      "id": "virtual-dispatch",
+      "name": "Virtual methods and overrides",
+      "notApplicable": {},
+      "anchors": [
+        {
+          "fixture": "hierarchy-members",
+          "query": "compiler-virtual-dispatch",
+          "node": "MethodDeclaration",
+          "editorKind": "Method"
+        }
+      ]
+    },
+    {
+      "id": "properties",
+      "name": "Property accessors and implicit setter value",
+      "notApplicable": {
+        "signatureHelp": "Reading a property has no explicit argument list."
+      },
+      "anchors": [
+        {
+          "fixture": "hierarchy-members",
+          "query": "compiler-properties",
+          "node": "PropertyDeclaration",
+          "editorKind": "Property"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-interface-prop",
+          "node": "PropertyDeclaration",
+          "spelling": "Current",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "static-members",
+      "name": "Qualified static members",
+      "notApplicable": {
+        "implementation": "A static field has no implementation or virtual slot."
+      },
+      "anchors": [
+        {
+          "fixture": "hierarchy-members",
+          "query": "compiler-static-members",
+          "node": "FieldDeclaration",
+          "tokenKind": "StaticKeyword"
+        },
+        {
+          "fixture": "generic-base-dispatch",
+          "query": "compiler-static",
+          "node": "MethodDeclaration",
+          "spelling": "static",
+          "tokenKind": "StaticKeyword"
+        }
+      ]
+    },
+    {
+      "id": "indexers",
+      "name": "Indexers and bracket arguments",
+      "notApplicable": {},
+      "anchors": [
+        {
+          "fixture": "hierarchy-members",
+          "query": "compiler-indexers",
+          "node": "IndexerDeclaration",
+          "tokenKind": "ThisKeyword"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-interface-index",
+          "node": "IndexerDeclaration",
+          "spelling": "this",
+          "tokenKind": "ThisKeyword"
+        }
+      ]
+    },
+    {
+      "id": "overloads",
+      "name": "Overload resolution across direct and indirect calls",
+      "notApplicable": {},
+      "anchors": [
+        {
+          "fixture": "generic-callables",
+          "query": "compiler-overloads",
+          "node": "FunctionDeclaration",
+          "editorKind": "Function"
+        },
+        {
+          "fixture": "generic-base-dispatch",
+          "query": "compiler-overload",
+          "node": "MethodDeclaration",
+          "spelling": "Read",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "extensions",
+      "name": "Generic extension methods",
+      "notApplicable": {
+        "implementation": "Namespace callables have no implementation slot."
+      },
+      "anchors": [
+        {
+          "fixture": "generic-callables",
+          "query": "compiler-extensions",
+          "node": "Parameter",
+          "tokenKind": "IdentifierToken",
+          "spelling": "Box"
+        }
+      ]
+    },
+    {
+      "id": "generic-types",
+      "name": "Generic types and closed specializations",
+      "notApplicable": {},
+      "anchors": [
+        {
+          "fixture": "generic-callables",
+          "query": "compiler-generic-types",
+          "node": "GenericParameter",
+          "editorKind": "TypeParameter"
+        },
+        {
+          "fixture": "generic-base-dispatch",
+          "query": "compiler-generic",
+          "node": "StructDeclaration",
+          "spelling": "Parent",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "templates",
+      "name": "Structural template requirements and generic constraints",
+      "notApplicable": {
+        "implementation": "Structural template conformance is inferred at specialization and has no nominal implements clause."
+      },
+      "anchors": [
+        {
+          "fixture": "generic-callables",
+          "query": "compiler-templates",
+          "node": "WhereClause",
+          "editorKind": "Template"
+        }
+      ]
+    },
+    {
+      "id": "function-pointers",
+      "name": "Raw function pointers and indirect invocation",
+      "notApplicable": {
+        "implementation": "A local function pointer has no implementation slot.",
+        "documentSymbols": "A local pointer variable is scoped to its function body.",
+        "workspaceSymbols": "A local pointer variable is absent from the workspace symbol index."
+      },
+      "anchors": [
+        {
+          "fixture": "generic-callables",
+          "query": "compiler-function-pointers",
+          "node": "VariableDeclarationStatement",
+          "editorKind": "LocalVariable"
+        }
+      ]
+    },
+    {
+      "id": "generic-functions",
+      "name": "Generic functions, argument inference and constraints",
+      "notApplicable": {
+        "implementation": "Namespace callables have no implementation slot."
+      },
+      "anchors": [
+        {
+          "fixture": "generic-callables",
+          "query": "compiler-generic-functions",
+          "node": "CallExpression",
+          "editorKind": "Function"
+        }
+      ]
+    },
+    {
+      "id": "allocator-types",
+      "name": "Allocator declarations and inheritance",
+      "notApplicable": {},
+      "anchors": [
+        {
+          "fixture": "allocator-lifecycle",
+          "query": "compiler-allocator-types",
+          "node": "StructDeclaration",
+          "spelling": "Heap",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "allocator-allocation",
+      "name": "Allocator allocation constructor",
+      "notApplicable": {
+        "signatureHelp": "This operation is invoked by the allocation or cleanup protocol and has no explicit argument list in source.",
+        "inlayHints": "This protocol hook or control-flow clause does not itself yield a value usable as an inferred initializer."
+      },
+      "anchors": [
+        {
+          "fixture": "allocator-lifecycle",
+          "query": "compiler-allocator-allocation",
+          "node": "MethodDeclaration",
+          "spelling": "Heap",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "allocator-deallocation",
+      "name": "Allocator deallocation constructor",
+      "notApplicable": {
+        "signatureHelp": "This operation is invoked by the allocation or cleanup protocol and has no explicit argument list in source.",
+        "inlayHints": "This protocol hook or control-flow clause does not itself yield a value usable as an inferred initializer."
+      },
+      "anchors": [
+        {
+          "fixture": "allocator-lifecycle",
+          "query": "compiler-allocator-deallocation",
+          "node": "MethodDeclaration",
+          "spelling": "Heap",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "context-constructors",
+      "name": "Allocator context constructors",
+      "notApplicable": {
+        "implementation": "This declaration has no virtual or interface contract.",
+        "signatureHelp": "This operation is invoked by the allocation or cleanup protocol and has no explicit argument list in source.",
+        "inlayHints": "This protocol hook or control-flow clause does not itself yield a value usable as an inferred initializer."
+      },
+      "anchors": [
+        {
+          "fixture": "allocator-lifecycle",
+          "query": "compiler-context-constructors",
+          "node": "MethodDeclaration",
+          "spelling": "Value",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "allocator-fields",
+      "name": "Allocator field initialization and member access",
+      "notApplicable": {
+        "implementation": "This declaration has no virtual or interface contract.",
+        "signatureHelp": "This operation is invoked by the allocation or cleanup protocol and has no explicit argument list in source."
+      },
+      "anchors": [
+        {
+          "fixture": "allocator-lifecycle",
+          "query": "compiler-allocator-fields",
+          "node": "FieldDeclaration",
+          "spelling": "context",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "constructors",
+      "name": "Object constructors",
+      "notApplicable": {
+        "implementation": "This declaration has no virtual or interface contract."
+      },
+      "anchors": [
+        {
+          "fixture": "allocator-lifecycle",
+          "query": "compiler-constructors",
+          "node": "ConstructorDeclaration",
+          "spelling": "Value",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "constructor-delegation",
+      "name": "Delegating constructors",
+      "notApplicable": {
+        "implementation": "This declaration has no virtual or interface contract.",
+        "inlayHints": "This protocol hook or control-flow clause does not itself yield a value usable as an inferred initializer."
+      },
+      "anchors": [
+        {
+          "fixture": "allocator-lifecycle",
+          "query": "compiler-constructor-delegation",
+          "node": "ConstructorDeclaration",
+          "spelling": "this",
+          "tokenKind": "ThisKeyword"
+        }
+      ]
+    },
+    {
+      "id": "destructors",
+      "name": "Object destructors",
+      "notApplicable": {
+        "signatureHelp": "This operation is invoked by the allocation or cleanup protocol and has no explicit argument list in source.",
+        "inlayHints": "This protocol hook or control-flow clause does not itself yield a value usable as an inferred initializer."
+      },
+      "anchors": [
+        {
+          "fixture": "allocator-lifecycle",
+          "query": "compiler-destructors",
+          "node": "DestructorDeclaration",
+          "spelling": "Value",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "custom-allocation",
+      "name": "Explicit allocator selection in new expressions",
+      "notApplicable": {
+        "implementation": "This declaration has no virtual or interface contract.",
+        "documentSymbols": "An expression is not a declaration in the document outline or workspace symbol index.",
+        "workspaceSymbols": "An expression is not a declaration in the document outline or workspace symbol index."
+      },
+      "anchors": [
+        {
+          "fixture": "allocator-lifecycle",
+          "query": "compiler-custom-allocation",
+          "node": "NewExpression",
+          "spelling": "new",
+          "tokenKind": "NewKeyword"
+        }
+      ]
+    },
+    {
+      "id": "explicit-delete",
+      "name": "Deleting explicitly allocated objects",
+      "notApplicable": {
+        "implementation": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "documentSymbols": "A delete expression is executable code inside a function and has no outline declaration.",
+        "workspaceSymbols": "A delete expression is executable code inside a function and has no outline declaration.",
+        "definition": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "references": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "rename": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "inlayHints": "Delete ends the allocation lifetime and returns void.",
+        "typeDefinition": "The lifetime-ending operation returns void, which has no source declaration."
+      },
+      "anchors": [
+        {
+          "fixture": "allocator-lifecycle",
+          "query": "compiler-explicit-delete",
+          "node": "NameExpression",
+          "spelling": "delete",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "operator-overloads",
+      "name": "Overloaded arithmetic operators",
+      "notApplicable": {
+        "implementation": "No virtual or interface member is involved in this construct.",
+        "signatureHelp": "An infix operator or conversion has no parenthesized callable parameter list."
+      },
+      "anchors": [
+        {
+          "fixture": "user-operators",
+          "query": "compiler-operator-overloads",
+          "node": "BinaryExpression",
+          "spelling": "+",
+          "tokenKind": "PlusToken"
+        }
+      ]
+    },
+    {
+      "id": "implicit-conversions",
+      "name": "Implicit conversions",
+      "notApplicable": {
+        "implementation": "No virtual or interface member is involved in this construct.",
+        "signatureHelp": "An infix operator or conversion has no parenthesized callable parameter list."
+      },
+      "anchors": [
+        {
+          "fixture": "user-operators",
+          "query": "compiler-implicit-conversions",
+          "node": "LiteralExpression",
+          "spelling": "1",
+          "tokenKind": "IntegerLiteralToken"
+        }
+      ]
+    },
+    {
+      "id": "explicit-conversions",
+      "name": "Explicit conversions with cast",
+      "notApplicable": {
+        "implementation": "No virtual or interface member is involved in this construct.",
+        "signatureHelp": "An infix operator or conversion has no parenthesized callable parameter list."
+      },
+      "anchors": [
+        {
+          "fixture": "user-operators",
+          "query": "compiler-explicit-conversions",
+          "node": "CastExpression",
+          "spelling": "cast",
+          "tokenKind": "CastKeyword"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-cast",
+          "node": "CastExpression",
+          "spelling": "cast",
+          "tokenKind": "CastKeyword"
+        }
+      ]
+    },
+    {
+      "id": "async-functions",
+      "name": "Async functions",
+      "notApplicable": {
+        "implementation": "No virtual or interface member is involved in this construct."
+      },
+      "anchors": [
+        {
+          "fixture": "async-exceptions",
+          "query": "compiler-async-functions",
+          "node": "FunctionDeclaration",
+          "spelling": "async",
+          "tokenKind": "AsyncKeyword"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-async-lambda",
+          "node": "LambdaExpression",
+          "spelling": "async",
+          "tokenKind": "AsyncKeyword"
+        }
+      ]
+    },
+    {
+      "id": "task-types",
+      "name": "Task-like result values",
+      "notApplicable": {
+        "implementation": "No virtual or interface member is involved in this construct."
+      },
+      "anchors": [
+        {
+          "fixture": "async-exceptions",
+          "query": "compiler-task-types",
+          "node": "StructDeclaration",
+          "spelling": "Result",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "resolve-operators",
+      "name": "Async result resolution",
+      "notApplicable": {
+        "typeDefinition": "The completion protocol enforces a void return type for this operator.",
+        "implementation": "No virtual or interface member is involved in this construct.",
+        "inlayHints": "This protocol hook or control-flow clause does not itself yield a value usable as an inferred initializer."
+      },
+      "anchors": [
+        {
+          "fixture": "async-exceptions",
+          "query": "compiler-resolve-operators",
+          "node": "MethodDeclaration",
+          "spelling": "resolve",
+          "tokenKind": "IdentifierToken"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-resolve",
+          "node": "MethodDeclaration",
+          "spelling": "resolve",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "reject-operators",
+      "name": "Typed async rejection",
+      "notApplicable": {
+        "typeDefinition": "The completion protocol enforces a void return type for this operator.",
+        "implementation": "No virtual or interface member is involved in this construct.",
+        "inlayHints": "This protocol hook or control-flow clause does not itself yield a value usable as an inferred initializer."
+      },
+      "anchors": [
+        {
+          "fixture": "async-exceptions",
+          "query": "compiler-reject-operators",
+          "node": "MethodDeclaration",
+          "spelling": "reject",
+          "tokenKind": "IdentifierToken"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-reject",
+          "node": "MethodDeclaration",
+          "spelling": "reject",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "await-operators",
+      "name": "Await protocol declarations",
+      "notApplicable": {
+        "typeDefinition": "The await protocol operator must return bool. Its output storage is covered by type navigation on the await expression.",
+        "implementation": "No virtual or interface member is involved in this construct.",
+        "signatureHelp": "The async protocol invokes this operator implicitly without a written argument list."
+      },
+      "anchors": [
+        {
+          "fixture": "async-exceptions",
+          "query": "compiler-await-operators",
+          "node": "MethodDeclaration",
+          "spelling": "await",
+          "tokenKind": "AwaitKeyword"
+        }
+      ]
+    },
+    {
+      "id": "await-expressions",
+      "name": "Await expressions and suspension",
+      "notApplicable": {
+        "implementation": "No virtual or interface member is involved in this construct.",
+        "signatureHelp": "The async protocol invokes this operator implicitly without a written argument list.",
+        "documentSymbols": "An expression is not a declaration in the document outline or workspace symbol index.",
+        "workspaceSymbols": "An expression is not a declaration in the document outline or workspace symbol index."
+      },
+      "anchors": [
+        {
+          "fixture": "async-exceptions",
+          "query": "compiler-await-expressions",
+          "node": "AwaitExpression",
+          "spelling": "await",
+          "tokenKind": "AwaitKeyword"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-await",
+          "node": "AwaitExpression",
+          "spelling": "await",
+          "tokenKind": "AwaitKeyword"
+        }
+      ]
+    },
+    {
+      "id": "move-semantics",
+      "name": "Move ownership across an async suspension",
+      "notApplicable": {
+        "implementation": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "signatureHelp": "Reading a storage binding does not invoke a callable.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index.",
+        "definition": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "references": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "rename": "This compiler primitive has a fixed spelling and no source-defined symbol."
+      },
+      "anchors": [
+        {
+          "fixture": "async-exceptions",
+          "query": "compiler-move-semantics",
+          "node": "MoveExpression",
+          "spelling": "move",
+          "tokenKind": "MoveKeyword"
+        }
+      ]
+    },
+    {
+      "id": "typed-exceptions",
+      "name": "Throw, typed catch and finally",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "signatureHelp": "Reading a storage binding does not invoke a callable.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index."
+      },
+      "anchors": [
+        {
+          "fixture": "async-exceptions",
+          "query": "compiler-typed-exceptions",
+          "node": "CatchClause",
+          "spelling": "catch",
+          "tokenKind": "CatchKeyword"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-catch",
+          "node": "CatchClause",
+          "spelling": "catch",
+          "tokenKind": "CatchKeyword"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-catch-all",
+          "node": "CatchClause",
+          "spelling": "catch",
+          "tokenKind": "CatchKeyword"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-rethrow",
+          "node": "ThrowStatement",
+          "spelling": "throw",
+          "tokenKind": "ThrowKeyword"
+        }
+      ]
+    },
+    {
+      "id": "using-declarations",
+      "name": "Scoped using cleanup",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index."
+      },
+      "anchors": [
+        {
+          "fixture": "storage-operations",
+          "query": "compiler-using-declarations",
+          "node": "VariableDeclarationStatement",
+          "spelling": "using",
+          "tokenKind": "UsingKeyword"
+        }
+      ]
+    },
+    {
+      "id": "borrow-checking",
+      "name": "Borrowing through returned references",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship."
+      },
+      "anchors": [
+        {
+          "fixture": "storage-operations",
+          "query": "compiler-borrow-checking",
+          "node": "CallExpression",
+          "spelling": "Borrow",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "lifetime-analysis",
+      "name": "Pointer return provenance",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship."
+      },
+      "anchors": [
+        {
+          "fixture": "storage-operations",
+          "query": "compiler-lifetime-analysis",
+          "node": "CallExpression",
+          "spelling": "Pass",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "stack-arrays",
+      "name": "Stack arrays with aggregate elements",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "signatureHelp": "This intrinsic or operation has no callable argument list.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index."
+      },
+      "anchors": [
+        {
+          "fixture": "storage-operations",
+          "query": "compiler-stack-arrays",
+          "node": "IndexExpression",
+          "spelling": "Item",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "heap-arrays",
+      "name": "Heap array construction and element assignment",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "signatureHelp": "This intrinsic or operation has no callable argument list.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index."
+      },
+      "anchors": [
+        {
+          "fixture": "storage-operations",
+          "query": "compiler-heap-arrays",
+          "node": "NewExpression",
+          "spelling": "new",
+          "tokenKind": "NewKeyword"
+        }
+      ]
+    },
+    {
+      "id": "atomic-types",
+      "name": "Atomic aggregate types and loads",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "signatureHelp": "This intrinsic or operation has no callable argument list.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index."
+      },
+      "anchors": [
+        {
+          "fixture": "storage-operations",
+          "query": "compiler-atomic-types",
+          "node": "NamedType",
+          "spelling": "atomic",
+          "tokenKind": "AtomicKeyword"
+        }
+      ]
+    },
+    {
+      "id": "swap",
+      "name": "Atomic swap with an ordinary place",
+      "notApplicable": {
+        "implementation": "A built-in operator token has no source declaration or user-defined name.",
+        "signatureHelp": "This intrinsic or operation has no callable argument list.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index.",
+        "definition": "A built-in operator token has no source declaration or user-defined name.",
+        "references": "A built-in operator token has no source declaration or user-defined name.",
+        "rename": "A built-in operator token has no source declaration or user-defined name.",
+        "completion": "The completion service enumerates identifiers and keywords. This built-in punctuation has no completion item.",
+        "inlayHints": "Swap exchanges two existing locations and has no inferred binding.",
+        "typeDefinition": "Swap has no result value with a declared type."
+      },
+      "anchors": [
+        {
+          "fixture": "storage-operations",
+          "query": "compiler-swap",
+          "node": "SwapExpression",
+          "spelling": "<->",
+          "tokenKind": "SwapToken"
+        }
+      ]
+    },
+    {
+      "id": "compare-exchange",
+      "name": "Atomic compare-exchange",
+      "notApplicable": {
+        "implementation": "A built-in operator token has no source declaration or user-defined name.",
+        "signatureHelp": "This intrinsic or operation has no callable argument list.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index.",
+        "definition": "A built-in operator token has no source declaration or user-defined name.",
+        "references": "A built-in operator token has no source declaration or user-defined name.",
+        "rename": "A built-in operator token has no source declaration or user-defined name.",
+        "completion": "The completion service enumerates identifiers and keywords. This built-in punctuation has no completion item.",
+        "typeDefinition": "The compare-exchange expression returns the intrinsic bool type."
+      },
+      "anchors": [
+        {
+          "fixture": "storage-operations",
+          "query": "compiler-compare-exchange",
+          "node": "CompareExchangeExpression",
+          "spelling": "-->",
+          "tokenKind": "CompareExchangeArrowToken"
+        }
+      ]
+    },
+    {
+      "id": "layout-intrinsics",
+      "name": "Size, alignment and field offsets",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "signatureHelp": "This intrinsic or operation has no callable argument list.",
+        "documentSymbols": "An expression is not a declaration in the document outline or workspace symbol index.",
+        "workspaceSymbols": "An expression is not a declaration in the document outline or workspace symbol index."
+      },
+      "anchors": [
+        {
+          "fixture": "storage-operations",
+          "query": "compiler-layout-intrinsics",
+          "node": "TypeLayoutExpression",
+          "spelling": "offsetof",
+          "tokenKind": "OffsetOfKeyword"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-layout",
+          "node": "TypeLayoutExpression",
+          "spelling": "offsetof",
+          "tokenKind": "OffsetOfKeyword"
+        }
+      ]
+    },
+    {
+      "id": "enums",
+      "name": "Enumeration declarations and underlying types",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "signatureHelp": "Reading a storage binding does not invoke a callable."
+      },
+      "anchors": [
+        {
+          "fixture": "declarations-and-control-flow",
+          "query": "compiler-enums",
+          "node": "EnumDeclaration",
+          "spelling": "State",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "enum-members",
+      "name": "Named enum values and case labels",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "signatureHelp": "Reading a storage binding does not invoke a callable."
+      },
+      "anchors": [
+        {
+          "fixture": "declarations-and-control-flow",
+          "query": "compiler-enum-members",
+          "node": "EnumMemberDeclaration",
+          "spelling": "Ready",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "thread-local-storage",
+      "name": "Thread-local static fields",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "signatureHelp": "Reading a storage binding does not invoke a callable."
+      },
+      "anchors": [
+        {
+          "fixture": "declarations-and-control-flow",
+          "query": "compiler-thread-local-storage",
+          "node": "FieldDeclaration",
+          "spelling": "threadlocal",
+          "tokenKind": "ThreadLocalKeyword"
+        }
+      ]
+    },
+    {
+      "id": "access-modifiers",
+      "name": "Inherited protected fields and lexical access",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "signatureHelp": "Reading a storage binding does not invoke a callable."
+      },
+      "anchors": [
+        {
+          "fixture": "declarations-and-control-flow",
+          "query": "compiler-access-modifiers",
+          "node": "FieldDeclaration",
+          "spelling": "protected",
+          "tokenKind": "ProtectedKeyword"
+        },
+        {
+          "fixture": "generic-base-dispatch",
+          "query": "compiler-visibility",
+          "node": "FieldDeclaration",
+          "spelling": "protected",
+          "tokenKind": "ProtectedKeyword"
+        }
+      ]
+    },
+    {
+      "id": "extern-declarations",
+      "name": "External native declarations",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship."
+      },
+      "anchors": [
+        {
+          "fixture": "declarations-and-control-flow",
+          "query": "compiler-extern-declarations",
+          "node": "FunctionDeclaration",
+          "spelling": "extern",
+          "tokenKind": "ExternKeyword"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-extern",
+          "node": "FunctionDeclaration",
+          "spelling": "extern",
+          "tokenKind": "ExternKeyword"
+        }
+      ]
+    },
+    {
+      "id": "export-declarations",
+      "name": "Exported native definitions",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship."
+      },
+      "anchors": [
+        {
+          "fixture": "declarations-and-control-flow",
+          "query": "compiler-export-declarations",
+          "node": "FunctionDeclaration",
+          "spelling": "export",
+          "tokenKind": "ExportKeyword"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-export",
+          "node": "FunctionDeclaration",
+          "spelling": "export",
+          "tokenKind": "ExportKeyword"
+        }
+      ]
+    },
+    {
+      "id": "switch-statements",
+      "name": "Switch, case and default",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "signatureHelp": "Reading a storage binding does not invoke a callable.",
+        "documentSymbols": "A switch is a statement inside its callable.",
+        "workspaceSymbols": "A switch is a statement inside its callable.",
+        "inlayHints": "This protocol hook or control-flow clause does not itself yield a value usable as an inferred initializer."
+      },
+      "anchors": [
+        {
+          "fixture": "declarations-and-control-flow",
+          "query": "compiler-switch-statements",
+          "node": "SwitchStatement",
+          "spelling": "switch",
+          "tokenKind": "SwitchKeyword"
+        }
+      ]
+    },
+    {
+      "id": "function-values",
+      "name": "Owned function values and indirect calls",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index."
+      },
+      "anchors": [
+        {
+          "fixture": "declarations-and-control-flow",
+          "query": "compiler-function-values",
+          "node": "FunctionValueType",
+          "spelling": "function",
+          "tokenKind": "FunctionKeyword"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-fn-value",
+          "node": "FunctionValueType",
+          "spelling": "function",
+          "tokenKind": "FunctionKeyword"
+        }
+      ]
+    },
+    {
+      "id": "lambda-captures",
+      "name": "Capturing lambdas",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index."
+      },
+      "anchors": [
+        {
+          "fixture": "declarations-and-control-flow",
+          "query": "compiler-lambda-captures",
+          "node": "LambdaCapture",
+          "spelling": "data",
+          "tokenKind": "IdentifierToken"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-move-capture",
+          "node": "LambdaCapture",
+          "spelling": "item",
+          "tokenKind": "IdentifierToken"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-mut-capture",
+          "node": "LambdaCapture",
+          "spelling": "n",
+          "tokenKind": "IdentifierToken"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-ro-capture",
+          "node": "LambdaCapture",
+          "spelling": "n",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "loops",
+      "name": "Loop variables, conditions and transfers",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "signatureHelp": "Reading a storage binding does not invoke a callable.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index."
+      },
+      "anchors": [
+        {
+          "fixture": "declarations-and-control-flow",
+          "query": "compiler-loops",
+          "node": "ForStatement",
+          "spelling": "for",
+          "tokenKind": "ForKeyword"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-loop",
+          "node": "ForStatement",
+          "spelling": "for",
+          "tokenKind": "ForKeyword"
+        }
+      ]
+    },
+    {
+      "id": "namespaces",
+      "name": "Namespaces and fully qualified names",
+      "notApplicable": {
+        "typeDefinition": "A namespace is a container and has no value type.",
+        "implementation": "No virtual or interface member is involved in this construct.",
+        "signatureHelp": "A file namespace or type alias declaration has no parameter list.",
+        "inlayHints": "Namespaces do not produce values requiring type inference."
+      },
+      "anchors": [
+        {
+          "fixture": "imports-and-profiles",
+          "query": "compiler-namespaces",
+          "node": "NamespaceDeclaration",
+          "spelling": "Canvas",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "imports",
+      "name": "Imported declarations and namespace lookup",
+      "notApplicable": {
+        "implementation": "No virtual or interface member is involved in this construct."
+      },
+      "anchors": [
+        {
+          "fixture": "imports-and-profiles",
+          "query": "compiler-imports",
+          "node": "UsingDirective",
+          "spelling": "using",
+          "tokenKind": "UsingKeyword"
+        }
+      ]
+    },
+    {
+      "id": "aliases",
+      "name": "File-scoped type and namespace aliases",
+      "notApplicable": {
+        "implementation": "No virtual or interface member is involved in this construct.",
+        "signatureHelp": "A file namespace or type alias declaration has no parameter list.",
+        "workspaceSymbols": "This alias exists only in the importing file."
+      },
+      "anchors": [
+        {
+          "fixture": "imports-and-profiles",
+          "query": "compiler-aliases",
+          "node": "UsingDirective",
+          "spelling": "P",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "conditional-source",
+      "name": "Conditional source and inactive text offsets",
+      "notApplicable": {
+        "implementation": "No virtual or interface member is involved in this construct."
+      },
+      "anchors": [
+        {
+          "fixture": "imports-and-profiles",
+          "query": "compiler-conditional-source",
+          "node": "FunctionDeclaration",
+          "spelling": "Build",
+          "tokenKind": "IdentifierToken"
+        },
+        {
+          "fixture": "literal-spellings",
+          "query": "compiler-active",
+          "node": "CallExpression",
+          "spelling": "Active",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "documentation",
+      "name": "API documentation on imported functions",
+      "notApplicable": {
+        "implementation": "No virtual or interface member is involved in this construct.",
+        "documentSymbols": "API comments enrich hover and signature documentation. DocumentSymbol has no documentation field.",
+        "inlayHints": "Inferred type hints convey the compiler type, independently of declaration comments."
+      },
+      "anchors": [
+        {
+          "fixture": "imports-and-profiles",
+          "query": "compiler-documentation",
+          "node": "MemberAccessExpression",
+          "spelling": "Mix",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "binary-libraries",
+      "name": "Source-free XELIB references",
+      "notApplicable": {
+        "definition": "XELIB metadata has no source declaration location.",
+        "typeDefinition": "The library return type has no source file.",
+        "implementation": "The imported free function has no interface or override relation.",
+        "documentSymbols": "Imported library members are outside the document outline.",
+        "workspaceSymbols": "The workspace declaration index lists declarations with source locations."
+      },
+      "anchors": [
+        {
+          "fixture": "binary-library",
+          "query": "compiler-binary-libraries",
+          "node": "CallExpression",
+          "editorKind": "Function",
+          "spelling": "Load"
+        }
+      ]
+    },
+    {
+      "id": "weak-lock",
+      "name": "Upgrading a weak handle",
+      "notApplicable": {
+        "implementation": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index.",
+        "definition": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "references": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "rename": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "signatureHelp": "The lock keyword takes one operand without an argument list."
+      },
+      "anchors": [
+        {
+          "fixture": "lifetime-intrinsics",
+          "query": "compiler-weak-lock",
+          "node": "LockExpression",
+          "spelling": "lock",
+          "tokenKind": "LockKeyword"
+        }
+      ]
+    },
+    {
+      "id": "raw-malloc",
+      "name": "Raw and aligned allocation",
+      "notApplicable": {
+        "typeDefinition": "The allocation expression always returns void*, whose element type has no source declaration.",
+        "implementation": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index.",
+        "definition": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "references": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "rename": "This compiler primitive has a fixed spelling and no source-defined symbol."
+      },
+      "anchors": [
+        {
+          "fixture": "lifetime-intrinsics",
+          "query": "compiler-raw-malloc",
+          "node": "NameExpression",
+          "spelling": "malloc",
+          "tokenKind": "IdentifierToken"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-shadow-call",
+          "node": "CallExpression",
+          "spelling": "malloc",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "raw-calloc",
+      "name": "Zero-initialized allocation",
+      "notApplicable": {
+        "typeDefinition": "The allocation expression always returns void*, whose element type has no source declaration.",
+        "implementation": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index.",
+        "definition": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "references": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "rename": "This compiler primitive has a fixed spelling and no source-defined symbol."
+      },
+      "anchors": [
+        {
+          "fixture": "lifetime-intrinsics",
+          "query": "compiler-raw-calloc",
+          "node": "NameExpression",
+          "spelling": "calloc",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "raw-free",
+      "name": "Releasing raw memory",
+      "notApplicable": {
+        "typeDefinition": "The lifetime-ending operation returns void, which has no source declaration.",
+        "implementation": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index.",
+        "definition": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "references": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "rename": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "inlayHints": "Free returns void and provides no inferred value."
+      },
+      "anchors": [
+        {
+          "fixture": "lifetime-intrinsics",
+          "query": "compiler-raw-free",
+          "node": "FreeExpression",
+          "spelling": "free",
+          "tokenKind": "FreeKeyword"
+        }
+      ]
+    },
+    {
+      "id": "explicit-destruction",
+      "name": "Ending a storage lifetime",
+      "notApplicable": {
+        "implementation": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index.",
+        "definition": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "references": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "rename": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "inlayHints": "Explicit destruction ends the operand lifetime and returns void.",
+        "typeDefinition": "The lifetime-ending operation returns void, which has no source declaration."
+      },
+      "anchors": [
+        {
+          "fixture": "lifetime-intrinsics",
+          "query": "compiler-explicit-destruction",
+          "node": "NameExpression",
+          "spelling": "destruct",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "null-literals",
+      "name": "Typed null pointer values",
+      "notApplicable": {
+        "implementation": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "signatureHelp": "A literal or prefix expression has no function argument list.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index.",
+        "inlayHints": "An untyped null literal requires a contextual pointer type and cannot determine an inferred type on its own.",
+        "definition": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "references": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "rename": "This compiler primitive has a fixed spelling and no source-defined symbol.",
+        "typeDefinition": "The null literal has no nominal type declaration of its own."
+      },
+      "anchors": [
+        {
+          "fixture": "lifetime-intrinsics",
+          "query": "compiler-null-literals",
+          "node": "LiteralExpression",
+          "spelling": "null",
+          "tokenKind": "NullKeyword"
+        }
+      ]
+    },
+    {
+      "id": "pointer-dereference",
+      "name": "Pointer dereference and field projection",
+      "notApplicable": {
+        "implementation": "A built-in operator token has no source declaration or user-defined name.",
+        "signatureHelp": "A literal or prefix expression has no function argument list.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index.",
+        "definition": "A built-in operator token has no source declaration or user-defined name.",
+        "references": "A built-in operator token has no source declaration or user-defined name.",
+        "rename": "A built-in operator token has no source declaration or user-defined name.",
+        "completion": "The completion service enumerates identifiers and keywords. This built-in punctuation has no completion item."
+      },
+      "anchors": [
+        {
+          "fixture": "lifetime-intrinsics",
+          "query": "compiler-pointer-dereference",
+          "node": "UnaryExpression",
+          "spelling": "*",
+          "tokenKind": "StarToken"
+        }
+      ]
+    },
+    {
+      "id": "synthetic-members",
+      "name": "Array shape properties and dimension queries",
+      "notApplicable": {
+        "definition": "A compiler-provided array member has no source declaration.",
+        "typeDefinition": "Array Length, Rank, and GetLength return intrinsic integer types.",
+        "implementation": "A storage binding has no implementation relationship.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index."
+      },
+      "anchors": [
+        {
+          "fixture": "lifetime-intrinsics",
+          "query": "compiler-synthetic-members",
+          "node": "MemberAccessExpression",
+          "spelling": "GetLength",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "instance-fields",
+      "name": "Instance fields and field initializers",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "signatureHelp": "This syntax has no callable argument list."
+      },
+      "anchors": [
+        {
+          "fixture": "expressions-and-accessors",
+          "query": "compiler-instance-fields",
+          "node": "FieldDeclaration",
+          "spelling": "Value",
+          "tokenKind": "IdentifierToken"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-field",
+          "node": "FieldDeclaration",
+          "spelling": "Field",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "property-accessors",
+      "name": "Property accessors and the implicit setter value",
+      "notApplicable": {
+        "signatureHelp": "This syntax has no callable argument list."
+      },
+      "anchors": [
+        {
+          "fixture": "expressions-and-accessors",
+          "query": "compiler-property-accessors",
+          "node": "PropertyAccessorDeclaration",
+          "spelling": "get",
+          "tokenKind": "GetKeyword"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-get",
+          "node": "PropertyAccessorDeclaration",
+          "spelling": "get",
+          "tokenKind": "GetKeyword"
+        }
+      ]
+    },
+    {
+      "id": "positional-construction",
+      "name": "Positional aggregate construction",
+      "notApplicable": {
+        "implementation": "A storage binding has no implementation relationship.",
+        "signatureHelp": "This syntax has no callable argument list.",
+        "documentSymbols": "An expression is not a declaration in the document outline or workspace symbol index.",
+        "workspaceSymbols": "An expression is not a declaration in the document outline or workspace symbol index."
+      },
+      "anchors": [
+        {
+          "fixture": "expressions-and-accessors",
+          "query": "compiler-positional-construction",
+          "node": "StructPositionalConstructionExpression",
+          "spelling": "Measure",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "address-of",
+      "name": "Address-of and pointer inference",
+      "notApplicable": {
+        "implementation": "A built-in operator token has no source declaration or user-defined name.",
+        "signatureHelp": "This syntax has no callable argument list.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index.",
+        "definition": "A built-in operator token has no source declaration or user-defined name.",
+        "references": "A built-in operator token has no source declaration or user-defined name.",
+        "rename": "A built-in operator token has no source declaration or user-defined name.",
+        "completion": "The completion service enumerates identifiers and keywords. This built-in punctuation has no completion item."
+      },
+      "anchors": [
+        {
+          "fixture": "expressions-and-accessors",
+          "query": "compiler-address-of",
+          "node": "UnaryExpression",
+          "spelling": "&",
+          "tokenKind": "AmpersandToken"
+        }
+      ]
+    },
+    {
+      "id": "arithmetic-operators",
+      "name": "Built-in arithmetic and unary negation",
+      "notApplicable": {
+        "implementation": "A built-in operator token has no source declaration or user-defined name.",
+        "signatureHelp": "This syntax has no callable argument list.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index.",
+        "definition": "A built-in operator token has no source declaration or user-defined name.",
+        "references": "A built-in operator token has no source declaration or user-defined name.",
+        "rename": "A built-in operator token has no source declaration or user-defined name.",
+        "completion": "The completion service enumerates identifiers and keywords. This built-in punctuation has no completion item."
+      },
+      "anchors": [
+        {
+          "fixture": "expressions-and-accessors",
+          "query": "compiler-arithmetic-operators",
+          "node": "BinaryExpression",
+          "spelling": "*",
+          "tokenKind": "StarToken"
+        },
+        {
+          "fixture": "lifetime-intrinsics",
+          "query": "compiler-ptr-arithmetic",
+          "node": "BinaryExpression",
+          "spelling": "+",
+          "tokenKind": "PlusToken"
+        }
+      ]
+    },
+    {
+      "id": "bitwise-operators",
+      "name": "Built-in bitwise and shift expressions",
+      "notApplicable": {
+        "typeDefinition": "Built-in bitwise and shift expressions have integral result types. User-defined operators have their own navigation fixtures.",
+        "implementation": "A built-in operator token has no source declaration or user-defined name.",
+        "signatureHelp": "This syntax has no callable argument list.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index.",
+        "definition": "A built-in operator token has no source declaration or user-defined name.",
+        "references": "A built-in operator token has no source declaration or user-defined name.",
+        "rename": "A built-in operator token has no source declaration or user-defined name.",
+        "completion": "The completion service enumerates identifiers and keywords. This built-in punctuation has no completion item."
+      },
+      "anchors": [
+        {
+          "fixture": "expressions-and-accessors",
+          "query": "compiler-bitwise-operators",
+          "node": "BinaryExpression",
+          "spelling": "<<",
+          "tokenKind": "LessLessToken"
+        }
+      ]
+    },
+    {
+      "id": "logical-operators",
+      "name": "Built-in comparison and short-circuit expressions",
+      "notApplicable": {
+        "typeDefinition": "Built-in comparisons and short-circuit expressions always yield bool.",
+        "implementation": "A built-in operator token has no source declaration or user-defined name.",
+        "signatureHelp": "This syntax has no callable argument list.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index.",
+        "definition": "A built-in operator token has no source declaration or user-defined name.",
+        "references": "A built-in operator token has no source declaration or user-defined name.",
+        "rename": "A built-in operator token has no source declaration or user-defined name.",
+        "completion": "The completion service enumerates identifiers and keywords. This built-in punctuation has no completion item."
+      },
+      "anchors": [
+        {
+          "fixture": "expressions-and-accessors",
+          "query": "compiler-logical-operators",
+          "node": "BinaryExpression",
+          "spelling": "&&",
+          "tokenKind": "AmpersandAmpersandToken"
+        }
+      ]
+    },
+    {
+      "id": "compound-assignments",
+      "name": "Built-in compound arithmetic and shift assignments",
+      "notApplicable": {
+        "implementation": "A built-in operator token has no source declaration or user-defined name.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index.",
+        "definition": "A built-in operator token has no source declaration or user-defined name.",
+        "references": "A built-in operator token has no source declaration or user-defined name.",
+        "rename": "A built-in operator token has no source declaration or user-defined name.",
+        "completion": "The completion service enumerates identifiers and keywords. This built-in punctuation has no completion item.",
+        "signatureHelp": "The compound assignment operator has no argument list."
+      },
+      "anchors": [
+        {
+          "fixture": "expressions-and-accessors",
+          "query": "compiler-compound-assignments",
+          "node": "AssignmentExpression",
+          "spelling": "+=",
+          "tokenKind": "PlusEqualsToken"
+        },
+        {
+          "fixture": "lifetime-intrinsics",
+          "query": "compiler-ptr-compound",
+          "node": "AssignmentExpression",
+          "spelling": "+=",
+          "tokenKind": "PlusEqualsToken"
+        }
+      ]
+    },
+    {
+      "id": "increments",
+      "name": "Built-in prefix and postfix increments and decrements",
+      "notApplicable": {
+        "implementation": "A built-in operator token has no source declaration or user-defined name.",
+        "signatureHelp": "This syntax has no callable argument list.",
+        "documentSymbols": "Local bindings do not appear in the declaration outline.",
+        "workspaceSymbols": "Block-scoped bindings are absent from the workspace symbol index.",
+        "definition": "A built-in operator token has no source declaration or user-defined name.",
+        "references": "A built-in operator token has no source declaration or user-defined name.",
+        "rename": "A built-in operator token has no source declaration or user-defined name.",
+        "completion": "The completion service enumerates identifiers and keywords. This built-in punctuation has no completion item."
+      },
+      "anchors": [
+        {
+          "fixture": "expressions-and-accessors",
+          "query": "compiler-increments",
+          "node": "PostfixUnaryExpression",
+          "spelling": "--",
+          "tokenKind": "MinusMinusToken"
+        },
+        {
+          "fixture": "lifetime-intrinsics",
+          "query": "compiler-ptr-post",
+          "node": "PostfixUnaryExpression",
+          "spelling": "++",
+          "tokenKind": "PlusPlusToken"
+        }
+      ]
+    },
+    {
+      "id": "generic-interfaces",
+      "name": "Generic interface declarations and construction",
+      "notApplicable": {},
+      "anchors": [
+        {
+          "fixture": "constrained-interfaces",
+          "query": "compiler-generic-interfaces",
+          "node": "InterfaceDeclaration",
+          "spelling": "Reader",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "interface-inheritance",
+      "name": "Inherited interface members",
+      "notApplicable": {},
+      "anchors": [
+        {
+          "fixture": "constrained-interfaces",
+          "query": "compiler-interface-inheritance",
+          "node": "NamedType",
+          "spelling": "Reader",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "generic-constraints",
+      "name": "Generic interface constraints and constrained dispatch",
+      "notApplicable": {},
+      "anchors": [
+        {
+          "fixture": "constrained-interfaces",
+          "query": "compiler-generic-constraints",
+          "node": "GenericConstraint",
+          "spelling": "Reader",
+          "tokenKind": "IdentifierToken"
+        }
+      ]
+    },
+    {
+      "id": "interface-extensions",
+      "name": "Extensions on interface views",
+      "notApplicable": {
+        "implementation": "An extension is a free function and has no override or interface implementation."
+      },
+      "anchors": [
+        {
+          "fixture": "constrained-interfaces",
+          "query": "compiler-interface-extensions",
+          "node": "Parameter",
+          "spelling": "this",
+          "tokenKind": "ThisKeyword"
+        },
+        {
+          "fixture": "nominal-results",
+          "query": "compiler-this",
+          "node": "Parameter",
+          "spelling": "this",
+          "tokenKind": "ThisKeyword"
+        }
+      ]
     }
   ]
 }

@@ -184,7 +184,8 @@ internal sealed class SemanticAnalyzer
         ValidateCallableMoveEffects();
         var ownershipBodies = functions.Concat(_genericImplementations.ToImmutable().Functions
             .Where(pair => pair.Key.IsSourceDefined && pair.Value.PortableBody is not null)
-            .Select(pair => new BoundFunction(pair.Key, pair.Value.PortableBody!))).ToArray();
+            .Select(pair => new BoundFunction(pair.Key, pair.Value.PortableBody!)))
+            .Where(function => function.HasValidSignature).ToArray();
         MirLifetimeAuthorityDiagnostics.Analyze(ownershipBodies, _typeFactory, _diagnostics, _expressionLocations, _cancellationToken);
         MirArrayDiagnostics.Analyze(ownershipBodies, _typeFactory, _diagnostics, _expressionLocations, _cancellationToken);
         MirStorageDiagnostics.Analyze(ownershipBodies, _typeFactory, _diagnostics, _expressionLocations, _cancellationToken);
@@ -1520,6 +1521,7 @@ internal sealed class SemanticAnalyzer
                     if (target is not StructTypeSymbol targetStruct ||
                         (field = targetStruct.FindField(layout.FieldToken!.Text)) is null)
                         return null;
+                    _semanticInfo.Symbols[layout] = SymbolInfo.FromSymbol(field);
                 }
                 return new BoundTypeLayoutExpression(layout.Keyword.Kind, target, field);
             }
@@ -2369,8 +2371,18 @@ internal sealed class SemanticAnalyzer
         // A referenced compilation owns and finalizes its virtual layout.  Its
         // metadata is immutable input here; only source types owned by this
         // analyzer may be completed or mutated.
-        if (type.BaseType is { } localBase && localTypes.Contains(localBase))
+        if (type.GenericDefinition is { } definition && localTypes.Contains(definition))
+            BuildVirtualMethodTable(definition, localTypes, built);
+        if (type.BaseType is { } localBase && (localTypes.Contains(localBase) ||
+            _genericStructSpecializer!.OwnsSpecialization(localBase)))
             BuildVirtualMethodTable(localBase, localTypes, built);
+        if (_genericStructSpecializer!.OwnsSpecialization(type))
+        {
+            // Inheritance can instantiate a base before its definition has dispatch slots.
+            // Project its finalized members before checking overrides on the derived type.
+            _genericStructSpecializer.EnsureMembers(type);
+            return;
+        }
 
         var slots = type.BaseType?.VirtualMethods.ToBuilder() ?? ImmutableArray.CreateBuilder<FunctionSymbol>();
         var invalidAccessors = new HashSet<FunctionSymbol>();
@@ -3548,6 +3560,8 @@ internal sealed class SemanticAnalyzer
                 continue;
             }
 
+            _semanticInfo.ExplicitReferences.Add(new ResolvedSymbolReference(parameter,
+                clause.TypeParameterToken.Location, ResolvedReferenceKind.Type));
             foreach (GenericConstraintSyntax constraintSyntax in clause.Constraints)
             {
                 TypeSyntax syntax = constraintSyntax.Type;
@@ -3614,6 +3628,7 @@ internal sealed class SemanticAnalyzer
         {
             NamespaceSymbol ns => ns.Namespaces.Cast<Symbol>().Concat(ns.Types).Concat(ns.Templates).Concat(ns.Functions).Concat(ns.Constants),
             StructTypeSymbol type => type.TypeParameters.Cast<Symbol>().Concat(type.GetMembers()),
+            InterfaceTypeSymbol type => type.TypeParameters.Cast<Symbol>().Concat(type.GetMembers()),
             DeclaredTypeSymbol type => type.GetMembers(),
             FunctionSymbol function => function.TypeParameters.Cast<Symbol>().Concat(function.Parameters),
             TemplateSymbol template => template.Members,

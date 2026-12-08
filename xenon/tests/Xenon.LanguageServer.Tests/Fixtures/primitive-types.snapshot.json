@@ -1,0 +1,383 @@
+{
+  "compiler-primitive-types": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "Parameter",
+      "NamedType"
+    ],
+    "spelling": "clong",
+    "tokenKind": "CLongKeyword",
+    "tokenStart": 216
+  },
+  "bool-token": [
+    "1:11-15 bool | baseTypeKeyword defaultLibrary"
+  ],
+  "bool-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nbool\n```"
+    },
+    "range": "1:11..1:15"
+  },
+  "bool-completion": [
+    {
+      "detail": "primitive type",
+      "filterText": "bool",
+      "insertText": "bool",
+      "kind": 22,
+      "label": "bool",
+      "sortText": "9_bool"
+    }
+  ],
+  "byte-token": [
+    "1:23-27 byte | baseTypeKeyword defaultLibrary"
+  ],
+  "byte-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nbyte\n```"
+    },
+    "range": "1:23..1:27"
+  },
+  "byte-completion": [
+    {
+      "detail": "primitive type",
+      "filterText": "byte",
+      "insertText": "byte",
+      "kind": 22,
+      "label": "byte",
+      "sortText": "9_byte"
+    }
+  ],
+  "char-token": [
+    "1:35-39 char | baseTypeKeyword defaultLibrary"
+  ],
+  "char-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nchar\n```"
+    },
+    "range": "1:35..1:39"
+  },
+  "char-completion": [
+    {
+      "detail": "primitive type",
+      "filterText": "char",
+      "insertText": "char",
+      "kind": 22,
+      "label": "char",
+      "sortText": "9_char"
+    }
+  ],
+  "sbyte-token": [
+    "1:47-52 sbyte | baseTypeKeyword defaultLibrary"
+  ],
+  "sbyte-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nsbyte\n```"
+    },
+    "range": "1:47..1:52"
+  },
+  "sbyte-completion": [
+    {
+      "detail": "primitive type",
+      "filterText": "sbyte",
+      "insertText": "sbyte",
+      "kind": 22,
+      "label": "sbyte",
+      "sortText": "9_sbyte"
+    }
+  ],
+  "short-token": [
+    "1:61-66 short | baseTypeKeyword defaultLibrary"
+  ],
+  "short-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nshort\n```"
+    },
+    "range": "1:61..1:66"
+  },
+  "short-completion": [
+    {
+      "detail": "primitive type",
+      "filterText": "short",
+      "insertText": "short",
+      "kind": 22,
+      "label": "short",
+      "sortText": "9_short"
+    }
+  ],
+  "ushort-token": [
+    "1:75-81 ushort | baseTypeKeyword defaultLibrary"
+  ],
+  "ushort-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nushort\n```"
+    },
+    "range": "1:75..1:81"
+  },
+  "ushort-completion": [
+    {
+      "detail": "primitive type",
+      "filterText": "ushort",
+      "insertText": "ushort",
+      "kind": 22,
+      "label": "ushort",
+      "sortText": "9_ushort"
+    }
+  ],
+  "int-token": [
+    "1:91-94 int | baseTypeKeyword defaultLibrary"
+  ],
+  "int-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nint\n```"
+    },
+    "range": "1:91..1:94"
+  },
+  "int-completion": [
+    {
+      "detail": "primitive type",
+      "filterText": "int",
+      "insertText": "int",
+      "kind": 22,
+      "label": "int",
+      "sortText": "9_int"
+    }
+  ],
+  "uint-token": [
+    "1:101-105 uint | baseTypeKeyword defaultLibrary"
+  ],
+  "uint-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nuint\n```"
+    },
+    "range": "1:101..1:105"
+  },
+  "uint-completion": [
+    {
+      "detail": "primitive type",
+      "filterText": "uint",
+      "insertText": "uint",
+      "kind": 22,
+      "label": "uint",
+      "sortText": "9_uint"
+    }
+  ],
+  "long-token": [
+    "1:113-117 long | baseTypeKeyword defaultLibrary"
+  ],
+  "long-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nlong\n```"
+    },
+    "range": "1:113..1:117"
+  },
+  "long-completion": [
+    {
+      "detail": "primitive type",
+      "filterText": "long",
+      "insertText": "long",
+      "kind": 22,
+      "label": "long",
+      "sortText": "9_long"
+    }
+  ],
+  "ulong-token": [
+    "1:125-130 ulong | baseTypeKeyword defaultLibrary"
+  ],
+  "ulong-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nulong\n```"
+    },
+    "range": "1:125..1:130"
+  },
+  "ulong-completion": [
+    {
+      "detail": "primitive type",
+      "filterText": "ulong",
+      "insertText": "ulong",
+      "kind": 22,
+      "label": "ulong",
+      "sortText": "9_ulong"
+    }
+  ],
+  "float-token": [
+    "1:139-144 float | baseTypeKeyword defaultLibrary"
+  ],
+  "float-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nfloat\n```"
+    },
+    "range": "1:139..1:144"
+  },
+  "float-completion": [
+    {
+      "detail": "primitive type",
+      "filterText": "float",
+      "insertText": "float",
+      "kind": 22,
+      "label": "float",
+      "sortText": "9_float"
+    }
+  ],
+  "double-token": [
+    "1:153-159 double | baseTypeKeyword defaultLibrary"
+  ],
+  "double-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\ndouble\n```"
+    },
+    "range": "1:153..1:159"
+  },
+  "double-completion": [
+    {
+      "detail": "primitive type",
+      "filterText": "double",
+      "insertText": "double",
+      "kind": 22,
+      "label": "double",
+      "sortText": "9_double"
+    }
+  ],
+  "nint-token": [
+    "1:169-173 nint | baseTypeKeyword defaultLibrary"
+  ],
+  "nint-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nnint\n```"
+    },
+    "range": "1:169..1:173"
+  },
+  "nint-completion": [
+    {
+      "detail": "primitive type",
+      "filterText": "nint",
+      "insertText": "nint",
+      "kind": 22,
+      "label": "nint",
+      "sortText": "9_nint"
+    }
+  ],
+  "nuint-token": [
+    "1:181-186 nuint | baseTypeKeyword defaultLibrary"
+  ],
+  "nuint-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nnuint\n```"
+    },
+    "range": "1:181..1:186"
+  },
+  "nuint-completion": [
+    {
+      "detail": "primitive type",
+      "filterText": "nuint",
+      "insertText": "nuint",
+      "kind": 22,
+      "label": "nuint",
+      "sortText": "9_nuint"
+    }
+  ],
+  "clong-token": [
+    "1:195-200 clong | baseTypeKeyword defaultLibrary"
+  ],
+  "clong-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nclong\n```"
+    },
+    "range": "1:195..1:200"
+  },
+  "clong-completion": [
+    {
+      "detail": "primitive type",
+      "filterText": "clong",
+      "insertText": "clong",
+      "kind": 22,
+      "label": "clong",
+      "sortText": "9_clong"
+    }
+  ],
+  "culong-token": [
+    "1:209-215 culong | baseTypeKeyword defaultLibrary"
+  ],
+  "culong-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nculong\n```"
+    },
+    "range": "1:209..1:215"
+  },
+  "culong-completion": [
+    {
+      "detail": "primitive type",
+      "filterText": "culong",
+      "insertText": "culong",
+      "kind": 22,
+      "label": "culong",
+      "sortText": "9_culong"
+    }
+  ],
+  "void-token": [
+    "1:0-4 void | baseTypeKeyword defaultLibrary"
+  ],
+  "infer-int": [
+    {
+      "position": 281,
+      "type": "int"
+    }
+  ],
+  "outline": [
+    {
+      "children": [
+        {
+          "detail": "void Types(bool vbool, byte vbyte, char vchar, sbyte vsbyte, short vshort, ushort vushort, int vint, uint vuint, long vlong, ulong vulong, float vfloat, double vdouble, nint vnint, nuint vnuint, clong vclong, culong vculong)",
+          "kind": 12,
+          "name": "Types",
+          "range": "1:0..1:227",
+          "selectionRange": "1:5..1:10"
+        },
+        {
+          "detail": "int Read(int input)",
+          "kind": 12,
+          "name": "Read",
+          "range": "2:0..2:58",
+          "selectionRange": "2:4..2:8"
+        }
+      ],
+      "detail": "Primitive",
+      "kind": 3,
+      "name": "Primitive",
+      "range": "0:0..3:0",
+      "selectionRange": "0:10..0:19"
+    }
+  ],
+  "check-n-hint-answer-primitive-types": [
+    {
+      "position": 281,
+      "type": "int"
+    }
+  ],
+  "wrong-scalar-return": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'int'",
+      "range": "2:49..2:54",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

@@ -18,28 +18,31 @@ public sealed partial class DocumentLanguageServices
         TypeSymbol? annotatedType = annotation is null ? null : model.GetTypeInfo(annotation, CancellationToken).Type;
         if (occurrence is null)
         {
+            SyntaxNode? target = GetNodeAtPosition(position, node => node is NameExpressionSyntax or FreeExpressionSyntax);
+            if (target is not null && model.GetSymbolInfo(target, CancellationToken).Intrinsic is { } intrinsic)
+            {
+                TextSpan span = target is NameExpressionSyntax name ? name.IdentifierToken.Location.Span :
+                    ((FreeExpressionSyntax)target).FreeKeyword.Location.Span;
+                if (span.Start <= position && position < span.End)
+                    return new HoverInfo(string.Join("\n", IntrinsicSignatures(intrinsic).Select(item => item.Display)), null, span);
+            }
             if (annotation is not null && annotatedType is not null and not ErrorTypeSymbol)
                 return new HoverInfo(annotatedType.ToDisplayString(), annotatedType.Documentation, annotation.NameToken.Location.Span);
-            LiteralExpressionSyntax? literal = SyntaxNavigator.DescendantNodesAndSelf(Document.SyntaxTree.Root)
-                .OfType<LiteralExpressionSyntax>()
-                .Where(candidate => position >= candidate.LiteralToken.Location.Span.Start &&
-                    position <= candidate.LiteralToken.Location.Span.End)
-                .OrderBy(candidate => candidate.LiteralToken.Location.Span.Length).FirstOrDefault();
-            if (literal is not null)
-            {
-                TypeSymbol literalType = model.GetTypeInfo(literal, CancellationToken).Type;
-                if (literalType is not ErrorTypeSymbol)
-                    return new HoverInfo(literalType.ToDisplayString(), null, literal.LiteralToken.Location.Span);
-            }
-            LockExpressionSyntax? @lock = SyntaxNavigator.DescendantNodesAndSelf(Document.SyntaxTree.Root)
-                .OfType<LockExpressionSyntax>()
-                .Where(candidate => position >= candidate.LockKeyword.Location.Span.Start &&
-                    position <= candidate.LockKeyword.Location.Span.End)
-                .OrderBy(candidate => SyntaxNavigator.GetSpan(candidate).Length).FirstOrDefault();
-            if (@lock is null) return null;
-            TypeSymbol type = model.GetTypeInfo(@lock, CancellationToken).Type;
-            if (type is ErrorTypeSymbol) return null;
-            return new HoverInfo(type.ToDisplayString(), null, @lock.LockKeyword.Location.Span);
+            var result = SyntaxNavigator.DescendantNodesAndSelf(Document.SyntaxTree.Root)
+                .OfType<ExpressionSyntax>()
+                .Where(expression => expression is LiteralExpressionSyntax or LockExpressionSyntax or MoveExpressionSyntax
+                    or UnaryExpressionSyntax or PostfixUnaryExpressionSyntax or BinaryExpressionSyntax or AssignmentExpressionSyntax
+                    or SwapExpressionSyntax or CompareExchangeExpressionSyntax or CastExpressionSyntax or TypeLayoutExpressionSyntax
+                    or NewExpressionSyntax)
+                .Select(expression => (Expression: expression, Token: expression is CompareExchangeExpressionSyntax exchange &&
+                    position >= exchange.ArrowToken.Location.Span.Start ? exchange.ArrowToken : SyntaxNavigator.GetExpressionToken(expression)))
+                .Where(item => item.Token.Location.Span.Start <= position &&
+                    (position < item.Token.Location.Span.End || position == item.Token.Location.Span.End &&
+                        item.Expression is LiteralExpressionSyntax or LockExpressionSyntax))
+                .OrderByDescending(item => item.Token.Location.Span.Start).FirstOrDefault();
+            if (result.Expression is null) return null;
+            TypeSymbol type = model.GetTypeInfo(result.Expression, CancellationToken).Type;
+            return type is ErrorTypeSymbol ? null : new HoverInfo(type.ToDisplayString(), null, result.Token.Location.Span);
         }
         Symbol symbol = UnwrapAlias(occurrence.Value.Symbol);
         string display = HoverDisplay(symbol);
@@ -110,7 +113,7 @@ public sealed partial class DocumentLanguageServices
         CheckPosition(position);
         SemanticModel model = await GetModelAsync().ConfigureAwait(false);
         SyntaxNode? call = SyntaxNavigator.DescendantNodesAndSelf(Document.SyntaxTree.Root)
-            .Where(node => node is CallExpressionSyntax or NewExpressionSyntax or IndexExpressionSyntax or
+            .Where(node => node is CallExpressionSyntax or NewExpressionSyntax or IndexExpressionSyntax or FreeExpressionSyntax or
                 ConstructorDeclarationSyntax { BaseKeyword: not null, BaseOpenParenthesisToken: not null })
             .Where(node => CallStart(node) <= position && position <= CallEnd(node))
             .OrderBy(node => SyntaxNavigator.GetSpan(node).Length).FirstOrDefault();
@@ -129,6 +132,16 @@ public sealed partial class DocumentLanguageServices
         else
         {
             info = model.GetSymbolInfo(call, CancellationToken);
+            if (info.Intrinsic is { } intrinsic)
+            {
+                SignatureCandidate[] overloads = IntrinsicSignatures(intrinsic);
+                int argument = Commas(call).Count(token => token.Location.Span.Start < position);
+                int arity = call is CallExpressionSyntax invocationSyntax
+                    ? Math.Max(invocationSyntax.Arguments.Length, invocationSyntax.CommaTokens.Length + 1) : 1;
+                int overload = Array.FindIndex(overloads, item => item.Parameters.Length >= arity);
+                if (overload < 0) overload = overloads.Length - 1;
+                return new SignatureResult(overloads, overload, Math.Min(argument, overloads[overload].Parameters.Length - 1));
+            }
             if (call is CallExpressionSyntax invocation)
             {
                 SymbolInfo target = model.GetSymbolInfo(invocation.Target, CancellationToken);
@@ -153,7 +166,7 @@ public sealed partial class DocumentLanguageServices
             .Where(symbol => symbol is FunctionSymbol or IndexerSymbol or InterfaceIndexerSymbol or
                 TemplateMethodRequirementSymbol or TemplateConstructorRequirementSymbol or TemplateIndexerRequirementSymbol or
                 SyntheticMemberSymbol { MemberKind: SyntheticMemberKind.Method })
-            .Where(seenCandidates.Add).ToArray();
+            .Where(symbol => seenCandidates.Add(symbol.GetOriginalDefinition())).ToArray();
         int activeParameter = Commas(call).Count(token => token.Location.Span.Start < position);
         if (candidates.Length == 0)
         {
@@ -211,6 +224,25 @@ public sealed partial class DocumentLanguageServices
             _ => "keyword",
         };
     }
+
+    private static SignatureCandidate[] IntrinsicSignatures(IntrinsicCallInfo intrinsic)
+    {
+        string operand = intrinsic.OperandType is null or ErrorTypeSymbol ? "T" : intrinsic.OperandType.ToDisplayString();
+        return intrinsic.Name switch
+        {
+            "malloc" => [Signature("void*", ("nuint", "size")), Signature("void*", ("nuint", "size"), ("nuint", "alignment"))],
+            "calloc" => [Signature("void*", ("nuint", "count"), ("nuint", "size"))],
+            "delete" or "free" => [Signature("void", (operand, "pointer"))],
+            "destruct" => [Signature("void", (operand, "value"))],
+            _ => throw new ArgumentOutOfRangeException(nameof(intrinsic)),
+        };
+
+        SignatureCandidate Signature(string result, params (string Type, string Name)[] args)
+        {
+            var parameters = args.Select(arg => new SignatureParameter(arg.Name, $"{arg.Type} {arg.Name}", null)).ToArray();
+            return new(null, $"{result} {intrinsic.Name}({string.Join(", ", parameters.Select(p => p.Display))})", parameters);
+        }
+    }
     private static string HoverDisplay(Symbol symbol)
     {
         string display = symbol.ToDisplayString(SymbolDisplayFormat.Declaration);
@@ -256,6 +288,7 @@ public sealed partial class DocumentLanguageServices
         CallExpressionSyntax call => call.OpenParenthesisToken.Location.Span.End,
         NewExpressionSyntax creation => creation.OpenDelimiterToken.Location.Span.End,
         IndexExpressionSyntax index => index.OpenBracketToken.Location.Span.End,
+        FreeExpressionSyntax free => free.OpenParenthesisToken.Location.Span.End,
         ConstructorDeclarationSyntax { BaseOpenParenthesisToken: { } open } => open.Location.Span.End,
         _ => int.MaxValue,
     };
@@ -265,6 +298,7 @@ public sealed partial class DocumentLanguageServices
         CallExpressionSyntax call => call.CloseParenthesisToken.Location.Span.Start,
         NewExpressionSyntax creation => creation.CloseDelimiterToken.Location.Span.Start,
         IndexExpressionSyntax index => index.CloseBracketToken.Location.Span.Start,
+        FreeExpressionSyntax free => free.CloseParenthesisToken.Location.Span.Start,
         ConstructorDeclarationSyntax { BaseCloseParenthesisToken: { } close } =>
             close.Location.Span.Start,
         _ => -1,

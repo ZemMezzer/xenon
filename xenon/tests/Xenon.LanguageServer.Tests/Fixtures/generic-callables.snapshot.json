@@ -1,0 +1,841 @@
+{
+  "compiler-generic-functions": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Invoke",
+    "symbol": "Item Invoke<Callables.Source>(Source v)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 521
+  },
+  "compiler-function-pointers": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "fn",
+    "symbol": "function Item(int)* fn",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 478
+  },
+  "compiler-templates": {
+    "diagnostics": [],
+    "editorKind": "Template",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "WhereClause",
+      "GenericConstraint",
+      "NamedType"
+    ],
+    "spelling": "CanRead",
+    "symbol": "CanRead",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 290
+  },
+  "compiler-generic-types": {
+    "diagnostics": [],
+    "editorKind": "TypeParameter",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "GenericParameterList",
+      "GenericParameter"
+    ],
+    "spelling": "T",
+    "symbol": "T",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 100
+  },
+  "compiler-extensions": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "Parameter",
+      "NamedType"
+    ],
+    "spelling": "Box",
+    "symbol": "Box<T>",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 211
+  },
+  "compiler-overloads": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "Pick",
+    "symbol": "Item Pick(Item v)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 128
+  },
+  "st-choice": [
+    "11:12-16 Pick | function"
+  ],
+  "ho-choice": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nprivate Item Pick(Item v)\n```"
+    },
+    "range": "11:12..11:16"
+  },
+  "df-choice": [
+    {
+      "range": "4:5..4:9",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-choice": [
+    {
+      "range": "11:12..11:16",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:5..4:9",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-choiceNewPick": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "NewPick",
+          "range": "11:12..11:16"
+        },
+        {
+          "newText": "NewPick",
+          "range": "4:5..4:9"
+        }
+      ]
+    }
+  },
+  "co-choicePick": [
+    {
+      "detail": "Item Pick(Item v) · function",
+      "filterText": "Pick",
+      "insertText": "Pick",
+      "kind": 3,
+      "label": "Pick",
+      "sortText": "0_Pick"
+    },
+    {
+      "detail": "Item Pick(int n) · function",
+      "filterText": "Pick",
+      "insertText": "Pick",
+      "kind": 3,
+      "label": "Pick",
+      "sortText": "0_Pick"
+    }
+  ],
+  "td-choice": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "ws-documentPick": [
+    {
+      "containerName": "Callables",
+      "kind": 12,
+      "location": {
+        "range": "4:5..4:9",
+        "uri": "main.xe"
+      },
+      "name": "Pick"
+    },
+    {
+      "containerName": "Callables",
+      "kind": 12,
+      "location": {
+        "range": "5:5..5:9",
+        "uri": "main.xe"
+      },
+      "name": "Pick"
+    }
+  ],
+  "ds-document": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Value",
+              "kind": 8,
+              "name": "Value",
+              "range": "1:14..1:31",
+              "selectionRange": "1:25..1:30"
+            }
+          ],
+          "detail": "Item",
+          "kind": 23,
+          "name": "Item",
+          "range": "1:0..1:33",
+          "selectionRange": "1:7..1:11"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item Read()",
+              "kind": 6,
+              "name": "Read",
+              "range": "2:19..2:31",
+              "selectionRange": "2:24..2:28"
+            }
+          ],
+          "detail": "CanRead",
+          "kind": 11,
+          "name": "CanRead",
+          "range": "2:0..2:33",
+          "selectionRange": "2:9..2:16"
+        },
+        {
+          "children": [
+            {
+              "detail": "T",
+              "kind": 26,
+              "name": "T",
+              "range": "3:11..3:12",
+              "selectionRange": "3:11..3:12"
+            },
+            {
+              "detail": "T Value",
+              "kind": 8,
+              "name": "Value",
+              "range": "3:16..3:31",
+              "selectionRange": "3:25..3:30"
+            }
+          ],
+          "detail": "Box<T>",
+          "kind": 23,
+          "name": "Box<T>",
+          "range": "3:0..3:33",
+          "selectionRange": "3:7..3:10"
+        },
+        {
+          "detail": "Item Pick(Item v)",
+          "kind": 12,
+          "name": "Pick",
+          "range": "4:0..4:31",
+          "selectionRange": "4:5..4:9"
+        },
+        {
+          "detail": "Item Pick(int n)",
+          "kind": 12,
+          "name": "Pick",
+          "range": "5:0..5:39",
+          "selectionRange": "5:5..5:9"
+        },
+        {
+          "children": [
+            {
+              "detail": "T",
+              "kind": 26,
+              "name": "T",
+              "range": "6:8..6:9",
+              "selectionRange": "6:8..6:9"
+            }
+          ],
+          "detail": "T First<T>(this Box<T> receiver)",
+          "kind": 12,
+          "name": "First",
+          "range": "6:0..6:64",
+          "selectionRange": "6:2..6:7"
+        },
+        {
+          "children": [
+            {
+              "detail": "T",
+              "kind": 26,
+              "name": "T",
+              "range": "7:12..7:13",
+              "selectionRange": "7:12..7:13"
+            }
+          ],
+          "detail": "Item Invoke<T>(T v)",
+          "kind": 12,
+          "name": "Invoke",
+          "range": "7:0..7:58",
+          "selectionRange": "7:5..7:11"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item Read()",
+              "kind": 6,
+              "name": "Read",
+              "range": "8:16..8:57",
+              "selectionRange": "8:28..8:32"
+            }
+          ],
+          "detail": "Source",
+          "kind": 23,
+          "name": "Source",
+          "range": "8:0..8:59",
+          "selectionRange": "8:7..8:13"
+        },
+        {
+          "detail": "Item Choose(Box<Callables.Item> box)",
+          "kind": 12,
+          "name": "Choose",
+          "range": "9:0..16:1",
+          "selectionRange": "9:5..9:11"
+        }
+      ],
+      "detail": "Callables",
+      "kind": 3,
+      "name": "Callables",
+      "range": "0:0..17:0",
+      "selectionRange": "0:10..0:19"
+    }
+  ],
+  "ih-document": [
+    {
+      "position": 417,
+      "type": "Item"
+    },
+    {
+      "position": 442,
+      "type": "Item"
+    },
+    {
+      "position": 499,
+      "type": "Item"
+    },
+    {
+      "position": 518,
+      "type": "Item"
+    }
+  ],
+  "sg-pickarg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Item Pick(Item v)",
+        "parameters": [
+          {
+            "label": "Item v"
+          }
+        ]
+      }
+    ]
+  },
+  "st-extcall": [
+    "10:16-21 First | method"
+  ],
+  "ho-extcall": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nprivate Item First<Callables.Item>(this Box<Callables.Item> receiver)\n```"
+    },
+    "range": "10:16..10:21"
+  },
+  "df-extcall": [
+    {
+      "range": "6:2..6:7",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-extcall": [
+    {
+      "range": "10:16..10:21",
+      "uri": "main.xe"
+    },
+    {
+      "range": "6:2..6:7",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-extcallNewFirst": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "NewFirst",
+          "range": "10:16..10:21"
+        },
+        {
+          "newText": "NewFirst",
+          "range": "6:2..6:7"
+        }
+      ]
+    }
+  },
+  "co-extcallFirst": [
+    {
+      "detail": "T First<T>() · method",
+      "filterText": "First",
+      "insertText": "First",
+      "kind": 3,
+      "label": "First",
+      "sortText": "0_First"
+    }
+  ],
+  "td-extcall": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "ws-documentFirst": [
+    {
+      "containerName": "Callables",
+      "kind": 12,
+      "location": {
+        "range": "6:2..6:7",
+        "uri": "main.xe"
+      },
+      "name": "First"
+    }
+  ],
+  "sg-extarg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Item First<Callables.Item>()",
+        "parameters": []
+      }
+    ]
+  },
+  "st-closed": [
+    "9:12-15 Box | type"
+  ],
+  "ho-closed": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic struct Box<T>\nBox<Callables.Item>\n```"
+    },
+    "range": "9:12..9:15"
+  },
+  "df-closed": [
+    {
+      "range": "3:7..3:10",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-closed": [
+    {
+      "range": "3:7..3:10",
+      "uri": "main.xe"
+    },
+    {
+      "range": "6:16..6:19",
+      "uri": "main.xe"
+    },
+    {
+      "range": "9:12..9:15",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-closedNewBox": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "NewBox",
+          "range": "9:12..9:15"
+        },
+        {
+          "newText": "NewBox",
+          "range": "6:16..6:19"
+        },
+        {
+          "newText": "NewBox",
+          "range": "3:7..3:10"
+        }
+      ]
+    }
+  },
+  "co-closedBox": [
+    {
+      "detail": "Box<T> · struct",
+      "filterText": "Box",
+      "insertText": "Box",
+      "kind": 22,
+      "label": "Box",
+      "sortText": "0_Box"
+    }
+  ],
+  "td-closed": [
+    {
+      "range": "3:7..3:10",
+      "uri": "main.xe"
+    }
+  ],
+  "ws-documentBox": [
+    {
+      "containerName": "Callables",
+      "kind": 23,
+      "location": {
+        "range": "3:7..3:10",
+        "uri": "main.xe"
+      },
+      "name": "Box"
+    },
+    {
+      "containerName": "Callables.Box",
+      "kind": 8,
+      "location": {
+        "range": "3:25..3:30",
+        "uri": "main.xe"
+      },
+      "name": "Value"
+    }
+  ],
+  "st-req": [
+    "7:49-53 Read | method"
+  ],
+  "ho-req": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic Item Read()\n```"
+    },
+    "range": "7:49..7:53"
+  },
+  "df-req": [
+    {
+      "range": "2:24..2:28",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-req": [
+    {
+      "range": "2:24..2:28",
+      "uri": "main.xe"
+    },
+    {
+      "range": "7:49..7:53",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-constraintReadContract": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "ReadContract",
+          "range": "7:30..7:37"
+        },
+        {
+          "newText": "ReadContract",
+          "range": "2:9..2:16"
+        }
+      ]
+    }
+  },
+  "co-reqRead": [
+    {
+      "detail": "Item Read() · method",
+      "filterText": "Read",
+      "insertText": "Read",
+      "kind": 3,
+      "label": "Read",
+      "sortText": "0_Read"
+    }
+  ],
+  "td-req": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "ws-documentCanRead": [
+    {
+      "containerName": "Callables",
+      "kind": 11,
+      "location": {
+        "range": "2:9..2:16",
+        "uri": "main.xe"
+      },
+      "name": "CanRead"
+    },
+    {
+      "containerName": "Callables.CanRead",
+      "kind": 6,
+      "location": {
+        "range": "2:24..2:28",
+        "uri": "main.xe"
+      },
+      "name": "Read"
+    }
+  ],
+  "sg-rarg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Item Read()",
+        "parameters": []
+      }
+    ]
+  },
+  "st-indirect": [
+    "13:12-14 fn | variable"
+  ],
+  "ho-indirect": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nfunction Item(int)* fn\n```"
+    },
+    "range": "13:12..13:14"
+  },
+  "df-indirect": [
+    {
+      "range": "12:24..12:26",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-indirect": [
+    {
+      "range": "12:24..12:26",
+      "uri": "main.xe"
+    },
+    {
+      "range": "13:12..13:14",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-indirectNewfn": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "Newfn",
+          "range": "13:12..13:14"
+        },
+        {
+          "newText": "Newfn",
+          "range": "12:24..12:26"
+        }
+      ]
+    }
+  },
+  "co-indirectfn": [
+    {
+      "detail": "function Item(int)* fn · local",
+      "filterText": "fn",
+      "insertText": "fn",
+      "kind": 6,
+      "label": "fn",
+      "sortText": "0_fn"
+    }
+  ],
+  "sg-fnarg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "function Item(int)*",
+        "parameters": [
+          {
+            "label": "int"
+          }
+        ]
+      }
+    ]
+  },
+  "st-inv": [
+    "14:12-18 Invoke | function"
+  ],
+  "ho-inv": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nprivate Item Invoke<Callables.Source>(Source v)\n```"
+    },
+    "range": "14:12..14:18"
+  },
+  "df-inv": [
+    {
+      "range": "7:5..7:11",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-inv": [
+    {
+      "range": "14:12..14:18",
+      "uri": "main.xe"
+    },
+    {
+      "range": "7:5..7:11",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-invNewInvoke": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "NewInvoke",
+          "range": "14:12..14:18"
+        },
+        {
+          "newText": "NewInvoke",
+          "range": "7:5..7:11"
+        }
+      ]
+    }
+  },
+  "co-invInvoke": [
+    {
+      "detail": "Item Invoke<T>(T v) · function",
+      "filterText": "Invoke",
+      "insertText": "Invoke",
+      "kind": 3,
+      "label": "Invoke",
+      "sortText": "0_Invoke"
+    }
+  ],
+  "td-inv": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "ws-documentInvoke": [
+    {
+      "containerName": "Callables",
+      "kind": 12,
+      "location": {
+        "range": "7:5..7:11",
+        "uri": "main.xe"
+      },
+      "name": "Invoke"
+    }
+  ],
+  "sg-invarg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Item Invoke<Callables.Source>(Source v)",
+        "parameters": [
+          {
+            "label": "Source v"
+          }
+        ]
+      }
+    ]
+  },
+  "check-n-hint-a-generic-types": [
+    {
+      "position": 417,
+      "type": "Item"
+    }
+  ],
+  "check-n-hint-a-extensions": [
+    {
+      "position": 417,
+      "type": "Item"
+    }
+  ],
+  "check-n-hint-b-overloads": [
+    {
+      "position": 442,
+      "type": "Item"
+    }
+  ],
+  "check-n-hint-c-function-pointers": [
+    {
+      "position": 499,
+      "type": "Item"
+    }
+  ],
+  "check-n-hint-d-templates": [
+    {
+      "position": 518,
+      "type": "Item"
+    }
+  ],
+  "check-n-hint-d-generic-functions": [
+    {
+      "position": 518,
+      "type": "Item"
+    }
+  ],
+  "overloads-invalid": [
+    {
+      "code": "XE2212",
+      "message": "no overload of function 'Pick' matches the provided arguments; candidates: 'Item Pick(Item v)', 'Item Pick(int n)'",
+      "range": "11:12..11:16",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "extensions-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'Item'",
+      "range": "6:42..6:47",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'T'",
+      "range": "6:42..6:47",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "generic-types-invalid": [
+    {
+      "code": "XE2062",
+      "message": "unknown type 'Missing'",
+      "range": "9:16..9:23",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2212",
+      "message": "no overload of extension 'First' matches the provided arguments; candidates: 'T First<T>(this Box<T> receiver)'",
+      "range": "10:16..10:21",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2213",
+      "message": "call to function 'Pick' is ambiguous between: 'Item Pick(Item v)', 'Item Pick(int n)'",
+      "range": "11:12..11:16",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "templates-invalid": [
+    {
+      "code": "XE2212",
+      "message": "no overload of function 'Invoke' matches the provided arguments; candidates: 'Item Invoke<T>(T v)'",
+      "range": "14:12..14:18",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "function-pointers-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'int'",
+      "range": "13:15..13:20",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "generic-functions-invalid": [
+    {
+      "code": "XE2212",
+      "message": "no overload of function 'Invoke' matches the provided arguments; candidates: 'Item Invoke<T>(T v)'",
+      "range": "14:12..14:18",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

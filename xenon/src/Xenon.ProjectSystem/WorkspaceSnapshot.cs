@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Xenon.Compiler.Semantics.Symbols;
 
 namespace Xenon.ProjectSystem;
 
@@ -162,38 +163,22 @@ public sealed class WorkspaceSnapshot
                 SourceReference? declaration = GetDeclaration(structure);
                 if (declaration is null || declaration.Value.ProjectId != project.Id) continue;
 
-                foreach (Xenon.Compiler.Semantics.Symbols.FunctionSymbol method in structure.Methods.Where(
-                             method => ReferenceEquals(method.ContainingSymbol, structure) && method.IsOverride))
+                if (structure.BaseType is { } baseType)
                 {
-                    Xenon.Compiler.Semantics.Symbols.FunctionSymbol? inherited = structure.BaseType?
-                        .VirtualMethods.FirstOrDefault(method.HasSameSignature);
-                    if (inherited is not null) Add(inherited, method, MemberRelationshipKind.Override);
-                }
-                foreach (Xenon.Compiler.Semantics.Symbols.PropertySymbol property in
-                         structure.Properties.Where(property => property.IsOverride))
-                {
-                    Xenon.Compiler.Semantics.Symbols.PropertySymbol? inherited =
-                        structure.BaseType?.FindProperty(property.Name);
-                    if (inherited is not null && Xenon.Compiler.Semantics.Symbols.TypeIdentity.AreSame(
-                            inherited.Type, property.Type))
-                        Add(inherited, property, MemberRelationshipKind.Override);
-                }
-
-                foreach (Xenon.Compiler.Semantics.Symbols.InterfaceTypeSymbol @interface in
-                         structure.ImplementedInterfaces)
-                {
-                    foreach (Xenon.Compiler.Semantics.Symbols.FunctionSymbol required in @interface.Methods)
-                        if (structure.FindInterfaceImplementation(required) is { } implementation)
-                            Add(required, implementation, MemberRelationshipKind.InterfaceImplementation);
-                    foreach (Xenon.Compiler.Semantics.Symbols.InterfacePropertySymbol required in
-                             @interface.Properties)
+                    foreach (FunctionSymbol method in structure.VirtualMethods)
                     {
-                        foreach (Xenon.Compiler.Semantics.Symbols.FunctionSymbol accessor in
-                                 new[] { required.Getter, required.Setter }.OfType<Xenon.Compiler.Semantics.Symbols.FunctionSymbol>())
-                            if (structure.FindInterfaceImplementation(accessor)?.ContainingProperty is { } implementation)
-                                Add(required, implementation, MemberRelationshipKind.InterfaceImplementation);
+                        if (!method.IsOverride || method.ContainingStruct != structure ||
+                            method.VTableSlot is not int slot || slot >= baseType.VirtualMethods.Length) continue;
+                        Add(baseType.VirtualMethods[slot].AssociatedMember, method.AssociatedMember,
+                            MemberRelationshipKind.Override);
                     }
                 }
+
+                foreach (InterfaceTypeSymbol contract in structure.ImplementedInterfaces)
+                    foreach (FunctionSymbol required in contract.AllMethods)
+                        if (structure.FindInterfaceImplementation(required) is { } implementation)
+                            Add(required.AssociatedMember, implementation.AssociatedMember,
+                                MemberRelationshipKind.InterfaceImplementation);
             }
         }
 

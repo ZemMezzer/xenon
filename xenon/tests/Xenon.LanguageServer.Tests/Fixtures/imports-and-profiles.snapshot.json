@@ -1,0 +1,601 @@
+{
+  "compiler-documentation": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Mix",
+    "symbol": "Paint Mix(Paint color)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 351
+  },
+  "compiler-conditional-source": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "Build",
+    "symbol": "Paint Build(Tag tag)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 246
+  },
+  "compiler-aliases": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "UsingDirective"
+    ],
+    "spelling": "P",
+    "symbol": "P",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 27
+  },
+  "compiler-imports": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "UsingDirective"
+    ],
+    "spelling": "using",
+    "tokenKind": "UsingKeyword",
+    "tokenStart": 0
+  },
+  "compiler-namespaces": {
+    "diagnostics": [],
+    "editorKind": "Namespace",
+    "nodes": [
+      "CompilationUnit",
+      "NamespaceDeclaration"
+    ],
+    "spelling": "Canvas",
+    "symbol": "Canvas",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 87
+  },
+  "st-qualified": [
+    "15:11-18 Palette | namespace"
+  ],
+  "ho-qualified": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nnamespace Palette\n```"
+    },
+    "range": "15:11..15:18"
+  },
+  "df-qualified": [
+    {
+      "range": "0:10..0:17",
+      "uri": "tools.xe"
+    }
+  ],
+  "rf-qualified": [
+    {
+      "range": "0:10..0:17",
+      "uri": "tools.xe"
+    },
+    {
+      "range": "0:6..0:13",
+      "uri": "main.xe"
+    },
+    {
+      "range": "15:11..15:18",
+      "uri": "main.xe"
+    },
+    {
+      "range": "1:10..1:17",
+      "uri": "main.xe"
+    },
+    {
+      "range": "2:10..2:17",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-qualifiedUpdated": {
+    "error": -32602,
+    "message": "Namespace rename is not supported as one namespace may have multiple declarations."
+  },
+  "co-qualifiedPalette": [
+    {
+      "detail": "Palette · namespace",
+      "filterText": "Palette",
+      "insertText": "Palette",
+      "kind": 9,
+      "label": "Palette",
+      "sortText": "0_Palette"
+    }
+  ],
+  "ws-documentPalette": [
+    {
+      "containerName": "Palette.Tools",
+      "kind": 12,
+      "location": {
+        "range": "3:13..3:16",
+        "uri": "tools.xe"
+      },
+      "name": "Mix"
+    },
+    {
+      "containerName": "Palette.Tools",
+      "kind": 23,
+      "location": {
+        "range": "1:14..1:19",
+        "uri": "tools.xe"
+      },
+      "name": "Paint"
+    },
+    {
+      "kind": 3,
+      "location": {
+        "range": "0:10..0:17",
+        "uri": "tools.xe"
+      },
+      "name": "Palette"
+    },
+    {
+      "containerName": "Palette.Tools.Paint",
+      "kind": 8,
+      "location": {
+        "range": "1:33..1:38",
+        "uri": "tools.xe"
+      },
+      "name": "Shade"
+    },
+    {
+      "containerName": "Palette",
+      "kind": 3,
+      "location": {
+        "range": "0:18..0:23",
+        "uri": "tools.xe"
+      },
+      "name": "Tools"
+    }
+  ],
+  "ds-document": [
+    {
+      "detail": "P",
+      "kind": 23,
+      "name": "P",
+      "range": "1:0..1:30",
+      "selectionRange": "1:6..1:7"
+    },
+    {
+      "detail": "Q",
+      "kind": 3,
+      "name": "Q",
+      "range": "2:0..2:24",
+      "selectionRange": "2:6..2:7"
+    },
+    {
+      "children": [
+        {
+          "detail": "Tag",
+          "kind": 23,
+          "name": "Tag",
+          "range": "4:0..4:13",
+          "selectionRange": "4:7..4:10"
+        },
+        {
+          "detail": "Paint Build(Tag tag)",
+          "kind": 12,
+          "name": "Build",
+          "range": "10:0..10:36",
+          "selectionRange": "10:2..10:7"
+        },
+        {
+          "detail": "Paint Use(Tag tag)",
+          "kind": 12,
+          "name": "Use",
+          "range": "12:0..16:1",
+          "selectionRange": "12:2..12:5"
+        }
+      ],
+      "detail": "Canvas",
+      "kind": 3,
+      "name": "Canvas",
+      "range": "3:0..17:0",
+      "selectionRange": "3:10..3:16"
+    }
+  ],
+  "st-mixed": [
+    "14:18-21 Mix | function"
+  ],
+  "ho-mixed": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic Paint Mix(Paint color)\n```"
+    },
+    "range": "14:18..14:21"
+  },
+  "df-mixed": [
+    {
+      "range": "3:13..3:16",
+      "uri": "tools.xe"
+    }
+  ],
+  "rf-mixed": [
+    {
+      "range": "14:18..14:21",
+      "uri": "main.xe"
+    },
+    {
+      "range": "15:25..15:28",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:13..3:16",
+      "uri": "tools.xe"
+    }
+  ],
+  "rn-mixedRenamedMix": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "RenamedMix",
+          "range": "15:25..15:28"
+        },
+        {
+          "newText": "RenamedMix",
+          "range": "14:18..14:21"
+        }
+      ],
+      "tools.xe": [
+        {
+          "newText": "RenamedMix",
+          "range": "3:13..3:16"
+        }
+      ]
+    }
+  },
+  "co-mixedMix": [
+    {
+      "detail": "Paint Mix(Paint color) · function",
+      "filterText": "Mix",
+      "insertText": "Mix",
+      "kind": 3,
+      "label": "Mix",
+      "sortText": "0_Mix"
+    }
+  ],
+  "td-mixed": [
+    {
+      "range": "1:14..1:19",
+      "uri": "tools.xe"
+    }
+  ],
+  "ws-documentMix": [
+    {
+      "containerName": "Palette.Tools",
+      "kind": 12,
+      "location": {
+        "range": "3:13..3:16",
+        "uri": "tools.xe"
+      },
+      "name": "Mix"
+    }
+  ],
+  "sg-mixarg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Paint Mix(Paint color)",
+        "parameters": [
+          {
+            "label": "Paint color"
+          }
+        ]
+      }
+    ]
+  },
+  "ih-document": [
+    {
+      "position": 318,
+      "type": "Paint"
+    },
+    {
+      "position": 346,
+      "type": "Paint"
+    }
+  ],
+  "st-aliasUse": [
+    "10:26-27 P | type"
+  ],
+  "ho-aliasUse": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic struct Paint\n```"
+    },
+    "range": "10:26..10:27"
+  },
+  "df-aliasUse": [
+    {
+      "range": "1:14..1:19",
+      "uri": "tools.xe"
+    }
+  ],
+  "rf-aliasUse": [
+    {
+      "range": "10:0..10:1",
+      "uri": "main.xe"
+    },
+    {
+      "range": "10:26..10:27",
+      "uri": "main.xe"
+    },
+    {
+      "range": "12:0..12:1",
+      "uri": "main.xe"
+    },
+    {
+      "range": "1:6..1:7",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-aliasUseRenamedP": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "RenamedP",
+          "range": "12:0..12:1"
+        },
+        {
+          "newText": "RenamedP",
+          "range": "10:26..10:27"
+        },
+        {
+          "newText": "RenamedP",
+          "range": "10:0..10:1"
+        },
+        {
+          "newText": "RenamedP",
+          "range": "1:6..1:7"
+        }
+      ]
+    }
+  },
+  "co-aliasUseP": [
+    {
+      "detail": "P · struct",
+      "filterText": "P",
+      "insertText": "P",
+      "kind": 22,
+      "label": "P",
+      "sortText": "0_P"
+    }
+  ],
+  "td-aliasUse": [
+    {
+      "range": "1:14..1:19",
+      "uri": "tools.xe"
+    }
+  ],
+  "st-call": [
+    "13:16-21 Build | function"
+  ],
+  "ho-call": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nprivate Paint Build(Tag tag)\n```"
+    },
+    "range": "13:16..13:21"
+  },
+  "df-call": [
+    {
+      "range": "10:2..10:7",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-call": [
+    {
+      "range": "10:2..10:7",
+      "uri": "main.xe"
+    },
+    {
+      "range": "13:16..13:21",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-callRenamedBuild": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "RenamedBuild",
+          "range": "13:16..13:21"
+        },
+        {
+          "newText": "RenamedBuild",
+          "range": "10:2..10:7"
+        }
+      ]
+    }
+  },
+  "co-callBuild": [
+    {
+      "detail": "Paint Build(Tag tag) · function",
+      "filterText": "Build",
+      "insertText": "Build",
+      "kind": 3,
+      "label": "Build",
+      "sortText": "0_Build"
+    }
+  ],
+  "td-call": [
+    {
+      "range": "1:14..1:19",
+      "uri": "tools.xe"
+    }
+  ],
+  "ws-documentBuild": [
+    {
+      "containerName": "Canvas",
+      "kind": 12,
+      "location": {
+        "range": "10:2..10:7",
+        "uri": "main.xe"
+      },
+      "name": "Build"
+    }
+  ],
+  "sg-buildarg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Paint Build(Tag tag)",
+        "parameters": [
+          {
+            "label": "Tag tag"
+          }
+        ]
+      }
+    ]
+  },
+  "check-n-hint-color-aliases": [
+    {
+      "position": 318,
+      "type": "Paint"
+    }
+  ],
+  "check-n-hint-color-conditional-source": [
+    {
+      "position": 318,
+      "type": "Paint"
+    }
+  ],
+  "check-n-hint-mixed-imports": [
+    {
+      "position": 346,
+      "type": "Paint"
+    }
+  ],
+  "check-n-hint-mixed-documentation": [
+    {
+      "position": 346,
+      "type": "Paint"
+    }
+  ],
+  "namespaces-invalid": [
+    {
+      "code": "XE1001",
+      "message": "unexpected token 'SemicolonToken', expected 'IdentifierToken'",
+      "range": "3:17..3:18",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "imports-invalid": [
+    {
+      "code": "XE2058",
+      "message": "unknown namespace 'Palette.Missing'",
+      "range": "0:6..0:13",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "aliases-invalid": [
+    {
+      "code": "XE2059",
+      "message": "unknown namespace or type 'Palette.Tools.Missing'",
+      "range": "1:10..1:17",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2062",
+      "message": "unknown type 'P'",
+      "range": "10:0..10:1",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2062",
+      "message": "unknown type 'P'",
+      "range": "10:26..10:27",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2062",
+      "message": "unknown type 'P'",
+      "range": "12:0..12:1",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "conditional-source-invalid": [
+    {
+      "code": "XE1001",
+      "message": "expected 'CloseBraceToken' before the following declaration",
+      "range": "6:21..6:21",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE1001",
+      "message": "unexpected token 'IdentifierToken', expected 'OpenParenthesisToken'",
+      "range": "6:16..6:17",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE1001",
+      "message": "unexpected token 'OpenBraceToken', expected 'CloseParenthesisToken'",
+      "range": "6:18..6:19",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE1001",
+      "message": "unexpected token 'OpenBraceToken', expected 'IdentifierToken'",
+      "range": "6:18..6:19",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2060",
+      "message": "unknown function 'Build'",
+      "range": "13:16..13:21",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2062",
+      "message": "unknown type 'Ω'",
+      "range": "6:16..6:17",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2062",
+      "message": "unknown type 'broken'",
+      "range": "6:0..6:6",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2209",
+      "message": "not all code paths in function 'inactive' return a value",
+      "range": "12:0..12:0",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "documentation-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'Paint'",
+      "range": "14:22..14:26",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

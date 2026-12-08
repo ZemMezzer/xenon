@@ -12,7 +12,7 @@ public sealed partial class DocumentLanguageServices
         SemanticModel model = await GetModelAsync().ConfigureAwait(false);
         var tokens = new List<(TextSpan Span, ClassificationKind Type, ClassificationModifiers Modifiers, int Priority)>();
         var writes = new HashSet<TextSpan>();
-        AddLanguageTokens(Document.SyntaxTree, tokens, writes);
+        AddLanguageTokens(Document.SyntaxTree, tokens, writes, model);
         foreach (Symbol symbol in model.GetDeclaredSymbols(CancellationToken)
                      .Where(EditorSymbolClassifier.IsEditorVisible))
             foreach (TextLocation location in symbol.Locations.Where(location =>
@@ -55,7 +55,7 @@ public sealed partial class DocumentLanguageServices
 
     private void AddLanguageTokens(SyntaxTree tree,
         List<(TextSpan Span, ClassificationKind Type, ClassificationModifiers Modifiers, int Priority)> tokens,
-        HashSet<TextSpan>? writes = null)
+        HashSet<TextSpan>? writes = null, SemanticModel? model = null)
     {
         // The declaration map stores the innermost namespace for this syntax
         // node. Every identifier in its qualified name is still a namespace.
@@ -86,7 +86,8 @@ public sealed partial class DocumentLanguageServices
             if (node is ParameterSyntax { ThisKeyword: { } modifier })
                 tokens.Add((modifier.Location.Span, ClassificationKind.Modifier, 0, 4));
             else if (node is CallExpressionSyntax { TypeArguments: null, Target: NameExpressionSyntax name } &&
-                SyntaxFacts.IsContextualOperation(name.IdentifierToken.Text))
+                SyntaxFacts.IsContextualOperation(name.IdentifierToken.Text) &&
+                model?.GetSymbolInfo(name, CancellationToken).Symbol is not (VariableSymbol or FieldSymbol))
                 tokens.Add((name.IdentifierToken.Location.Span, ClassificationKind.LifetimeOperation, ClassificationModifiers.DefaultLibrary, 3));
             if (writes is null) continue;
             switch (node)

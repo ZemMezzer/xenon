@@ -11,10 +11,26 @@ public sealed partial class DocumentLanguageServices
     {
         SemanticModel model = await GetModelAsync().ConfigureAwait(false);
         Symbol? symbol = GetOccurrence(model, position)?.Symbol;
-        if (symbol is null) return null;
-        symbol = UnwrapAlias(symbol);
-        symbol = typeDefinition ? SemanticModel.GetAssociatedDeclaredType(symbol)?.GetOriginalDefinition() :
-            symbol.GetOriginalDefinition();
+        if (symbol is not null) symbol = UnwrapAlias(symbol);
+        if (typeDefinition)
+        {
+            // Await selects a protocol operator returning bool, but the value at the
+            // await site has the type written through that operator's storage slot.
+            var node = GetNodeAtPosition(position, node => node is ExpressionSyntax expression &&
+                SyntaxNavigator.GetExpressionToken(expression).Location.Span is var span &&
+                span.Start <= position && position < span.End) as ExpressionSyntax;
+            DeclaredTypeSymbol? result = node is null ? null :
+                SemanticModel.GetAssociatedDeclaredType(model.GetTypeInfo(node, CancellationToken).Type);
+            if (result is null && symbol is VariableSymbol or FieldSymbol &&
+                GetNodeAtPosition(position, n => n is CallExpressionSyntax call &&
+                    (call.Target switch { NameExpressionSyntax named => named.IdentifierToken,
+                        MemberAccessExpressionSyntax member => member.MemberToken, _ => null }) is { } name &&
+                    name.Location.Span.Start <= position && position < name.Location.Span.End)
+                    is CallExpressionSyntax invocation && model.GetSymbolInfo(invocation, CancellationToken).IndirectCallableType is not null)
+                result = SemanticModel.GetAssociatedDeclaredType(model.GetTypeInfo(invocation, CancellationToken).Type);
+            symbol = result ?? (symbol is null ? null : SemanticModel.GetAssociatedDeclaredType(symbol));
+        }
+        symbol = symbol?.GetOriginalDefinition();
         if (symbol is null || !symbol.IsSourceDefined) return null;
         SourceReference[] workspaceDeclarations = Snapshot.TryGetSymbolId(symbol,
             out WorkspaceSymbolId id)
@@ -34,7 +50,16 @@ public sealed partial class DocumentLanguageServices
         Symbol? symbol = model.GetEditorSymbolAtPosition(Document.SyntaxTree, position, true, CancellationToken)?.Symbol;
         if (symbol is null) return Array.Empty<TextLocation>();
         symbol = (symbol is AliasSymbol { Target: NamespaceSymbol ns } ? ns : symbol).GetOriginalDefinition();
-        if (!Snapshot.TryGetSymbolId(symbol, out WorkspaceSymbolId id))
+        if (symbol is SyntheticMemberSymbol or ParameterSymbol { ContainingSymbol: FunctionSymbol { AccessorKind: AccessorKind.Setter } }
+            && symbol.DeclaringSyntaxReferences.IsEmpty)
+        {
+            var compilation = await Project.GetCompilationAsync(CancellationToken).ConfigureAwait(false);
+            return compilation.SemanticModel.GetResolvedReferences(CancellationToken)
+                .Where(reference => ReferenceEquals(reference.Symbol, symbol))
+                .Select(reference => reference.Location).ToArray();
+        }
+        if (!WorkspaceIndexBuilder.TryCreateLibraryReferenceId(symbol, out WorkspaceSymbolId id) &&
+            !Snapshot.TryGetSymbolId(symbol, out id))
             return Array.Empty<TextLocation>();
         WorkspaceReferenceIndex index = await Snapshot.GetReferenceIndexAsync(CancellationToken)
             .ConfigureAwait(false);
@@ -104,9 +129,7 @@ public sealed partial class DocumentLanguageServices
 
     private static Symbol GetImplementationTarget(Symbol symbol) => symbol switch
     {
-        FunctionSymbol { ContainingProperty: not null } function => function.ContainingProperty,
-        FunctionSymbol { ContainingInterfaceProperty: not null } function =>
-            function.ContainingInterfaceProperty,
+        FunctionSymbol function => function.AssociatedMember,
         _ => symbol,
     };
 

@@ -1,0 +1,244 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Literals;\nvoid Read() {\n    var count/*@hint-count*/ = /*@number*/42ul;\n    var rune/*@hint-rune*/ = /*@char*/'🌒';\n    var label/*@hint-label*/ = /*@string*/\"Xenon\";\n    var enabled/*@hint-enabled*/ = /*@bool*/true;\n}\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-booleans",
+          "method": "compiler",
+          "at": "bool",
+          "features": [
+            "booleans"
+          ]
+        },
+        {
+          "id": "compiler-strings",
+          "method": "compiler",
+          "at": "string",
+          "features": [
+            "strings"
+          ]
+        },
+        {
+          "id": "compiler-unicode-characters",
+          "method": "compiler",
+          "at": "char",
+          "features": [
+            "unicode-characters"
+          ]
+        },
+        {
+          "id": "compiler-numeric-suffixes",
+          "method": "compiler",
+          "at": "number",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "id": "numeric-suffixes-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "number",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "id": "numeric-suffixes-hover",
+          "method": "textDocument/hover",
+          "at": "number",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "id": "unicode-characters-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "char",
+          "features": [
+            "unicode-characters"
+          ]
+        },
+        {
+          "id": "unicode-characters-hover",
+          "method": "textDocument/hover",
+          "at": "char",
+          "features": [
+            "unicode-characters"
+          ]
+        },
+        {
+          "id": "strings-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "string",
+          "features": [
+            "strings"
+          ]
+        },
+        {
+          "id": "strings-hover",
+          "method": "textDocument/hover",
+          "at": "string",
+          "features": [
+            "strings"
+          ]
+        },
+        {
+          "id": "booleans-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "bool",
+          "features": [
+            "booleans"
+          ]
+        },
+        {
+          "id": "booleans-hover",
+          "method": "textDocument/hover",
+          "at": "bool",
+          "features": [
+            "booleans"
+          ]
+        },
+        {
+          "id": "true-completion",
+          "method": "textDocument/completion",
+          "at": "bool",
+          "features": [
+            "booleans"
+          ],
+          "label": "true"
+        },
+        {
+          "id": "inferred-literal-types",
+          "method": "inlayHints"
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-count-numeric-suffixes",
+          "at": "hint-count",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-rune-unicode-characters",
+          "at": "hint-rune",
+          "features": [
+            "unicode-characters"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-label-strings",
+          "at": "hint-label",
+          "features": [
+            "strings"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-enabled-booleans",
+          "at": "hint-enabled",
+          "features": [
+            "booleans"
+          ]
+        }
+      ],
+      "lexical": [
+        {
+          "id": "numeric-suffixes-scope",
+          "at": "number",
+          "text": "42ul",
+          "scope": "constant.numeric.integer.decimal.xenon",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "id": "unicode-characters-scope",
+          "at": "char",
+          "text": "'",
+          "scope": "string.quoted.single.xenon",
+          "features": [
+            "unicode-characters"
+          ]
+        },
+        {
+          "id": "strings-scope",
+          "at": "string",
+          "text": "\"",
+          "scope": "string.quoted.double.xenon",
+          "features": [
+            "strings"
+          ]
+        },
+        {
+          "id": "booleans-scope",
+          "at": "bool",
+          "text": "true",
+          "scope": "storage.modifier.literal.xenon",
+          "features": [
+            "booleans"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Literals;\nvoid Read() {\n    var count = /*@number*/42zzz;\n    var rune = /*@char*/'🌒';\n    var label = /*@string*/\"Xenon\";\n    var enabled = /*@bool*/true;\n}\n",
+      "queries": [
+        {
+          "id": "numeric-suffixes-diagnostic",
+          "method": "diagnostics",
+          "features": [
+            "numeric-suffixes"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Literals;\nvoid Read() {\n    var count = /*@number*/42ul;\n    var rune = /*@char*/'ab';\n    var label = /*@string*/\"Xenon\";\n    var enabled = /*@bool*/true;\n}\n",
+      "queries": [
+        {
+          "id": "unicode-characters-diagnostic",
+          "method": "diagnostics",
+          "features": [
+            "unicode-characters"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Literals;\nvoid Read() {\n    var count = /*@number*/42ul;\n    var rune = /*@char*/'🌒';\n    var label = /*@string*/\"bad\\q\";\n    var enabled = /*@bool*/true;\n}\n",
+      "queries": [
+        {
+          "id": "strings-diagnostic",
+          "method": "diagnostics",
+          "features": [
+            "strings"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Literals;\nvoid Read() {\n    var count = /*@number*/42ul;\n    var rune = /*@char*/'🌒';\n    var label = /*@string*/\"Xenon\";\n    var enabled = /*@bool*/true + 1;\n}\n",
+      "queries": [
+        {
+          "id": "booleans-diagnostic",
+          "method": "diagnostics",
+          "features": [
+            "booleans"
+          ]
+        }
+      ]
+    }
+  ]
+}

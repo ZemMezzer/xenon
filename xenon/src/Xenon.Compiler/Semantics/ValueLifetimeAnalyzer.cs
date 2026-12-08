@@ -28,8 +28,7 @@ internal static class ValueLifetimeAnalyzer
             .Where(pair => pair.Key.IsSourceDefined && pair.Value.PortableBody is not null)
             .Select(pair => new BoundFunction(pair.Key, pair.Value.PortableBody!)))
             .DistinctBy(function => function.Symbol)
-            .Where(function => !TypeIdentity.AreSame(function.Symbol.ReturnType, BuiltinTypes.Error) &&
-                !function.Symbol.Parameters.Any(parameter => TypeIdentity.AreSame(parameter.Type, BuiltinTypes.Error) || TypeIdentity.AreSame(parameter.Type, BuiltinTypes.Void))).ToArray();
+            .Where(function => function.HasValidSignature).ToArray();
         var inputs = bodies.Select(body =>
         {
             BoundExpression[] expressions = BoundTree.DescendantsAndSelf(body.Body).OfType<BoundExpression>()

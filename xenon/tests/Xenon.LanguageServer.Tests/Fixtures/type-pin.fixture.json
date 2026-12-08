@@ -1,0 +1,141 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Types;\nstruct Node { public int Count; public int readonly Read() { return Count; } public int Change() { Count = 1; return Count; } }\nstruct Holder { public /*@form*/pin<Node> Value; }\nint Visit(Holder& bag) { var observed/*@hint-observed*/ = bag./*@field*/Value./*@method*/Read(/*@arg*/); return observed; }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-pin",
+          "method": "compiler",
+          "at": "form",
+          "features": [
+            "pin"
+          ]
+        },
+        {
+          "id": "ho",
+          "method": "textDocument/hover",
+          "at": "field",
+          "features": [
+            "pin"
+          ]
+        },
+        {
+          "id": "df",
+          "method": "textDocument/definition",
+          "at": "field",
+          "features": [
+            "pin"
+          ]
+        },
+        {
+          "id": "td",
+          "method": "textDocument/typeDefinition",
+          "at": "field",
+          "features": [
+            "pin"
+          ]
+        },
+        {
+          "id": "rf",
+          "method": "textDocument/references",
+          "at": "field",
+          "features": [
+            "pin"
+          ]
+        },
+        {
+          "id": "rn",
+          "method": "textDocument/rename",
+          "at": "field",
+          "features": [
+            "pin"
+          ],
+          "newName": "Payload"
+        },
+        {
+          "id": "st",
+          "method": "textDocument/semanticTokens/full",
+          "at": "field",
+          "features": [
+            "pin"
+          ]
+        },
+        {
+          "id": "co",
+          "method": "textDocument/completion",
+          "at": "method",
+          "features": [
+            "pin"
+          ],
+          "label": "Read"
+        },
+        {
+          "id": "sg",
+          "method": "textDocument/signatureHelp",
+          "at": "arg",
+          "features": [
+            "pin"
+          ]
+        },
+        {
+          "id": "ds",
+          "method": "textDocument/documentSymbol",
+          "features": [
+            "pin"
+          ],
+          "outlineItems": {
+            "pin": "Value"
+          }
+        },
+        {
+          "id": "ws",
+          "method": "workspace/symbol",
+          "features": [
+            "pin"
+          ],
+          "search": "Value"
+        },
+        {
+          "id": "ih",
+          "method": "inlayHints"
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-observed-pin",
+          "at": "hint-observed",
+          "features": [
+            "pin"
+          ]
+        }
+      ],
+      "lexical": [
+        {
+          "id": "pin-lex",
+          "at": "form",
+          "text": "pin",
+          "scope": "storage.modifier.type-forming.xenon",
+          "features": [
+            "pin"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Types;\nstruct Node { public int Count; public int readonly Read() { return Count; } public int Change() { Count = 1; return Count; } }\nstruct Holder { public /*@form*/pin<Node> Value; }\nint Visit(Holder& bag) { var observed = bag.Value.NoSuchMember; return observed; }\n",
+      "queries": [
+        {
+          "id": "invalid",
+          "method": "diagnostics",
+          "features": [
+            "pin"
+          ]
+        }
+      ]
+    }
+  ]
+}

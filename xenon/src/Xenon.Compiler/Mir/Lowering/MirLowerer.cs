@@ -179,9 +179,15 @@ public sealed partial class MirLowerer
                 End(new MirUnreachable(_functionSource));
                 return;
             }
-            if (statement is BoundReturnStatement { Expression: { } result } && HasBindingError(result))
+            BoundExpression? exitValue = statement switch
             {
-                End(new MirUnreachable(Source(result)));
+                BoundThrowStatement throwing => throwing.Expression,
+                BoundReturnStatement returning => returning.Expression,
+                _ => null,
+            };
+            if (exitValue is not null && HasBindingError(exitValue))
+            {
+                End(new MirUnreachable(Source(exitValue)));
                 return;
             }
         }

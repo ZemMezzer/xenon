@@ -1,0 +1,844 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Shapes;\nstruct /*@item*/Item { public int Number; public Item(int number) { Number = number; } }\ninterface /*@iface*/IRead { Item Fetch(int key); }\nstruct /*@base*/Base { public virtual Item /*@baseMethod*/Get(int key) { return Item(key); } public virtual Item /*@baseProperty*/Current { get { return Item(0); } set {} } public virtual Item /*@baseIndex*/this[int key] { get { return Get(key); } } }\nstruct /*@leaf*/Leaf : /*@parent*/Base, /*@contract*/IRead {\n    public override Item /*@override*/Get(int key) { return Item(key); }\n    public Item Fetch(int key) { return Get(key); }\n    public /*@static*/static Item Default;\n    private Item /*@backing*/backing;\n    public override Item /*@prop*/Current { /*@getter*/get { return backing; } set { backing = value; } }\n    public override Item /*@index*/this[int key] { get { return Get(key); } }\n}\nItem Use(Leaf leaf, IRead reader) {\n    var a/*@hint-a*/ = leaf./*@called*/Get(/*@callArg*/1);\n    var b/*@hint-b*/ = reader./*@dispatch*/Fetch(/*@fetchArg*/2);\n    var c/*@hint-c*/ = /*@ctor*/Item(/*@ctorArg*/3);\n    var d/*@hint-d*/ = leaf./*@useProp*/Current;\n    int slot = 0; var e/*@hint-e*/ = /*@indexReceiver*/leaf/*@bracket*/[/*@indexArg*/slot];\n    var f/*@hint-f*/ = Leaf./*@useStatic*/Default;\n    return e;\n}"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-indexers",
+          "method": "compiler",
+          "at": "index",
+          "features": [
+            "indexers"
+          ]
+        },
+        {
+          "id": "compiler-static-members",
+          "method": "compiler",
+          "at": "static",
+          "features": [
+            "static-members"
+          ]
+        },
+        {
+          "id": "compiler-properties",
+          "method": "compiler",
+          "at": "prop",
+          "features": [
+            "properties"
+          ]
+        },
+        {
+          "id": "compiler-virtual-dispatch",
+          "method": "compiler",
+          "at": "override",
+          "features": [
+            "virtual-dispatch"
+          ]
+        },
+        {
+          "id": "compiler-inheritance",
+          "method": "compiler",
+          "at": "parent",
+          "features": [
+            "inheritance"
+          ]
+        },
+        {
+          "id": "compiler-interfaces",
+          "method": "compiler",
+          "at": "iface",
+          "features": [
+            "interfaces"
+          ]
+        },
+        {
+          "id": "compiler-structs",
+          "method": "compiler",
+          "at": "item",
+          "features": [
+            "structs"
+          ]
+        },
+        {
+          "id": "st-ctor",
+          "method": "textDocument/semanticTokens/full",
+          "at": "ctor",
+          "features": [
+            "structs"
+          ]
+        },
+        {
+          "id": "ho-ctor",
+          "method": "textDocument/hover",
+          "at": "ctor",
+          "features": [
+            "structs"
+          ]
+        },
+        {
+          "id": "df-ctor",
+          "method": "textDocument/definition",
+          "at": "ctor",
+          "features": [
+            "structs"
+          ]
+        },
+        {
+          "id": "td-ctor",
+          "method": "textDocument/typeDefinition",
+          "at": "ctor",
+          "features": [
+            "structs"
+          ]
+        },
+        {
+          "id": "rf-ctor",
+          "method": "textDocument/references",
+          "at": "ctor",
+          "features": [
+            "structs"
+          ]
+        },
+        {
+          "id": "rn-ctorRenamedItem",
+          "method": "textDocument/rename",
+          "at": "ctor",
+          "features": [
+            "structs"
+          ],
+          "newName": "RenamedItem"
+        },
+        {
+          "id": "co-ctorItem",
+          "method": "textDocument/completion",
+          "at": "ctor",
+          "features": [
+            "structs"
+          ],
+          "label": "Item"
+        },
+        {
+          "id": "ds-document",
+          "method": "textDocument/documentSymbol",
+          "features": [
+            "structs",
+            "interfaces",
+            "inheritance",
+            "virtual-dispatch",
+            "properties",
+            "static-members",
+            "indexers"
+          ],
+          "outlineItems": {
+            "structs": "Item",
+            "interfaces": "IRead",
+            "inheritance": "Base",
+            "virtual-dispatch": "Get",
+            "properties": "Current",
+            "static-members": "Default",
+            "indexers": "this"
+          }
+        },
+        {
+          "id": "ws-documentItem",
+          "method": "workspace/symbol",
+          "features": [
+            "structs"
+          ],
+          "search": "Item"
+        },
+        {
+          "id": "ih-document",
+          "method": "inlayHints"
+        },
+        {
+          "id": "sg-ctorArg",
+          "method": "textDocument/signatureHelp",
+          "at": "ctorArg",
+          "features": [
+            "structs"
+          ]
+        },
+        {
+          "id": "im-parent",
+          "method": "textDocument/implementation",
+          "at": "parent",
+          "features": [
+            "structs",
+            "inheritance"
+          ]
+        },
+        {
+          "id": "st-contract",
+          "method": "textDocument/semanticTokens/full",
+          "at": "contract",
+          "features": [
+            "interfaces"
+          ]
+        },
+        {
+          "id": "ho-contract",
+          "method": "textDocument/hover",
+          "at": "contract",
+          "features": [
+            "interfaces"
+          ]
+        },
+        {
+          "id": "df-contract",
+          "method": "textDocument/definition",
+          "at": "contract",
+          "features": [
+            "interfaces"
+          ]
+        },
+        {
+          "id": "td-contract",
+          "method": "textDocument/typeDefinition",
+          "at": "contract",
+          "features": [
+            "interfaces"
+          ]
+        },
+        {
+          "id": "rf-contract",
+          "method": "textDocument/references",
+          "at": "contract",
+          "features": [
+            "interfaces"
+          ]
+        },
+        {
+          "id": "rn-contractRenamedIRead",
+          "method": "textDocument/rename",
+          "at": "contract",
+          "features": [
+            "interfaces"
+          ],
+          "newName": "RenamedIRead"
+        },
+        {
+          "id": "co-contractIRead",
+          "method": "textDocument/completion",
+          "at": "contract",
+          "features": [
+            "interfaces"
+          ],
+          "label": "IRead"
+        },
+        {
+          "id": "ws-documentIRead",
+          "method": "workspace/symbol",
+          "features": [
+            "interfaces"
+          ],
+          "search": "IRead"
+        },
+        {
+          "id": "sg-fetchArg",
+          "method": "textDocument/signatureHelp",
+          "at": "fetchArg",
+          "features": [
+            "interfaces"
+          ]
+        },
+        {
+          "id": "im-contract",
+          "method": "textDocument/implementation",
+          "at": "contract",
+          "features": [
+            "interfaces"
+          ]
+        },
+        {
+          "id": "st-parent",
+          "method": "textDocument/semanticTokens/full",
+          "at": "parent",
+          "features": [
+            "inheritance"
+          ]
+        },
+        {
+          "id": "ho-parent",
+          "method": "textDocument/hover",
+          "at": "parent",
+          "features": [
+            "inheritance"
+          ]
+        },
+        {
+          "id": "df-parent",
+          "method": "textDocument/definition",
+          "at": "parent",
+          "features": [
+            "inheritance"
+          ]
+        },
+        {
+          "id": "td-parent",
+          "method": "textDocument/typeDefinition",
+          "at": "parent",
+          "features": [
+            "inheritance"
+          ]
+        },
+        {
+          "id": "rf-parent",
+          "method": "textDocument/references",
+          "at": "parent",
+          "features": [
+            "inheritance"
+          ]
+        },
+        {
+          "id": "rn-parentRenamedBase",
+          "method": "textDocument/rename",
+          "at": "parent",
+          "features": [
+            "inheritance"
+          ],
+          "newName": "RenamedBase"
+        },
+        {
+          "id": "co-parentBase",
+          "method": "textDocument/completion",
+          "at": "parent",
+          "features": [
+            "inheritance"
+          ],
+          "label": "Base"
+        },
+        {
+          "id": "ws-documentBase",
+          "method": "workspace/symbol",
+          "features": [
+            "inheritance"
+          ],
+          "search": "Base"
+        },
+        {
+          "id": "sg-callArg",
+          "method": "textDocument/signatureHelp",
+          "at": "callArg",
+          "features": [
+            "inheritance",
+            "virtual-dispatch"
+          ]
+        },
+        {
+          "id": "st-called",
+          "method": "textDocument/semanticTokens/full",
+          "at": "called",
+          "features": [
+            "virtual-dispatch"
+          ]
+        },
+        {
+          "id": "ho-called",
+          "method": "textDocument/hover",
+          "at": "called",
+          "features": [
+            "virtual-dispatch"
+          ]
+        },
+        {
+          "id": "df-called",
+          "method": "textDocument/definition",
+          "at": "called",
+          "features": [
+            "virtual-dispatch"
+          ]
+        },
+        {
+          "id": "td-called",
+          "method": "textDocument/typeDefinition",
+          "at": "called",
+          "features": [
+            "virtual-dispatch"
+          ]
+        },
+        {
+          "id": "rf-called",
+          "method": "textDocument/references",
+          "at": "called",
+          "features": [
+            "virtual-dispatch"
+          ]
+        },
+        {
+          "id": "rn-calledRenamedGet",
+          "method": "textDocument/rename",
+          "at": "called",
+          "features": [
+            "virtual-dispatch"
+          ],
+          "newName": "RenamedGet"
+        },
+        {
+          "id": "co-calledGet",
+          "method": "textDocument/completion",
+          "at": "called",
+          "features": [
+            "virtual-dispatch"
+          ],
+          "label": "Get"
+        },
+        {
+          "id": "ws-documentGet",
+          "method": "workspace/symbol",
+          "features": [
+            "virtual-dispatch"
+          ],
+          "search": "Get"
+        },
+        {
+          "id": "im-baseMethod",
+          "method": "textDocument/implementation",
+          "at": "baseMethod",
+          "features": [
+            "virtual-dispatch"
+          ]
+        },
+        {
+          "id": "st-useProp",
+          "method": "textDocument/semanticTokens/full",
+          "at": "useProp",
+          "features": [
+            "properties"
+          ]
+        },
+        {
+          "id": "ho-useProp",
+          "method": "textDocument/hover",
+          "at": "useProp",
+          "features": [
+            "properties"
+          ]
+        },
+        {
+          "id": "df-useProp",
+          "method": "textDocument/definition",
+          "at": "useProp",
+          "features": [
+            "properties"
+          ]
+        },
+        {
+          "id": "td-useProp",
+          "method": "textDocument/typeDefinition",
+          "at": "useProp",
+          "features": [
+            "properties"
+          ]
+        },
+        {
+          "id": "rf-useProp",
+          "method": "textDocument/references",
+          "at": "useProp",
+          "features": [
+            "properties"
+          ]
+        },
+        {
+          "id": "rn-usePropRenamedCurrent",
+          "method": "textDocument/rename",
+          "at": "useProp",
+          "features": [
+            "properties"
+          ],
+          "newName": "RenamedCurrent"
+        },
+        {
+          "id": "co-usePropCurrent",
+          "method": "textDocument/completion",
+          "at": "useProp",
+          "features": [
+            "properties"
+          ],
+          "label": "Current"
+        },
+        {
+          "id": "ws-documentCurrent",
+          "method": "workspace/symbol",
+          "features": [
+            "properties"
+          ],
+          "search": "Current"
+        },
+        {
+          "id": "im-baseProperty",
+          "method": "textDocument/implementation",
+          "at": "baseProperty",
+          "features": [
+            "properties"
+          ]
+        },
+        {
+          "id": "st-useStatic",
+          "method": "textDocument/semanticTokens/full",
+          "at": "useStatic",
+          "features": [
+            "static-members"
+          ]
+        },
+        {
+          "id": "ho-useStatic",
+          "method": "textDocument/hover",
+          "at": "useStatic",
+          "features": [
+            "static-members"
+          ]
+        },
+        {
+          "id": "df-useStatic",
+          "method": "textDocument/definition",
+          "at": "useStatic",
+          "features": [
+            "static-members"
+          ]
+        },
+        {
+          "id": "td-useStatic",
+          "method": "textDocument/typeDefinition",
+          "at": "useStatic",
+          "features": [
+            "static-members"
+          ]
+        },
+        {
+          "id": "rf-useStatic",
+          "method": "textDocument/references",
+          "at": "useStatic",
+          "features": [
+            "static-members"
+          ]
+        },
+        {
+          "id": "rn-useStaticRenamedDefault",
+          "method": "textDocument/rename",
+          "at": "useStatic",
+          "features": [
+            "static-members"
+          ],
+          "newName": "RenamedDefault"
+        },
+        {
+          "id": "co-useStaticDefault",
+          "method": "textDocument/completion",
+          "at": "useStatic",
+          "features": [
+            "static-members"
+          ],
+          "label": "Default"
+        },
+        {
+          "id": "ws-documentDefault",
+          "method": "workspace/symbol",
+          "features": [
+            "static-members"
+          ],
+          "search": "Default"
+        },
+        {
+          "id": "st-bracket",
+          "method": "textDocument/semanticTokens/full",
+          "at": "bracket",
+          "features": [
+            "indexers"
+          ]
+        },
+        {
+          "id": "ho-bracket",
+          "method": "textDocument/hover",
+          "at": "bracket",
+          "features": [
+            "indexers"
+          ]
+        },
+        {
+          "id": "df-bracket",
+          "method": "textDocument/definition",
+          "at": "bracket",
+          "features": [
+            "indexers"
+          ]
+        },
+        {
+          "id": "td-bracket",
+          "method": "textDocument/typeDefinition",
+          "at": "bracket",
+          "features": [
+            "indexers"
+          ]
+        },
+        {
+          "id": "rf-bracket",
+          "method": "textDocument/references",
+          "at": "bracket",
+          "features": [
+            "indexers"
+          ]
+        },
+        {
+          "id": "rn-bracketOtherIndex",
+          "method": "textDocument/rename",
+          "at": "bracket",
+          "features": [
+            "indexers"
+          ],
+          "newName": "OtherIndex",
+          "errorCode": -32602
+        },
+        {
+          "id": "co-indexArgslot",
+          "method": "textDocument/completion",
+          "at": "indexArg",
+          "features": [
+            "indexers"
+          ],
+          "label": "slot"
+        },
+        {
+          "id": "ws-documentthis",
+          "method": "workspace/symbol",
+          "features": [
+            "indexers"
+          ],
+          "search": "this"
+        },
+        {
+          "id": "sg-indexArg",
+          "method": "textDocument/signatureHelp",
+          "at": "indexArg",
+          "features": [
+            "indexers"
+          ]
+        },
+        {
+          "id": "im-baseIndex",
+          "method": "textDocument/implementation",
+          "at": "baseIndex",
+          "features": [
+            "indexers"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-a-virtual-dispatch",
+          "at": "hint-a",
+          "features": [
+            "virtual-dispatch"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-a-inheritance",
+          "at": "hint-a",
+          "features": [
+            "inheritance"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-b-interfaces",
+          "at": "hint-b",
+          "features": [
+            "interfaces"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-c-structs",
+          "at": "hint-c",
+          "features": [
+            "structs"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-d-properties",
+          "at": "hint-d",
+          "features": [
+            "properties"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-e-indexers",
+          "at": "hint-e",
+          "features": [
+            "indexers"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-f-static-members",
+          "at": "hint-f",
+          "features": [
+            "static-members"
+          ]
+        }
+      ],
+      "lexical": [
+        {
+          "id": "structs-lex",
+          "at": "item",
+          "text": "Item",
+          "scope": "entity.name.type.xenon",
+          "features": [
+            "structs"
+          ]
+        },
+        {
+          "id": "interfaces-lex",
+          "at": "iface",
+          "text": "IRead",
+          "scope": "entity.name.type.xenon",
+          "features": [
+            "interfaces"
+          ]
+        },
+        {
+          "id": "inheritance-lex",
+          "at": "base",
+          "text": "Base",
+          "scope": "entity.name.type.xenon",
+          "features": [
+            "inheritance"
+          ]
+        },
+        {
+          "id": "virtual-dispatch-lex",
+          "at": "override",
+          "text": "Get",
+          "scope": "entity.name.function.xenon",
+          "features": [
+            "virtual-dispatch"
+          ]
+        },
+        {
+          "id": "properties-lex",
+          "at": "getter",
+          "text": "get",
+          "scope": "storage.modifier.expression.xenon",
+          "features": [
+            "properties"
+          ]
+        },
+        {
+          "id": "static-members-lex",
+          "at": "static",
+          "text": "static",
+          "scope": "storage.modifier.declaration.xenon",
+          "features": [
+            "static-members"
+          ]
+        },
+        {
+          "id": "indexers-lex",
+          "at": "index",
+          "text": "this",
+          "scope": "storage.modifier.expression.xenon",
+          "features": [
+            "indexers"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Shapes;\nstruct /*@item*/Item { public int Number; public Item(int number) { Number = number; } }\ninterface /*@iface*/IRead { Item Fetch(int key); }\nstruct /*@base*/Base { public virtual Item /*@baseMethod*/Get(int key) { return Item(key); } public virtual Item /*@baseProperty*/Current { get { return Item(0); } set {} } public virtual Item /*@baseIndex*/this[int key] { get { return Get(key); } } }\nstruct /*@leaf*/Leaf : /*@parent*/Base, /*@contract*/IRead {\n    public override Item /*@override*/Get(int key) { return Item(key); }\n    public Item Fetch(int key) { return Get(key); }\n    public /*@static*/static Item Default;\n    private Item /*@backing*/backing;\n    public override Item /*@prop*/Current { /*@getter*/get { return backing; } set { backing = value; } }\n    public override Item /*@index*/this[int key] { get { return Get(key); } }\n}\nItem Use(Leaf leaf, IRead reader) {\n    var a = leaf./*@called*/Get(/*@callArg*/1);\n    var b = reader./*@dispatch*/Fetch(/*@fetchArg*/2);\n    var c = /*@ctor*/Item(/*@ctorArg*/3);\n    var d = leaf./*@useProp*/Current;\n    int slot = 0; var e = /*@indexReceiver*/leaf/*@bracket*/[/*@indexArg*/slot];\n    var f = Leaf./*@useStatic*/Default;\n    return 1;\n}",
+      "queries": [
+        {
+          "id": "structs-invalid",
+          "method": "diagnostics",
+          "features": [
+            "structs"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Shapes;\nstruct /*@item*/Item { public int Number; public Item(int number) { Number = number; } }\ninterface /*@iface*/IRead { Item Fetch(int key); }\nstruct /*@base*/Base { public virtual Item /*@baseMethod*/Get(int key) { return Item(key); } public virtual Item /*@baseProperty*/Current { get { return Item(0); } set {} } public virtual Item /*@baseIndex*/this[int key] { get { return Get(key); } } }\nstruct /*@leaf*/Leaf : /*@parent*/Base, /*@contract*/IRead {\n    public override Item /*@override*/Get(int key) { return Item(key); }\n    public bool Fetch(int key) { return Get(key); }\n    public /*@static*/static Item Default;\n    private Item /*@backing*/backing;\n    public override Item /*@prop*/Current { /*@getter*/get { return backing; } set { backing = value; } }\n    public override Item /*@index*/this[int key] { get { return Get(key); } }\n}\nItem Use(Leaf leaf, IRead reader) {\n    var a = leaf./*@called*/Get(/*@callArg*/1);\n    var b = reader./*@dispatch*/Fetch(/*@fetchArg*/2);\n    var c = /*@ctor*/Item(/*@ctorArg*/3);\n    var d = leaf./*@useProp*/Current;\n    int slot = 0; var e = /*@indexReceiver*/leaf/*@bracket*/[/*@indexArg*/slot];\n    var f = Leaf./*@useStatic*/Default;\n    return e;\n}",
+      "queries": [
+        {
+          "id": "interfaces-invalid",
+          "method": "diagnostics",
+          "features": [
+            "interfaces"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Shapes;\nstruct /*@item*/Item { public int Number; public Item(int number) { Number = number; } }\ninterface /*@iface*/IRead { Item Fetch(int key); }\nstruct /*@base*/Base { public virtual Item /*@baseMethod*/Get(int key) { return Item(key); } public virtual Item /*@baseProperty*/Current { get { return Item(0); } set {} } public virtual Item /*@baseIndex*/this[int key] { get { return Get(key); } } }\nstruct /*@leaf*/Leaf : UnknownBase, /*@contract*/IRead {\n    public override Item /*@override*/Get(int key) { return Item(key); }\n    public Item Fetch(int key) { return Get(key); }\n    public /*@static*/static Item Default;\n    private Item /*@backing*/backing;\n    public override Item /*@prop*/Current { /*@getter*/get { return backing; } set { backing = value; } }\n    public override Item /*@index*/this[int key] { get { return Get(key); } }\n}\nItem Use(Leaf leaf, IRead reader) {\n    var a = leaf./*@called*/Get(/*@callArg*/1);\n    var b = reader./*@dispatch*/Fetch(/*@fetchArg*/2);\n    var c = /*@ctor*/Item(/*@ctorArg*/3);\n    var d = leaf./*@useProp*/Current;\n    int slot = 0; var e = /*@indexReceiver*/leaf/*@bracket*/[/*@indexArg*/slot];\n    var f = Leaf./*@useStatic*/Default;\n    return e;\n}",
+      "queries": [
+        {
+          "id": "inheritance-invalid",
+          "method": "diagnostics",
+          "features": [
+            "inheritance"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Shapes;\nstruct /*@item*/Item { public int Number; public Item(int number) { Number = number; } }\ninterface /*@iface*/IRead { Item Fetch(int key); }\nstruct /*@base*/Base { public virtual Item /*@baseMethod*/Get(int key) { return Item(key); } public virtual Item /*@baseProperty*/Current { get { return Item(0); } set {} } public virtual Item /*@baseIndex*/this[int key] { get { return Get(key); } } }\nstruct /*@leaf*/Leaf : /*@parent*/Base, /*@contract*/IRead {\n    public override Item Missing(int key) { return Item(key); }\n    public Item Fetch(int key) { return Get(key); }\n    public /*@static*/static Item Default;\n    private Item /*@backing*/backing;\n    public override Item /*@prop*/Current { /*@getter*/get { return backing; } set { backing = value; } }\n    public override Item /*@index*/this[int key] { get { return Get(key); } }\n}\nItem Use(Leaf leaf, IRead reader) {\n    var a = leaf./*@called*/Get(/*@callArg*/1);\n    var b = reader./*@dispatch*/Fetch(/*@fetchArg*/2);\n    var c = /*@ctor*/Item(/*@ctorArg*/3);\n    var d = leaf./*@useProp*/Current;\n    int slot = 0; var e = /*@indexReceiver*/leaf/*@bracket*/[/*@indexArg*/slot];\n    var f = Leaf./*@useStatic*/Default;\n    return e;\n}",
+      "queries": [
+        {
+          "id": "virtual-dispatch-invalid",
+          "method": "diagnostics",
+          "features": [
+            "virtual-dispatch"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Shapes;\nstruct /*@item*/Item { public int Number; public Item(int number) { Number = number; } }\ninterface /*@iface*/IRead { Item Fetch(int key); }\nstruct /*@base*/Base { public virtual Item /*@baseMethod*/Get(int key) { return Item(key); } public virtual Item /*@baseProperty*/Current { get { return Item(0); } set {} } public virtual Item /*@baseIndex*/this[int key] { get { return Get(key); } } }\nstruct /*@leaf*/Leaf : /*@parent*/Base, /*@contract*/IRead {\n    public override Item /*@override*/Get(int key) { return Item(key); }\n    public Item Fetch(int key) { return Get(key); }\n    public /*@static*/static Item Default;\n    private Item /*@backing*/backing;\n    public override Item /*@prop*/Current { /*@getter*/get { return backing; } set { backing = false; } }\n    public override Item /*@index*/this[int key] { get { return Get(key); } }\n}\nItem Use(Leaf leaf, IRead reader) {\n    var a = leaf./*@called*/Get(/*@callArg*/1);\n    var b = reader./*@dispatch*/Fetch(/*@fetchArg*/2);\n    var c = /*@ctor*/Item(/*@ctorArg*/3);\n    var d = leaf./*@useProp*/Current;\n    int slot = 0; var e = /*@indexReceiver*/leaf/*@bracket*/[/*@indexArg*/slot];\n    var f = Leaf./*@useStatic*/Default;\n    return e;\n}",
+      "queries": [
+        {
+          "id": "properties-invalid",
+          "method": "diagnostics",
+          "features": [
+            "properties"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Shapes;\nstruct /*@item*/Item { public int Number; public Item(int number) { Number = number; } }\ninterface /*@iface*/IRead { Item Fetch(int key); }\nstruct /*@base*/Base { public virtual Item /*@baseMethod*/Get(int key) { return Item(key); } public virtual Item /*@baseProperty*/Current { get { return Item(0); } set {} } public virtual Item /*@baseIndex*/this[int key] { get { return Get(key); } } }\nstruct /*@leaf*/Leaf : /*@parent*/Base, /*@contract*/IRead {\n    public override Item /*@override*/Get(int key) { return Item(key); }\n    public Item Fetch(int key) { return Get(key); }\n    public /*@static*/static Item Default;\n    private Item /*@backing*/backing;\n    public override Item /*@prop*/Current { /*@getter*/get { return backing; } set { backing = value; } }\n    public override Item /*@index*/this[int key] { get { return Get(key); } }\n}\nItem Use(Leaf leaf, IRead reader) {\n    var a = leaf./*@called*/Get(/*@callArg*/1);\n    var b = reader./*@dispatch*/Fetch(/*@fetchArg*/2);\n    var c = /*@ctor*/Item(/*@ctorArg*/3);\n    var d = leaf./*@useProp*/Current;\n    int slot = 0; var e = /*@indexReceiver*/leaf/*@bracket*/[/*@indexArg*/slot];\n    var f = leaf.Default;\n    return e;\n}",
+      "queries": [
+        {
+          "id": "static-members-invalid",
+          "method": "diagnostics",
+          "features": [
+            "static-members"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Shapes;\nstruct /*@item*/Item { public int Number; public Item(int number) { Number = number; } }\ninterface /*@iface*/IRead { Item Fetch(int key); }\nstruct /*@base*/Base { public virtual Item /*@baseMethod*/Get(int key) { return Item(key); } public virtual Item /*@baseProperty*/Current { get { return Item(0); } set {} } public virtual Item /*@baseIndex*/this[int key] { get { return Get(key); } } }\nstruct /*@leaf*/Leaf : /*@parent*/Base, /*@contract*/IRead {\n    public override Item /*@override*/Get(int key) { return Item(key); }\n    public Item Fetch(int key) { return Get(key); }\n    public /*@static*/static Item Default;\n    private Item /*@backing*/backing;\n    public override Item /*@prop*/Current { /*@getter*/get { return backing; } set { backing = value; } }\n    public override Item /*@index*/this[int key] { get { return Get(key); } }\n}\nItem Use(Leaf leaf, IRead reader) {\n    var a = leaf./*@called*/Get(/*@callArg*/1);\n    var b = reader./*@dispatch*/Fetch(/*@fetchArg*/2);\n    var c = /*@ctor*/Item(/*@ctorArg*/3);\n    var d = leaf./*@useProp*/Current;\n    int slot = 0; var e = /*@indexReceiver*/leaf/*@bracket*/[false];\n    var f = Leaf./*@useStatic*/Default;\n    return e;\n}",
+      "queries": [
+        {
+          "id": "indexers-invalid",
+          "method": "diagnostics",
+          "features": [
+            "indexers"
+          ]
+        }
+      ]
+    }
+  ]
+}

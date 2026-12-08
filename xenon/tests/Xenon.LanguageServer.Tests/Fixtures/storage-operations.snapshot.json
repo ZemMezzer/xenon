@@ -1,0 +1,1085 @@
+{
+  "compiler-layout-intrinsics": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "TypeLayoutExpression"
+    ],
+    "spelling": "offsetof",
+    "tokenKind": "OffsetOfKeyword",
+    "tokenStart": 678
+  },
+  "compiler-compare-exchange": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CompareExchangeExpression"
+    ],
+    "spelling": "-->",
+    "tokenKind": "CompareExchangeArrowToken",
+    "tokenStart": 647
+  },
+  "compiler-swap": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "SwapExpression"
+    ],
+    "spelling": "<->",
+    "tokenKind": "SwapToken",
+    "tokenStart": 596
+  },
+  "compiler-atomic-types": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "Parameter",
+      "ReferenceType",
+      "NamedType"
+    ],
+    "spelling": "atomic",
+    "symbol": "Item",
+    "tokenKind": "AtomicKeyword",
+    "tokenStart": 213
+  },
+  "compiler-heap-arrays": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NewExpression"
+    ],
+    "spelling": "new",
+    "tokenKind": "NewKeyword",
+    "tokenStart": 485
+  },
+  "compiler-stack-arrays": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "IndexExpression",
+      "NameExpression"
+    ],
+    "spelling": "Item",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 431
+  },
+  "compiler-lifetime-analysis": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Pass",
+    "symbol": "Item* Pass(Item* input)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 402
+  },
+  "compiler-borrow-checking": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Borrow",
+    "symbol": "Item& Borrow(Item& input)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 372
+  },
+  "compiler-using-declarations": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "using",
+    "tokenKind": "UsingKeyword",
+    "tokenStart": 257
+  },
+  "st-usingRead": [
+    "6:16-19 own | variable readonly"
+  ],
+  "ho-usingRead": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nItem* readonly own\n```"
+    },
+    "range": "6:16..6:19"
+  },
+  "df-usingRead": [
+    {
+      "range": "5:14..5:17",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-usingRead": [
+    {
+      "range": "5:14..5:17",
+      "uri": "main.xe"
+    },
+    {
+      "range": "6:16..6:19",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-usingReadupdatedown": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "updatedown",
+          "range": "6:16..6:19"
+        },
+        {
+          "newText": "updatedown",
+          "range": "5:14..5:17"
+        }
+      ]
+    }
+  },
+  "co-usingReadown": [
+    {
+      "detail": "Item* readonly own · local",
+      "filterText": "own",
+      "insertText": "own",
+      "kind": 6,
+      "label": "own",
+      "sortText": "0_own"
+    }
+  ],
+  "td-usingRead": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "sg-usingArg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "int Read(int extra)",
+        "parameters": [
+          {
+            "label": "int extra"
+          }
+        ]
+      }
+    ]
+  },
+  "ih-document": [
+    {
+      "position": 270,
+      "type": "Item*"
+    },
+    {
+      "position": 298,
+      "type": "int"
+    },
+    {
+      "position": 331,
+      "type": "int"
+    },
+    {
+      "position": 399,
+      "type": "Item*"
+    },
+    {
+      "position": 428,
+      "type": "Item[]"
+    },
+    {
+      "position": 482,
+      "type": "Item[]"
+    },
+    {
+      "position": 543,
+      "type": "atomic<Item>&"
+    },
+    {
+      "position": 625,
+      "type": "bool"
+    },
+    {
+      "position": 675,
+      "type": "nuint"
+    },
+    {
+      "position": 714,
+      "type": "nuint"
+    }
+  ],
+  "st-borrow": [
+    "8:17-23 Borrow | function"
+  ],
+  "ho-borrow": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nprivate Item& Borrow(Item& input)\n```"
+    },
+    "range": "8:17..8:23"
+  },
+  "df-borrow": [
+    {
+      "range": "2:6..2:12",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-borrow": [
+    {
+      "range": "2:6..2:12",
+      "uri": "main.xe"
+    },
+    {
+      "range": "7:19..7:25",
+      "uri": "main.xe"
+    },
+    {
+      "range": "8:17..8:23",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-borrowupdatedBorrow": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "updatedBorrow",
+          "range": "8:17..8:23"
+        },
+        {
+          "newText": "updatedBorrow",
+          "range": "7:19..7:25"
+        },
+        {
+          "newText": "updatedBorrow",
+          "range": "2:6..2:12"
+        }
+      ]
+    }
+  },
+  "co-borrowBorrow": [
+    {
+      "detail": "Item& Borrow(Item& input) · function",
+      "filterText": "Borrow",
+      "insertText": "Borrow",
+      "kind": 3,
+      "label": "Borrow",
+      "sortText": "0_Borrow"
+    }
+  ],
+  "td-borrow": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "ws-documentBorrow": [
+    {
+      "containerName": "Storage",
+      "kind": 12,
+      "location": {
+        "range": "2:6..2:12",
+        "uri": "main.xe"
+      },
+      "name": "Borrow"
+    }
+  ],
+  "ds-document": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Value",
+              "kind": 8,
+              "name": "Value",
+              "range": "1:14..1:31",
+              "selectionRange": "1:25..1:30"
+            },
+            {
+              "detail": "int Read(int extra)",
+              "kind": 6,
+              "name": "Read",
+              "range": "1:32..1:84",
+              "selectionRange": "1:43..1:47"
+            }
+          ],
+          "detail": "Item",
+          "kind": 23,
+          "name": "Item",
+          "range": "1:0..1:86",
+          "selectionRange": "1:7..1:11"
+        },
+        {
+          "detail": "Item& Borrow(Item& input)",
+          "kind": 12,
+          "name": "Borrow",
+          "range": "2:0..2:43",
+          "selectionRange": "2:6..2:12"
+        },
+        {
+          "detail": "Item* Pass(Item* input)",
+          "kind": 12,
+          "name": "Pass",
+          "range": "3:0..3:41",
+          "selectionRange": "3:6..3:10"
+        },
+        {
+          "detail": "int Use(Item& input, atomic<Item>& current, Item previous)",
+          "kind": 12,
+          "name": "Use",
+          "range": "4:0..22:1",
+          "selectionRange": "4:4..4:7"
+        }
+      ],
+      "detail": "Storage",
+      "kind": 3,
+      "name": "Storage",
+      "range": "0:0..23:0",
+      "selectionRange": "0:10..0:17"
+    }
+  ],
+  "sg-borrowArg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Item& Borrow(Item& input)",
+        "parameters": [
+          {
+            "label": "Item& input"
+          }
+        ]
+      }
+    ]
+  },
+  "st-life": [
+    "9:15-19 Pass | function"
+  ],
+  "ho-life": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nprivate Item* Pass(Item* input)\n```"
+    },
+    "range": "9:15..9:19"
+  },
+  "df-life": [
+    {
+      "range": "3:6..3:10",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-life": [
+    {
+      "range": "3:6..3:10",
+      "uri": "main.xe"
+    },
+    {
+      "range": "9:15..9:19",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-lifeupdatedPass": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "updatedPass",
+          "range": "9:15..9:19"
+        },
+        {
+          "newText": "updatedPass",
+          "range": "3:6..3:10"
+        }
+      ]
+    }
+  },
+  "co-lifePass": [
+    {
+      "detail": "Item* Pass(Item* input) · function",
+      "filterText": "Pass",
+      "insertText": "Pass",
+      "kind": 3,
+      "label": "Pass",
+      "sortText": "0_Pass"
+    }
+  ],
+  "td-life": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "ws-documentPass": [
+    {
+      "containerName": "Storage",
+      "kind": 12,
+      "location": {
+        "range": "3:6..3:10",
+        "uri": "main.xe"
+      },
+      "name": "Pass"
+    }
+  ],
+  "sg-lifeArg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Item* Pass(Item* input)",
+        "parameters": [
+          {
+            "label": "Item* input"
+          }
+        ]
+      }
+    ]
+  },
+  "st-stackuse": [
+    "11:4-9 local | variable"
+  ],
+  "ho-stackuse": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nItem[] local\n```"
+    },
+    "range": "11:4..11:9"
+  },
+  "df-stackuse": [
+    {
+      "range": "10:8..10:13",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-stackuse": [
+    {
+      "range": "10:8..10:13",
+      "uri": "main.xe"
+    },
+    {
+      "range": "11:4..11:9",
+      "uri": "main.xe"
+    },
+    {
+      "range": "13:19..13:24",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-stackuseupdatedlocal": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "updatedlocal",
+          "range": "13:19..13:24"
+        },
+        {
+          "newText": "updatedlocal",
+          "range": "11:4..11:9"
+        },
+        {
+          "newText": "updatedlocal",
+          "range": "10:8..10:13"
+        }
+      ]
+    }
+  },
+  "co-stackuselocal": [
+    {
+      "detail": "Item[] local · local",
+      "filterText": "local",
+      "insertText": "local",
+      "kind": 6,
+      "label": "local",
+      "sortText": "0_local"
+    }
+  ],
+  "td-stackuse": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "st-heapuse": [
+    "13:4-13 allocated | variable"
+  ],
+  "ho-heapuse": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nItem[] allocated\n```"
+    },
+    "range": "13:4..13:13"
+  },
+  "df-heapuse": [
+    {
+      "range": "12:8..12:17",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-heapuse": [
+    {
+      "range": "12:8..12:17",
+      "uri": "main.xe"
+    },
+    {
+      "range": "13:4..13:13",
+      "uri": "main.xe"
+    },
+    {
+      "range": "20:11..20:20",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-heapuseupdatedallocated": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "updatedallocated",
+          "range": "20:11..20:20"
+        },
+        {
+          "newText": "updatedallocated",
+          "range": "13:4..13:13"
+        },
+        {
+          "newText": "updatedallocated",
+          "range": "12:8..12:17"
+        }
+      ]
+    }
+  },
+  "co-heapuseallocated": [
+    {
+      "detail": "Item[] allocated · local",
+      "filterText": "allocated",
+      "insertText": "allocated",
+      "kind": 6,
+      "label": "allocated",
+      "sortText": "0_allocated"
+    }
+  ],
+  "td-heapuse": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "st-atomicRead": [
+    "15:20-27 current | parameter"
+  ],
+  "ho-atomicRead": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\natomic<Item>& current\n```"
+    },
+    "range": "15:20..15:27"
+  },
+  "df-atomicRead": [
+    {
+      "range": "4:35..4:42",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-atomicRead": [
+    {
+      "range": "14:19..14:26",
+      "uri": "main.xe"
+    },
+    {
+      "range": "15:20..15:27",
+      "uri": "main.xe"
+    },
+    {
+      "range": "16:4..16:11",
+      "uri": "main.xe"
+    },
+    {
+      "range": "17:18..17:25",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:35..4:42",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-atomicReadupdatedcurrent": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "updatedcurrent",
+          "range": "17:18..17:25"
+        },
+        {
+          "newText": "updatedcurrent",
+          "range": "16:4..16:11"
+        },
+        {
+          "newText": "updatedcurrent",
+          "range": "15:20..15:27"
+        },
+        {
+          "newText": "updatedcurrent",
+          "range": "14:19..14:26"
+        },
+        {
+          "newText": "updatedcurrent",
+          "range": "4:35..4:42"
+        }
+      ]
+    }
+  },
+  "co-atomicReadcurrent": [
+    {
+      "detail": "atomic<Item>& current · parameter",
+      "filterText": "current",
+      "insertText": "current",
+      "kind": 12,
+      "label": "current",
+      "sortText": "0_current"
+    }
+  ],
+  "td-atomicRead": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "st-swapTarget": [
+    "16:4-11 current | parameter modification"
+  ],
+  "ho-swapTarget": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\natomic<Item>& current\n```"
+    },
+    "range": "16:4..16:11"
+  },
+  "df-swapTarget": [
+    {
+      "range": "4:35..4:42",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-swapTarget": [
+    {
+      "range": "14:19..14:26",
+      "uri": "main.xe"
+    },
+    {
+      "range": "15:20..15:27",
+      "uri": "main.xe"
+    },
+    {
+      "range": "16:4..16:11",
+      "uri": "main.xe"
+    },
+    {
+      "range": "17:18..17:25",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:35..4:42",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-swapTargetupdatedcurrent": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "updatedcurrent",
+          "range": "17:18..17:25"
+        },
+        {
+          "newText": "updatedcurrent",
+          "range": "16:4..16:11"
+        },
+        {
+          "newText": "updatedcurrent",
+          "range": "15:20..15:27"
+        },
+        {
+          "newText": "updatedcurrent",
+          "range": "14:19..14:26"
+        },
+        {
+          "newText": "updatedcurrent",
+          "range": "4:35..4:42"
+        }
+      ]
+    }
+  },
+  "co-swapTargetcurrent": [
+    {
+      "detail": "atomic<Item>& current · parameter",
+      "filterText": "current",
+      "insertText": "current",
+      "kind": 12,
+      "label": "current",
+      "sortText": "0_current"
+    }
+  ],
+  "td-swapTarget": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "st-casTarget": [
+    "17:18-25 current | parameter modification"
+  ],
+  "ho-casTarget": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\natomic<Item>& current\n```"
+    },
+    "range": "17:18..17:25"
+  },
+  "df-casTarget": [
+    {
+      "range": "4:35..4:42",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-casTarget": [
+    {
+      "range": "14:19..14:26",
+      "uri": "main.xe"
+    },
+    {
+      "range": "15:20..15:27",
+      "uri": "main.xe"
+    },
+    {
+      "range": "16:4..16:11",
+      "uri": "main.xe"
+    },
+    {
+      "range": "17:18..17:25",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:35..4:42",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-casTargetupdatedcurrent": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "updatedcurrent",
+          "range": "17:18..17:25"
+        },
+        {
+          "newText": "updatedcurrent",
+          "range": "16:4..16:11"
+        },
+        {
+          "newText": "updatedcurrent",
+          "range": "15:20..15:27"
+        },
+        {
+          "newText": "updatedcurrent",
+          "range": "14:19..14:26"
+        },
+        {
+          "newText": "updatedcurrent",
+          "range": "4:35..4:42"
+        }
+      ]
+    }
+  },
+  "co-casTargetcurrent": [
+    {
+      "detail": "atomic<Item>& current · parameter",
+      "filterText": "current",
+      "insertText": "current",
+      "kind": 12,
+      "label": "current",
+      "sortText": "0_current"
+    }
+  ],
+  "td-casTarget": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "st-offsetField": [
+    "18:32-37 Value | field"
+  ],
+  "ho-offsetField": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic int Value\n```"
+    },
+    "range": "18:32..18:37"
+  },
+  "df-offsetField": [
+    {
+      "range": "1:25..1:30",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-offsetField": [
+    {
+      "range": "18:32..18:37",
+      "uri": "main.xe"
+    },
+    {
+      "range": "1:25..1:30",
+      "uri": "main.xe"
+    },
+    {
+      "range": "1:68..1:73",
+      "uri": "main.xe"
+    },
+    {
+      "range": "7:33..7:38",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-offsetFieldupdatedValue": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "updatedValue",
+          "range": "18:32..18:37"
+        },
+        {
+          "newText": "updatedValue",
+          "range": "7:33..7:38"
+        },
+        {
+          "newText": "updatedValue",
+          "range": "1:68..1:73"
+        },
+        {
+          "newText": "updatedValue",
+          "range": "1:25..1:30"
+        }
+      ]
+    }
+  },
+  "co-usingMethodValue": [
+    {
+      "detail": "int Value · field",
+      "filterText": "Value",
+      "insertText": "Value",
+      "kind": 5,
+      "label": "Value",
+      "sortText": "0_Value"
+    }
+  ],
+  "ws-documentValue": [
+    {
+      "containerName": "Storage.Item",
+      "kind": 8,
+      "location": {
+        "range": "1:25..1:30",
+        "uri": "main.xe"
+      },
+      "name": "Value"
+    }
+  ],
+  "swap-no-definition": null,
+  "swap-no-references": [],
+  "swap-rename-rejected": {
+    "error": -32602,
+    "message": "No resolved symbol exists at the requested position."
+  },
+  "check-h-swap-swap": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nvoid\n```"
+    },
+    "range": "16:12..16:15"
+  },
+  "compare-exchange-no-definition": null,
+  "compare-exchange-no-references": [],
+  "compare-exchange-rename-rejected": {
+    "error": -32602,
+    "message": "No resolved symbol exists at the requested position."
+  },
+  "check-h-cas-compare-exchange": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nbool\n```"
+    },
+    "range": "17:37..17:40"
+  },
+  "check-n-hint-own-using-declarations": [
+    {
+      "position": 270,
+      "type": "Item*"
+    }
+  ],
+  "check-n-hint-borrowed-borrow-checking": [
+    {
+      "position": 331,
+      "type": "int"
+    }
+  ],
+  "check-n-hint-addr-lifetime-analysis": [
+    {
+      "position": 399,
+      "type": "Item*"
+    }
+  ],
+  "check-n-hint-local-stack-arrays": [
+    {
+      "position": 428,
+      "type": "Item[]"
+    }
+  ],
+  "check-n-hint-allocated-heap-arrays": [
+    {
+      "position": 482,
+      "type": "Item[]"
+    }
+  ],
+  "check-n-hint-snapshot-atomic-types": [
+    {
+      "position": 543,
+      "type": "atomic<Item>&"
+    }
+  ],
+  "check-n-hint-success-compare-exchange": [
+    {
+      "position": 625,
+      "type": "bool"
+    }
+  ],
+  "check-n-hint-offset-layout-intrinsics": [
+    {
+      "position": 675,
+      "type": "nuint"
+    }
+  ],
+  "using-declarations-invalid": [
+    {
+      "code": "XE2008",
+      "message": "operator '->' requires a pointer to struct, but has type 'int'",
+      "range": "6:19..6:21",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2098",
+      "message": "'delete' requires a heap pointer or heap array, but has type 'int'",
+      "range": "5:4..5:9",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "borrow-checking-invalid": [
+    {
+      "code": "XE2229",
+      "message": "cannot return a reference to local variable 'temporary' because the referenced storage belongs to the current function's stack frame and does not outlive the function call",
+      "range": "2:6..2:12",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "lifetime-analysis-invalid": [
+    {
+      "code": "XE2293",
+      "message": "cannot return 'pointer': pointer refers to storage destroyed before the function returns",
+      "range": "3:58..3:59",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "stack-arrays-invalid": [
+    {
+      "code": "XE2084",
+      "message": "array length must be an integer, but has type 'bool'",
+      "range": "9:21..9:26",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "heap-arrays-invalid": [
+    {
+      "code": "XE2084",
+      "message": "array length must be an integer, but has type 'bool'",
+      "range": "11:29..11:34",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "atomic-types-invalid": [
+    {
+      "code": "XE2050",
+      "message": "operator '<->' is not defined for types '<error>' and 'Item'",
+      "range": "14:12..14:15",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2254",
+      "message": "type 'void' is not a valid atomic value type",
+      "range": "4:28..4:32",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2257",
+      "message": "compare-exchange target must be a writable atomic<T> storage location, not '<error>'",
+      "range": "15:18..15:25",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "swap-invalid": [
+    {
+      "code": "XE2256",
+      "message": "swap may contain at most one atomic operand; two atomic locations cannot be exchanged as one transaction",
+      "range": "14:12..14:15",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "compare-exchange-invalid": [
+    {
+      "code": "XE2258",
+      "message": "compare-exchange expected and desired values must both have type 'Item'",
+      "range": "15:37..15:40",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "layout-intrinsics-invalid": [
+    {
+      "code": "XE2110",
+      "message": "struct 'Item' does not contain field 'Missing'",
+      "range": "16:32..16:39",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

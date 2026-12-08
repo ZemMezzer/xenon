@@ -1,0 +1,132 @@
+{
+  "compiler-generic": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Parent",
+    "symbol": "Parent<T>",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 69
+  },
+  "compiler-static": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "static",
+    "tokenKind": "StaticKeyword",
+    "tokenStart": 225
+  },
+  "compiler-overload": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Read",
+    "symbol": "Item Read()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 188
+  },
+  "compiler-visibility": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "protected",
+    "tokenKind": "ProtectedKeyword",
+    "tokenStart": 85
+  },
+  "compiler-abstract": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "abstract",
+    "tokenKind": "AbstractKeyword",
+    "tokenStart": 53
+  },
+  "compiler-sealed": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "sealed",
+    "tokenKind": "SealedKeyword",
+    "tokenStart": 276
+  },
+  "i-parent": [
+    {
+      "range": "8:14..8:19",
+      "uri": "main.xe"
+    }
+  ],
+  "i-virtual": [
+    {
+      "range": "9:25..9:29",
+      "uri": "main.xe"
+    }
+  ],
+  "s-staticarg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Item Create(int i)",
+        "parameters": [
+          {
+            "label": "int i"
+          }
+        ]
+      }
+    ]
+  },
+  "n-hint-field": [
+    {
+      "position": 365,
+      "type": "Item"
+    }
+  ],
+  "h-protected-use": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nprotected internal Item stored\n```"
+    },
+    "range": "9:55..9:61"
+  },
+  "s-overarg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Item Read(int i)",
+        "parameters": [
+          {
+            "label": "int i"
+          }
+        ]
+      },
+      {
+        "label": "Item Read()",
+        "parameters": []
+      }
+    ]
+  },
+  "t-abstract": [
+    "2:0-8 abstract | modifier"
+  ],
+  "t-sealed": [
+    "8:0-6 sealed | modifier"
+  ]
+}

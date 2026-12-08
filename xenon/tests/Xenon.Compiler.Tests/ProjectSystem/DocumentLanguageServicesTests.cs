@@ -100,7 +100,7 @@ public sealed class DocumentLanguageServicesTests
         Assert.Equal(2, (await services.GetRenameLocationsAsync(call, "Double")).Length);
         Assert.Contains(await services.GetCompletionsAsync(call), item => item.Name == "Echo" && item.Kind == EditorSymbolKind.Function);
         var signature = Assert.Single((await services.GetSignatureHelpAsync(call + 5))!.Candidates);
-        Assert.Equal("Echo", signature.Symbol.Name);
+        Assert.Equal("Echo", signature.Symbol?.Name);
         Assert.Equal("x", Assert.Single(signature.Parameters).Name);
         Assert.Contains(await services.GetSemanticClassificationsAsync(), token => token.Span == span && token.Kind == ClassificationKind.Function);
         Assert.Contains(services.GetSyntaxClassifications(), token => token.Span.Start == 0 && token.Kind == ClassificationKind.DeclarationKeyword);

@@ -1,0 +1,489 @@
+{
+  "compiler-constants": {
+    "diagnostics": [],
+    "editorKind": "Constant",
+    "nodes": [
+      "CompilationUnit",
+      "ConstantDeclaration"
+    ],
+    "spelling": "Limit",
+    "symbol": "const int Limit",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 62
+  },
+  "compiler-shadowing": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "sample",
+    "symbol": "Data sample",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 178
+  },
+  "compiler-parameters": {
+    "diagnostics": [],
+    "editorKind": "Parameter",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "Parameter"
+    ],
+    "spelling": "seed",
+    "symbol": "Data seed",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 87
+  },
+  "compiler-type-inference": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "InferredType"
+    ],
+    "spelling": "var",
+    "tokenKind": "VarKeyword",
+    "tokenStart": 123
+  },
+  "compiler-locals": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "sample",
+    "symbol": "Data sample",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 104
+  },
+  "locals-ho": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nData sample\n```"
+    },
+    "range": "5:17..5:23"
+  },
+  "locals-df": [
+    {
+      "range": "4:9..4:15",
+      "uri": "main.xe"
+    }
+  ],
+  "locals-rf": [
+    {
+      "range": "4:9..4:15",
+      "uri": "main.xe"
+    },
+    {
+      "range": "5:17..5:23",
+      "uri": "main.xe"
+    }
+  ],
+  "locals-st": [
+    "5:17-23 sample | variable"
+  ],
+  "locals-td": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "locals-rn": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "OuterValue",
+          "range": "5:17..5:23"
+        },
+        {
+          "newText": "OuterValue",
+          "range": "4:9..4:15"
+        }
+      ]
+    }
+  },
+  "locals-co": [
+    {
+      "detail": "Data sample · local",
+      "filterText": "sample",
+      "insertText": "sample",
+      "kind": 6,
+      "label": "sample",
+      "sortText": "0_sample"
+    }
+  ],
+  "parameters-ho": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nData seed\n```"
+    },
+    "range": "4:18..4:22"
+  },
+  "parameters-df": [
+    {
+      "range": "3:14..3:18",
+      "uri": "main.xe"
+    }
+  ],
+  "parameters-rf": [
+    {
+      "range": "3:14..3:18",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:18..4:22",
+      "uri": "main.xe"
+    }
+  ],
+  "parameters-st": [
+    "4:18-22 seed | parameter"
+  ],
+  "parameters-td": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "parameters-rn": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "input",
+          "range": "4:18..4:22"
+        },
+        {
+          "newText": "input",
+          "range": "3:14..3:18"
+        }
+      ]
+    }
+  },
+  "parameters-co": [
+    {
+      "detail": "Data seed · parameter",
+      "filterText": "seed",
+      "insertText": "seed",
+      "kind": 12,
+      "label": "seed",
+      "sortText": "0_seed"
+    }
+  ],
+  "type-inference-ho": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nData result\n```"
+    },
+    "range": "8:11..8:17"
+  },
+  "type-inference-df": [
+    {
+      "range": "5:8..5:14",
+      "uri": "main.xe"
+    }
+  ],
+  "type-inference-rf": [
+    {
+      "range": "5:8..5:14",
+      "uri": "main.xe"
+    },
+    {
+      "range": "7:20..7:26",
+      "uri": "main.xe"
+    },
+    {
+      "range": "8:11..8:17",
+      "uri": "main.xe"
+    }
+  ],
+  "type-inference-st": [
+    "8:11-17 result | variable"
+  ],
+  "type-inference-td": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "type-inference-rn": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "inferred",
+          "range": "8:11..8:17"
+        },
+        {
+          "newText": "inferred",
+          "range": "7:20..7:26"
+        },
+        {
+          "newText": "inferred",
+          "range": "5:8..5:14"
+        }
+      ]
+    }
+  },
+  "type-inference-co": [
+    {
+      "detail": "Data result · local",
+      "filterText": "result",
+      "insertText": "result",
+      "kind": 6,
+      "label": "result",
+      "sortText": "0_result"
+    }
+  ],
+  "shadowing-ho": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nData sample\n```"
+    },
+    "range": "7:37..7:43"
+  },
+  "shadowing-df": [
+    {
+      "range": "7:11..7:17",
+      "uri": "main.xe"
+    }
+  ],
+  "shadowing-rf": [
+    {
+      "range": "7:11..7:17",
+      "uri": "main.xe"
+    },
+    {
+      "range": "7:37..7:43",
+      "uri": "main.xe"
+    }
+  ],
+  "shadowing-st": [
+    "7:37-43 sample | variable"
+  ],
+  "shadowing-td": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "shadowing-rn": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "inner",
+          "range": "7:37..7:43"
+        },
+        {
+          "newText": "inner",
+          "range": "7:11..7:17"
+        }
+      ]
+    }
+  },
+  "shadowing-co": [
+    {
+      "detail": "Data sample · local",
+      "filterText": "sample",
+      "insertText": "sample",
+      "kind": 6,
+      "label": "sample",
+      "sortText": "0_sample"
+    }
+  ],
+  "constants-ho": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic const int Limit = 2\n```"
+    },
+    "range": "6:16..6:21"
+  },
+  "constants-df": [
+    {
+      "range": "2:10..2:15",
+      "uri": "main.xe"
+    }
+  ],
+  "constants-rf": [
+    {
+      "range": "2:10..2:15",
+      "uri": "main.xe"
+    },
+    {
+      "range": "6:16..6:21",
+      "uri": "main.xe"
+    }
+  ],
+  "constants-st": [
+    "6:16-21 Limit | constant readonly"
+  ],
+  "constants-rn": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "Maximum",
+          "range": "6:16..6:21"
+        },
+        {
+          "newText": "Maximum",
+          "range": "2:10..2:15"
+        }
+      ]
+    }
+  },
+  "constants-co": [
+    {
+      "detail": "const int Limit · constant",
+      "filterText": "Limit",
+      "insertText": "Limit",
+      "kind": 21,
+      "label": "Limit",
+      "sortText": "0_Limit"
+    }
+  ],
+  "inferred-types": [
+    {
+      "position": 133,
+      "type": "Data"
+    }
+  ],
+  "declared-constants": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Count",
+              "kind": 8,
+              "name": "Count",
+              "range": "1:14..1:31",
+              "selectionRange": "1:25..1:30"
+            }
+          ],
+          "detail": "Data",
+          "kind": 23,
+          "name": "Data",
+          "range": "1:0..1:33",
+          "selectionRange": "1:7..1:11"
+        },
+        {
+          "detail": "const int Limit",
+          "kind": 14,
+          "name": "Limit",
+          "range": "2:0..2:20",
+          "selectionRange": "2:10..2:15"
+        },
+        {
+          "detail": "int Read(Data seed)",
+          "kind": 12,
+          "name": "Read",
+          "range": "3:0..9:1",
+          "selectionRange": "3:4..3:8"
+        },
+        {
+          "detail": "int Caller(Data value)",
+          "kind": 12,
+          "name": "Caller",
+          "range": "10:0..10:46",
+          "selectionRange": "10:4..10:10"
+        }
+      ],
+      "detail": "Values",
+      "kind": 3,
+      "name": "Values",
+      "range": "0:0..11:0",
+      "selectionRange": "0:10..0:16"
+    }
+  ],
+  "find-constant": [
+    {
+      "containerName": "Values",
+      "kind": 14,
+      "location": {
+        "range": "2:10..2:15",
+        "uri": "main.xe"
+      },
+      "name": "Limit"
+    }
+  ],
+  "signature-parameter": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "int Read(Data seed)",
+        "parameters": [
+          {
+            "label": "Data seed"
+          }
+        ]
+      }
+    ]
+  },
+  "check-n-hint-result-type-inference": [
+    {
+      "position": 133,
+      "type": "Data"
+    }
+  ],
+  "locals-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'Data'",
+      "range": "4:18..4:23",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "parameters-invalid": [
+    {
+      "code": "XE2062",
+      "message": "unknown type 'Unknown'",
+      "range": "3:9..3:16",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "type-inference-invalid": [
+    {
+      "code": "XE2286",
+      "message": "a 'var' local declaration requires an initializer",
+      "range": "5:4..5:7",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "shadowing-invalid": [
+    {
+      "code": "XE2001",
+      "message": "variable 'sample' is already declared in this scope",
+      "range": "7:33..7:39",
+      "relatedInformation": [
+        {
+          "location": {
+            "range": "7:11..7:17",
+            "uri": "main.xe"
+          },
+          "message": "previous declaration"
+        }
+      ],
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "constants-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'int'",
+      "range": "2:10..2:15",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

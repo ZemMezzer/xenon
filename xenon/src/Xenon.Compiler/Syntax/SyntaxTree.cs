@@ -38,6 +38,25 @@ public sealed class SyntaxTree
     public ImmutableArray<TextSpan> ConditionalDirectives { get; }
     public bool HasConditionalDirectives => !ConditionalDirectives.IsEmpty;
 
+    /// <summary>Returns the token containing the offset, including the zero-width end-of-file token at EOF.</summary>
+    public SyntaxToken? GetTokenAtPosition(int position)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(position);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(position, Source.Length);
+        var tokens = Tokens;
+        int low = 0, high = tokens.Length - 1;
+        while (low <= high)
+        {
+            int middle = low + (high - low) / 2;
+            var token = tokens[middle];
+            var span = token.Location.Span;
+            if (position < span.Start) high = middle - 1;
+            else if (position == span.Start || position < span.End) return token;
+            else low = middle + 1;
+        }
+        return null;
+    }
+
     public static SyntaxTree Parse(SourceText source, CancellationToken cancellationToken = default,
         ConditionalCompilationOptions? conditionalOptions = null)
     {

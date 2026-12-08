@@ -1,0 +1,241 @@
+{
+  "compiler-hex": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "0xFFu",
+    "tokenKind": "IntegerLiteralToken",
+    "tokenStart": 92
+  },
+  "compiler-bin": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "0b1010L",
+    "tokenKind": "IntegerLiteralToken",
+    "tokenStart": 118
+  },
+  "compiler-exp": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "1e3",
+    "tokenKind": "FloatingPointLiteralToken",
+    "tokenStart": 146
+  },
+  "compiler-signedExp": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "2.5E-2F",
+    "tokenKind": "FloatingPointLiteralToken",
+    "tokenStart": 176
+  },
+  "compiler-native": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "4n",
+    "tokenKind": "IntegerLiteralToken",
+    "tokenStart": 207
+  },
+  "compiler-unsignedNative": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "5UN",
+    "tokenKind": "IntegerLiteralToken",
+    "tokenStart": 241
+  },
+  "compiler-dbl": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "6d",
+    "tokenKind": "FloatingPointLiteralToken",
+    "tokenStart": 265
+  },
+  "compiler-active": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Active",
+    "symbol": "void Active()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 360
+  },
+  "compiler-str": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "\"A\\tB\"",
+    "tokenKind": "StringLiteralToken",
+    "tokenStart": 310
+  },
+  "compiler-char": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "'\\n'",
+    "tokenKind": "CharacterLiteralToken",
+    "tokenStart": 286
+  },
+  "t-hex": [
+    "5:19-24 0xFFu | number"
+  ],
+  "h-hex": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nuint\n```"
+    },
+    "range": "5:19..5:24"
+  },
+  "t-bin": [
+    "6:19-26 0b1010L | number"
+  ],
+  "h-bin": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nlong\n```"
+    },
+    "range": "6:19..6:26"
+  },
+  "t-exp": [
+    "7:19-22 1e3 | number"
+  ],
+  "h-exp": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\ndouble\n```"
+    },
+    "range": "7:19..7:22"
+  },
+  "t-signedExp": [
+    "8:25-32 2.5E-2F | number"
+  ],
+  "h-signedExp": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nfloat\n```"
+    },
+    "range": "8:25..8:32"
+  },
+  "t-native": [
+    "9:22-24 4n | number"
+  ],
+  "h-native": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nnint\n```"
+    },
+    "range": "9:22..9:24"
+  },
+  "t-unsignedNative": [
+    "10:30-33 5UN | number"
+  ],
+  "h-unsignedNative": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nnuint\n```"
+    },
+    "range": "10:30..10:33"
+  },
+  "t-dbl": [
+    "11:19-21 6d | number"
+  ],
+  "h-dbl": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\ndouble\n```"
+    },
+    "range": "11:19..11:21"
+  },
+  "t-active": [
+    "18:13-19 Active | function"
+  ],
+  "h-active": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nprivate void Active()\n```"
+    },
+    "range": "18:13..18:19"
+  },
+  "t-str": [
+    "13:18-24 \"A\\tB\" | string"
+  ],
+  "h-str": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nreadonly byte*\n```"
+    },
+    "range": "13:18..13:24"
+  },
+  "t-char": [
+    "12:17-21 '\\n' | string"
+  ],
+  "h-char": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nchar\n```"
+    },
+    "range": "12:17..12:21"
+  },
+  "d-active": [
+    {
+      "range": "4:5..4:11",
+      "uri": "main.xe"
+    }
+  ]
+}

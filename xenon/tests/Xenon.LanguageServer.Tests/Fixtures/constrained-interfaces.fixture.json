@@ -1,0 +1,500 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Constraints;\nstruct Item { public int Value; }\n/*@interfaceKW*/interface /*@reader*/Reader</*@parameter*/T> { T First(); }\ninterface /*@derived*/Sequence<T> : /*@base*/Reader<T> { int Length(); }\nstruct Stream : /*@closed*/Sequence<Item> {\n    public Item First() { return Item { 3 }; }\n    public int Length() { return 1; }\n}\nint Score(/*@extthis*/this Reader<Item>& view) { return view.First().Value; }\nItem Take<T>(T& source) where /*@whereT*/T : /*@constraint*/Reader<Item> { return source./*@member*/First(/*@memberArg*/); }\nint Test(Sequence<Item>& sequence, Stream stream) {\n    var a/*@hint-a*/ = sequence./*@extension*/Score(/*@extArg*/);\n    var inherited/*@hint-inherited*/ = sequence.First();\n    var item/*@hint-item*/ = /*@take*/Take<Stream>(/*@arg*/stream);\n    return a + item.Value;\n}\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-interface-extensions",
+          "method": "compiler",
+          "at": "extthis",
+          "features": [
+            "interface-extensions"
+          ]
+        },
+        {
+          "id": "compiler-generic-constraints",
+          "method": "compiler",
+          "at": "constraint",
+          "features": [
+            "generic-constraints"
+          ]
+        },
+        {
+          "id": "compiler-interface-inheritance",
+          "method": "compiler",
+          "at": "base",
+          "features": [
+            "interface-inheritance"
+          ]
+        },
+        {
+          "id": "compiler-generic-interfaces",
+          "method": "compiler",
+          "at": "reader",
+          "features": [
+            "generic-interfaces"
+          ]
+        },
+        {
+          "id": "st-closed",
+          "method": "textDocument/semanticTokens/full",
+          "at": "closed",
+          "features": [
+            "generic-interfaces"
+          ]
+        },
+        {
+          "id": "ho-closed",
+          "method": "textDocument/hover",
+          "at": "closed",
+          "features": [
+            "generic-interfaces"
+          ]
+        },
+        {
+          "id": "df-closed",
+          "method": "textDocument/definition",
+          "at": "closed",
+          "features": [
+            "generic-interfaces"
+          ]
+        },
+        {
+          "id": "rf-closed",
+          "method": "textDocument/references",
+          "at": "closed",
+          "features": [
+            "generic-interfaces"
+          ]
+        },
+        {
+          "id": "rn-closedFreshSequence",
+          "method": "textDocument/rename",
+          "at": "closed",
+          "features": [
+            "generic-interfaces"
+          ],
+          "newName": "FreshSequence"
+        },
+        {
+          "id": "co-closedSequence",
+          "method": "textDocument/completion",
+          "at": "closed",
+          "features": [
+            "generic-interfaces"
+          ],
+          "label": "Sequence"
+        },
+        {
+          "id": "td-closed",
+          "method": "textDocument/typeDefinition",
+          "at": "closed",
+          "features": [
+            "generic-interfaces"
+          ]
+        },
+        {
+          "id": "im-closed",
+          "method": "textDocument/implementation",
+          "at": "closed",
+          "features": [
+            "generic-interfaces"
+          ]
+        },
+        {
+          "id": "ws-documentSequence",
+          "method": "workspace/symbol",
+          "features": [
+            "generic-interfaces"
+          ],
+          "search": "Sequence"
+        },
+        {
+          "id": "ds-document",
+          "method": "textDocument/documentSymbol",
+          "features": [
+            "generic-interfaces",
+            "interface-inheritance",
+            "generic-constraints",
+            "interface-extensions"
+          ],
+          "outlineItems": {
+            "generic-interfaces": "Reader<T>",
+            "interface-inheritance": "Sequence<T>",
+            "generic-constraints": "Take",
+            "interface-extensions": "Score"
+          }
+        },
+        {
+          "id": "sg-memberArg",
+          "method": "textDocument/signatureHelp",
+          "at": "memberArg",
+          "features": [
+            "generic-interfaces",
+            "interface-inheritance",
+            "generic-constraints"
+          ]
+        },
+        {
+          "id": "ih-document",
+          "method": "inlayHints"
+        },
+        {
+          "id": "st-base",
+          "method": "textDocument/semanticTokens/full",
+          "at": "base",
+          "features": [
+            "interface-inheritance"
+          ]
+        },
+        {
+          "id": "ho-base",
+          "method": "textDocument/hover",
+          "at": "base",
+          "features": [
+            "interface-inheritance"
+          ]
+        },
+        {
+          "id": "df-base",
+          "method": "textDocument/definition",
+          "at": "base",
+          "features": [
+            "interface-inheritance"
+          ]
+        },
+        {
+          "id": "rf-base",
+          "method": "textDocument/references",
+          "at": "base",
+          "features": [
+            "interface-inheritance"
+          ]
+        },
+        {
+          "id": "rn-baseFreshReader",
+          "method": "textDocument/rename",
+          "at": "base",
+          "features": [
+            "interface-inheritance"
+          ],
+          "newName": "FreshReader"
+        },
+        {
+          "id": "co-baseReader",
+          "method": "textDocument/completion",
+          "at": "base",
+          "features": [
+            "interface-inheritance"
+          ],
+          "label": "Reader"
+        },
+        {
+          "id": "td-base",
+          "method": "textDocument/typeDefinition",
+          "at": "base",
+          "features": [
+            "interface-inheritance"
+          ]
+        },
+        {
+          "id": "im-base",
+          "method": "textDocument/implementation",
+          "at": "base",
+          "features": [
+            "interface-inheritance"
+          ]
+        },
+        {
+          "id": "ws-documentReader",
+          "method": "workspace/symbol",
+          "features": [
+            "interface-inheritance",
+            "generic-constraints"
+          ],
+          "search": "Reader"
+        },
+        {
+          "id": "st-constraint",
+          "method": "textDocument/semanticTokens/full",
+          "at": "constraint",
+          "features": [
+            "generic-constraints"
+          ]
+        },
+        {
+          "id": "ho-constraint",
+          "method": "textDocument/hover",
+          "at": "constraint",
+          "features": [
+            "generic-constraints"
+          ]
+        },
+        {
+          "id": "df-constraint",
+          "method": "textDocument/definition",
+          "at": "constraint",
+          "features": [
+            "generic-constraints"
+          ]
+        },
+        {
+          "id": "rf-constraint",
+          "method": "textDocument/references",
+          "at": "constraint",
+          "features": [
+            "generic-constraints"
+          ]
+        },
+        {
+          "id": "rn-constraintFreshReader",
+          "method": "textDocument/rename",
+          "at": "constraint",
+          "features": [
+            "generic-constraints"
+          ],
+          "newName": "FreshReader"
+        },
+        {
+          "id": "co-constraintReader",
+          "method": "textDocument/completion",
+          "at": "constraint",
+          "features": [
+            "generic-constraints"
+          ],
+          "label": "Reader"
+        },
+        {
+          "id": "td-constraint",
+          "method": "textDocument/typeDefinition",
+          "at": "constraint",
+          "features": [
+            "generic-constraints"
+          ]
+        },
+        {
+          "id": "im-constraint",
+          "method": "textDocument/implementation",
+          "at": "constraint",
+          "features": [
+            "generic-constraints"
+          ]
+        },
+        {
+          "id": "st-extension",
+          "method": "textDocument/semanticTokens/full",
+          "at": "extension",
+          "features": [
+            "interface-extensions"
+          ]
+        },
+        {
+          "id": "ho-extension",
+          "method": "textDocument/hover",
+          "at": "extension",
+          "features": [
+            "interface-extensions"
+          ]
+        },
+        {
+          "id": "df-extension",
+          "method": "textDocument/definition",
+          "at": "extension",
+          "features": [
+            "interface-extensions"
+          ]
+        },
+        {
+          "id": "rf-extension",
+          "method": "textDocument/references",
+          "at": "extension",
+          "features": [
+            "interface-extensions"
+          ]
+        },
+        {
+          "id": "rn-extensionFreshScore",
+          "method": "textDocument/rename",
+          "at": "extension",
+          "features": [
+            "interface-extensions"
+          ],
+          "newName": "FreshScore"
+        },
+        {
+          "id": "co-extensionScore",
+          "method": "textDocument/completion",
+          "at": "extension",
+          "features": [
+            "interface-extensions"
+          ],
+          "label": "Score"
+        },
+        {
+          "id": "ws-documentScore",
+          "method": "workspace/symbol",
+          "features": [
+            "interface-extensions"
+          ],
+          "search": "Score"
+        },
+        {
+          "id": "sg-extArg",
+          "method": "textDocument/signatureHelp",
+          "at": "extArg",
+          "features": [
+            "interface-extensions"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-a-generic-interfaces",
+          "at": "hint-a",
+          "features": [
+            "generic-interfaces"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-a-interface-extensions",
+          "at": "hint-a",
+          "features": [
+            "interface-extensions"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-item-generic-constraints",
+          "at": "hint-item",
+          "features": [
+            "generic-constraints"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-inherited-interface-inheritance",
+          "at": "hint-inherited",
+          "features": [
+            "interface-inheritance"
+          ]
+        }
+      ],
+      "lexical": [
+        {
+          "id": "generic-interfaces-lex",
+          "at": "interfaceKW",
+          "text": "interface",
+          "scope": "storage.modifier.declaration.type.xenon",
+          "features": [
+            "generic-interfaces"
+          ]
+        },
+        {
+          "id": "interface-inheritance-lex",
+          "at": "base",
+          "text": "Reader",
+          "scope": "entity.name.type.xenon",
+          "features": [
+            "interface-inheritance"
+          ]
+        },
+        {
+          "id": "generic-constraints-lex",
+          "at": "constraint",
+          "text": "Reader",
+          "scope": "entity.name.type.xenon",
+          "features": [
+            "generic-constraints"
+          ]
+        },
+        {
+          "id": "interface-extensions-lex",
+          "at": "extthis",
+          "text": "this",
+          "scope": "storage.modifier.declaration.xenon",
+          "features": [
+            "interface-extensions"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Constraints;\nstruct Item { public int Value; }\n/*@interfaceKW*/interface /*@reader*/Reader</*@parameter*/T> { T First(); }\ninterface /*@derived*/Sequence<T> : /*@base*/Reader<T> { int Length(); }\nstruct Stream : /*@closed*/Sequence<Missing> {\n    public Item First() { return Item { 3 }; }\n    public int Length() { return 1; }\n}\nint Score(/*@extthis*/this Reader<Item>& view) { return view.First().Value; }\nItem Take<T>(T& source) where /*@whereT*/T : /*@constraint*/Reader<Item> { return source./*@member*/First(/*@memberArg*/); }\nint Test(Sequence<Item>& sequence, Stream stream) {\n    var a = sequence./*@extension*/Score(/*@extArg*/);\n    var item = /*@take*/Take<Stream>(/*@arg*/stream);\n    return a + item.Value;\n}\n",
+      "queries": [
+        {
+          "id": "generic-interfaces-invalid",
+          "method": "diagnostics",
+          "features": [
+            "generic-interfaces"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Constraints;\nstruct Item { public int Value; }\n/*@interfaceKW*/interface /*@reader*/Reader</*@parameter*/T> { T First(); }\ninterface /*@derived*/Sequence<T> : /*@base*/Reader<Missing> { int Length(); }\nstruct Stream : /*@closed*/Sequence<Item> {\n    public Item First() { return Item { 3 }; }\n    public int Length() { return 1; }\n}\nint Score(/*@extthis*/this Reader<Item>& view) { return view.First().Value; }\nItem Take<T>(T& source) where /*@whereT*/T : /*@constraint*/Reader<Item> { return source./*@member*/First(/*@memberArg*/); }\nint Test(Sequence<Item>& sequence, Stream stream) {\n    var a = sequence./*@extension*/Score(/*@extArg*/);\n    var item = /*@take*/Take<Stream>(/*@arg*/stream);\n    return a + item.Value;\n}\n",
+      "queries": [
+        {
+          "id": "interface-inheritance-invalid",
+          "method": "diagnostics",
+          "features": [
+            "interface-inheritance"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Constraints;\nstruct Item { public int Value; }\n/*@interfaceKW*/interface /*@reader*/Reader</*@parameter*/T> { T First(); }\ninterface /*@derived*/Sequence<T> : /*@base*/Reader<T> { int Length(); }\nstruct Stream : /*@closed*/Sequence<Item> {\n    public Item First() { return Item { 3 }; }\n    public int Length() { return 1; }\n}\nint Score(/*@extthis*/this Reader<Item>& view) { return view.First().Value; }\nItem Take<T>(T& source) where /*@whereT*/T : /*@constraint*/Reader<Item> { return source./*@member*/First(/*@memberArg*/); }\nint Test(Sequence<Item>& sequence, Stream stream) {\n    var a = sequence./*@extension*/Score(/*@extArg*/);\n    var item = /*@take*/Take<Item>(/*@arg*/stream);\n    return a + item.Value;\n}\n",
+      "queries": [
+        {
+          "id": "generic-constraints-invalid",
+          "method": "diagnostics",
+          "features": [
+            "generic-constraints"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Constraints;\nstruct Item { public int Value; }\n/*@interfaceKW*/interface /*@reader*/Reader</*@parameter*/T> { T First(); }\ninterface /*@derived*/Sequence<T> : /*@base*/Reader<T> { int Length(); }\nstruct Stream : /*@closed*/Sequence<Item> {\n    public Item First() { return Item { 3 }; }\n    public int Length() { return 1; }\n}\nint Score(/*@extthis*/this Stream& view) { return view.First().Value; }\nItem Take<T>(T& source) where /*@whereT*/T : /*@constraint*/Reader<Item> { return source./*@member*/First(/*@memberArg*/); }\nint Test(Sequence<Item>& sequence, Stream stream) {\n    var a = sequence./*@extension*/Score(/*@extArg*/);\n    var item = /*@take*/Take<Stream>(/*@arg*/stream);\n    return a + item.Value;\n}\n",
+      "queries": [
+        {
+          "id": "interface-extensions-invalid",
+          "method": "diagnostics",
+          "features": [
+            "interface-extensions"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Constraints;\nstruct Item { public int Value; }\n/*@interfaceKW*/interface /*@reader*/Reader</*@parameter*/T> { T First(); }\ninterface /*@derived*/Sequence<T> : /*@base*/Reader<T> { int Length(); }\nstruct Stream : /*@closed*/Sequence<Item> {\n    public Item First() { return Item { 3 }; }\n    public int Length() { return 1; }\n}\nint Score(/*@extthis*/this Reader<Item>& view) { return view.First().Value; }\nItem Take<T>(T& source) where /*@whereT*/T : /*@constraint*/Reader<Item> { return source./*@member*/First(/*@memberArg*/); }\nint Test(Sequence<Item>& sequence, Stream stream) {\n    var a = sequence./*@extension*/Score(/*@extArg*/);\n    var item = Take</*@argumentType*/",
+      "queries": [
+        {
+          "id": "incomplete-generic-argument",
+          "method": "textDocument/completion",
+          "at": "argumentType",
+          "label": "Stream",
+          "features": [
+            "generic-constraints"
+          ]
+        },
+        {
+          "id": "unfinished-generic-diagnostic",
+          "method": "diagnostics",
+          "features": [
+            "generic-constraints"
+          ]
+        }
+      ]
+    }
+  ]
+}

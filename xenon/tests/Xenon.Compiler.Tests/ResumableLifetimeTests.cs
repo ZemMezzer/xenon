@@ -29,6 +29,15 @@ public sealed class ResumableLifetimeTests
     private static Compilation Compile(string source) => Compilation.Create(SourceText.From(Protocol + source, "lifetimes.xe"));
 
     [Theory]
+    [InlineData("async Result Broken() { return false; }", DiagnosticIds.TypeMismatch)]
+    [InlineData("async Result Broken() { var n = await 1; throw n; }", DiagnosticIds.MissingAwaitOperator)]
+    public void InvalidAsyncExitProducesSourceDiagnostic(string function, string expected)
+    {
+        var compilation = Compile(function);
+        Assert.Contains(compilation.Diagnostics, diagnostic => diagnostic.Id == expected);
+    }
+
+    [Theory]
     [InlineData("int value = 42; return Read(&value);")]
     [InlineData("int value = 42; int* p = &value; int* alias = p; return Read(alias);")]
     public void RawStorageRetainedByAsyncStateCannotEscape(string body)

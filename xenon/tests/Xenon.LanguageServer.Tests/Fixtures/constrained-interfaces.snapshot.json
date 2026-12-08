@@ -1,0 +1,703 @@
+{
+  "compiler-interface-extensions": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "Parameter"
+    ],
+    "spelling": "this",
+    "tokenKind": "ThisKeyword",
+    "tokenStart": 274
+  },
+  "compiler-generic-constraints": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "WhereClause",
+      "GenericConstraint",
+      "NamedType"
+    ],
+    "spelling": "Reader",
+    "symbol": "Reader<T>",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 364
+  },
+  "compiler-interface-inheritance": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration",
+      "NamedType"
+    ],
+    "spelling": "Reader",
+    "symbol": "Reader<T>",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 116
+  },
+  "compiler-generic-interfaces": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration"
+    ],
+    "spelling": "Reader",
+    "symbol": "Reader<T>",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 67
+  },
+  "st-closed": [
+    "4:16-24 Sequence | interface abstract"
+  ],
+  "ho-closed": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic interface Sequence<T> : Constraints.Reader<T>\nSequence<Constraints.Item>\n```"
+    },
+    "range": "4:16..4:24"
+  },
+  "df-closed": [
+    {
+      "range": "3:10..3:18",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-closed": [
+    {
+      "range": "10:9..10:17",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:10..3:18",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:16..4:24",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-closedFreshSequence": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "FreshSequence",
+          "range": "10:9..10:17"
+        },
+        {
+          "newText": "FreshSequence",
+          "range": "4:16..4:24"
+        },
+        {
+          "newText": "FreshSequence",
+          "range": "3:10..3:18"
+        }
+      ]
+    }
+  },
+  "co-closedSequence": [
+    {
+      "detail": "Sequence<T> · interface",
+      "filterText": "Sequence",
+      "insertText": "Sequence",
+      "kind": 8,
+      "label": "Sequence",
+      "sortText": "0_Sequence"
+    }
+  ],
+  "td-closed": [
+    {
+      "range": "3:10..3:18",
+      "uri": "main.xe"
+    }
+  ],
+  "im-closed": [
+    {
+      "range": "4:7..4:13",
+      "uri": "main.xe"
+    }
+  ],
+  "ws-documentSequence": [
+    {
+      "containerName": "Constraints",
+      "kind": 11,
+      "location": {
+        "range": "3:10..3:18",
+        "uri": "main.xe"
+      },
+      "name": "Sequence"
+    },
+    {
+      "containerName": "Constraints.Sequence",
+      "kind": 6,
+      "location": {
+        "range": "3:40..3:46",
+        "uri": "main.xe"
+      },
+      "name": "Length"
+    }
+  ],
+  "ds-document": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Value",
+              "kind": 8,
+              "name": "Value",
+              "range": "1:14..1:31",
+              "selectionRange": "1:25..1:30"
+            }
+          ],
+          "detail": "Item",
+          "kind": 23,
+          "name": "Item",
+          "range": "1:0..1:33",
+          "selectionRange": "1:7..1:11"
+        },
+        {
+          "children": [
+            {
+              "detail": "T",
+              "kind": 26,
+              "name": "T",
+              "range": "2:17..2:18",
+              "selectionRange": "2:17..2:18"
+            },
+            {
+              "detail": "T First()",
+              "kind": 6,
+              "name": "First",
+              "range": "2:22..2:32",
+              "selectionRange": "2:24..2:29"
+            }
+          ],
+          "detail": "Reader<T>",
+          "kind": 11,
+          "name": "Reader<T>",
+          "range": "2:0..2:34",
+          "selectionRange": "2:10..2:16"
+        },
+        {
+          "children": [
+            {
+              "detail": "T",
+              "kind": 26,
+              "name": "T",
+              "range": "3:19..3:20",
+              "selectionRange": "3:19..3:20"
+            },
+            {
+              "detail": "int Length()",
+              "kind": 6,
+              "name": "Length",
+              "range": "3:36..3:49",
+              "selectionRange": "3:40..3:46"
+            }
+          ],
+          "detail": "Sequence<T>",
+          "kind": 11,
+          "name": "Sequence<T>",
+          "range": "3:0..3:51",
+          "selectionRange": "3:10..3:18"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item First()",
+              "kind": 6,
+              "name": "First",
+              "range": "5:4..5:46",
+              "selectionRange": "5:16..5:21"
+            },
+            {
+              "detail": "int Length()",
+              "kind": 6,
+              "name": "Length",
+              "range": "6:4..6:37",
+              "selectionRange": "6:15..6:21"
+            }
+          ],
+          "detail": "Stream",
+          "kind": 23,
+          "name": "Stream",
+          "range": "4:0..7:1",
+          "selectionRange": "4:7..4:13"
+        },
+        {
+          "detail": "int Score(this Reader<Constraints.Item>& view)",
+          "kind": 12,
+          "name": "Score",
+          "range": "8:0..8:65",
+          "selectionRange": "8:4..8:9"
+        },
+        {
+          "children": [
+            {
+              "detail": "T",
+              "kind": 26,
+              "name": "T",
+              "range": "9:10..9:11",
+              "selectionRange": "9:10..9:11"
+            }
+          ],
+          "detail": "Item Take<T>(T& source)",
+          "kind": 12,
+          "name": "Take",
+          "range": "9:0..9:73",
+          "selectionRange": "9:5..9:9"
+        },
+        {
+          "detail": "int Test(Sequence<Constraints.Item>& sequence, Stream stream)",
+          "kind": 12,
+          "name": "Test",
+          "range": "10:0..15:1",
+          "selectionRange": "10:4..10:8"
+        }
+      ],
+      "detail": "Constraints",
+      "kind": 3,
+      "name": "Constraints",
+      "range": "0:0..16:0",
+      "selectionRange": "0:10..0:21"
+    }
+  ],
+  "sg-memberArg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Item First()",
+        "parameters": []
+      }
+    ]
+  },
+  "ih-document": [
+    {
+      "position": 465,
+      "type": "int"
+    },
+    {
+      "position": 503,
+      "type": "Item"
+    },
+    {
+      "position": 536,
+      "type": "Item"
+    }
+  ],
+  "st-base": [
+    "3:24-30 Reader | interface abstract"
+  ],
+  "ho-base": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic interface Reader<T>\nReader<T>\n```"
+    },
+    "range": "3:24..3:30"
+  },
+  "df-base": [
+    {
+      "range": "2:10..2:16",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-base": [
+    {
+      "range": "2:10..2:16",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:24..3:30",
+      "uri": "main.xe"
+    },
+    {
+      "range": "8:15..8:21",
+      "uri": "main.xe"
+    },
+    {
+      "range": "9:34..9:40",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-baseFreshReader": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "FreshReader",
+          "range": "9:34..9:40"
+        },
+        {
+          "newText": "FreshReader",
+          "range": "8:15..8:21"
+        },
+        {
+          "newText": "FreshReader",
+          "range": "3:24..3:30"
+        },
+        {
+          "newText": "FreshReader",
+          "range": "2:10..2:16"
+        }
+      ]
+    }
+  },
+  "co-baseReader": [
+    {
+      "detail": "Reader<T> · interface",
+      "filterText": "Reader",
+      "insertText": "Reader",
+      "kind": 8,
+      "label": "Reader",
+      "sortText": "0_Reader"
+    }
+  ],
+  "td-base": [
+    {
+      "range": "2:10..2:16",
+      "uri": "main.xe"
+    }
+  ],
+  "im-base": [
+    {
+      "range": "3:10..3:18",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:7..4:13",
+      "uri": "main.xe"
+    }
+  ],
+  "ws-documentReader": [
+    {
+      "containerName": "Constraints",
+      "kind": 11,
+      "location": {
+        "range": "2:10..2:16",
+        "uri": "main.xe"
+      },
+      "name": "Reader"
+    },
+    {
+      "containerName": "Constraints.Reader",
+      "kind": 6,
+      "location": {
+        "range": "2:24..2:29",
+        "uri": "main.xe"
+      },
+      "name": "First"
+    }
+  ],
+  "st-constraint": [
+    "9:34-40 Reader | interface abstract"
+  ],
+  "ho-constraint": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic interface Reader<T>\nReader<Constraints.Item>\n```"
+    },
+    "range": "9:34..9:40"
+  },
+  "df-constraint": [
+    {
+      "range": "2:10..2:16",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-constraint": [
+    {
+      "range": "2:10..2:16",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:24..3:30",
+      "uri": "main.xe"
+    },
+    {
+      "range": "8:15..8:21",
+      "uri": "main.xe"
+    },
+    {
+      "range": "9:34..9:40",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-constraintFreshReader": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "FreshReader",
+          "range": "9:34..9:40"
+        },
+        {
+          "newText": "FreshReader",
+          "range": "8:15..8:21"
+        },
+        {
+          "newText": "FreshReader",
+          "range": "3:24..3:30"
+        },
+        {
+          "newText": "FreshReader",
+          "range": "2:10..2:16"
+        }
+      ]
+    }
+  },
+  "co-constraintReader": [
+    {
+      "detail": "Reader<T> · interface",
+      "filterText": "Reader",
+      "insertText": "Reader",
+      "kind": 8,
+      "label": "Reader",
+      "sortText": "0_Reader"
+    }
+  ],
+  "td-constraint": [
+    {
+      "range": "2:10..2:16",
+      "uri": "main.xe"
+    }
+  ],
+  "im-constraint": [
+    {
+      "range": "3:10..3:18",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:7..4:13",
+      "uri": "main.xe"
+    }
+  ],
+  "st-extension": [
+    "11:21-26 Score | method"
+  ],
+  "ho-extension": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nprivate int Score(this Reader<Constraints.Item>& view)\n```"
+    },
+    "range": "11:21..11:26"
+  },
+  "df-extension": [
+    {
+      "range": "8:4..8:9",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-extension": [
+    {
+      "range": "11:21..11:26",
+      "uri": "main.xe"
+    },
+    {
+      "range": "8:4..8:9",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-extensionFreshScore": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "FreshScore",
+          "range": "11:21..11:26"
+        },
+        {
+          "newText": "FreshScore",
+          "range": "8:4..8:9"
+        }
+      ]
+    }
+  },
+  "co-extensionScore": [
+    {
+      "detail": "int Score() · method",
+      "filterText": "Score",
+      "insertText": "Score",
+      "kind": 3,
+      "label": "Score",
+      "sortText": "0_Score"
+    }
+  ],
+  "ws-documentScore": [
+    {
+      "containerName": "Constraints",
+      "kind": 12,
+      "location": {
+        "range": "8:4..8:9",
+        "uri": "main.xe"
+      },
+      "name": "Score"
+    }
+  ],
+  "sg-extArg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "int Score()",
+        "parameters": []
+      }
+    ]
+  },
+  "check-n-hint-a-generic-interfaces": [
+    {
+      "position": 465,
+      "type": "int"
+    }
+  ],
+  "check-n-hint-a-interface-extensions": [
+    {
+      "position": 465,
+      "type": "int"
+    }
+  ],
+  "check-n-hint-item-generic-constraints": [
+    {
+      "position": 536,
+      "type": "Item"
+    }
+  ],
+  "check-n-hint-inherited-interface-inheritance": [
+    {
+      "position": 503,
+      "type": "Item"
+    }
+  ],
+  "generic-interfaces-invalid": [
+    {
+      "code": "XE2062",
+      "message": "unknown type 'Missing'",
+      "range": "4:25..4:32",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2142",
+      "message": "type 'Stream' does not satisfy constraint 'Reader<Constraints.Item>' for 'T'",
+      "range": "12:15..12:19",
+      "relatedInformation": [
+        {
+          "location": {
+            "range": "9:10..9:11",
+            "uri": "main.xe"
+          },
+          "message": "type parameter 'Constraints.Take.T' is declared here"
+        }
+      ],
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "interface-inheritance-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'Sequence<Constraints.Item>' to 'Reader<Constraints.Item>&'",
+      "range": "11:12..11:20",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2062",
+      "message": "unknown type 'Missing'",
+      "range": "3:31..3:38",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2142",
+      "message": "type 'Stream' does not satisfy constraint 'Reader<Constraints.Item>' for 'T'",
+      "range": "12:15..12:19",
+      "relatedInformation": [
+        {
+          "location": {
+            "range": "9:10..9:11",
+            "uri": "main.xe"
+          },
+          "message": "type parameter 'Constraints.Take.T' is declared here"
+        }
+      ],
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "generic-constraints-invalid": [
+    {
+      "code": "XE2142",
+      "message": "type 'Item' does not satisfy constraint 'Reader<Constraints.Item>' for 'T'",
+      "range": "12:15..12:19",
+      "relatedInformation": [
+        {
+          "location": {
+            "range": "9:10..9:11",
+            "uri": "main.xe"
+          },
+          "message": "type parameter 'Constraints.Take.T' is declared here"
+        }
+      ],
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "interface-extensions-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'Sequence<Constraints.Item>' to 'Stream&'",
+      "range": "11:12..11:20",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "incomplete-generic-argument": [
+    {
+      "detail": "Stream · struct",
+      "filterText": "Stream",
+      "insertText": "Stream",
+      "kind": 22,
+      "label": "Stream",
+      "sortText": "0_Stream"
+    }
+  ],
+  "unfinished-generic-diagnostic": [
+    {
+      "code": "XE1001",
+      "message": "unexpected token 'EndOfFileToken', expected 'CloseBraceToken'",
+      "range": "12:20..12:20",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE1001",
+      "message": "unexpected token 'EndOfFileToken', expected 'IdentifierToken'",
+      "range": "12:20..12:20",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE1001",
+      "message": "unexpected token 'EndOfFileToken', expected 'SemicolonToken'",
+      "range": "12:20..12:20",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2002",
+      "message": "unknown identifier 'Take'",
+      "range": "12:15..12:19",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2209",
+      "message": "not all code paths in function 'Test' return a value",
+      "range": "12:20..12:20",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

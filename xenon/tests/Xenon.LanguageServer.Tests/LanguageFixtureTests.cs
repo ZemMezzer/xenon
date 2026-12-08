@@ -3,6 +3,8 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Threading.Channels;
+using Xenon.Compiler;
+using Xenon.Compiler.Libraries;
 using Xenon.Compiler.Text;
 using Xenon.LanguageServer.Protocol;
 using Xenon.LanguageServer.Text;
@@ -31,6 +33,14 @@ public sealed class LanguageFixtureTests
     {
         var fixture = JsonSerializer.Deserialize<Fixture>(File.ReadAllText(Path.Combine(Fixtures, name + ".fixture.json")), Json)!;
         using var directory = new TestDirectory();
+        foreach (var (nameOfLibrary, source) in fixture.Libraries ?? [])
+        {
+            Assert.Equal(Path.GetFileName(nameOfLibrary), nameOfLibrary);
+            var library = Compilation.Create(SourceText.From(source));
+            Assert.False(library.HasErrors, string.Join(Environment.NewLine, library.Diagnostics));
+            File.WriteAllBytes(directory.PathOf(nameOfLibrary + ".xelib"),
+                XelibWriter.Write(library, new XelibWriteOptions(nameOfLibrary)));
+        }
         var sources = fixture.Files.ToDictionary(pair => pair.Key, pair => MarkedText.Parse(pair.Value));
         Assert.Contains(fixture.Entry, sources.Keys);
         foreach (var (file, marked) in sources)
@@ -110,19 +120,39 @@ public sealed class LanguageFixtureTests
                     else
                     {
                         var services = new DocumentLanguageServices(workspace, doc.Id);
-                        var hints = await services.GetInlayHintsAsync(new TextSpan(0, doc.EffectiveText.Length));
+                        var span = query.At is null ? new TextSpan(0, doc.EffectiveText.Length) :
+                            new TextSpan(marked.Offsets[query.At], 0);
+                        var hints = await services.GetInlayHintsAsync(span);
                         result = JsonSerializer.SerializeToElement(hints, Json);
                     }
                 }
+                else if (query.ErrorCode is { } errorCode)
+                {
+                    var failure = await Assert.ThrowsAsync<JsonRpcException>(
+                        () => session.HandleRequestAsync(query.Method, parameters, default));
+                    Assert.Equal(errorCode, failure.Code);
+                    result = JsonSerializer.SerializeToElement(new { error = failure.Code, message = failure.Message }, Json);
+                }
+                else if (query.Method == "diagnostics")
+                    result = publication.GetProperty("diagnostics");
                 else
-                    result = query.Method == "diagnostics" ? publication.GetProperty("diagnostics") :
-                        JsonSerializer.SerializeToElement(await session.HandleRequestAsync(query.Method, parameters, default), Json);
+                {
+                    try
+                    {
+                        result = JsonSerializer.SerializeToElement(
+                            await session.HandleRequestAsync(query.Method, parameters, default), Json);
+                    }
+                    catch (JsonRpcException error)
+                    {
+                        throw new InvalidOperationException($"{name}#{query.Id} ({query.Method}): {error.Message}", error);
+                    }
+                }
                 if (query.Label is not null)
                 {
                     Assert.Equal("textDocument/completion", query.Method);
                     var matches = result.GetProperty("items").EnumerateArray()
                         .Where(item => item.GetProperty("label").GetString() == query.Label).ToArray();
-                    Assert.NotEmpty(matches);
+                    Assert.True(matches.Length > 0, $"{name}#{query.Id}: missing completion '{query.Label}'");
                     result = JsonSerializer.SerializeToElement(matches, Json);
                 }
                 if (query.Selection is not null)
@@ -130,7 +160,7 @@ public sealed class LanguageFixtureTests
                     var selection = result.GetProperty("range").Deserialize<LspRange>(Json);
                     Assert.Equal(new LspRange(marked.Position(query.Selection + ".start"), marked.Position(query.Selection + ".end")), selection);
                 }
-                var snapshot = query.Method == "textDocument/semanticTokens/full" ? DecodeTokens(result, marked.Source, legend) :
+                var snapshot = query.Method == "textDocument/semanticTokens/full" ? DecodeTokens(result, marked.Source, legend, position: query.At is null ? null : position) :
                     Normalize(result, directory.Path);
                 if (snapshot is JsonArray array && query.Method is "diagnostics" or "textDocument/references" or
                     "textDocument/definition" or "textDocument/typeDefinition" or "textDocument/implementation")
@@ -151,7 +181,7 @@ public sealed class LanguageFixtureTests
         Assert.Equal(expected, resultText);
     }
 
-    private static JsonArray DecodeTokens(JsonElement result, SourceText source, JsonElement legend)
+    private static JsonArray DecodeTokens(JsonElement result, SourceText source, JsonElement legend, LspPosition? position)
     {
         string[] types = legend.GetProperty("tokenTypes").Deserialize<string[]>()!;
         string[] modifiers = legend.GetProperty("tokenModifiers").Deserialize<string[]>()!;
@@ -166,6 +196,7 @@ public sealed class LanguageFixtureTests
             int length = data[i + 2], bits = data[i + 4];
             Assert.InRange(character + length, character + 1, source.GetLineLength(line));
             Assert.Equal(0, bits >> modifiers.Length);
+            if (position is { } at && (at.Line != line || at.Character < character || at.Character >= character + length)) continue;
             string text = source.Text.Substring(source.GetLineStart(line) + character, length);
             var flags = modifiers.Where((_, bit) => (bits & (1 << bit)) != 0);
             tokens.Add($"{line}:{character}-{character + length} {text} | {string.Join(" ", flags.Prepend(types[data[i + 3]]))}");
@@ -199,9 +230,10 @@ public sealed class LanguageFixtureTests
         return relative;
     }
 
-    private sealed record Fixture(string Entry, Dictionary<string, string> Files, Step[] Steps);
+    private sealed record Fixture(string Entry, Dictionary<string, string> Files, Step[] Steps,
+        Dictionary<string, string>? Libraries = null);
     private sealed record Step(string File, string? Text, Query[] Queries);
-    private sealed record Query(string Id, string Method, string? At, string? Selection, string? NewName, string? Search, string? Label);
+    private sealed record Query(string Id, string Method, string? At, string? Selection, string? NewName, string? Search, string? Label, int? ErrorCode);
 
     private sealed record MarkedText(SourceText Source, Dictionary<string, int> Offsets)
     {

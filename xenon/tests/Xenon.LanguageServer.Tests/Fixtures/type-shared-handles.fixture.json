@@ -1,0 +1,141 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Types;\nstruct Node { public int Count; public int readonly Read() { return Count; } public int Change() { Count = 1; return Count; } }\nstruct Holder { public /*@form*/shared<Node> Value; }\nint Visit(Holder& bag) { var observed/*@hint-observed*/ = bag./*@field*/Value->/*@method*/Read(/*@arg*/); return observed; }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-shared-handles",
+          "method": "compiler",
+          "at": "form",
+          "features": [
+            "shared-handles"
+          ]
+        },
+        {
+          "id": "ho",
+          "method": "textDocument/hover",
+          "at": "field",
+          "features": [
+            "shared-handles"
+          ]
+        },
+        {
+          "id": "df",
+          "method": "textDocument/definition",
+          "at": "field",
+          "features": [
+            "shared-handles"
+          ]
+        },
+        {
+          "id": "td",
+          "method": "textDocument/typeDefinition",
+          "at": "field",
+          "features": [
+            "shared-handles"
+          ]
+        },
+        {
+          "id": "rf",
+          "method": "textDocument/references",
+          "at": "field",
+          "features": [
+            "shared-handles"
+          ]
+        },
+        {
+          "id": "rn",
+          "method": "textDocument/rename",
+          "at": "field",
+          "features": [
+            "shared-handles"
+          ],
+          "newName": "Payload"
+        },
+        {
+          "id": "st",
+          "method": "textDocument/semanticTokens/full",
+          "at": "field",
+          "features": [
+            "shared-handles"
+          ]
+        },
+        {
+          "id": "co",
+          "method": "textDocument/completion",
+          "at": "method",
+          "features": [
+            "shared-handles"
+          ],
+          "label": "Read"
+        },
+        {
+          "id": "sg",
+          "method": "textDocument/signatureHelp",
+          "at": "arg",
+          "features": [
+            "shared-handles"
+          ]
+        },
+        {
+          "id": "ds",
+          "method": "textDocument/documentSymbol",
+          "features": [
+            "shared-handles"
+          ],
+          "outlineItems": {
+            "shared-handles": "Value"
+          }
+        },
+        {
+          "id": "ws",
+          "method": "workspace/symbol",
+          "features": [
+            "shared-handles"
+          ],
+          "search": "Value"
+        },
+        {
+          "id": "ih",
+          "method": "inlayHints"
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-observed-shared-handles",
+          "at": "hint-observed",
+          "features": [
+            "shared-handles"
+          ]
+        }
+      ],
+      "lexical": [
+        {
+          "id": "shared-handles-lex",
+          "at": "form",
+          "text": "shared",
+          "scope": "storage.modifier.type-forming.xenon",
+          "features": [
+            "shared-handles"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Types;\nstruct Node { public int Count; public int readonly Read() { return Count; } public int Change() { Count = 1; return Count; } }\nstruct Holder { public /*@form*/shared<Node> Value; }\nint Visit(Holder& bag) { var observed = bag.Value.NoSuchMember; return observed; }\n",
+      "queries": [
+        {
+          "id": "invalid",
+          "method": "diagnostics",
+          "features": [
+            "shared-handles"
+          ]
+        }
+      ]
+    }
+  ]
+}

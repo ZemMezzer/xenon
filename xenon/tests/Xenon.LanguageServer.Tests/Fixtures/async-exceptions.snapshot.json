@@ -1,0 +1,844 @@
+{
+  "compiler-typed-exceptions": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "TryStatement",
+      "CatchClause"
+    ],
+    "spelling": "catch",
+    "tokenKind": "CatchKeyword",
+    "tokenStart": 557
+  },
+  "compiler-move-semantics": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "MoveExpression"
+    ],
+    "spelling": "move",
+    "tokenKind": "MoveKeyword",
+    "tokenStart": 500
+  },
+  "compiler-await-expressions": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "AwaitExpression"
+    ],
+    "spelling": "await",
+    "symbol": "bool operator await(readonly Result& self, storage<int>& outValue, function void() next)",
+    "tokenKind": "AwaitKeyword",
+    "tokenStart": 473
+  },
+  "compiler-await-operators": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "await",
+    "symbol": "bool operator await(readonly Result& self, storage<int>& outValue, function void() next)",
+    "tokenKind": "AwaitKeyword",
+    "tokenStart": 236
+  },
+  "compiler-reject-operators": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "reject",
+    "symbol": "void operator reject(Result& self, int error)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 169
+  },
+  "compiler-resolve-operators": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "resolve",
+    "symbol": "void operator resolve(Result& self, int value)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 101
+  },
+  "compiler-task-types": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Result",
+    "symbol": "Result",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 60
+  },
+  "compiler-async-functions": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "async",
+    "tokenKind": "AsyncKeyword",
+    "tokenStart": 351
+  },
+  "st-makeuse": [
+    "9:14-18 Make | function async"
+  ],
+  "ho-makeuse": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic async Result Make()\n```"
+    },
+    "range": "9:14..9:18"
+  },
+  "df-makeuse": [
+    {
+      "range": "7:20..7:24",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-makeuse": [
+    {
+      "range": "7:20..7:24",
+      "uri": "main.xe"
+    },
+    {
+      "range": "9:14..9:18",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-makeuseLaunch": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "Launch",
+          "range": "9:14..9:18"
+        },
+        {
+          "newText": "Launch",
+          "range": "7:20..7:24"
+        }
+      ]
+    }
+  },
+  "co-makeuseMake": [
+    {
+      "detail": "async Result Make() · function",
+      "filterText": "Make",
+      "insertText": "Make",
+      "kind": 3,
+      "label": "Make",
+      "sortText": "0_Make"
+    }
+  ],
+  "td-makeuse": [
+    {
+      "range": "2:7..2:13",
+      "uri": "main.xe"
+    }
+  ],
+  "ws-documentMake": [
+    {
+      "containerName": "Jobs",
+      "kind": 12,
+      "location": {
+        "range": "7:20..7:24",
+        "uri": "main.xe"
+      },
+      "name": "Make"
+    }
+  ],
+  "ds-document": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Count",
+              "kind": 8,
+              "name": "Count",
+              "range": "1:17..1:34",
+              "selectionRange": "1:28..1:33"
+            }
+          ],
+          "detail": "Payload",
+          "kind": 23,
+          "name": "Payload",
+          "range": "1:0..1:36",
+          "selectionRange": "1:7..1:14"
+        },
+        {
+          "children": [
+            {
+              "detail": "void operator resolve(Result& self, int value)",
+              "kind": 6,
+              "name": "operator resolve",
+              "range": "3:4..3:67",
+              "selectionRange": "3:32..3:39"
+            },
+            {
+              "detail": "void operator reject(Result& self, int error)",
+              "kind": 6,
+              "name": "operator reject",
+              "range": "4:4..4:66",
+              "selectionRange": "4:32..4:38"
+            },
+            {
+              "detail": "bool operator await(readonly Result& self, storage<int>& outValue, function void() next)",
+              "kind": 6,
+              "name": "operator await",
+              "range": "5:4..5:137",
+              "selectionRange": "5:32..5:37"
+            }
+          ],
+          "detail": "Result",
+          "kind": 23,
+          "name": "Result",
+          "range": "2:0..6:1",
+          "selectionRange": "2:7..2:13"
+        },
+        {
+          "detail": "async Result Make()",
+          "kind": 12,
+          "name": "Make",
+          "range": "7:0..7:40",
+          "selectionRange": "7:20..7:24"
+        },
+        {
+          "detail": "async Result Work(unique<Payload> input)",
+          "kind": 12,
+          "name": "Work",
+          "range": "8:0..17:1",
+          "selectionRange": "8:20..8:24"
+        }
+      ],
+      "detail": "Jobs",
+      "kind": 3,
+      "name": "Jobs",
+      "range": "0:0..18:0",
+      "selectionRange": "0:10..0:14"
+    }
+  ],
+  "sg-makearg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "async Result Make()",
+        "parameters": []
+      }
+    ]
+  },
+  "ih-document": [
+    {
+      "position": 446,
+      "type": "Result"
+    },
+    {
+      "position": 470,
+      "type": "int"
+    },
+    {
+      "position": 497,
+      "type": "unique<Payload>"
+    }
+  ],
+  "st-task": [
+    "2:7-13 Result | type declaration definition"
+  ],
+  "ho-task": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic struct Result\n```"
+    },
+    "range": "2:7..2:13"
+  },
+  "df-task": [
+    {
+      "range": "2:7..2:13",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-task": [
+    {
+      "range": "2:7..2:13",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:40..3:46",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:39..4:45",
+      "uri": "main.xe"
+    },
+    {
+      "range": "5:47..5:53",
+      "uri": "main.xe"
+    },
+    {
+      "range": "7:13..7:19",
+      "uri": "main.xe"
+    },
+    {
+      "range": "8:13..8:19",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-taskJob": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "Job",
+          "range": "8:13..8:19"
+        },
+        {
+          "newText": "Job",
+          "range": "7:13..7:19"
+        },
+        {
+          "newText": "Job",
+          "range": "5:47..5:53"
+        },
+        {
+          "newText": "Job",
+          "range": "4:39..4:45"
+        },
+        {
+          "newText": "Job",
+          "range": "3:40..3:46"
+        },
+        {
+          "newText": "Job",
+          "range": "2:7..2:13"
+        }
+      ]
+    }
+  },
+  "td-task": [
+    {
+      "range": "2:7..2:13",
+      "uri": "main.xe"
+    }
+  ],
+  "ws-documentResult": [
+    {
+      "containerName": "Jobs",
+      "kind": 23,
+      "location": {
+        "range": "2:7..2:13",
+        "uri": "main.xe"
+      },
+      "name": "Result"
+    },
+    {
+      "containerName": "Jobs.Result",
+      "kind": 6,
+      "location": {
+        "range": "5:32..5:37",
+        "uri": "main.xe"
+      },
+      "name": "operator await"
+    },
+    {
+      "containerName": "Jobs.Result",
+      "kind": 6,
+      "location": {
+        "range": "4:32..4:38",
+        "uri": "main.xe"
+      },
+      "name": "operator reject"
+    },
+    {
+      "containerName": "Jobs.Result",
+      "kind": 6,
+      "location": {
+        "range": "3:32..3:39",
+        "uri": "main.xe"
+      },
+      "name": "operator resolve"
+    }
+  ],
+  "st-resolve": [
+    "3:32-39 resolve | method declaration definition static"
+  ],
+  "ho-resolve": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic static void operator resolve(Result& self, int value)\n```"
+    },
+    "range": "3:32..3:39"
+  },
+  "df-resolve": [
+    {
+      "range": "3:32..3:39",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-resolve": [
+    {
+      "range": "3:32..3:39",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-resolveUpdated": {
+    "error": -32602,
+    "message": "The symbol has no safe user-editable identifier."
+  },
+  "co-awaitedjob": [
+    {
+      "detail": "Result job · local",
+      "filterText": "job",
+      "insertText": "job",
+      "kind": 6,
+      "label": "job",
+      "sortText": "0_job"
+    }
+  ],
+  "ws-documentoperator resolve": [
+    {
+      "containerName": "Jobs.Result",
+      "kind": 6,
+      "location": {
+        "range": "3:32..3:39",
+        "uri": "main.xe"
+      },
+      "name": "operator resolve"
+    }
+  ],
+  "st-reject": [
+    "4:32-38 reject | method declaration definition static"
+  ],
+  "ho-reject": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic static void operator reject(Result& self, int error)\n```"
+    },
+    "range": "4:32..4:38"
+  },
+  "df-reject": [
+    {
+      "range": "4:32..4:38",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-reject": [
+    {
+      "range": "4:32..4:38",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-rejectUpdated": {
+    "error": -32602,
+    "message": "The symbol has no safe user-editable identifier."
+  },
+  "ws-documentoperator reject": [
+    {
+      "containerName": "Jobs.Result",
+      "kind": 6,
+      "location": {
+        "range": "4:32..4:38",
+        "uri": "main.xe"
+      },
+      "name": "operator reject"
+    }
+  ],
+  "st-awaiter": [
+    "5:32-37 await | valueKeyword"
+  ],
+  "ho-awaiter": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic static bool operator await(readonly Result& self, storage<int>& outValue, function void() next)\n```"
+    },
+    "range": "5:32..5:37"
+  },
+  "df-awaiter": [
+    {
+      "range": "5:32..5:37",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-awaiter": [
+    {
+      "range": "10:16..10:21",
+      "uri": "main.xe"
+    },
+    {
+      "range": "5:32..5:37",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-awaiterUpdated": {
+    "error": -32602,
+    "message": "The symbol has no safe user-editable identifier."
+  },
+  "ws-documentoperator await": [
+    {
+      "containerName": "Jobs.Result",
+      "kind": 6,
+      "location": {
+        "range": "5:32..5:37",
+        "uri": "main.xe"
+      },
+      "name": "operator await"
+    }
+  ],
+  "st-await": [
+    "10:16-21 await | valueKeyword"
+  ],
+  "ho-await": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic static bool operator await(readonly Result& self, storage<int>& outValue, function void() next)\n```"
+    },
+    "range": "10:16..10:21"
+  },
+  "df-await": [
+    {
+      "range": "5:32..5:37",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-await": [
+    {
+      "range": "10:16..10:21",
+      "uri": "main.xe"
+    },
+    {
+      "range": "5:32..5:37",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-awaitUpdated": {
+    "error": -32602,
+    "message": "The symbol has no safe user-editable identifier."
+  },
+  "st-moved": [
+    "11:21-26 input | parameter"
+  ],
+  "ho-moved": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nunique<Payload> input\n```"
+    },
+    "range": "11:21..11:26"
+  },
+  "df-moved": [
+    {
+      "range": "8:41..8:46",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-moved": [
+    {
+      "range": "11:21..11:26",
+      "uri": "main.xe"
+    },
+    {
+      "range": "8:41..8:46",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-movedresource": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "resource",
+          "range": "11:21..11:26"
+        },
+        {
+          "newText": "resource",
+          "range": "8:41..8:46"
+        }
+      ]
+    }
+  },
+  "co-movedinput": [
+    {
+      "detail": "unique<Payload> input · parameter",
+      "filterText": "input",
+      "insertText": "input",
+      "kind": 12,
+      "label": "input",
+      "sortText": "0_input"
+    }
+  ],
+  "td-moved": [
+    {
+      "range": "1:7..1:14",
+      "uri": "main.xe"
+    }
+  ],
+  "st-erruse": [
+    "13:42-47 error | variable readonly"
+  ],
+  "ho-erruse": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nreadonly int& error\n```"
+    },
+    "range": "13:42..13:47"
+  },
+  "df-erruse": [
+    {
+      "range": "13:25..13:30",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-erruse": [
+    {
+      "range": "13:25..13:30",
+      "uri": "main.xe"
+    },
+    {
+      "range": "13:42..13:47",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-errusecaught": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "caught",
+          "range": "13:42..13:47"
+        },
+        {
+          "newText": "caught",
+          "range": "13:25..13:30"
+        }
+      ]
+    }
+  },
+  "co-erruseerror": [
+    {
+      "detail": "readonly int& error · local",
+      "filterText": "error",
+      "insertText": "error",
+      "kind": 6,
+      "label": "error",
+      "sortText": "0_error"
+    }
+  ],
+  "move-semantics-no-definition": null,
+  "move-semantics-no-references": [],
+  "move-semantics-rename-rejected": {
+    "error": -32602,
+    "message": "No resolved symbol exists at the requested position."
+  },
+  "check-h-move-move-semantics": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nunique<Payload>\n```"
+    },
+    "range": "11:16..11:20"
+  },
+  "check-o-move-move-semantics": [
+    {
+      "detail": "value-forming keyword",
+      "filterText": "move",
+      "insertText": "move",
+      "kind": 14,
+      "label": "move",
+      "sortText": "9_move"
+    }
+  ],
+  "check-td-move-move-semantics": [
+    {
+      "range": "1:7..1:14",
+      "uri": "main.xe"
+    }
+  ],
+  "check-n-hint-job-async-functions": [
+    {
+      "position": 446,
+      "type": "Result"
+    }
+  ],
+  "check-n-hint-job-task-types": [
+    {
+      "position": 446,
+      "type": "Result"
+    }
+  ],
+  "check-n-hint-count-await-expressions": [
+    {
+      "position": 470,
+      "type": "int"
+    }
+  ],
+  "check-n-hint-count-await-operators": [
+    {
+      "position": 470,
+      "type": "int"
+    }
+  ],
+  "check-n-hint-owner-move-semantics": [
+    {
+      "position": 497,
+      "type": "unique<Payload>"
+    }
+  ],
+  "async-functions-invalid": [
+    {
+      "code": "XE2269",
+      "message": "type '<error>' cannot be stored as an exception value",
+      "range": "12:32..12:37",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2269",
+      "message": "type '<error>' cannot be stored as an exception value",
+      "range": "15:25..15:30",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2279",
+      "message": "type 'int' has no suitable operator await",
+      "range": "10:16..10:21",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2280",
+      "message": "type 'int' cannot be used as an async return type because it does not provide the required completion protocol",
+      "range": "7:24..7:25",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "task-types-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'int'",
+      "range": "7:29..7:35",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "resolve-operators-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'int' to 'bool'",
+      "range": "16:4..16:10",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'int' to 'bool'",
+      "range": "7:29..7:35",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "reject-operators-invalid": [
+    {
+      "code": "XE2281",
+      "message": "resumable return type has no suitable operator reject for escaping exception 'int'",
+      "range": "8:20..8:24",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "await-operators-invalid": [
+    {
+      "code": "XE2269",
+      "message": "type '<error>' cannot be stored as an exception value",
+      "range": "12:32..12:37",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2269",
+      "message": "type '<error>' cannot be stored as an exception value",
+      "range": "15:25..15:30",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2272",
+      "message": "operator await result parameter must be writable storage<T>&",
+      "range": "5:32..5:37",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2279",
+      "message": "type 'Result' has no suitable operator await",
+      "range": "10:16..10:21",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "await-expressions-invalid": [
+    {
+      "code": "XE2269",
+      "message": "type '<error>' cannot be stored as an exception value",
+      "range": "12:32..12:37",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2269",
+      "message": "type '<error>' cannot be stored as an exception value",
+      "range": "15:25..15:30",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2279",
+      "message": "type 'int' has no suitable operator await",
+      "range": "10:16..10:21",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "move-semantics-invalid": [
+    {
+      "code": "XE2215",
+      "message": "cannot use 'input' because it has been moved",
+      "range": "16:19..16:24",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "typed-exceptions-invalid": [
+    {
+      "code": "XE2002",
+      "message": "unknown identifier 'error'",
+      "range": "13:32..13:37",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2268",
+      "message": "typed catch parameters must have the form 'readonly T& name', where T is a throwable value type",
+      "range": "13:11..13:14",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}
