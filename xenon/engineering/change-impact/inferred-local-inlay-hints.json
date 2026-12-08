@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "base": "a013a594c5861479f8578236a3877ec246c471c3",
+  "revision": "825b9fc9f823243400843448d985f384da70377a",
+  "changes": [
+    {
+      "path": "xenon/src/Xenon.LanguageServer/Protocol/LspJsonTypes.cs",
+      "before": "529efe442a974b65d730af3b080dea3f9744793c",
+      "after": "25029bbfc0ca2d7716bf9aaf48ecabbaab291375"
+    },
+    {
+      "path": "xenon/src/Xenon.LanguageServer/Server/LanguageServerSession.cs",
+      "before": "1166faf37894d2fb89b86dab3150b6e71e8b2dad",
+      "after": "86eac2108fdb07c87e6a919b6214ef3233a961ae"
+    },
+    {
+      "path": "xenon/src/Xenon.LanguageServer/Server/LspCoreIntelligence.cs",
+      "before": "9f1a1385ef67f92275282871a15bdf5b99cd69eb",
+      "after": "3f2839d40f9f6aade25bd70bce3f5827f4a3e9e1"
+    },
+    {
+      "path": "xenon/src/Xenon.LanguageServer/Server/LspParameters.cs",
+      "before": "7db0cbe95ed943e390c8f74a462db3fd74a1a6b0",
+      "after": "0bd96291e3bdd4790fef2dadb7c452ee0ec6671d"
+    },
+    {
+      "path": "xenon/src/Xenon.LanguageServer/Server/ServerCapabilities.cs",
+      "before": "87cf7a8d265cfb58199618228b4490b68bfc1019",
+      "after": "f5069243ae356e846272e77e86078964f7df9411"
+    }
+  ],
+  "features": [
+    {
+      "id": "type-inference",
+      "description": "Clients announcing inlay hint support receive the inferred local type and UTF-16 label position in the requested half-open range. Subsequent edits change the hints and closing an overlay restores the on-disk declaration.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/DocumentLanguageServicesTests.cs",
+          "method": "InlayHintsDistinguishShadowedLocalsAndResolveTypesFromAnotherDocument"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "inlayHints",
+          "layer": "languageServices",
+          "fixture": "bindings-and-scope",
+          "query": "check-n-hint-result-type-inference",
+          "assertion": "inferred-data-after-result"
+        },
+        {
+          "capability": "inlayHints",
+          "layer": "lsp",
+          "fixture": "bindings-and-scope",
+          "query": "check-n-hint-result-type-inference",
+          "assertion": "inferred-data-after-result"
+        },
+        {
+          "capability": "inlayHints",
+          "layer": "editor",
+          "fixture": "bindings-and-scope",
+          "query": "check-n-hint-result-type-inference",
+          "assertion": "inferred-data-after-result"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/ProcessProtocolParityTests.cs",
+          "method": "InlayHintsMatchTypedServiceInUtf16RangesAndFollowTheOverlay"
+        },
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/ProcessProtocolParityTests.cs",
+          "method": "InlayHintsAreUnavailableWhenClientOmitsSupport"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+"""Match the reviewed xUnit identities to test results from this managed build."""
+
+import json
+import os
+from pathlib import Path, PurePosixPath
+import sys
+import xml.etree.ElementTree as ET
+
+
+def verify(references, results_dir):
+    if not isinstance(references, list):
+        raise ValueError("Expected the impact check's test reference array")
+    expected = set()
+    for ref in references:
+        parts = PurePosixPath(ref["file"]).parts
+        if (parts[:2] != ("xenon", "tests") or len(parts) < 4
+                or parts[2] not in ("Xenon.Compiler.Tests", "Xenon.LanguageServer.Tests")
+                or not ref["className"] or not ref["method"]):
+            raise ValueError(f"Invalid impact test identity: {ref}")
+        expected.add((parts[2] + ".dll", ref["className"], ref["method"]))
+    passed = set()
+    ns = {"t": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"}
+    for report in results_dir.glob("*.trx"):
+        root = ET.parse(report).getroot()
+        results = {}
+        for result in root.findall("t:Results/t:UnitTestResult", ns):
+            key = (result.get("testId"), result.get("executionId"))
+            results.setdefault(key, []).append(result.get("outcome"))
+        for definition in root.findall("t:TestDefinitions/t:UnitTest", ns):
+            method = definition.find("t:TestMethod", ns)
+            if method is None or method.get("adapterTypeName") != "executor://xunit/VsTestRunner2/netcoreapp":
+                continue
+            assembly = method.get("codeBase", "").replace("\\", "/").rsplit("/", 1)[-1]
+            identity = (assembly, method.get("className"), method.get("name"))
+            if identity not in expected:
+                continue
+            execution = definition.find("t:Execution", ns)
+            key = (definition.get("id"), execution.get("id") if execution is not None else None)
+            if results.get(key) != ["Passed"]:
+                raise ValueError(f"Declared test case did not pass: {identity} {results.get(key)}")
+            passed.add(identity)
+    if missing := expected - passed:
+        raise ValueError(f"No passing execution for declared tests: {sorted(missing)}")
+    return len(passed)
+
+
+if __name__ == "__main__":
+    count = verify(json.loads(os.environ["IMPACT_TEST_REFS"]), Path(sys.argv[1]))
+    print(f"Confirmed execution of {count} declared test methods.")
