@@ -1,0 +1,45 @@
+name: Coverage exception review
+
+on:
+  pull_request:
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  exceptions:
+    name: Review coverage exceptions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify approval for changes to the applicability catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          catalog=xenon/engineering/language-applicability.json
+          policy=xenon/engineering/applicability-review.mjs
+          if git diff --quiet "$BASE...$HEAD" -- "$catalog" "$policy" .github/workflows/applicability-review.yml; then
+            echo "Coverage exceptions and their review policy are unchanged."
+          else
+            result=$?
+            if [ "$result" -ne 1 ]; then exit "$result"; fi
+            # Once installed, enforce the base branch's policy even if this PR edits it.
+            if git cat-file -e "$BASE:$policy"; then
+              git show "$BASE:$policy" > "$RUNNER_TEMP/applicability-review.mjs"
+              policy="$RUNNER_TEMP/applicability-review.mjs"
+            fi
+            node "$policy" "$GITHUB_REPOSITORY" "$PR_NUMBER" "$HEAD"
+          fi

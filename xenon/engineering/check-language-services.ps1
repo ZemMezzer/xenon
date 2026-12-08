@@ -22,6 +22,8 @@ try {
     Invoke-Check dotnet @('run', '--project', 'engineering/Xenon.EditorVocabulary', '-c', 'Release', '--',
         '--check', (Join-Path $extensionPath 'scripts/editor-vocabulary.json'))
     Invoke-Check node @('--test', 'engineering/*.test.mjs')
+    Invoke-Check node @('engineering/protocol-mutations.mjs', '--output',
+        (Join-Path $compilerPath 'build/protocol-mutations.json'), '--temp-root', (Join-Path $compilerPath 'build'))
     $cliProject = 'src/Xenon.Cli/Xenon.Cli.csproj'
     $target = & dotnet msbuild $cliProject '-getProperty:TargetPath' '-p:Configuration=Release'
     if ($LASTEXITCODE -ne 0) { throw 'Could not locate the built CLI' }

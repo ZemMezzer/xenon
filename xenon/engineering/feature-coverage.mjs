@@ -214,6 +214,18 @@ export function evaluate(features, cases, results, lexical, contracts = [], exte
   return Object.fromEntries(rows);
 }
 
+export function contractFailures(report) {
+  const failures = [];
+  for (const [feature, cells] of Object.entries(report)) {
+    for (const [operation, cell] of Object.entries(cells)) {
+      for (const evidence of cell.evidence) {
+        if (evidence.state !== "PASS") failures.push({ feature, operation, evidence });
+      }
+    }
+  }
+  return failures;
+}
+
 function run(command, args, env) {
   const child = spawnSync(command, args, { cwd: resolve(here, ".."), stdio: "inherit", env, windowsHide: true });
   if (child.error) throw child.error;
@@ -330,15 +342,10 @@ function main() {
       }
     }
     const report = evaluate(features, cases, managed.data?.results ?? {}, lexical.data ?? {}, contracts, observations);
-    for (const [feature, cells] of Object.entries(report)) {
-      for (const [operation, cell] of Object.entries(cells)) {
-        for (const evidence of cell.evidence) {
-          if (evidence.state === "PASS") continue;
-          contractsOk = false;
-          const detail = evidence.assertions?.filter(a => a.state !== "PASS").map(a => a.message).join("; ");
-          console.error(`CONTRACT ${evidence.state}: ${feature}/${operation}/${evidence.layer} ${evidence.check} ${detail ?? ""}`);
-        }
-      }
+    for (const { feature, operation, evidence } of contractFailures(report)) {
+      contractsOk = false;
+      const detail = evidence.assertions?.filter(a => a.state !== "PASS").map(a => a.message).join("; ");
+      console.error(`CONTRACT ${evidence.state}: ${feature}/${operation}/${evidence.layer} ${evidence.check} ${detail ?? ""}`);
     }
     if (contractsOk) console.log(`CONTRACTS PASS: ${contracts.length} registered contracts and their compiler anchors`);
     if (mode === "--contracts") return contractsOk;
