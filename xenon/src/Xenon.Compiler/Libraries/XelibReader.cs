@@ -607,6 +607,18 @@ internal sealed class XelibSemanticReconstruction
                     Origin(record.Id), Documentation(record.Id), accessorKind: Map(record.AccessorKind),
                     operatorKind: XelibOperatorKinds.Decode(record.OperatorKind, record.ParameterIds.Length));
             }
+            if (Has(record, XelibSymbolFlags.Extension))
+            {
+                if (created.Parameters.IsEmpty)
+                    throw XelibReader.Invalid("invalid extension function declaration", _path);
+                if (created.FunctionKind == FunctionKind.Ordinary && owner is NamespaceSymbol { Name.Length: > 0 })
+                    created.IsExtension = true;
+                // Older libraries could mark ordinary static methods of static structs.
+                // Keep their callable symbol and ABI, discarding only the obsolete marker.
+                else if (!(created.FunctionKind == FunctionKind.Method && created.IsStatic &&
+                    owner is StructTypeSymbol { IsStatic: true } && created.OperatorKind is null && !created.IsAccessor))
+                    throw XelibReader.Invalid("invalid extension function declaration", _path);
+            }
             created.HasStackArrays = Has(record, XelibSymbolFlags.HasStackArrays);
             created.HasScalarCleanup = Has(record, XelibSymbolFlags.HasScalarCleanup);
             created.IsLambda = Has(record, XelibSymbolFlags.Lambda);

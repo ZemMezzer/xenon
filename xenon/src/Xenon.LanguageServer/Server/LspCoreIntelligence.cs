@@ -262,11 +262,12 @@ internal static class LspCoreIntelligence
         IEnumerable<Symbol> symbols = access is null
             ? model.GetCompletionSymbols(context.Document.SyntaxTree, position, context.CancellationToken)
             : model.GetCompletionSymbols(access, position, context.CancellationToken);
+        bool instanceCompletion = access is not null && model.GetCompletionReceiver(access.Receiver, context.CancellationToken).Kind == CompletionReceiverKind.Value;
         var items = symbols.Where(EditorSymbolClassifier.IsEditorVisible).Where(symbol => symbol.Kind != SymbolKind.Error)
             .Where(symbol => symbol is not FunctionSymbol { AllocationOperation: not AllocationOperation.None })
             .DistinctBy(symbol => (symbol.Name, EditorSymbolClassifier.GetKind(symbol),
                 symbol.ToDisplayString(SymbolDisplayFormat.Signature)))
-            .Select(symbol => CompletionItem(symbol)).ToList();
+            .Select(symbol => CompletionItem(symbol, instanceCompletion)).ToList();
         if (access is null)
             items.AddRange(SyntaxFacts.GetEditorKeywordTexts().Select(keyword =>
                 new LspCompletionItem(keyword, KeywordCompletionKind(keyword),
@@ -343,7 +344,9 @@ internal static class LspCoreIntelligence
             if (EditorSymbolClassifier.IsEditorVisible(reference.Symbol) &&
                 reference.Location.Source.FileId == context.Document.SourceFileId)
             {
-                int type = SemanticTokenType(reference.Symbol, declaration: false);
+                int type = reference.Kind == ResolvedReferenceKind.ExtensionCall
+                    ? SemanticTokenType(EditorSymbolKind.Method)
+                    : SemanticTokenType(reference.Symbol, declaration: false);
                 if (type >= 0)
                     tokens.Add((reference.Location.Span, type,
                         SemanticModifiers(reference.Symbol, declaration: false),
@@ -384,11 +387,14 @@ internal static class LspCoreIntelligence
                 tokens.Add((token.Location.Span, type, 0, 3));
         }
 
-        foreach (CallExpressionSyntax call in SyntaxNavigator.DescendantNodesAndSelf(tree.Root)
-                     .OfType<CallExpressionSyntax>())
-            if (call.TypeArguments is null && call.Target is NameExpressionSyntax name &&
+        foreach (SyntaxNode node in SyntaxNavigator.DescendantNodesAndSelf(tree.Root))
+        {
+            if (node is ParameterSyntax { ThisKeyword: { } modifier })
+                tokens.Add((modifier.Location.Span, 14, 0, 4));
+            else if (node is CallExpressionSyntax { TypeArguments: null, Target: NameExpressionSyntax name } &&
                 name.IdentifierToken.Text is "malloc" or "calloc" or "delete" or "destruct" or "resolve" or "reject")
                 tokens.Add((name.IdentifierToken.Location.Span, 18, 0, 3));
+        }
     }
 
     private static int LanguageTokenType(SyntaxKind kind) => kind switch
@@ -642,9 +648,10 @@ internal static class LspCoreIntelligence
         return token is null ? null : ToRange(tree.Source, token.Location.Span);
     }
 
-    private static LspCompletionItem CompletionItem(Symbol symbol)
+    private static LspCompletionItem CompletionItem(Symbol symbol, bool instanceCompletion)
     {
-        EditorSymbolKind kind = EditorSymbolClassifier.GetKind(symbol);
+        EditorSymbolKind kind = instanceCompletion && symbol is FunctionSymbol { IsExtension: true }
+            ? EditorSymbolKind.Method : EditorSymbolClassifier.GetKind(symbol);
         return new LspCompletionItem(
             symbol.Name,
             LspCompletionItemKindAdapter.ToCompletionItemKind(kind),

@@ -301,16 +301,21 @@ public sealed class SemanticModel
             while (receiverSyntax is ParenthesizedExpressionSyntax parenthesized)
                 receiverSyntax = parenthesized.Expression;
             bool requiresArrow = value.Type is PointerTypeSymbol or UniqueTypeSymbol or SharedTypeSymbol;
-            if (receiverSyntax is not ThisExpressionSyntax &&
-                access.OperatorToken.Kind == SyntaxKind.ArrowToken != requiresArrow)
-                return [];
-            if (value.Type is WeakTypeSymbol && access.OperatorToken.Kind != SyntaxKind.DotToken)
-                return [];
+            bool isArrow = access.OperatorToken.Kind == SyntaxKind.ArrowToken;
+            bool hasInstanceMembers = (receiverSyntax is ThisExpressionSyntax || isArrow == requiresArrow) &&
+                !(isArrow && value.Type is WeakTypeSymbol);
             // Completion is an API-discovery surface. Keep accessible members visible even
             // when a subsequent use may be rejected for mutating a readonly receiver; the
             // expression binder remains the authority for that diagnostic.
-            return LookupMembers(value.Type, position, new MemberLookupOptions(MemberAccessKind.Instance,
-                IncludeInaccessible: false, IsReadonlyReceiver: false), cancellationToken);
+            ImmutableArray<Symbol> members = hasInstanceMembers
+                ? LookupMembers(value.Type, position, new MemberLookupOptions(MemberAccessKind.Instance,
+                    IncludeInaccessible: false, IsReadonlyReceiver: false), cancellationToken)
+                : [];
+            var source = access.OperatorToken.Location.Source;
+            if (isArrow || value.Expression is null || !_semanticInfo.FileScopes.TryGetValue(source, out var scope))
+                return members;
+            Symbol context = (Symbol?)GetScopes(source, position).FirstOrDefault()?.Function ?? scope.ContainingNamespace;
+            return members.AddRange(FunctionBodyBinder.GetExtensionCompletions(scope, context, value.Expression, cancellationToken));
         }
         return receiver.Kind == CompletionReceiverKind.Type
             ? LookupMembers(receiver.Type, position, new MemberLookupOptions(MemberAccessKind.Static), cancellationToken)
@@ -459,7 +464,7 @@ public sealed class SemanticModel
                 !TryGetReferenceLocation(syntax, out TextLocation location) ||
                 _primaryTree is not null && !ReferenceEquals(location.Source, _primaryTree.Source))
                 continue;
-            AddReference(symbol, location, GetReferenceKind(syntax));
+            AddReference(symbol, location, info.IsExtensionCall ? ResolvedReferenceKind.ExtensionCall : GetReferenceKind(syntax));
         }
         foreach (ResolvedSymbolReference reference in _semanticInfo.ExplicitReferences)
         {

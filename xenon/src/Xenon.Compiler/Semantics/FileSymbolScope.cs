@@ -553,7 +553,7 @@ internal sealed class FileSymbolScope
         return current;
     }
 
-    private NamespaceSymbol? ResolveNamespacePath(IReadOnlyList<string> parts) =>
+    internal NamespaceSymbol? ResolveNamespacePath(IReadOnlyList<string> parts) =>
         ResolveNamespacePrefix(parts, parts.Count);
 
     private TypeSymbol? ResolveUniqueTypeDefinitionPath(IReadOnlyList<string> parts)

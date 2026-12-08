@@ -27,6 +27,7 @@ internal sealed class Parser
         }
 
         NamespaceDeclarationSyntax @namespace = ParseNamespaceDeclaration();
+        bool namedNamespace = !@namespace.NamespaceKeyword.IsMissing && @namespace.NameParts.All(part => !part.IsMissing);
         var members = ImmutableArray.CreateBuilder<MemberDeclarationSyntax>();
 
         while (Current.Kind != SyntaxKind.EndOfFileToken)
@@ -41,7 +42,7 @@ internal sealed class Parser
             }
             else
             {
-                members.Add(ParseTopLevelDeclaration());
+                members.Add(ParseTopLevelDeclaration(namedNamespace));
             }
 
             if (_position == start)
@@ -54,7 +55,7 @@ internal sealed class Parser
         return new CompilationUnitSyntax(usings.ToImmutable(), @namespace, members.ToImmutable(), endOfFile);
     }
 
-    private MemberDeclarationSyntax ParseTopLevelDeclaration()
+    private MemberDeclarationSyntax ParseTopLevelDeclaration(bool namedNamespace)
     {
         if (LooksLikeStructDeclaration())
         {
@@ -95,7 +96,7 @@ internal sealed class Parser
             if (@static is not null && @sealed is not null)
                 Diagnostics.Report(@sealed.Location, "static and sealed struct modifiers are incompatible",
                     DiagnosticIds.ModifierNotAllowed);
-            StructDeclarationSyntax declaration = ParseStructDeclaration();
+            StructDeclarationSyntax declaration = ParseStructDeclaration(@static is not null);
             return declaration with
             {
                 AccessModifierToken = access,
@@ -115,7 +116,7 @@ internal sealed class Parser
             SyntaxKind.InterfaceKeyword => ParseInterfaceDeclaration(),
             SyntaxKind.TemplateKeyword => ParseTemplateDeclaration(),
             SyntaxKind.ConstKeyword => ParseModuleConstantDeclaration() with { AccessModifierToken = topAccess },
-            _ => ParseFunctionDeclaration(topAccess, topSecondaryAccess),
+            _ => ParseFunctionDeclaration(namedNamespace, topAccess, topSecondaryAccess),
         };
         if (result is TypeDeclarationSyntax type)
         {
@@ -134,16 +135,44 @@ internal sealed class Parser
 
     private bool LooksLikeStructDeclaration()
     {
-        int offset = 0;
-        while (Peek(offset).Kind is SyntaxKind.PublicKeyword or SyntaxKind.PrivateKeyword or
-               SyntaxKind.InternalKeyword or SyntaxKind.ProtectedKeyword or SyntaxKind.ReadonlyKeyword or
-               SyntaxKind.StaticKeyword or SyntaxKind.SealedKeyword or SyntaxKind.AbstractKeyword)
-            offset++;
+        int offset = TypeModifierCount();
         return Peek(offset).Kind == SyntaxKind.StructKeyword ||
             Peek(offset).Kind == SyntaxKind.AllocatorKeyword &&
             (Peek(offset + 1).Kind is SyntaxKind.StructKeyword or SyntaxKind.AllocatorKeyword ||
              Peek(offset + 1).Kind == SyntaxKind.IdentifierToken &&
              Peek(offset + 2).Kind is not (SyntaxKind.IdentifierToken or SyntaxKind.StarToken or SyntaxKind.OpenBracketToken));
+    }
+
+    private int TypeModifierCount()
+    {
+        int offset = 0;
+        while (Peek(offset).Kind is SyntaxKind.PublicKeyword or SyntaxKind.PrivateKeyword or
+               SyntaxKind.InternalKeyword or SyntaxKind.ProtectedKeyword or SyntaxKind.ReadonlyKeyword or
+               SyntaxKind.StaticKeyword or SyntaxKind.SealedKeyword or SyntaxKind.AbstractKeyword)
+            offset++;
+        return offset;
+    }
+
+    private bool TryRecoverNestedType()
+    {
+        int offset = TypeModifierCount();
+        SyntaxKind keyword = Peek(offset).Kind;
+        if (keyword is not (SyntaxKind.StructKeyword or SyntaxKind.InterfaceKeyword or SyntaxKind.TemplateKeyword or SyntaxKind.EnumKeyword) &&
+            !(keyword == SyntaxKind.AllocatorKeyword && Peek(offset + 1).Kind == SyntaxKind.StructKeyword))
+            return false;
+
+        Diagnostics.Report(Peek(offset).Location, "type declarations must appear at namespace scope", DiagnosticIds.UnexpectedToken);
+        bool isStatic = false;
+        for (int i = 0; i < offset; i++) isStatic |= NextToken().Kind == SyntaxKind.StaticKeyword;
+        // Consume the entire nested declaration so its closing brace cannot end its parent.
+        _ = keyword switch
+        {
+            SyntaxKind.InterfaceKeyword => (TypeDeclarationSyntax)ParseInterfaceDeclaration(),
+            SyntaxKind.TemplateKeyword => ParseTemplateDeclaration(),
+            SyntaxKind.EnumKeyword => ParseEnumDeclaration(),
+            _ => ParseStructDeclaration(isStatic),
+        };
+        return true;
     }
 
     private void ValidateTopLevelAccessibility(SyntaxToken? access, SyntaxToken? secondary,
@@ -202,6 +231,18 @@ internal sealed class Parser
         var staticFields = ImmutableArray.CreateBuilder<FieldDeclarationSyntax>();
         while (Current.Kind is not SyntaxKind.CloseBraceToken and not SyntaxKind.EndOfFileToken)
         {
+            if (TryRecoverNestedType()) continue;
+            // A method-shaped enum member is invalid. Consume its parameters and body
+            // together so its closing brace cannot promote later members to free functions.
+            if (Current.Kind == SyntaxKind.OpenParenthesisToken)
+            {
+                Diagnostics.Report(NextToken().Location, "an enum cannot declare methods", DiagnosticIds.UnexpectedToken);
+                ParseParameterList();
+                MatchToken(SyntaxKind.CloseParenthesisToken);
+                ParseWhereClauses();
+                if (Current.Kind == SyntaxKind.OpenBraceToken) ParseBlockStatement();
+                continue;
+            }
             int start = _position;
             if (Current.Kind is SyntaxKind.PublicKeyword or SyntaxKind.PrivateKeyword or
                 SyntaxKind.InternalKeyword or SyntaxKind.ProtectedKeyword or SyntaxKind.StaticKeyword or
@@ -247,7 +288,7 @@ internal sealed class Parser
             { StaticFields = staticFields.ToImmutable() };
     }
 
-    private StructDeclarationSyntax ParseStructDeclaration()
+    private StructDeclarationSyntax ParseStructDeclaration(bool isStatic)
     {
         if (Current.Kind == SyntaxKind.AllocatorKeyword && Peek(1).Kind is SyntaxKind.StructKeyword or SyntaxKind.AllocatorKeyword)
             ReportMisplacedAllocatorModifier();
@@ -261,6 +302,7 @@ internal sealed class Parser
 
         while (Current.Kind is not SyntaxKind.CloseBraceToken and not SyntaxKind.EndOfFileToken)
         {
+            if (TryRecoverNestedType()) continue;
             int start = _position;
             (SyntaxToken? accessModifier, SyntaxToken? secondaryAccess, SyntaxToken? @static, SyntaxToken? threadlocal, SyntaxToken? @virtual, SyntaxToken? @override, SyntaxToken? @abstract, SyntaxToken? @readonly, SyntaxToken? @async) = ParseStructMemberModifiers(out SyntaxToken? allocatorField);
             SyntaxToken?[] modifiers = [accessModifier, secondaryAccess, @static, threadlocal, @virtual, @override, @abstract, @readonly, @async, allocatorField];
@@ -342,13 +384,15 @@ internal sealed class Parser
                     continue;
                 }
                 SyntaxToken memberIdentifier = MatchToken(SyntaxKind.IdentifierToken);
-                if (Current.Kind == SyntaxKind.OpenParenthesisToken)
+                if (Current.Kind == SyntaxKind.OpenParenthesisToken ||
+                    isStatic && @static is not null && Current.Kind == SyntaxKind.LessToken)
                 {
                     ValidateMemberModifiers("method", modifiers, SyntaxKind.PublicKeyword,
                         SyntaxKind.PrivateKeyword, SyntaxKind.StaticKeyword, SyntaxKind.VirtualKeyword,
                         SyntaxKind.OverrideKeyword, SyntaxKind.AbstractKeyword, SyntaxKind.ReadonlyKeyword, SyntaxKind.AsyncKeyword);
                     (type, trailingReadonly) = FinishMethodReturnType(type, @readonly, trailingReadonly);
-                    members.Add(ParseMethodDeclaration(accessModifier, @static, @virtual, @override, @abstract, trailingReadonly, type, memberIdentifier) with
+                    members.Add(ParseMethodDeclaration(accessModifier, @static, @virtual, @override, @abstract, trailingReadonly, type, memberIdentifier,
+                        allowTypeParameters: isStatic && @static is not null) with
                         { SecondaryAccessModifierToken = secondaryAccess, AsyncKeyword = @async });
                 }
                 else if (Current.Kind == SyntaxKind.OpenBraceToken)
@@ -416,6 +460,7 @@ internal sealed class Parser
 
         while (Current.Kind is not SyntaxKind.CloseBraceToken and not SyntaxKind.EndOfFileToken)
         {
+            if (TryRecoverNestedType()) continue;
             int start = _position;
             var (access, secondaryAccess, @static, threadlocal, @virtual, @override, @abstract, @readonly, @async) = ParseStructMemberModifiers(out SyntaxToken? allocatorField);
             SyntaxToken?[] modifiers = [access, secondaryAccess, @static, threadlocal, @virtual, @override, @abstract, @readonly, @async, allocatorField];
@@ -581,11 +626,14 @@ internal sealed class Parser
         SyntaxToken? @abstract,
         SyntaxToken? @readonly,
         TypeSyntax returnType,
-        SyntaxToken identifier)
+        SyntaxToken identifier,
+        bool allowTypeParameters = false)
     {
+        GenericParameterListSyntax? typeParameters = allowTypeParameters ? ParseGenericParameterList() : null;
         SyntaxToken openParenthesis = MatchToken(SyntaxKind.OpenParenthesisToken);
         (ImmutableArray<ParameterSyntax> parameters, ImmutableArray<SyntaxToken> commas) = ParseParameterList();
         SyntaxToken closeParenthesis = MatchToken(SyntaxKind.CloseParenthesisToken);
+        var constraints = typeParameters is null ? ImmutableArray<WhereClauseSyntax>.Empty : ParseWhereClauses();
         BlockStatementSyntax? body = @abstract is null ? ParseBlockStatement() : null;
         SyntaxToken? semicolon = @abstract is null ? null : MatchToken(SyntaxKind.SemicolonToken);
         return new MethodDeclarationSyntax(
@@ -602,7 +650,7 @@ internal sealed class Parser
             commas,
             closeParenthesis,
             body,
-            semicolon);
+            semicolon) { TypeParameters = typeParameters, WhereClauses = constraints };
     }
 
     private PropertyDeclarationSyntax ParsePropertyDeclaration(
@@ -817,6 +865,7 @@ internal sealed class Parser
         var indexers = ImmutableArray.CreateBuilder<InterfaceIndexerDeclarationSyntax>();
         while (Current.Kind is not SyntaxKind.CloseBraceToken and not SyntaxKind.EndOfFileToken)
         {
+            if (TryRecoverNestedType()) continue;
             var (access, secondaryAccess, @static, threadlocal, @virtual, @override, @abstract, readonlyKeyword, @async) = ParseStructMemberModifiers(out SyntaxToken? allocatorField);
             ValidateMemberModifiers("interface member", [access, secondaryAccess, @static, threadlocal, @virtual, @override, @abstract, readonlyKeyword, @async, allocatorField], SyntaxKind.ReadonlyKeyword, SyntaxKind.AsyncKeyword);
             TypeSyntax returnType = ParseType();
@@ -981,6 +1030,8 @@ internal sealed class Parser
         SyntaxToken tilde = MatchToken(SyntaxKind.TildeToken);
         SyntaxToken identifier = MatchToken(SyntaxKind.IdentifierToken);
         SyntaxToken openParenthesis = MatchToken(SyntaxKind.OpenParenthesisToken);
+        if (Current.Kind == SyntaxKind.ThisKeyword)
+            ParseParameterList(); // Consume invalid parameters and report the misplaced modifier.
         SyntaxToken closeParenthesis = MatchToken(SyntaxKind.CloseParenthesisToken);
         BlockStatementSyntax body = ParseBlockStatement();
         return new DestructorDeclarationSyntax(
@@ -1015,7 +1066,7 @@ internal sealed class Parser
     }
 
     private FunctionDeclarationSyntax ParseFunctionDeclaration(
-        SyntaxToken? initialAccess = null, SyntaxToken? initialSecondaryAccess = null)
+        bool namedNamespace, SyntaxToken? initialAccess, SyntaxToken? initialSecondaryAccess)
     {
         SyntaxToken? accessModifier = initialAccess;
         SyntaxToken? secondaryAccessModifier = initialSecondaryAccess;
@@ -1044,8 +1095,10 @@ internal sealed class Parser
         SyntaxToken identifier = MatchToken(SyntaxKind.IdentifierToken);
         GenericParameterListSyntax? typeParameters = ParseGenericParameterList();
         SyntaxToken openParenthesis = MatchToken(SyntaxKind.OpenParenthesisToken);
-        (ImmutableArray<ParameterSyntax> parameters, ImmutableArray<SyntaxToken> commaTokens) = ParseParameterList();
+        int diagnosticsBeforeParameters = Diagnostics.Count;
+        (ImmutableArray<ParameterSyntax> parameters, ImmutableArray<SyntaxToken> commaTokens) = ParseParameterList(allowExtension: namedNamespace);
         SyntaxToken closeParenthesis = MatchToken(SyntaxKind.CloseParenthesisToken);
+        bool isExtension = parameters.FirstOrDefault()?.ThisKeyword is not null && Diagnostics.Count == diagnosticsBeforeParameters;
         ImmutableArray<WhereClauseSyntax> whereClauses = ParseWhereClauses();
         BlockStatementSyntax? body = null;
         SyntaxToken? semicolon = null;
@@ -1071,7 +1124,7 @@ internal sealed class Parser
             closeParenthesis,
             whereClauses,
             body,
-            semicolon) { AsyncKeyword = asyncKeyword, ReadonlyKeyword = methodReadonly, SecondaryAccessModifierToken = secondaryAccessModifier };
+            semicolon) { IsExtension = isExtension, AsyncKeyword = asyncKeyword, ReadonlyKeyword = methodReadonly, SecondaryAccessModifierToken = secondaryAccessModifier };
     }
 
     private SyntaxToken? ParseCallableOrAccessorReadonlyKeyword()
@@ -1179,14 +1232,29 @@ internal sealed class Parser
         first is SyntaxKind.InternalKeyword && second is SyntaxKind.ProtectedKeyword;
 
     private (ImmutableArray<ParameterSyntax> Parameters, ImmutableArray<SyntaxToken> Commas) ParseParameterList(
-        SyntaxKind closeTokenKind = SyntaxKind.CloseParenthesisToken)
+        SyntaxKind closeTokenKind = SyntaxKind.CloseParenthesisToken, bool allowExtension = false)
     {
         var parameters = ImmutableArray.CreateBuilder<ParameterSyntax>();
         var commaTokens = ImmutableArray.CreateBuilder<SyntaxToken>();
 
+        bool seenThis = false;
         while (Current.Kind != closeTokenKind && Current.Kind != SyntaxKind.EndOfFileToken)
         {
-            parameters.Add(ParseParameter());
+            SyntaxToken? receiver = null;
+            while (Current.Kind == SyntaxKind.ThisKeyword)
+            {
+                SyntaxToken modifier = NextToken();
+                if (seenThis)
+                    Diagnostics.Report(modifier.Location, "duplicate 'this' parameter modifier", DiagnosticIds.DuplicateModifier);
+                else if (parameters.Count != 0 || !allowExtension)
+                    Diagnostics.Report(modifier.Location, allowExtension
+                        ? "'this' must modify the first parameter"
+                        : "extension functions must be declared as free functions within a named namespace",
+                        DiagnosticIds.ModifierNotAllowed);
+                seenThis = true;
+                receiver ??= modifier;
+            }
+            parameters.Add(ParseParameter() with { ThisKeyword = receiver });
             if (Current.Kind != SyntaxKind.CommaToken)
             {
                 break;

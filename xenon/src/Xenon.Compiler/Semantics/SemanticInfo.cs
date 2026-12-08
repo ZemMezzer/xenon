@@ -20,6 +20,7 @@ public readonly record struct SymbolInfo(
     CandidateReason CandidateReason)
 {
     public static SymbolInfo None { get; } = new(null, [], CandidateReason.NotFound);
+    internal bool IsExtensionCall { get; init; }
 
     public static SymbolInfo FromSymbol(Symbol symbol) => new(symbol, [], CandidateReason.None);
 }
@@ -33,7 +34,10 @@ public readonly record struct ReceiverInfo(
     TypeSymbol Type,
     bool IsStatic,
     bool IsReadonly,
-    bool IsWritable);
+    bool IsWritable)
+{
+    internal Binding.BoundExpression? Expression { get; init; }
+}
 
 /// <summary>The tooling-relevant role of one successfully resolved source reference.</summary>
 public enum ResolvedReferenceKind
@@ -42,6 +46,7 @@ public enum ResolvedReferenceKind
     Type,
     Call,
     Member,
+    ExtensionCall,
 }
 
 /// <summary>A source occurrence that the semantic snapshot resolved to an exact symbol.</summary>
