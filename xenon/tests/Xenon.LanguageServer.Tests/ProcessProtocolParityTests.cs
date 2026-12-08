@@ -10,6 +10,27 @@ namespace Xenon.LanguageServer.Tests;
 public sealed class ProcessProtocolParityTests
 {
     [Fact]
+    public async Task LooseFileWithoutNamespaceProducesUsableDocumentAndWorkspaceSymbols()
+    {
+        const string source = "int Main() { return 42; }";
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var client = new LspProcessClient(Path.Combine(AppContext.BaseDirectory, "xenon.dll"));
+        await client.RequestAsync("initialize", new { rootUri = uri });
+        await client.NotifyAsync("initialized", new { });
+        await client.NotifyAsync("textDocument/didOpen", new { textDocument = new { uri, version = 1, text = source } });
+        var outline = await client.RequestAsync("textDocument/documentSymbol", new { textDocument = new { uri } });
+        var item = Assert.Single(outline.GetProperty("result").EnumerateArray());
+        Assert.Equal("Main", item.GetProperty("name").GetString());
+        Assert.Equal(4, item.GetProperty("selectionRange").GetProperty("start").GetProperty("character").GetInt32());
+        var workspace = await client.RequestAsync("workspace/symbol", new { query = "" });
+        var names = workspace.GetProperty("result").EnumerateArray().Select(symbol => symbol.GetProperty("name").GetString()).ToArray();
+        Assert.Contains("Main", names);
+        Assert.All(names, name => Assert.False(string.IsNullOrWhiteSpace(name)));
+        Assert.Equal((0, string.Empty), await client.ShutdownAsync());
+    }
+
+    [Fact]
     public async Task WireResultsMatchLanguageServicesAcrossUtf16AndCrLf()
     {
         const string line = "int Read(Box item) { /*🌒*/ return item.Value; }";

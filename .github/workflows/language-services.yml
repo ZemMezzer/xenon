@@ -1,0 +1,59 @@
+name: Language services
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+    inputs:
+      compiler-ref:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  editor:
+    name: Compiler and editor contract
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.compiler-ref && 'ZemMezzer/xenon' || github.repository }}
+          ref: ${{ inputs.compiler-ref || github.sha }}
+          path: xenon.lang
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.compiler-ref && github.repository || 'ZemMezzer/xenon.vscode' }}
+          ref: ${{ inputs.compiler-ref && github.sha || '367f2c6e395c96d2c777c25047cda791ad246860' }}
+          path: xenon.vscode
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.4xx'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: xenon.vscode/package-lock.json
+
+      - name: Install locked extension dependencies
+        working-directory: xenon.vscode
+        run: npm ci
+
+      - name: Check compiler and editor contract
+        shell: pwsh
+        run: ./xenon.lang/xenon/engineering/check-language-services.ps1 -Extension ./xenon.vscode
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: language-feature-coverage
+          path: xenon.lang/build/language-feature-coverage.json
+          if-no-files-found: warn

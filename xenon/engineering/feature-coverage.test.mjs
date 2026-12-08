@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { evaluate } from "./feature-coverage.mjs";
+import { checkInventory, evaluate } from "./feature-coverage.mjs";
+
+test("deleting a registry row and all of its fixtures cannot erase a language requirement", () => {
+  const families = { members: ["fields", "indexers"] };
+  assert.throws(() => checkInventory(families, [{ id: "fields" }]), /missing: indexers/);
+  assert.throws(() => checkInventory(families, [{ id: "typo" }]), /unlisted: typo/);
+  checkInventory(families, [{ id: "indexers" }, { id: "fields" }]);
+});
 
 function input() {
   const features = [{ id: "fields", name: "Fields", notApplicable: { signatureHelp: "Field access does not invoke a callable." },

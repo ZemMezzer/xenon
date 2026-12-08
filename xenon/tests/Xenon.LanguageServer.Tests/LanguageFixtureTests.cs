@@ -27,6 +27,31 @@ public sealed class LanguageFixtureTests
     public static IEnumerable<object[]> Cases() => Directory.GetFiles(Fixtures, "*.fixture.json")
         .Order(StringComparer.Ordinal).Select(path => new object[] { Path.GetFileName(path)[..^".fixture.json".Length] });
 
+    [Fact]
+    public void RegisteredScenariosExerciseEveryConcreteSyntaxNode()
+    {
+        using var registry = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "language-feature-registry.json")));
+        var names = registry.RootElement.GetProperty("features").EnumerateArray()
+            .SelectMany(feature => feature.GetProperty("anchors").EnumerateArray())
+            .Select(anchor => anchor.GetProperty("fixture").GetString()!).Distinct();
+        var observed = new HashSet<Type>();
+        foreach (var name in names)
+        {
+            var fixture = JsonSerializer.Deserialize<Fixture>(File.ReadAllText(Path.Combine(Fixtures, name + ".fixture.json")), Json)!;
+            var sources = fixture.Files.Where(pair => Path.GetExtension(pair.Key) == ".xe").Select(pair => pair.Value)
+                .Concat(fixture.Steps.Where(step => step.Text is not null).Select(step => step.Text!))
+                .Concat(fixture.Libraries?.Values.AsEnumerable() ?? []);
+            foreach (string source in sources)
+            {
+                var tree = SyntaxTree.Parse(MarkedText.Parse(source).Source);
+                foreach (var node in SyntaxNavigator.DescendantNodesAndSelf(tree.Root))
+                    observed.Add(node.GetType());
+            }
+        }
+        var concrete = typeof(SyntaxNode).Assembly.GetTypes().Where(type => !type.IsAbstract && type.IsSubclassOf(typeof(SyntaxNode)));
+        Assert.Empty(concrete.Except(observed).Select(type => type.Name).Order());
+    }
+
     [Theory]
     [MemberData(nameof(Cases))]
     public async Task MatchesReviewedSnapshot(string name)

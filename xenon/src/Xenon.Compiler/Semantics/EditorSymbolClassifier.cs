@@ -80,7 +80,7 @@ public static class EditorSymbolClassifier
     public static bool IsEditorVisible(Symbol symbol)
     {
         ArgumentNullException.ThrowIfNull(symbol);
-        if (symbol is ErrorSymbol or ErrorTypeSymbol || HasReservedName(symbol)) return false;
+        if (symbol.Name.Length == 0 || symbol is ErrorSymbol or ErrorTypeSymbol || HasReservedName(symbol)) return false;
         return symbol.IsUserVisible && (!symbol.IsCompilerGenerated || symbol is SyntheticMemberSymbol);
     }
 

@@ -20,6 +20,15 @@ const methods = {
 const operations = Object.values(methods);
 const read = file => JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
 
+export function checkInventory(families, features) {
+  const required = Object.values(families).flat();
+  const registered = new Set(features.map(feature => feature.id));
+  const missing = required.filter(id => !registered.has(id));
+  const extra = [...registered].filter(id => !required.includes(id));
+  if (!required.length || new Set(required).size !== required.length || missing.length || extra.length)
+    throw new Error(`Feature inventory mismatch (missing: ${missing.join(", ")}; unlisted: ${extra.join(", ")})`);
+}
+
 function hasEvidence(operation, value) {
   const text = v => typeof v === "string" && v.trim().length > 0;
   const any = (list, matches) => Array.isArray(list) && list.some(matches);
@@ -173,6 +182,8 @@ function main() {
   const [extensionArg, outputFile] = process.argv.slice(2);
   if (!extensionArg) throw new Error("Usage: node feature-coverage.mjs <extension checkout> [report.json]");
   const extension = resolve(extensionArg);
+  const features = read(join(here, "language-feature-registry.json")).features;
+  checkInventory(read(join(here, "language-entities.json")).featureFamilies, features);
   const temp = mkdtempSync(join(tmpdir(), "xenon-feature-"));
   try {
     const cases = {};
@@ -188,7 +199,7 @@ function main() {
     const lexicalOk = run(process.execPath, [join(extension, "scripts/check-feature-scopes.mjs"), fixtures, scopeFile], env);
     const results = Object.fromEntries(Object.keys(cases).filter(name => existsSync(join(temp, name + ".json")))
       .map(name => [name, read(join(temp, name + ".json"))]));
-    const report = evaluate(read(join(here, "language-feature-registry.json")).features, cases,
+    const report = evaluate(features, cases,
       results, existsSync(scopeFile) ? read(scopeFile) : {});
     const marks = { "Passing": "PASS", "Failing": "FAIL", "Missing coverage": "MISSING", "Not applicable": "N/A" };
     console.log(["Feature", ...operations].join("\t"));

@@ -1,4 +1,14 @@
 {
+  "featureFamilies": {
+    "Source and lookup": ["namespaces", "imports", "aliases", "conditional-source", "documentation", "binary-libraries", "access-modifiers"],
+    "Values and bindings": ["numeric-suffixes", "unicode-characters", "strings", "booleans", "null-literals", "locals", "type-inference", "parameters", "shadowing", "constants", "primitive-types"],
+    "Types and layout": ["arrays", "pointers", "references", "readonly-references", "storage", "pin", "layout-intrinsics", "pointer-dereference", "address-of"],
+    "Aggregates and members": ["structs", "interfaces", "inheritance", "virtual-dispatch", "properties", "static-members", "instance-fields", "indexers", "enums", "enum-members", "property-accessors", "thread-local-storage", "interface-inheritance"],
+    "Calls and generic code": ["free-functions", "overloads", "extensions", "generic-types", "templates", "function-pointers", "generic-functions", "function-values", "lambda-captures", "generic-interfaces", "generic-constraints", "interface-extensions", "extern-declarations", "export-declarations"],
+    "Construction and allocation": ["allocator-types", "allocator-allocation", "allocator-deallocation", "context-constructors", "allocator-fields", "constructors", "constructor-delegation", "destructors", "custom-allocation", "explicit-delete", "stack-arrays", "heap-arrays", "raw-malloc", "raw-calloc", "raw-free", "explicit-destruction", "positional-construction"],
+    "Ownership and control flow": ["unique-handles", "shared-handles", "weak-handles", "move-semantics", "typed-exceptions", "using-declarations", "borrow-checking", "lifetime-analysis", "weak-lock", "synthetic-members", "switch-statements", "loops"],
+    "Operators and concurrency": ["operator-overloads", "implicit-conversions", "explicit-conversions", "async-functions", "task-types", "resolve-operators", "reject-operators", "await-operators", "await-expressions", "atomic-types", "swap", "compare-exchange", "arithmetic-operators", "bitwise-operators", "logical-operators", "compound-assignments", "increments"]
+  },
   "syntaxNodes": {
     "ArrayTypeSyntax": "ArrayType",
     "AssignmentExpressionSyntax": "AssignmentExpression",
