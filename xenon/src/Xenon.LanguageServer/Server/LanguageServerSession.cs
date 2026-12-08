@@ -5,6 +5,7 @@ using Xenon.Compiler.Text;
 using Xenon.LanguageServer.Protocol;
 using Xenon.LanguageServer.Text;
 using Xenon.ProjectSystem;
+using static Xenon.LanguageServer.LspParameters;
 
 namespace Xenon.LanguageServer;
 
@@ -146,7 +147,7 @@ public sealed class LanguageServerSession : IAsyncDisposable
         CancellationToken cancellationToken)
     {
         await RefreshChangedXelibReferencesAsync(cancellationToken).ConfigureAwait(false);
-        string uri = RequireString(RequireObject(parameters, "textDocument"), "uri");
+        string uri = RequireDocumentUri(RequireObject(parameters, "textDocument"));
         return await ExecuteSemanticRequestAsync(uri,
             context => LspCoreIntelligence.HandleDocumentRequestAsync(context, method, parameters),
             cancellationToken).ConfigureAwait(false);
@@ -498,7 +499,7 @@ public sealed class LanguageServerSession : IAsyncDisposable
     private void DidOpen(JsonElement parameters, CancellationToken cancellationToken)
     {
         JsonElement document = RequireObject(parameters, "textDocument");
-        string uri = RequireString(document, "uri");
+        string uri = RequireDocumentUri(document);
         string text = RequireString(document, "text");
         DocumentVersion version = ReadVersion(document);
         List<(Xenon.ProjectSystem.Workspace Workspace, DocumentContext Context)> contexts =
@@ -534,7 +535,7 @@ public sealed class LanguageServerSession : IAsyncDisposable
     private void DidChange(JsonElement parameters, CancellationToken cancellationToken)
     {
         JsonElement identifier = RequireObject(parameters, "textDocument");
-        string uri = RequireString(identifier, "uri");
+        string uri = RequireDocumentUri(identifier);
         DocumentVersion newVersion = ReadVersion(identifier);
         if (!parameters.TryGetProperty("contentChanges", out JsonElement contentChanges) ||
             contentChanges.ValueKind != JsonValueKind.Array || contentChanges.GetArrayLength() == 0)
@@ -564,7 +565,7 @@ public sealed class LanguageServerSession : IAsyncDisposable
     private void DidSave(JsonElement parameters, CancellationToken cancellationToken)
     {
         JsonElement identifier = RequireObject(parameters, "textDocument");
-        string uri = RequireString(identifier, "uri");
+        string uri = RequireDocumentUri(identifier);
         List<(Xenon.ProjectSystem.Workspace Workspace, DocumentContext Context)> contexts =
             ResolveContexts(uri);
         foreach (IGrouping<Xenon.ProjectSystem.Workspace,
@@ -582,7 +583,7 @@ public sealed class LanguageServerSession : IAsyncDisposable
     private async Task DidCloseAsync(JsonElement parameters, CancellationToken cancellationToken)
     {
         JsonElement identifier = RequireObject(parameters, "textDocument");
-        string uri = RequireString(identifier, "uri");
+        string uri = RequireDocumentUri(identifier);
         List<(Xenon.ProjectSystem.Workspace Workspace, DocumentContext Context)> contexts =
             ResolveContexts(uri);
         foreach (var item in contexts)
@@ -613,7 +614,7 @@ public sealed class LanguageServerSession : IAsyncDisposable
         {
             if (change.ValueKind != JsonValueKind.Object)
                 throw InvalidParams("A watched file change must be an object.");
-            string uri = RequireString(change, "uri");
+            string uri = RequireDocumentUri(change);
             int type = RequireInt32(change, "type");
             if (type is < 1 or > 3) throw InvalidParams("A watched file change type must be 1, 2, or 3.");
             events.Add((uri, DocumentUri.ToNormalizedPath(uri), type));
@@ -945,9 +946,7 @@ public sealed class LanguageServerSession : IAsyncDisposable
             TextSpan span;
             try { span = LspTextCoordinates.ToTextSpan(current, range); }
             catch (ArgumentOutOfRangeException exception) { throw InvalidParams(exception.Message); }
-            if (change.TryGetProperty("rangeLength", out JsonElement length) &&
-                length.ValueKind == JsonValueKind.Number && length.TryGetInt32(out int supplied) &&
-                supplied != span.Length)
+            if (change.TryGetProperty("rangeLength", out _) && RequireInt32(change, "rangeLength") != span.Length)
                 throw InvalidParams("rangeLength does not match the UTF-16 range length.");
             string text = string.Concat(current.Text.AsSpan(0, span.Start), replacement,
                 current.Text.AsSpan(span.End));
@@ -962,9 +961,6 @@ public sealed class LanguageServerSession : IAsyncDisposable
         return new LspRange(ReadPosition(RequireObject(value, "start")),
             ReadPosition(RequireObject(value, "end")));
     }
-
-    private static LspPosition ReadPosition(JsonElement value) =>
-        new(RequireInt32(value, "line"), RequireInt32(value, "character"));
 
     private static void ValidateVersion(
         IEnumerable<(Xenon.ProjectSystem.Workspace Workspace, DocumentContext Context)> contexts,
@@ -1000,25 +996,14 @@ public sealed class LanguageServerSession : IAsyncDisposable
 
     private static JsonElement RequireParams(JsonElement? value) => value is { ValueKind: JsonValueKind.Object }
         ? value.Value : throw InvalidParams("params must be an object.");
-    private static JsonElement RequireObject(JsonElement value, string name) =>
-        value.TryGetProperty(name, out JsonElement property) && property.ValueKind == JsonValueKind.Object
-            ? property : throw InvalidParams($"'{name}' must be an object.");
-    private static string RequireString(JsonElement value, string name) =>
-        value.TryGetProperty(name, out JsonElement property) && property.ValueKind == JsonValueKind.String
-            ? property.GetString()! : throw InvalidParams($"'{name}' must be a string.");
     private static string? GetOptionalString(JsonElement value, string name) =>
         value.TryGetProperty(name, out JsonElement property) && property.ValueKind == JsonValueKind.String
             ? property.GetString() : null;
-    private static int RequireInt32(JsonElement value, string name) =>
-        value.TryGetProperty(name, out JsonElement property) && property.TryGetInt32(out int result)
-            ? result : throw InvalidParams($"'{name}' must be a 32-bit integer.");
     private static DocumentVersion ReadVersion(JsonElement value)
     {
         int raw = RequireInt32(value, "version");
         return LspDocumentVersions.FromLsp(raw);
     }
-    private static JsonRpcException InvalidParams(string message) =>
-        new(LspErrorCodes.InvalidParams, message);
 
     public async ValueTask DisposeAsync()
     {

@@ -1,0 +1,173 @@
+using System.Text.Json;
+using Xenon.Compiler.Text;
+using Xenon.LanguageServer.Protocol;
+using Xenon.LanguageServer.Text;
+using Xenon.ProjectSystem;
+using Xenon.ProjectSystem.LanguageServices;
+
+namespace Xenon.LanguageServer.Tests;
+
+public sealed class ProcessProtocolParityTests
+{
+    [Fact]
+    public async Task WireResultsMatchLanguageServicesAcrossUtf16AndCrLf()
+    {
+        const string line = "int Read(Box item) { /*🌒*/ return item.Value; }";
+        const string source = "namespace Wire;\r\nstruct Box { public int Value; }\r\n" + line;
+        using var directory = new TestDirectory();
+        string path = directory.Write("main.xe", source);
+        string uri = DocumentUri.FromPath(path).AbsoluteUri;
+        using var workspace = Workspace.CreateOpenLooseDocument(path, source, new DocumentVersion(1));
+        var services = new DocumentLanguageServices(workspace.CurrentSnapshot, workspace.CurrentSnapshot.Documents.Single().Id);
+        await using var client = new LspProcessClient(Path.Combine(AppContext.BaseDirectory, "xenon.dll"));
+        JsonElement capabilities = (await client.RequestAsync("initialize", new
+        {
+            rootUri = uri,
+            capabilities = new { general = new { positionEncodings = new[] { "utf-8", "utf-16" } } },
+        })).GetProperty("result").GetProperty("capabilities");
+        Assert.Equal("utf-16", capabilities.GetProperty("positionEncoding").GetString());
+        Assert.True(capabilities.GetProperty("renameProvider").GetProperty("prepareProvider").GetBoolean());
+        await client.NotifyAsync("initialized", new { });
+        var document = new { uri };
+        await client.NotifyAsync("textDocument/didOpen", new { textDocument = new { uri, version = 1, text = source } });
+        int column = line.IndexOf("Value", StringComparison.Ordinal);
+        int offset = source.LastIndexOf("Value", StringComparison.Ordinal);
+        var at = new { textDocument = document, position = new { line = 2, character = column } };
+        var responses = await Task.WhenAll(client.RequestAsync("textDocument/hover", at),
+            client.RequestAsync("textDocument/prepareRename", at), client.RequestAsync("textDocument/definition", at),
+            client.RequestAsync("textDocument/semanticTokens/full", new { textDocument = document }),
+            client.RequestAsync("textDocument/documentSymbol", new { textDocument = document }));
+        var hover = Assert.IsType<HoverInfo>(await services.GetHoverAsync(offset));
+        Assert.Contains(hover.Display, responses[0].GetProperty("result").GetProperty("contents").GetProperty("value").GetString());
+        var rename = responses[1].GetProperty("result");
+        Assert.Equal("Value", rename.GetProperty("placeholder").GetString());
+        var range = rename.GetProperty("range");
+        Assert.Equal(2, range.GetProperty("start").GetProperty("line").GetInt32());
+        Assert.Equal(column, range.GetProperty("start").GetProperty("character").GetInt32());
+        Assert.Equal(column + 5, range.GetProperty("end").GetProperty("character").GetInt32());
+        var definition = Assert.Single((await services.GetDefinitionAsync(offset))!);
+        var target = Assert.Single(responses[2].GetProperty("result").EnumerateArray());
+        Assert.Equal(uri, target.GetProperty("uri").GetString());
+        Assert.Equal(LspTextCoordinates.ToRange(services.Document.EffectiveText, definition.Span),
+            target.GetProperty("range").Deserialize<LspRange>());
+
+        var legend = capabilities.GetProperty("semanticTokensProvider").GetProperty("legend");
+        string[] types = legend.GetProperty("tokenTypes").Deserialize<string[]>()!;
+        var expected = await services.GetSemanticClassificationsAsync();
+        var data = responses[3].GetProperty("result").GetProperty("data").Deserialize<int[]>()!;
+        Assert.Equal(expected.Length * 5, data.Length);
+        int tokenLine = 0, character = 0;
+        for (int i = 0; i < expected.Length; i++)
+        {
+            int index = i * 5;
+            tokenLine += data[index];
+            character = (data[index] == 0 ? character : 0) + data[index + 1];
+            var token = expected[i];
+            Assert.Equal(LspTextCoordinates.ToPosition(services.Document.EffectiveText, token.Span.Start), new LspPosition(tokenLine, character));
+            Assert.Equal(token.Span.Length, data[index + 2]);
+            Assert.Equal(JsonNamingPolicy.CamelCase.ConvertName(token.Kind.ToString()), types[data[index + 3]]);
+            Assert.Equal((int)token.Modifiers, data[index + 4]);
+        }
+        Assert.Equal("Wire", Assert.Single(responses[4].GetProperty("result").EnumerateArray()).GetProperty("name").GetString());
+        Assert.Equal((0, string.Empty), await client.ShutdownAsync());
+    }
+
+    [Fact]
+    public async Task InvalidUrisAndMalformedIncrementalBatchLeaveTheServerUsable()
+    {
+        const string source = "namespace Batch; /*🌒*/ int Before() { return 1; }";
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var client = new LspProcessClient(Path.Combine(AppContext.BaseDirectory, "xenon.dll"));
+        await client.RequestAsync("initialize", new { rootUri = uri });
+        await client.NotifyAsync("initialized", new { });
+        await client.NotifyAsync("textDocument/didOpen", new { textDocument = new { uri, version = 1, text = source } });
+        foreach (string badUri in new[] { "relative", "https://invalid.test/source.xe" })
+        {
+            var response = await client.RequestAsync("textDocument/definition", new { textDocument = new { uri = badUri },
+                position = new { line = 0, character = 0 } });
+            Assert.Equal(LspErrorCodes.InvalidParams, response.GetProperty("error").GetProperty("code").GetInt32());
+        }
+        static object Range(int column, int length) => new { start = new { line = 0, character = column },
+            end = new { line = 0, character = column + length } };
+        int originalColumn = source.IndexOf("Before", StringComparison.Ordinal);
+        // Replacing a surrogate pair by one character moves the second edit one UTF-16 unit left.
+        var first = new { range = Range(source.IndexOf("🌒", StringComparison.Ordinal), 2), rangeLength = 2, text = "x" };
+        var secondRange = Range(originalColumn - 1, 6);
+        async Task Change(object length) => await client.NotifyAsync("textDocument/didChange", new
+        {
+            textDocument = new { uri, version = 2 }, contentChanges = new object[] { first, new { range = secondRange, rangeLength = length, text = "After" } },
+        });
+        async Task<JsonElement> Symbol(string query) => (await client.RequestAsync("workspace/symbol", new { query })).GetProperty("result");
+        await Change("6");
+        var before = Assert.Single((await Symbol("Before")).EnumerateArray());
+        Assert.Equal(originalColumn, before.GetProperty("location").GetProperty("range").GetProperty("start").GetProperty("character").GetInt32());
+        await Change(6);
+        Assert.Empty((await Symbol("Before")).EnumerateArray());
+        var after = Assert.Single((await Symbol("After")).EnumerateArray());
+        Assert.Equal(originalColumn - 1, after.GetProperty("location").GetProperty("range").GetProperty("start").GetProperty("character").GetInt32());
+        var (exit, error) = await client.ShutdownAsync();
+        Assert.Equal(0, exit);
+        string entry = Assert.Single(error.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+        Assert.Contains("textDocument/didChange", entry);
+        Assert.Contains("rangeLength", entry);
+    }
+
+    [Fact]
+    public async Task RestartDiscardsOverlaysAfterRepeatedOpenEditAndClose()
+    {
+        using var directory = new TestDirectory();
+        const string disk = "namespace Cycle; int OnDisk() { return 1; }";
+        const string overlay = "namespace Cycle; int InOverlay() { return 2; }";
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", disk)).AbsoluteUri;
+        var document = new { uri };
+        for (int run = 0; run < 2; run++)
+        {
+            await using var client = new LspProcessClient(Path.Combine(AppContext.BaseDirectory, "xenon.dll"));
+            var init = new { rootUri = uri };
+            Assert.True((await client.RequestAsync("initialize", init)).TryGetProperty("result", out _));
+            await client.NotifyAsync("initialized", new { });
+            Assert.Equal(LspErrorCodes.InvalidRequest, (await client.RequestAsync("initialize", init))
+                .GetProperty("error").GetProperty("code").GetInt32());
+            async Task<string[]> Names() => (await client.RequestAsync("workspace/symbol", new { query = "" }))
+                .GetProperty("result").EnumerateArray().Select(item => item.GetProperty("name").GetString()!).ToArray();
+            Assert.Contains("OnDisk", await Names());
+            Assert.DoesNotContain("InOverlay", await Names());
+            for (int cycle = 0; cycle < 6; cycle++)
+            {
+                int version = cycle * 3 + 1;
+                await client.NotifyAsync("textDocument/didOpen", new { textDocument = new { uri, version, text = "" } });
+                await client.NotifyAsync("textDocument/didChange", new { textDocument = new { uri, version = version + 1 },
+                    contentChanges = new[] { new { text = "namespace Cycle; int Broken( {" } } });
+                var errors = await client.WaitForNotificationAsync("textDocument/publishDiagnostics", m =>
+                    m.GetProperty("params").GetProperty("uri").GetString() == uri &&
+                    m.GetProperty("params").TryGetProperty("version", out var published) &&
+                    published.ValueKind == JsonValueKind.Number && published.GetInt32() == version + 1);
+                Assert.NotEmpty(errors.GetProperty("params").GetProperty("diagnostics").EnumerateArray());
+                await client.NotifyAsync("textDocument/didChange", new { textDocument = new { uri, version = version + 2 },
+                    contentChanges = new[] { new { text = overlay } } });
+                var symbols = await Names();
+                Assert.Contains("InOverlay", symbols);
+                Assert.DoesNotContain("OnDisk", symbols);
+                var invalid = await client.RequestAsync("textDocument/hover", new { textDocument = document, position = new { line = "bad", character = 0 } });
+                Assert.Equal(LspErrorCodes.InvalidParams, invalid.GetProperty("error").GetProperty("code").GetInt32());
+                if (cycle == 0)
+                {
+                    foreach (var (method, context) in new (string, object)[]
+                    {
+                        ("textDocument/references", new { includeDeclaration = 1 }),
+                        ("textDocument/completion", new { triggerKind = "2" }),
+                    })
+                    {
+                        var malformed = await client.RequestAsync(method, new { textDocument = document, position = new { line = 0, character = 0 }, context });
+                        Assert.Equal(LspErrorCodes.InvalidParams, malformed.GetProperty("error").GetProperty("code").GetInt32());
+                    }
+                }
+                if (cycle == 5) break;
+                await client.NotifyAsync("textDocument/didClose", new { textDocument = document });
+                Assert.Contains("OnDisk", await Names());
+            }
+            Assert.Equal((0, string.Empty), await client.ShutdownAsync());
+        }
+    }
+}

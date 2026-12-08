@@ -8,6 +8,7 @@ using Xenon.LanguageServer.Protocol;
 using Xenon.LanguageServer.Text;
 using Xenon.ProjectSystem;
 using Xenon.ProjectSystem.LanguageServices;
+using static Xenon.LanguageServer.LspParameters;
 
 namespace Xenon.LanguageServer;
 
@@ -47,8 +48,10 @@ internal static class LspCoreIntelligence
                     return (await services.GetDefinitionAsync(position, method == "textDocument/typeDefinition"))
                         ?.Select(ToLocation).ToArray();
                 case "textDocument/references":
-                    bool include = parameters.TryGetProperty("context", out var options) &&
-                        options.TryGetProperty("includeDeclaration", out var flag) && flag.GetBoolean();
+                    bool include = parameters.TryGetProperty("context", out _) &&
+                        RequireObject(parameters, "context").TryGetProperty("includeDeclaration", out var flag) &&
+                        (flag.ValueKind switch { JsonValueKind.True => true, JsonValueKind.False => false,
+                            _ => throw InvalidParams("'includeDeclaration' must be a boolean.") });
                     return (await services.GetReferencesAsync(position, include)).Select(ToLocation).ToArray();
                 case "textDocument/implementation":
                     return (await services.GetImplementationsAsync(position)).Select(ToLocation).ToArray();
@@ -191,11 +194,13 @@ internal static class LspCoreIntelligence
     };
 #pragma warning restore CS8524
 
-    private static bool IsTriggerCharacter(JsonElement parameters, string character) =>
-        parameters.TryGetProperty("context", out JsonElement context) &&
-        context.TryGetProperty("triggerKind", out JsonElement kind) && kind.GetInt32() == 2 &&
-        context.TryGetProperty("triggerCharacter", out JsonElement trigger) &&
-        trigger.GetString() == character;
+    private static bool IsTriggerCharacter(JsonElement parameters, string character)
+    {
+        if (!parameters.TryGetProperty("context", out _)) return false;
+        var context = RequireObject(parameters, "context");
+        return context.TryGetProperty("triggerKind", out _) && RequireInt32(context, "triggerKind") == 2 &&
+            context.TryGetProperty("triggerCharacter", out _) && RequireString(context, "triggerCharacter") == character;
+    }
 
     private static string? ContainerName(string qualifiedName)
     {
@@ -212,17 +217,4 @@ internal static class LspCoreIntelligence
 
     private static LspRange ToRange(SourceText source, TextSpan span) =>
         LspTextCoordinates.ToRange(source, span);
-
-    private static JsonElement RequireObject(JsonElement value, string name) =>
-        value.TryGetProperty(name, out JsonElement property) && property.ValueKind == JsonValueKind.Object
-            ? property : throw InvalidParams($"'{name}' must be an object.");
-
-    private static string RequireString(JsonElement value, string name) =>
-        value.TryGetProperty(name, out JsonElement property) && property.ValueKind == JsonValueKind.String
-            ? property.GetString()! : throw InvalidParams($"'{name}' must be a string.");
-
-    private static LspPosition ReadPosition(JsonElement value) => new(
-        value.GetProperty("line").GetInt32(), value.GetProperty("character").GetInt32());
-
-    private static JsonRpcException InvalidParams(string message) => new(LspErrorCodes.InvalidParams, message);
 }

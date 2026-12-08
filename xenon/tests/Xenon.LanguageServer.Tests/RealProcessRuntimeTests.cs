@@ -203,6 +203,28 @@ public sealed class RealProcessRuntimeTests
     }
 
     [Fact]
+    public async Task ActualCliCancelsColdIndexRequestAndKeepsServing()
+    {
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", LargeSource())).AbsoluteUri;
+        await using var client = new LspProcessClient(Path.Combine(AppContext.BaseDirectory, "xenon.dll"));
+        await client.RequestAsync("initialize", new { rootUri = uri });
+        await client.NotifyAsync("initialized", new { });
+        // Put both frames in one write so cancellation is already on stdin when the
+        // dispatcher starts indexing the cold project.
+        const string requestId = "cold-index";
+        byte[] request = LspTestProtocol.Frame(new { jsonrpc = "2.0", id = requestId, method = "workspace/symbol", @params = new { query = "" } });
+        byte[] cancel = LspTestProtocol.Frame(new { jsonrpc = "2.0", method = "$/cancelRequest", @params = new { id = requestId } });
+        await client.SendRawFrameAsync([.. request, .. cancel]);
+        var cancelled = await client.WaitForMessageAsync(message => message.TryGetProperty("id", out var id) &&
+            id.ValueKind == JsonValueKind.String && id.GetString() == requestId);
+        Assert.Equal(LspErrorCodes.RequestCancelled, cancelled.GetProperty("error").GetProperty("code").GetInt32());
+        var documents = Result(await client.RequestAsync("workspace/symbol", new { query = "Function2999" }));
+        Assert.Equal("Function2999", Assert.Single(documents.EnumerateArray()).GetProperty("name").GetString());
+        Assert.Equal((0, string.Empty), await client.ShutdownAsync());
+    }
+
+    [Fact]
     public async Task ActualCliDrainsRequestOnFatalFramingCorruption()
     {
         using var directory = new TestDirectory();
