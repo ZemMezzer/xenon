@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { expandLayerBindings } from "./coverage-layers.mjs";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { fixtureSites } from "./fixture-sites.mjs";
@@ -9,7 +10,7 @@ const read = relative => JSON.parse(readFileSync(new URL(relative, import.meta.u
 // Replay reviewed responses as controlled unit inputs. The coverage CLI
 // obtains its own compiler observations and protocol results on every run.
 function experiment(feature, fixture, query, layer = "session") {
-  const contract = read("./language-service-contracts.json").find(c =>
+  const contract = expandLayerBindings(read("./language-service-contracts.json")).find(c =>
     c.layer === layer && c.feature === feature && c.fixture === fixture && c.query === query);
   assert.ok(contract, `Missing reviewed contract for ${feature}/${fixture}/${query}`);
   const path = `../tests/Xenon.LanguageServer.Tests/Fixtures/${fixture}`;

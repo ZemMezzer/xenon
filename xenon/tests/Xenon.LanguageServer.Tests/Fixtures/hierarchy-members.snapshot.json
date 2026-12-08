@@ -39,6 +39,9 @@
   "compiler-virtual-dispatch": {
     "diagnostics": [],
     "editorKind": "Method",
+    "facts": [
+      "overrides-dispatch-slot"
+    ],
     "nodes": [
       "CompilationUnit",
       "StructDeclaration",

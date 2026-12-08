@@ -996,6 +996,579 @@
       "type": "function int(int)"
     }
   ],
+  "compiler-bound-enums": {
+    "diagnostics": [],
+    "editorKind": "Enum",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "Parameter",
+      "NamedType"
+    ],
+    "spelling": "State",
+    "symbol": "State",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 395
+  },
+  "compiler-bound-enum-members": {
+    "diagnostics": [],
+    "editorKind": "EnumMember",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "SwitchStatement",
+      "SwitchSection",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Ready",
+    "symbol": "const State Ready",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 547
+  },
+  "compiler-bound-thread-local-storage": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "facts": [
+      "thread-local-field"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Cached",
+    "symbol": "Record Cached",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 462
+  },
+  "compiler-bound-access-modifiers": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "facts": [
+      "protected-field"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "NameExpression"
+    ],
+    "spelling": "Stored",
+    "symbol": "Record Stored",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 216
+  },
+  "compiler-bound-extern-declarations": {
+    "callArguments": {
+      "end": 379,
+      "start": 374
+    },
+    "diagnostics": [],
+    "editorKind": "Function",
+    "facts": [
+      "export-declaration",
+      "external-function"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "ReadNative",
+    "symbol": "int ReadNative(int value)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 363
+  },
+  "compiler-bound-export-declarations": {
+    "callArguments": {
+      "end": 504,
+      "start": 494
+    },
+    "diagnostics": [],
+    "editorKind": "Function",
+    "facts": [
+      "exported-function"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Bridge",
+    "symbol": "int Bridge(int input)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 487
+  },
+  "compiler-bound-function-values": {
+    "callArguments": {
+      "end": 786,
+      "start": 785
+    },
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "intrinsicForms": [
+      "function int(int)"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "callback",
+    "symbol": "function int(int) callback",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 776
+  },
+  "compiler-bound-lambda-captures": {
+    "diagnostics": [],
+    "editorKind": "Parameter",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "LambdaExpression",
+      "BinaryExpression",
+      "MemberAccessExpression",
+      "NameExpression"
+    ],
+    "spelling": "data",
+    "symbol": "Record data",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 683
+  },
+  "compiler-bound-loops": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ForStatement",
+      "ExpressionStatement",
+      "AssignmentExpression",
+      "NameExpression"
+    ],
+    "spelling": "i",
+    "symbol": "int i",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 871
+  },
+  "compiler-initializer-enum-members": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "MemberAccessExpression",
+      "symbol": "const State Ready",
+      "text": "State.Ready"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "selected",
+    "symbol": "State selected",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 418
+  },
+  "hint-from-enum-members": [
+    {
+      "position": 426,
+      "type": "State"
+    }
+  ],
+  "compiler-initializer-thread-local-storage": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "MemberAccessExpression",
+      "symbol": "Record Cached",
+      "text": "Host.Cached"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "item",
+    "symbol": "Record item",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 450
+  },
+  "hint-from-thread-local-storage": [
+    {
+      "position": 454,
+      "type": "Record"
+    }
+  ],
+  "compiler-initializer-export-declarations": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "CallExpression",
+      "symbol": "int Bridge(int input)",
+      "text": "Bridge(item.Value)"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "result",
+    "symbol": "int result",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 478
+  },
+  "hint-from-export-declarations": [
+    {
+      "position": 484,
+      "type": "int"
+    }
+  ],
+  "compiler-initializer-function-values": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "CallExpression",
+      "symbol": "function int(int) Make(Record data)",
+      "text": "Make(Record { 1 })"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "callback",
+    "symbol": "function int(int) callback",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 728
+  },
+  "hint-from-function-values": [
+    {
+      "position": 736,
+      "type": "function int(int)"
+    }
+  ],
+  "compiler-indexed-thread-local-storage": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "facts": [
+      "thread-local-field"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "Cached",
+    "symbol": "Record Cached",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 145
+  },
+  "compiler-indexed-access-modifiers": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "facts": [
+      "protected-field"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "Stored",
+    "symbol": "Record Stored",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 174
+  },
+  "compiler-indexed-extern-declarations": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "facts": [
+      "extern-declaration",
+      "external-function"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "ReadNative",
+    "symbol": "int ReadNative(int value)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 302
+  },
+  "compiler-indexed-export-declarations": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "facts": [
+      "export-declaration",
+      "exported-function"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "Bridge",
+    "symbol": "int Bridge(int input)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 336
+  },
+  "source-discriminant": {
+    "diagnostics": [],
+    "editorKind": "Parameter",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "SwitchStatement",
+      "NameExpression"
+    ],
+    "spelling": "state",
+    "symbol": "State state",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 519
+  },
+  "switch-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nState state\n```"
+    },
+    "range": "15:12..15:17"
+  },
+  "switch-completion": [
+    {
+      "detail": "State state · parameter",
+      "filterText": "state",
+      "insertText": "state",
+      "kind": 12,
+      "label": "state",
+      "sortText": "0_state"
+    }
+  ],
+  "switch-definition": [
+    {
+      "range": "11:17..11:22",
+      "uri": "main.xe"
+    }
+  ],
+  "switch-type": [
+    {
+      "range": "1:5..1:10",
+      "uri": "main.xe"
+    }
+  ],
+  "switch-refs": [
+    {
+      "range": "11:17..11:22",
+      "uri": "main.xe"
+    },
+    {
+      "range": "15:12..15:17",
+      "uri": "main.xe"
+    }
+  ],
+  "switch-rename": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "selection",
+          "range": "15:12..15:17"
+        },
+        {
+          "newText": "selection",
+          "range": "11:17..11:22"
+        }
+      ]
+    }
+  },
+  "compiler-capturing-arrow": {
+    "diagnostics": [],
+    "facts": [
+      "capturing-lambda"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "LambdaExpression"
+    ],
+    "spelling": "=>",
+    "tokenKind": "FatArrowToken",
+    "tokenStart": 671
+  },
+  "capture-tokens": [
+    "0:0-9 namespace | declarationKeyword",
+    "0:10-18 Platform | namespace declaration",
+    "1:0-4 enum | declarationKeyword",
+    "1:5-10 State | enum declaration definition",
+    "1:13-17 byte | baseTypeKeyword defaultLibrary",
+    "1:20-24 Idle | enumMember declaration definition readonly",
+    "1:26-31 Ready | enumMember declaration definition readonly",
+    "1:32-33 = | operator",
+    "1:34-35 2 | number",
+    "2:0-6 struct | declarationKeyword",
+    "2:7-13 Record | type declaration definition",
+    "2:16-22 public | modifier",
+    "2:23-26 int | baseTypeKeyword defaultLibrary",
+    "2:27-32 Value | field declaration definition",
+    "3:0-6 struct | declarationKeyword",
+    "3:7-11 Host | type declaration definition",
+    "4:4-10 public | modifier",
+    "4:11-17 static | modifier",
+    "4:18-29 threadlocal | modifier",
+    "4:30-36 Record | type",
+    "4:37-43 Cached | field declaration definition static",
+    "5:4-13 protected | modifier",
+    "5:14-20 Record | type",
+    "5:21-27 Stored | field declaration definition",
+    "6:4-10 public | modifier",
+    "6:11-17 Record | type",
+    "6:18-22 Peek | method declaration definition",
+    "6:27-33 return | controlKeyword",
+    "6:34-40 Stored | field",
+    "8:0-6 struct | declarationKeyword",
+    "8:7-12 Child | type declaration definition",
+    "8:15-19 Host | type",
+    "8:22-28 public | modifier",
+    "8:29-35 Record | type",
+    "8:36-39 Get | method declaration definition",
+    "8:44-50 return | controlKeyword",
+    "8:51-57 Stored | field",
+    "9:0-6 extern | modifier",
+    "9:7-10 int | baseTypeKeyword defaultLibrary",
+    "9:11-21 ReadNative | function declaration",
+    "9:22-25 int | baseTypeKeyword defaultLibrary",
+    "9:26-31 value | parameter declaration",
+    "10:0-6 export | modifier",
+    "10:7-10 int | baseTypeKeyword defaultLibrary",
+    "10:11-17 Bridge | function declaration definition",
+    "10:18-21 int | baseTypeKeyword defaultLibrary",
+    "10:22-27 input | parameter declaration",
+    "10:31-37 return | controlKeyword",
+    "10:38-48 ReadNative | function",
+    "10:49-54 input | parameter",
+    "11:0-3 int | baseTypeKeyword defaultLibrary",
+    "11:4-10 Choose | function declaration definition",
+    "11:11-16 State | enum",
+    "11:17-22 state | parameter declaration",
+    "12:4-7 var | declarationKeyword",
+    "12:8-16 selected | variable declaration definition",
+    "12:17-18 = | operator",
+    "12:19-24 State | enum",
+    "12:25-30 Ready | enumMember readonly",
+    "13:4-7 var | declarationKeyword",
+    "13:8-12 item | variable declaration definition",
+    "13:13-14 = | operator",
+    "13:15-19 Host | type",
+    "13:20-26 Cached | field static",
+    "14:4-7 var | declarationKeyword",
+    "14:8-14 result | variable declaration definition",
+    "14:15-16 = | operator",
+    "14:17-23 Bridge | function",
+    "14:24-28 item | variable",
+    "14:29-34 Value | field",
+    "15:4-10 switch | controlKeyword",
+    "15:12-17 state | parameter",
+    "16:8-12 case | controlKeyword",
+    "16:13-18 State | enum",
+    "16:19-24 Ready | enumMember readonly",
+    "16:26-32 return | controlKeyword",
+    "16:33-39 result | variable",
+    "17:8-15 default | controlKeyword",
+    "17:17-23 return | controlKeyword",
+    "17:24-25 0 | number",
+    "20:0-8 function | typeKeyword",
+    "20:9-12 int | baseTypeKeyword defaultLibrary",
+    "20:13-16 int | baseTypeKeyword defaultLibrary",
+    "20:18-22 Make | function declaration definition",
+    "20:23-29 Record | type",
+    "20:30-34 data | parameter declaration",
+    "21:4-10 return | controlKeyword",
+    "21:12-16 data | parameter",
+    "21:18-21 int | baseTypeKeyword defaultLibrary",
+    "21:22-27 value | parameter declaration",
+    "21:29-31 => | operator",
+    "21:34-40 return | controlKeyword",
+    "21:41-45 data | parameter",
+    "21:46-51 Value | field",
+    "21:52-53 + | operator",
+    "21:54-59 value | parameter",
+    "23:0-3 int | baseTypeKeyword defaultLibrary",
+    "23:4-7 Run | function declaration definition",
+    "24:4-7 var | declarationKeyword",
+    "24:8-16 callback | variable declaration definition",
+    "24:17-18 = | operator",
+    "24:19-23 Make | function",
+    "24:24-30 Record | type",
+    "24:33-34 1 | number",
+    "25:4-7 var | declarationKeyword",
+    "25:8-14 result | variable declaration definition",
+    "25:15-16 = | operator",
+    "25:17-25 callback | variable",
+    "25:26-27 3 | number",
+    "26:4-7 for | controlKeyword",
+    "26:9-12 int | baseTypeKeyword defaultLibrary",
+    "26:13-14 i | variable declaration definition",
+    "26:15-16 = | operator",
+    "26:17-18 0 | number",
+    "26:20-21 i | variable",
+    "26:22-23 < | operator",
+    "26:24-25 4 | number",
+    "26:27-28 i | variable modification",
+    "26:28-30 ++ | operator",
+    "27:8-10 if | controlKeyword",
+    "27:12-13 i | variable",
+    "27:14-16 == | operator",
+    "27:17-18 1 | number",
+    "27:20-28 continue | controlKeyword",
+    "28:8-14 result | variable modification",
+    "28:15-17 += | operator",
+    "28:18-19 i | variable",
+    "29:8-10 if | controlKeyword",
+    "29:12-18 result | variable",
+    "29:19-20 > | operator",
+    "29:21-22 8 | number",
+    "29:24-29 break | controlKeyword",
+    "31:4-9 while | controlKeyword",
+    "31:11-17 result | variable",
+    "31:18-19 < | operator",
+    "31:20-21 0 | number",
+    "31:25-31 result | variable modification",
+    "31:31-33 ++ | operator",
+    "32:4-6 do | controlKeyword",
+    "32:9-15 result | variable modification",
+    "32:15-17 -- | operator",
+    "32:21-26 while | controlKeyword",
+    "32:28-34 result | variable",
+    "32:35-36 > | operator",
+    "32:37-38 8 | number",
+    "33:4-10 return | controlKeyword",
+    "33:11-17 Choose | function",
+    "33:18-23 State | enum",
+    "33:24-29 Ready | enumMember readonly",
+    "33:31-32 + | operator",
+    "33:33-39 result | variable"
+  ],
   "enums-invalid": [
     {
       "code": "XE2034",
@@ -1005,6 +1578,20 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-enums": {
+    "diagnostics": [
+      "XE2034"
+    ],
+    "editorKind": "Enum",
+    "nodes": [
+      "CompilationUnit",
+      "EnumDeclaration"
+    ],
+    "spelling": "State",
+    "symbol": "State",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 25
+  },
   "enum-members-invalid": [
     {
       "code": "XE2009",
@@ -1035,6 +1622,24 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-enum-members": {
+    "diagnostics": [
+      "XE2009",
+      "XE2009",
+      "XE2012",
+      "XE2036"
+    ],
+    "editorKind": "EnumMember",
+    "nodes": [
+      "CompilationUnit",
+      "EnumDeclaration",
+      "EnumMemberDeclaration"
+    ],
+    "spelling": "Ready",
+    "symbol": "const State Ready",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 46
+  },
   "thread-local-storage-invalid": [
     {
       "code": "XE2002",
@@ -1051,6 +1656,20 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-thread-local-storage": {
+    "diagnostics": [
+      "XE2002",
+      "XE2261"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "threadlocal",
+    "tokenKind": "ThreadLocalKeyword",
+    "tokenStart": 119
+  },
   "access-modifiers-invalid": [
     {
       "code": "XE2004",
@@ -1087,6 +1706,21 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-switch-statements": {
+    "diagnostics": [
+      "XE2012"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "SwitchStatement",
+      "SwitchSection"
+    ],
+    "spelling": "case",
+    "tokenKind": "CaseKeyword",
+    "tokenStart": 504
+  },
   "function-values-invalid": [
     {
       "code": "XE2003",
@@ -1105,6 +1739,24 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-lambda-captures": {
+    "diagnostics": [
+      "XE2276"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "LambdaExpression",
+      "BinaryExpression",
+      "MemberAccessExpression",
+      "NameExpression"
+    ],
+    "spelling": "data",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 647
+  },
   "loops-invalid": [
     {
       "code": "XE2050",

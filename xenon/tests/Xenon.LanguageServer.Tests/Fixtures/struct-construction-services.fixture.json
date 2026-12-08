@@ -1,0 +1,149 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Records;\nstruct /*@decl*/Cell { public int Value; public /*@ctor0*/Cell() { Value = 0; } public /*@ctor*/Cell(int n) { Value = n; } }\nstruct /*@child*/Derived : /*@base*/Cell { }\n/*@ret*/Cell Build() { var /*@inferred*/made/*@hint*/ = /*@call*/Cell(/*@arg*/3); return made; }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-ctor0",
+          "method": "compiler",
+          "at": "ctor0"
+        },
+        {
+          "id": "compiler-decl",
+          "method": "compiler",
+          "at": "decl"
+        },
+        {
+          "id": "compiler-ctor",
+          "method": "compiler",
+          "at": "ctor"
+        },
+        {
+          "id": "compiler-child",
+          "method": "compiler",
+          "at": "child"
+        },
+        {
+          "id": "compiler-base",
+          "method": "compiler",
+          "at": "base"
+        },
+        {
+          "id": "compiler-ret",
+          "method": "compiler",
+          "at": "ret"
+        },
+        {
+          "id": "compiler-inferred",
+          "method": "compiler",
+          "at": "inferred"
+        },
+        {
+          "id": "compiler-call",
+          "method": "compiler",
+          "at": "call",
+          "callSite": true
+        },
+        {
+          "id": "compiler-arg",
+          "method": "compiler",
+          "at": "arg"
+        },
+        {
+          "id": "hover",
+          "method": "textDocument/hover",
+          "at": "base",
+          "direct": true
+        },
+        {
+          "id": "definition",
+          "method": "textDocument/definition",
+          "at": "base",
+          "direct": true
+        },
+        {
+          "id": "type",
+          "method": "textDocument/typeDefinition",
+          "at": "base",
+          "direct": true
+        },
+        {
+          "id": "references",
+          "method": "textDocument/references",
+          "at": "base",
+          "direct": true
+        },
+        {
+          "id": "tokens",
+          "method": "textDocument/semanticTokens/full",
+          "at": "base",
+          "direct": true
+        },
+        {
+          "id": "outline",
+          "method": "textDocument/documentSymbol",
+          "direct": true
+        },
+        {
+          "id": "implementation",
+          "method": "textDocument/implementation",
+          "at": "base",
+          "direct": true
+        },
+        {
+          "id": "rename",
+          "method": "textDocument/rename",
+          "at": "base",
+          "direct": true,
+          "newName": "RenamedCell"
+        },
+        {
+          "id": "completion",
+          "method": "textDocument/completion",
+          "at": "base",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "workspace",
+          "method": "workspace/symbol",
+          "direct": true,
+          "search": "Cell"
+        },
+        {
+          "id": "signature",
+          "method": "textDocument/signatureHelp",
+          "at": "arg",
+          "direct": true
+        },
+        {
+          "id": "hints",
+          "method": "inlayHints",
+          "at": "hint",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Records;\nstruct /*@decl*/Cell { public int Value; public /*@ctor0*/Cell() { Value = 0; } public /*@ctor*/Cell(int n) { Value = n; } }\nstruct /*@child*/Derived : /*@base*/Cell { }\n/*@ret*/Cell Build() { var /*@inferred*/made/*@hint*/ = /*@call*/Cell(/*@arg*/3); return /*@invalid*/false; }\n",
+      "queries": [
+        {
+          "id": "compiler-invalid",
+          "method": "compiler",
+          "at": "invalid"
+        },
+        {
+          "id": "diagnostics",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}

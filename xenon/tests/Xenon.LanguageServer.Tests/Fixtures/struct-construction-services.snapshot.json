@@ -1,0 +1,588 @@
+{
+  "compiler-ctor0": {
+    "diagnostics": [],
+    "editorKind": "Constructor",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "ConstructorDeclaration"
+    ],
+    "spelling": "Cell",
+    "symbol": "Cell()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 58
+  },
+  "compiler-decl": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Cell",
+    "symbol": "Cell",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 26
+  },
+  "compiler-ctor": {
+    "diagnostics": [],
+    "editorKind": "Constructor",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "ConstructorDeclaration"
+    ],
+    "spelling": "Cell",
+    "symbol": "Cell(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 87
+  },
+  "compiler-child": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Derived",
+    "symbol": "Derived",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 123
+  },
+  "compiler-base": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "NamedType"
+    ],
+    "spelling": "Cell",
+    "symbol": "Cell",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 133
+  },
+  "compiler-ret": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "NamedType"
+    ],
+    "spelling": "Cell",
+    "symbol": "Cell",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 142
+  },
+  "compiler-inferred": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "made",
+    "symbol": "Cell made",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 161
+  },
+  "compiler-call": {
+    "callArguments": {
+      "end": 174,
+      "start": 173
+    },
+    "diagnostics": [],
+    "editorKind": "Constructor",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Cell",
+    "symbol": "Cell(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 168
+  },
+  "compiler-arg": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "LiteralExpression"
+    ],
+    "spelling": "3",
+    "tokenKind": "IntegerLiteralToken",
+    "tokenStart": 173
+  },
+  "hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic struct Cell\n```"
+    },
+    "range": "2:17..2:21"
+  },
+  "definition": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "type": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "references": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    },
+    {
+      "range": "2:17..2:21",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:0..3:4",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:26..3:30",
+      "uri": "main.xe"
+    }
+  ],
+  "tokens": [
+    "2:17-21 Cell | type"
+  ],
+  "outline": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Value",
+              "kind": 8,
+              "name": "Value",
+              "range": "1:14..1:31",
+              "selectionRange": "1:25..1:30"
+            },
+            {
+              "detail": "Cell()",
+              "kind": 9,
+              "name": "Cell",
+              "range": "1:32..1:60",
+              "selectionRange": "1:39..1:43"
+            },
+            {
+              "detail": "Cell(int n)",
+              "kind": 9,
+              "name": "Cell",
+              "range": "1:61..1:94",
+              "selectionRange": "1:68..1:72"
+            }
+          ],
+          "detail": "Cell",
+          "kind": 23,
+          "name": "Cell",
+          "range": "1:0..1:96",
+          "selectionRange": "1:7..1:11"
+        },
+        {
+          "detail": "Derived",
+          "kind": 23,
+          "name": "Derived",
+          "range": "2:0..2:25",
+          "selectionRange": "2:7..2:14"
+        },
+        {
+          "detail": "Cell Build()",
+          "kind": 12,
+          "name": "Build",
+          "range": "3:0..3:49",
+          "selectionRange": "3:5..3:10"
+        }
+      ],
+      "detail": "Records",
+      "kind": 3,
+      "name": "Records",
+      "range": "0:0..4:0",
+      "selectionRange": "0:10..0:17"
+    }
+  ],
+  "implementation": [
+    {
+      "range": "2:7..2:14",
+      "uri": "main.xe"
+    }
+  ],
+  "rename": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "RenamedCell",
+          "range": "3:26..3:30"
+        },
+        {
+          "newText": "RenamedCell",
+          "range": "3:0..3:4"
+        },
+        {
+          "newText": "RenamedCell",
+          "range": "2:17..2:21"
+        },
+        {
+          "newText": "RenamedCell",
+          "range": "1:68..1:72"
+        },
+        {
+          "newText": "RenamedCell",
+          "range": "1:39..1:43"
+        },
+        {
+          "newText": "RenamedCell",
+          "range": "1:7..1:11"
+        }
+      ]
+    }
+  },
+  "completion": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "Records · namespace",
+        "filterText": "Records",
+        "insertText": "Records",
+        "kind": 9,
+        "label": "Records",
+        "sortText": "0_Records"
+      },
+      {
+        "detail": "Cell Build() · function",
+        "filterText": "Build",
+        "insertText": "Build",
+        "kind": 3,
+        "label": "Build",
+        "sortText": "0_Build"
+      },
+      {
+        "detail": "Cell · struct",
+        "filterText": "Cell",
+        "insertText": "Cell",
+        "kind": 22,
+        "label": "Cell",
+        "sortText": "0_Cell"
+      },
+      {
+        "detail": "Derived · struct",
+        "filterText": "Derived",
+        "insertText": "Derived",
+        "kind": 22,
+        "label": "Derived",
+        "sortText": "0_Derived"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "atomic",
+        "insertText": "atomic",
+        "kind": 14,
+        "label": "atomic",
+        "sortText": "9_atomic"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "bool",
+        "insertText": "bool",
+        "kind": 22,
+        "label": "bool",
+        "sortText": "9_bool"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "byte",
+        "insertText": "byte",
+        "kind": 22,
+        "label": "byte",
+        "sortText": "9_byte"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "char",
+        "insertText": "char",
+        "kind": 22,
+        "label": "char",
+        "sortText": "9_char"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "clong",
+        "insertText": "clong",
+        "kind": 22,
+        "label": "clong",
+        "sortText": "9_clong"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "const",
+        "insertText": "const",
+        "kind": 14,
+        "label": "const",
+        "sortText": "9_const"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "culong",
+        "insertText": "culong",
+        "kind": 22,
+        "label": "culong",
+        "sortText": "9_culong"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "double",
+        "insertText": "double",
+        "kind": 22,
+        "label": "double",
+        "sortText": "9_double"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "float",
+        "insertText": "float",
+        "kind": 22,
+        "label": "float",
+        "sortText": "9_float"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "function",
+        "insertText": "function",
+        "kind": 14,
+        "label": "function",
+        "sortText": "9_function"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "int",
+        "insertText": "int",
+        "kind": 22,
+        "label": "int",
+        "sortText": "9_int"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "long",
+        "insertText": "long",
+        "kind": 22,
+        "label": "long",
+        "sortText": "9_long"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nint",
+        "insertText": "nint",
+        "kind": 22,
+        "label": "nint",
+        "sortText": "9_nint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nuint",
+        "insertText": "nuint",
+        "kind": 22,
+        "label": "nuint",
+        "sortText": "9_nuint"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "pin",
+        "insertText": "pin",
+        "kind": 14,
+        "label": "pin",
+        "sortText": "9_pin"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "readonly",
+        "insertText": "readonly",
+        "kind": 14,
+        "label": "readonly",
+        "sortText": "9_readonly"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "sbyte",
+        "insertText": "sbyte",
+        "kind": 22,
+        "label": "sbyte",
+        "sortText": "9_sbyte"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "shared",
+        "insertText": "shared",
+        "kind": 14,
+        "label": "shared",
+        "sortText": "9_shared"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "short",
+        "insertText": "short",
+        "kind": 22,
+        "label": "short",
+        "sortText": "9_short"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "storage",
+        "insertText": "storage",
+        "kind": 14,
+        "label": "storage",
+        "sortText": "9_storage"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "uint",
+        "insertText": "uint",
+        "kind": 22,
+        "label": "uint",
+        "sortText": "9_uint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ulong",
+        "insertText": "ulong",
+        "kind": 22,
+        "label": "ulong",
+        "sortText": "9_ulong"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "unique",
+        "insertText": "unique",
+        "kind": 14,
+        "label": "unique",
+        "sortText": "9_unique"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ushort",
+        "insertText": "ushort",
+        "kind": 22,
+        "label": "ushort",
+        "sortText": "9_ushort"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "void",
+        "insertText": "void",
+        "kind": 22,
+        "label": "void",
+        "sortText": "9_void"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "weak",
+        "insertText": "weak",
+        "kind": 14,
+        "label": "weak",
+        "sortText": "9_weak"
+      }
+    ]
+  },
+  "workspace": [
+    {
+      "containerName": "Records",
+      "kind": 23,
+      "location": {
+        "range": "1:7..1:11",
+        "uri": "main.xe"
+      },
+      "name": "Cell"
+    },
+    {
+      "containerName": "Records.Cell",
+      "kind": 9,
+      "location": {
+        "range": "1:39..1:43",
+        "uri": "main.xe"
+      },
+      "name": "Cell"
+    },
+    {
+      "containerName": "Records.Cell",
+      "kind": 9,
+      "location": {
+        "range": "1:68..1:72",
+        "uri": "main.xe"
+      },
+      "name": "Cell"
+    },
+    {
+      "containerName": "Records.Cell",
+      "kind": 8,
+      "location": {
+        "range": "1:25..1:30",
+        "uri": "main.xe"
+      },
+      "name": "Value"
+    }
+  ],
+  "signature": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Cell(int n)",
+        "parameters": [
+          {
+            "label": "int n"
+          }
+        ]
+      },
+      {
+        "label": "Cell()",
+        "parameters": []
+      }
+    ]
+  },
+  "hints": [
+    {
+      "position": 165,
+      "type": "Cell"
+    }
+  ],
+  "compiler-invalid": {
+    "diagnostics": [
+      "XE2003"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "false",
+    "tokenKind": "FalseKeyword",
+    "tokenStart": 184
+  },
+  "diagnostics": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'Cell'",
+      "range": "3:42..3:47",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { expandLayerBindings } from "./coverage-layers.mjs";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,7 +12,7 @@ const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url), "ut
 const fixture = "completion-return-operand";
 const path = "../tests/Xenon.LanguageServer.Tests/Fixtures/" + fixture;
 const sites = fixtureSites(read(path + ".fixture.json"));
-const contracts = read("./language-service-contracts.json").filter(c => c.fixture === fixture);
+const contracts = expandLayerBindings(read("./language-service-contracts.json")).filter(c => c.fixture === fixture);
 
 test("a reviewed snapshot that includes a declaration keyword still fails its return-operand contract", t => {
   const directory = mkdtempSync(join(tmpdir(), "xenon-completion-"));

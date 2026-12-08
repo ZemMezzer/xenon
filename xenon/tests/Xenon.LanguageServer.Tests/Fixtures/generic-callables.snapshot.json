@@ -75,6 +75,9 @@
   "compiler-overloads": {
     "diagnostics": [],
     "editorKind": "Function",
+    "facts": [
+      "overloaded-namespace-function"
+    ],
     "nodes": [
       "CompilationUnit",
       "FunctionDeclaration"
@@ -266,7 +269,7 @@
               "selectionRange": "7:12..7:13"
             }
           ],
-          "detail": "Item Invoke<T>(T v)",
+          "detail": "Item Invoke<T>(T v) where T : CanRead",
           "kind": 12,
           "name": "Invoke",
           "range": "7:0..7:58",
@@ -763,6 +766,84 @@
       "type": "Item"
     }
   ],
+  "compiler-bound-overloads": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Pick",
+    "symbol": "Item Pick(Item v)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 445
+  },
+  "compiler-bound-extensions": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "First",
+    "symbol": "Item First<Callables.Item>(this Box<Callables.Item> receiver)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 424
+  },
+  "compiler-bound-generic-types": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "Parameter",
+      "NamedType"
+    ],
+    "spelling": "Box",
+    "symbol": "Box<T>",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 391
+  },
+  "compiler-bound-templates": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Read",
+    "symbol": "Item Read()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 309
+  },
+  "compiler-bound-function-pointers": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "fn",
+    "symbol": "function Item(int)* fn",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 502
+  },
   "overloads-invalid": [
     {
       "code": "XE2212",
@@ -772,6 +853,22 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-overloads": {
+    "diagnostics": [
+      "XE2212"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Pick",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 445
+  },
   "extensions-invalid": [
     {
       "code": "XE2003",

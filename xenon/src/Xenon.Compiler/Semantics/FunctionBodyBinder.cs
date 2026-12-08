@@ -1582,7 +1582,7 @@ internal sealed partial class FunctionBodyBinder
                 }
                 if (!IsAccessible(field))
                 {
-                    _diagnostics.Report(syntax.IdentifierToken.Location, $"field '{field.Name}' is private in struct '{field.ContainingType.Name}'",
+                    _diagnostics.Report(syntax.IdentifierToken.Location, $"field '{field.Name}' is {AccessibilityFacts.ToDisplayText(field.Accessibility)} in struct '{field.ContainingType.Name}'",
                         DiagnosticIds.InaccessibleSymbol);
                     return new BoundErrorExpression();
                 }
@@ -2552,7 +2552,7 @@ internal sealed partial class FunctionBodyBinder
                     if (!IsAccessible(staticField))
                     {
                         RecordCandidates(syntax, null, [staticField], CandidateReason.Inaccessible);
-                        _diagnostics.Report(syntax.MemberToken.Location, $"static field '{staticField.Name}' is private in struct '{staticField.ContainingType.Name}'",
+                        _diagnostics.Report(syntax.MemberToken.Location, $"static field '{staticField.Name}' is {AccessibilityFacts.ToDisplayText(staticField.Accessibility)} in struct '{staticField.ContainingType.Name}'",
                             DiagnosticIds.InaccessibleSymbol);
                         return new BoundErrorExpression();
                     }
@@ -2676,7 +2676,7 @@ internal sealed partial class FunctionBodyBinder
         {
             _diagnostics.Report(
                 syntax.MemberToken.Location,
-                $"field '{field.Name}' is private in struct '{field.ContainingType.Name}'",
+                $"field '{field.Name}' is {AccessibilityFacts.ToDisplayText(field.Accessibility)} in struct '{field.ContainingType.Name}'",
                 DiagnosticIds.InaccessibleSymbol);
         }
 
@@ -5446,7 +5446,7 @@ internal sealed partial class FunctionBodyBinder
                 valid = false;
                 _diagnostics.Report(
                     GetLocation(argumentSyntax[index]),
-                    $"field '{field.Name}' is private in struct '{field.ContainingType.Name}'",
+                    $"field '{field.Name}' is {AccessibilityFacts.ToDisplayText(field.Accessibility)} in struct '{field.ContainingType.Name}'",
                     DiagnosticIds.InaccessibleSymbol);
             }
 

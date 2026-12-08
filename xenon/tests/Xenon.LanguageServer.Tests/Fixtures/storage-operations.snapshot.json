@@ -1,6 +1,13 @@
 {
   "compiler-layout-intrinsics": {
+    "callArguments": {
+      "end": 698,
+      "start": 687
+    },
     "diagnostics": [],
+    "intrinsicForms": [
+      "nuint offsetof(type, field)"
+    ],
     "nodes": [
       "CompilationUnit",
       "FunctionDeclaration",
@@ -55,6 +62,9 @@
   },
   "compiler-heap-arrays": {
     "diagnostics": [],
+    "facts": [
+      "array-allocation"
+    ],
     "nodes": [
       "CompilationUnit",
       "FunctionDeclaration",
@@ -81,8 +91,15 @@
     "tokenStart": 431
   },
   "compiler-lifetime-analysis": {
+    "callArguments": {
+      "end": 412,
+      "start": 407
+    },
     "diagnostics": [],
     "editorKind": "Function",
+    "facts": [
+      "pointer-return-from-first-parameter"
+    ],
     "nodes": [
       "CompilationUnit",
       "FunctionDeclaration",
@@ -97,8 +114,15 @@
     "tokenStart": 402
   },
   "compiler-borrow-checking": {
+    "callArguments": {
+      "end": 384,
+      "start": 379
+    },
     "diagnostics": [],
     "editorKind": "Function",
+    "facts": [
+      "reference-return-from-first-parameter"
+    ],
     "nodes": [
       "CompilationUnit",
       "FunctionDeclaration",
@@ -980,6 +1004,421 @@
       "type": "nuint"
     }
   ],
+  "signature-layout-offsetof": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "nuint offsetof(type, field)",
+        "parameters": [
+          {
+            "label": "type"
+          },
+          {
+            "label": "field"
+          }
+        ]
+      }
+    ]
+  },
+  "signature-layout-field": {
+    "activeParameter": 1,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "nuint offsetof(type, field)",
+        "parameters": [
+          {
+            "label": "type"
+          },
+          {
+            "label": "field"
+          }
+        ]
+      }
+    ]
+  },
+  "hover-layout-offsetof": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nnuint\n```"
+    },
+    "range": "18:17..18:25"
+  },
+  "complete-layout-offsetof": [
+    {
+      "detail": "keyword",
+      "filterText": "offsetof",
+      "insertText": "offsetof",
+      "kind": 14,
+      "label": "offsetof",
+      "sortText": "9_offsetof"
+    }
+  ],
+  "compiler-layout-sizeof": {
+    "callArguments": {
+      "end": 728,
+      "start": 724
+    },
+    "diagnostics": [],
+    "intrinsicForms": [
+      "nuint sizeof(type)"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "BinaryExpression",
+      "TypeLayoutExpression"
+    ],
+    "spelling": "sizeof",
+    "tokenKind": "SizeOfKeyword",
+    "tokenStart": 717
+  },
+  "signature-layout-sizeof": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "nuint sizeof(type)",
+        "parameters": [
+          {
+            "label": "type"
+          }
+        ]
+      }
+    ]
+  },
+  "hover-layout-sizeof": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nnuint\n```"
+    },
+    "range": "19:16..19:22"
+  },
+  "complete-layout-sizeof": [
+    {
+      "detail": "keyword",
+      "filterText": "sizeof",
+      "insertText": "sizeof",
+      "kind": 14,
+      "label": "sizeof",
+      "sortText": "9_sizeof"
+    }
+  ],
+  "compiler-layout-alignof": {
+    "callArguments": {
+      "end": 744,
+      "start": 740
+    },
+    "diagnostics": [],
+    "intrinsicForms": [
+      "nuint alignof(type)"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "BinaryExpression",
+      "TypeLayoutExpression"
+    ],
+    "spelling": "alignof",
+    "tokenKind": "AlignOfKeyword",
+    "tokenStart": 732
+  },
+  "signature-layout-alignof": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "nuint alignof(type)",
+        "parameters": [
+          {
+            "label": "type"
+          }
+        ]
+      }
+    ]
+  },
+  "hover-layout-alignof": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nnuint\n```"
+    },
+    "range": "19:31..19:38"
+  },
+  "complete-layout-alignof": [
+    {
+      "detail": "keyword",
+      "filterText": "alignof",
+      "insertText": "alignof",
+      "kind": 14,
+      "label": "alignof",
+      "sortText": "9_alignof"
+    }
+  ],
+  "source-own": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "own",
+    "symbol": "Item* readonly own",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 267
+  },
+  "source-borrowed": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "borrowed",
+    "symbol": "int borrowed",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 323
+  },
+  "source-addr": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "addr",
+    "symbol": "Item* addr",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 395
+  },
+  "source-local": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "local",
+    "symbol": "Item[] local",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 423
+  },
+  "source-allocated": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "allocated",
+    "symbol": "Item[] allocated",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 473
+  },
+  "source-observed": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "observed",
+    "symbol": "atomic<Item>& observed",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 535
+  },
+  "source-success": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "success",
+    "symbol": "bool success",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 618
+  },
+  "source-offset": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "offset",
+    "symbol": "nuint offset",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 669
+  },
+  "source-usingRead": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression",
+      "NameExpression"
+    ],
+    "spelling": "own",
+    "symbol": "Item* readonly own",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 301
+  },
+  "source-stackuse": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "AssignmentExpression",
+      "IndexExpression",
+      "NameExpression"
+    ],
+    "spelling": "local",
+    "symbol": "Item[] local",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 444
+  },
+  "source-heapuse": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "AssignmentExpression",
+      "IndexExpression",
+      "NameExpression"
+    ],
+    "spelling": "allocated",
+    "symbol": "Item[] allocated",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 502
+  },
+  "source-atomicRead": {
+    "diagnostics": [],
+    "editorKind": "Parameter",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NameExpression"
+    ],
+    "spelling": "current",
+    "symbol": "atomic<Item>& current",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 575
+  },
+  "source-offsetField": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "TypeLayoutExpression"
+    ],
+    "spelling": "Value",
+    "symbol": "int Value",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 693
+  },
+  "source-bracket": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "IndexExpression"
+    ],
+    "spelling": "[",
+    "tokenKind": "OpenBracketToken",
+    "tokenStart": 435
+  },
+  "source-offset-type": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "TypeLayoutExpression",
+      "NamedType"
+    ],
+    "spelling": "Item",
+    "symbol": "Item",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 687
+  },
+  "source-use-decl": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "Use",
+    "symbol": "int Use(Item& input, atomic<Item>& current, Item previous)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 196
+  },
+  "source-usingMethod": {
+    "callArguments": {
+      "end": 312,
+      "start": 311
+    },
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Read",
+    "symbol": "int Read(int extra)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 306
+  },
+  "td-layout-operand": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
   "using-declarations-invalid": [
     {
       "code": "XE2008",
@@ -996,6 +1435,21 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-using-declarations": {
+    "diagnostics": [
+      "XE2008",
+      "XE2098"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "using",
+    "tokenKind": "UsingKeyword",
+    "tokenStart": 257
+  },
   "borrow-checking-invalid": [
     {
       "code": "XE2229",
@@ -1005,6 +1459,20 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-borrow-checking": {
+    "diagnostics": [
+      "XE2229"
+    ],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "Borrow",
+    "symbol": "Item& Borrow(Item& input)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 112
+  },
   "lifetime-analysis-invalid": [
     {
       "code": "XE2293",
@@ -1014,6 +1482,21 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-lifetime-analysis": {
+    "diagnostics": [
+      "XE2293"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "UnaryExpression"
+    ],
+    "spelling": "&",
+    "tokenKind": "AmpersandToken",
+    "tokenStart": 208
+  },
   "stack-arrays-invalid": [
     {
       "code": "XE2084",
@@ -1023,6 +1506,22 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-stack-arrays": {
+    "diagnostics": [
+      "XE2084"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "IndexExpression",
+      "LiteralExpression"
+    ],
+    "spelling": "false",
+    "tokenKind": "FalseKeyword",
+    "tokenStart": 396
+  },
   "heap-arrays-invalid": [
     {
       "code": "XE2084",
@@ -1032,6 +1531,22 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-heap-arrays": {
+    "diagnostics": [
+      "XE2084"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NewExpression",
+      "LiteralExpression"
+    ],
+    "spelling": "false",
+    "tokenKind": "FalseKeyword",
+    "tokenStart": 454
+  },
   "atomic-types-invalid": [
     {
       "code": "XE2050",
@@ -1055,6 +1570,24 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-atomic-types": {
+    "diagnostics": [
+      "XE2050",
+      "XE2254",
+      "XE2257"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "Parameter",
+      "ReferenceType",
+      "NamedType",
+      "TypeArgumentList"
+    ],
+    "spelling": "void",
+    "tokenKind": "VoidKeyword",
+    "tokenStart": 220
+  },
   "swap-invalid": [
     {
       "code": "XE2256",
@@ -1064,6 +1597,21 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-swap": {
+    "diagnostics": [
+      "XE2256"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "SwapExpression"
+    ],
+    "spelling": "<->",
+    "tokenKind": "SwapToken",
+    "tokenStart": 528
+  },
   "compare-exchange-invalid": [
     {
       "code": "XE2258",
@@ -1073,6 +1621,21 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-compare-exchange": {
+    "diagnostics": [
+      "XE2258"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CompareExchangeExpression"
+    ],
+    "spelling": "-->",
+    "tokenKind": "CompareExchangeArrowToken",
+    "tokenStart": 579
+  },
   "layout-intrinsics-invalid": [
     {
       "code": "XE2110",
@@ -1081,5 +1644,20 @@
       "severity": 1,
       "source": "xenon"
     }
-  ]
+  ],
+  "compiler-rejected-layout-intrinsics": {
+    "diagnostics": [
+      "XE2110"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "TypeLayoutExpression"
+    ],
+    "spelling": "Missing",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 625
+  }
 }

@@ -1,0 +1,123 @@
+{
+  "entry": "Services.xeproj",
+  "files": {
+    "Services.xeproj": "[project]\nname=\"Services\"\ntype=\"static-library\"\n[source]\nroot=\".\"\n",
+    "catalog.xe": "namespace Catalog;\npublic struct /*@result*/Reply { public int Value; }\n/*@doc*//// <summary>Returns the exact reply supplied by the caller.</summary>\n/// <param name=\"item\">Reply to preserve.</param>\n/*@access*/public Reply /*@decl*/Keep(Reply item) { return item; }\n",
+    "main.xe": "using Catalog;\nnamespace App;\nReply Use(Reply input) { return /*@callee*/Keep(/*@argument*/input); }\n"
+  },
+  "steps": [
+    {
+      "file": "catalog.xe",
+      "queries": [
+        {
+          "id": "source-doc",
+          "at": "access",
+          "method": "compiler",
+          "trivia": "doc"
+        },
+        {
+          "id": "source-decl",
+          "at": "decl",
+          "method": "compiler",
+          "compilerFacts": true,
+          "documentation": true
+        },
+        {
+          "id": "tokens",
+          "method": "textDocument/semanticTokens/full",
+          "at": "decl",
+          "direct": true
+        },
+        {
+          "id": "index",
+          "method": "workspace/symbol",
+          "direct": true,
+          "search": "Keep"
+        }
+      ],
+      "lexical": [
+        {
+          "id": "comment-prefix",
+          "at": "doc",
+          "text": "//",
+          "scope": "comment.line.double-slash.xenon"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "source-callee",
+          "at": "callee",
+          "method": "compiler",
+          "callSite": true,
+          "documentation": true,
+          "compilerFacts": true
+        },
+        {
+          "id": "hover",
+          "method": "textDocument/hover",
+          "at": "callee",
+          "direct": true
+        },
+        {
+          "id": "complete",
+          "method": "textDocument/completion",
+          "at": "callee",
+          "direct": true,
+          "label": "Keep"
+        },
+        {
+          "id": "definition",
+          "method": "textDocument/definition",
+          "at": "callee",
+          "direct": true
+        },
+        {
+          "id": "type",
+          "method": "textDocument/typeDefinition",
+          "at": "callee",
+          "direct": true
+        },
+        {
+          "id": "references",
+          "method": "textDocument/references",
+          "at": "callee",
+          "direct": true
+        },
+        {
+          "id": "rename",
+          "method": "textDocument/rename",
+          "at": "callee",
+          "direct": true,
+          "newName": "Measured"
+        },
+        {
+          "id": "call",
+          "method": "textDocument/signatureHelp",
+          "at": "argument",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "catalog.xe",
+      "text": "namespace Catalog;\npublic struct /*@result*/Reply { public int Value; }\n/*@doc*//// <summary>Still callable across an unfinished XML tag\n/*@access*/public Reply /*@decl*/Keep(Reply item) { return item; }\n",
+      "queries": [
+        {
+          "id": "lenient-documentation",
+          "method": "compiler",
+          "at": "decl",
+          "documentation": true,
+          "compilerFacts": true
+        },
+        {
+          "id": "malformed-comment",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}

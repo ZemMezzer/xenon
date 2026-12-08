@@ -164,6 +164,71 @@
       "type": "int"
     }
   ],
+  "witness-field": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression",
+      "ParenthesizedExpression",
+      "LockExpression"
+    ],
+    "spelling": "Value",
+    "symbol": "weak<Node> Value",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 238
+  },
+  "witness-decl": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "Value",
+    "symbol": "weak<Node> Value",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 179
+  },
+  "witness-binding": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "observed",
+    "symbol": "int observed",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 217
+  },
+  "witness-call": {
+    "callArguments": {
+      "end": 251,
+      "start": 251
+    },
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Read",
+    "symbol": "int readonly Read()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 246
+  },
   "invalid": [
     {
       "code": "XE2226",
@@ -172,5 +237,36 @@
       "severity": 1,
       "source": "xenon"
     }
-  ]
+  ],
+  "witness-error-form": {
+    "diagnostics": [
+      "XE2226"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration",
+      "NamedType"
+    ],
+    "spelling": "weak",
+    "tokenKind": "WeakKeyword",
+    "tokenStart": 168
+  },
+  "witness-symptom": {
+    "diagnostics": [
+      "XE2226"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "receiverType": "weak<Node>",
+    "spelling": "Read",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 239
+  }
 }

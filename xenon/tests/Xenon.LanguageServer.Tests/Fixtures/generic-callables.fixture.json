@@ -1,7 +1,7 @@
 {
   "entry": "main.xe",
   "files": {
-    "main.xe": "namespace Callables;\nstruct Item { public int Value; }\n/*@template-kw*/template /*@template*/CanRead { Item Read(); }\n/*@generic-kw*/struct Box</*@generic*/T> { public T Value; }\nItem /*@overload*/Pick(Item v) { return v; }\nItem Pick(int n) { return Item { n }; }\nT First<T>(/*@this*/this /*@extension*/Box<T> receiver) { return move receiver.Value; }\nItem Invoke<T>(T v) /*@where*/where T : /*@constraint*/CanRead { return v./*@req*/Read(/*@rarg*/); }\nstruct Source { public Item Read() { return Item { 1 }; } }\nItem Choose(/*@closed*/Box<Item> box) {\n    var a/*@hint-a*/ = box./*@extcall*/First(/*@extarg*/);\n    var b/*@hint-b*/ = /*@choice*/Pick(/*@pickarg*/a);\n    /*@fun-key*/function Item(int)* /*@ptr*/fn = &Pick;\n    var c/*@hint-c*/ = /*@indirect*/fn(/*@fnarg*/2);\n    var d/*@hint-d*/ = /*@inv*/Invoke(/*@invarg*/Source());\n    return b;\n}\n"
+    "main.xe": "namespace Callables;\nstruct /*@item-type.start*/Item/*@item-type.end*/ { public int Value; }\n/*@template-kw*/template /*@template*/CanRead { Item /*@requirement.start*/Read/*@requirement.end*/(); }\n/*@generic-kw*/struct /*@box-name.start*/Box/*@box-name.end*/</*@generic*/T> { public T Value; }\nItem /*@overload*/Pick(Item v) { return v; }\nItem Pick(int n) { return Item { n }; }\nT /*@first-decl.start*/First/*@first-decl.end*/<T>(/*@this*/this /*@extension*/Box<T> receiver) { return move receiver.Value; }\nItem /*@invoke-decl.start*/Invoke/*@invoke-decl.end*/<T>(T v) /*@where*/where T : /*@constraint*/CanRead { return v./*@req*/Read(/*@rarg*/); }\nstruct Source { public Item Read() { return Item { 1 }; } }\nItem Choose(/*@closed*/Box<Item> box) {\n    var a/*@hint-a*/ = box./*@extcall*/First(/*@extarg*/);\n    var b/*@hint-b*/ = /*@choice*/Pick(/*@pickarg*/a);\n    /*@fun-key*/function Item(int)* /*@ptr*/fn = &Pick;\n    var c/*@hint-c*/ = /*@indirect*/fn(/*@fnarg*/2);\n    var d/*@hint-d*/ = /*@inv*/Invoke(/*@invarg*/Source());\n    return b;\n}\n"
   },
   "steps": [
     {
@@ -53,7 +53,8 @@
           "at": "overload",
           "features": [
             "overloads"
-          ]
+          ],
+          "compilerFacts": true
         },
         {
           "id": "st-choice",
@@ -61,7 +62,8 @@
           "at": "choice",
           "features": [
             "overloads"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ho-choice",
@@ -69,7 +71,8 @@
           "at": "choice",
           "features": [
             "overloads"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-choice",
@@ -77,7 +80,8 @@
           "at": "choice",
           "features": [
             "overloads"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-choice",
@@ -85,7 +89,8 @@
           "at": "choice",
           "features": [
             "overloads"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-choiceNewPick",
@@ -94,7 +99,8 @@
           "features": [
             "overloads"
           ],
-          "newName": "NewPick"
+          "newName": "NewPick",
+          "direct": true
         },
         {
           "id": "co-choicePick",
@@ -108,7 +114,8 @@
         {
           "id": "td-choice",
           "method": "textDocument/typeDefinition",
-          "at": "choice"
+          "at": "choice",
+          "direct": true
         },
         {
           "id": "ws-documentPick",
@@ -120,7 +127,8 @@
         },
         {
           "id": "ds-document",
-          "method": "textDocument/documentSymbol"
+          "method": "textDocument/documentSymbol",
+          "direct": true
         },
         {
           "id": "ih-document",
@@ -148,7 +156,8 @@
           "at": "extcall",
           "features": [
             "extensions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-extcall",
@@ -156,7 +165,8 @@
           "at": "extcall",
           "features": [
             "extensions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-extcall",
@@ -164,7 +174,8 @@
           "at": "extcall",
           "features": [
             "extensions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-extcallNewFirst",
@@ -173,7 +184,8 @@
           "features": [
             "extensions"
           ],
-          "newName": "NewFirst"
+          "newName": "NewFirst",
+          "direct": true
         },
         {
           "id": "co-extcallFirst",
@@ -190,7 +202,8 @@
           "at": "extcall",
           "features": [
             "extensions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ws-documentFirst",
@@ -219,7 +232,8 @@
           "at": "closed",
           "features": [
             "generic-types"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-closed",
@@ -227,7 +241,8 @@
           "at": "closed",
           "features": [
             "generic-types"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-closed",
@@ -235,7 +250,8 @@
           "at": "closed",
           "features": [
             "generic-types"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-closedNewBox",
@@ -244,7 +260,8 @@
           "features": [
             "generic-types"
           ],
-          "newName": "NewBox"
+          "newName": "NewBox",
+          "direct": true
         },
         {
           "id": "co-closedBox",
@@ -261,7 +278,8 @@
           "at": "closed",
           "features": [
             "generic-types"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ws-documentBox",
@@ -285,7 +303,8 @@
           "at": "req",
           "features": [
             "templates"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-req",
@@ -293,7 +312,8 @@
           "at": "req",
           "features": [
             "templates"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-req",
@@ -301,7 +321,8 @@
           "at": "req",
           "features": [
             "templates"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-constraintReadContract",
@@ -327,7 +348,8 @@
           "at": "req",
           "features": [
             "templates"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ws-documentCanRead",
@@ -359,7 +381,8 @@
           "at": "indirect",
           "features": [
             "function-pointers"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-indirect",
@@ -367,7 +390,8 @@
           "at": "indirect",
           "features": [
             "function-pointers"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-indirect",
@@ -375,7 +399,8 @@
           "at": "indirect",
           "features": [
             "function-pointers"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-indirectNewfn",
@@ -384,7 +409,8 @@
           "features": [
             "function-pointers"
           ],
-          "newName": "Newfn"
+          "newName": "Newfn",
+          "direct": true
         },
         {
           "id": "co-indirectfn",
@@ -393,7 +419,8 @@
           "features": [
             "function-pointers"
           ],
-          "label": "fn"
+          "label": "fn",
+          "direct": true
         },
         {
           "id": "sg-fnarg",
@@ -417,7 +444,8 @@
           "at": "inv",
           "features": [
             "generic-functions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-inv",
@@ -425,7 +453,8 @@
           "at": "inv",
           "features": [
             "generic-functions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-inv",
@@ -433,7 +462,8 @@
           "at": "inv",
           "features": [
             "generic-functions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-invNewInvoke",
@@ -442,7 +472,8 @@
           "features": [
             "generic-functions"
           ],
-          "newName": "NewInvoke"
+          "newName": "NewInvoke",
+          "direct": true
         },
         {
           "id": "co-invInvoke",
@@ -459,7 +490,8 @@
           "at": "inv",
           "features": [
             "generic-functions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ws-documentInvoke",
@@ -524,6 +556,31 @@
           "features": [
             "generic-functions"
           ]
+        },
+        {
+          "id": "compiler-bound-overloads",
+          "method": "compiler",
+          "at": "choice"
+        },
+        {
+          "id": "compiler-bound-extensions",
+          "method": "compiler",
+          "at": "extcall"
+        },
+        {
+          "id": "compiler-bound-generic-types",
+          "method": "compiler",
+          "at": "closed"
+        },
+        {
+          "id": "compiler-bound-templates",
+          "method": "compiler",
+          "at": "req"
+        },
+        {
+          "id": "compiler-bound-function-pointers",
+          "method": "compiler",
+          "at": "indirect"
         }
       ],
       "lexical": [
@@ -585,14 +642,20 @@
     },
     {
       "file": "main.xe",
-      "text": "namespace Callables;\nstruct Item { public int Value; }\n/*@template-kw*/template /*@template*/CanRead { Item Read(); }\n/*@generic-kw*/struct Box</*@generic*/T> { public T Value; }\nItem /*@overload*/Pick(Item v) { return v; }\nItem Pick(int n) { return Item { n }; }\nT First<T>(/*@this*/this /*@extension*/Box<T> receiver) { return move receiver.Value; }\nItem Invoke<T>(T v) /*@where*/where T : /*@constraint*/CanRead { return v./*@req*/Read(/*@rarg*/); }\nstruct Source { public Item Read() { return Item { 1 }; } }\nItem Choose(/*@closed*/Box<Item> box) {\n    var a = box./*@extcall*/First(/*@extarg*/);\n    var b = /*@choice*/Pick(true);\n    /*@fun-key*/function Item(int)* /*@ptr*/fn = &Pick;\n    var c = /*@indirect*/fn(/*@fnarg*/2);\n    var d = /*@inv*/Invoke(/*@invarg*/Source());\n    return b;\n}\n",
+      "text": "namespace Callables;\nstruct Item { public int Value; }\n/*@template-kw*/template /*@template*/CanRead { Item Read(); }\n/*@generic-kw*/struct Box</*@generic*/T> { public T Value; }\nItem /*@overload*/Pick(Item v) { return v; }\nItem Pick(int n) { return Item { n }; }\nT First<T>(/*@this*/this /*@extension*/Box<T> receiver) { return move receiver.Value; }\nItem Invoke<T>(T v) /*@where*/where T : /*@constraint*/CanRead { return v./*@req*/Read(/*@rarg*/); }\nstruct Source { public Item Read() { return Item { 1 }; } }\nItem Choose(/*@closed*/Box<Item> box) {\n    var a = box./*@extcall*/First(/*@extarg*/);\n    var b = /*@choice*//*@rejected-overloads.start*/Pick/*@rejected-overloads.end*/(true);\n    /*@fun-key*/function Item(int)* /*@ptr*/fn = &Pick;\n    var c = /*@indirect*/fn(/*@fnarg*/2);\n    var d = /*@inv*/Invoke(/*@invarg*/Source());\n    return b;\n}\n",
       "queries": [
         {
           "id": "overloads-invalid",
           "method": "diagnostics",
           "features": [
             "overloads"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-overloads",
+          "method": "compiler",
+          "at": "rejected-overloads.start"
         }
       ]
     },

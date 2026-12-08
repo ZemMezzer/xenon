@@ -5,8 +5,36 @@ export function acceptsLayer(capability, layer) {
   return ["languageServices", "session", "lsp", "editor"].includes(layer);
 }
 
-export function layerObservation(layer, method, fixture, query, managed, lexical, external) {
+// A group shares reviewed expectations. Each expanded binding still requires
+// an independent observation from its own layer.
+export function expandLayerBindings(rows, label = "contract") {
+  if (!Array.isArray(rows)) throw new Error("Expected an array of " + label + "s");
+  const seen = new Set();
+  const result = [];
+  for (const row of rows) {
+    if (!row || typeof row !== "object" || Array.isArray(row)) throw new Error("Invalid " + label);
+    const grouped = Object.hasOwn(row, "layers");
+    if (grouped && (Object.hasOwn(row, "layer") || !Array.isArray(row.layers) || row.layers.length < 2))
+      throw new Error("Invalid layer group for " + label);
+    for (const layer of grouped ? row.layers : [row.layer]) {
+      if (!acceptsLayer(row.capability, layer)) throw new Error("Invalid " + label + " binding: " + layer);
+      const identity = JSON.stringify([label === "contract" ? row.feature : undefined, row.capability, row.fixture, row.query, layer]);
+      if (seen.has(identity)) throw new Error("Duplicate " + label + ": " + identity);
+      seen.add(identity);
+      if (grouped) {
+        const binding = structuredClone(row);
+        delete binding.layers;
+        binding.layer = layer;
+        result.push(binding);
+      } else result.push(row);
+    }
+  }
+  return result;
+}
+
+export function layerObservation(layer, method, fixture, query, managed, lexical, external, separateDirect = false) {
   if (layer === "lexical") return lexical[fixture + "#" + query];
+  if (layer === "languageServices" && separateDirect) return external.languageServices?.[fixture]?.[query];
   if (layer === "lsp" || layer === "editor") return external[layer]?.[fixture]?.[query];
   // Keep this mapping aligned with LanguageFixtureTests' request dispatch.
   // Only methods which actually invoke the typed API belong to languageServices.

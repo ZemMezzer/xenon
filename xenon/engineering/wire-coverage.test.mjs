@@ -33,7 +33,7 @@ test("the inferred type fixture requires a negotiated LSP request in its wire le
   assert.throws(() => acceptWire({ bindings: envelope }, cases, run), /query ledger/);
 });
 
-test("stdio completion evidence is collected only for explicitly selected, unprojected requests", () => {
+test("label-selected legacy completion snapshots still produce full stdio observations", () => {
   const run = { id: "run", inputHash: "inputs" };
   const method = "textDocument/completion";
   const query = { id: "complete", method, wireMethod: method, at: "operand" };
@@ -42,8 +42,10 @@ test("stdio completion evidence is collected only for explicitly selected, unpro
   ] }] } } };
   const list = { isIncomplete: false, items: [{ label: "answer" }, { label: "namespace" }] };
   const envelope = { layer: "lsp", fixture: "sample", fixtureHash: "hash", runId: run.id, inputHash: run.inputHash,
-    queries: [{ id: query.id, method, step: 0, file: "main.xe" }], observation: JSON.stringify({ complete: list }) };
+    queries: ["legacy", query.id].map(id => ({ id, method, step: 0, file: "main.xe" })),
+    observation: JSON.stringify({ legacy: list, complete: list }) };
   assert.deepEqual(acceptWire({ sample: envelope }, cases, run).sample.complete, list);
-  query.label = "answer";
+  assert.deepEqual(acceptWire({ sample: envelope }, cases, run).sample.legacy, list);
+  query.wireMethod = "textDocument/rename";
   assert.throws(() => acceptWire({ sample: envelope }, cases, run), /Invalid stdio method binding/);
 });

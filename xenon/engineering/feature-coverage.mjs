@@ -6,10 +6,11 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { checkContract } from "./semantic-contracts.mjs";
 import { fixtureSites } from "./fixture-sites.mjs";
-import { acceptsLayer, applyLayers, layerObservation, layers } from "./coverage-layers.mjs";
+import { acceptsLayer, applyLayers, expandLayerBindings, layerObservation, layers } from "./coverage-layers.mjs";
 import { inventoryErrors, readSnapshot, updateSnapshot, verifySnapshots } from "./fixture-snapshots.mjs";
 import { acceptLexical, acceptManaged, collectLayer, confirmInputs, digest, inputFingerprint, writeRunReport } from "./coverage-run.mjs";
 import { collectWireCoverage, wireFingerprint } from "./wire-coverage.mjs";
+import { collectDirectCoverage, directFingerprint, directMethod } from "./direct-coverage.mjs";
 import { collectEditorCoverage, confirmEditorInputs } from "./editor-coverage.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -63,8 +64,8 @@ function requiredCell() {
 function requestIdentity(entry, capability) {
   const { query, file } = entry;
   if (capability === "workspaceSymbols") return [query.search ?? ""];
-  if (["diagnostics", "documentSymbols"].includes(capability)) return [file];
-  const position = query.at ? entry.site(query.at).offset : capability === "tokens" ? null : 0;
+  if (["diagnostics", "documentSymbols", "tokens"].includes(capability)) return [file];
+  const position = query.at ? entry.site(query.at).offset : 0;
   return capability === "rename" ? [file, position, query.newName] : [file, position];
 }
 
@@ -81,7 +82,15 @@ function compilerAnchor(feature, anchor, sites, results, owners) {
   const entry = sites.get(fixture)?.get(query);
   if (entry?.query.method !== "compiler" || !anchor.node || !(anchor.editorKind || anchor.tokenKind))
     throw new Error(`Invalid compiler anchor: ${feature}/${key}`);
+  if (anchor.diagnosticFree !== undefined && anchor.diagnosticFree !== true)
+    throw new Error(`Invalid diagnostic-free requirement: ${feature}/${key}`);
+  if (anchor.facts !== undefined && (!entry.query.compilerFacts || !Array.isArray(anchor.facts) ||
+      !anchor.facts.length || !anchor.facts.every(fact => typeof fact === "string" && fact.trim()) ||
+      new Set(anchor.facts).size !== anchor.facts.length))
+    throw new Error(`Invalid compiler facts: ${feature}/${key}`);
   const matches = value => value?.nodes?.includes(anchor.node) &&
+    (!anchor.diagnosticFree || Array.isArray(value.diagnostics) && value.diagnostics.length === 0) &&
+    (anchor.facts ?? []).every(fact => value.facts?.includes(fact)) &&
     ["editorKind", "tokenKind", "spelling", "symbol"].every(k => anchor[k] === undefined || value[k] === anchor[k]);
   const observation = results[fixture]?.[query];
   let observedSite;
@@ -106,6 +115,7 @@ function compilerAnchor(feature, anchor, sites, results, owners) {
 }
 
 export function evaluate(features, cases, results, lexical, contracts = [], external = {}) {
+  contracts = expandLayerBindings(contracts);
   if (!features.length) throw new Error("Empty feature registry");
   const rows = new Map();
   const anchors = new Map();
@@ -122,7 +132,7 @@ export function evaluate(features, cases, results, lexical, contracts = [], exte
       cells[op] = { requirement: "NOT_APPLICABLE", state: "NOT_APPLICABLE", reason, evidence: [] };
     }
     rows.set(feature.id, cells);
-    for (const obligation of feature.requiredAssertions ?? []) {
+    for (const obligation of expandLayerBindings(feature.requiredAssertions ?? [], "required assertion")) {
       const { fixture, query, capability, layer, ids } = obligation;
       const identity = JSON.stringify([feature.id, capability, layer, fixture, query]);
       if (!operations.includes(capability) || cells[capability].requirement !== "Required" ||
@@ -173,7 +183,8 @@ export function evaluate(features, cases, results, lexical, contracts = [], exte
       throw new Error(`Unregistered assertion: ${identity}`);
     const evidence = anchors.get(feature).filter(a => a.fixture === fixture);
     if (!evidence.length) throw new Error(`Missing feature anchor: ${identity}`);
-    const actual = layerObservation(layer, entry.query.method, fixture, query, results, lexical, external);
+    const actual = layerObservation(layer, entry.query.method, fixture, query, results, lexical, external,
+      directMethod(entry.query) !== undefined);
     const registerPredicate = predicate => {
       const key = JSON.stringify([feature, layer, capability, fixture, requestIdentity(entry, capability), predicate]);
       const prior = witnesses.get(key) ?? [];
@@ -182,7 +193,9 @@ export function evaluate(features, cases, results, lexical, contracts = [], exte
       witnesses.set(key, prior);
     };
     const execution = checkContract(contract, { feature, capability, layer, fixture, query, actual,
-      queryAt: entry.query.at, projected: entry.query.label !== undefined, site: entry.site, registerPredicate,
+      queryAt: entry.query.at, querySearch: entry.query.search, projected: entry.query.label !== undefined &&
+        (layer === "session" || (layer === "languageServices" && !entry.query.direct)),
+      site: entry.site, registerPredicate,
       anchors: evidence.filter(e => e.anchor && entry.sharesSource(e.entry)).map(e => e.anchor) });
     const assertions = [...execution.assertions];
     for (const id of obligation.ids) {
@@ -286,10 +299,14 @@ function main() {
       current => run(process.execPath, [join(extension, "scripts/check-feature-scopes.mjs"), fixtures, scopeFile], environment(current)),
       current => acceptLexical(read(scopeFile), cases, current, digest(readFileSync(join(extension, "syntaxes/xenon.tmLanguage.json")))));
     execution.layers.lexical = lexical.execution;
-    const contracts = read(join(here, "language-service-contracts.json"));
+    const contracts = expandLayerBindings(read(join(here, "language-service-contracts.json")));
     if (!Array.isArray(contracts) || !contracts.length) throw new Error("No reviewed semantic contracts");
     const args = { root, extension, execution, cases, contracts, temp };
     const external = {};
+    if (Object.values(cases).some(({ fixture }) => fixture.steps.some(step => step.queries.some(q => directMethod(q) !== undefined)))) {
+      try { external.languageServices = collectDirectCoverage({ ...args, sdkVersion: sdkVersion() }); }
+      catch (error) { external.languageServices = { execution: { layer: "languageServices", state: "NOT_RUN", message: error.message } }; }
+    }
     if (contracts.some(c => c.layer === "lsp")) {
       try { external.lsp = collectWireCoverage({ ...args, sdkVersion: sdkVersion() }); }
       catch (error) { external.lsp = { execution: { layer: "lsp", state: "NOT_RUN", message: error.message } }; }
@@ -297,6 +314,7 @@ function main() {
     if (contracts.some(c => c.layer === "editor")) external.editor = collectEditorCoverage(args);
     if (external.editor) confirmEditorInputs(external.editor, args);
     if (external.lsp) confirmInputs(external.lsp, () => wireFingerprint(root, extension, sdkVersion()));
+    if (external.languageServices) confirmInputs(external.languageServices, () => directFingerprint(root, extension, sdkVersion()));
     confirmInputs(lexical, () => fingerprint("lexical"));
     confirmInputs(managed, () => fingerprint("managed"));
     const snapshotErrors = checkSnapshots();

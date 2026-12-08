@@ -1,0 +1,653 @@
+{
+  "compiler-numbers": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Numbers",
+    "symbol": "Numbers",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 185
+  },
+  "compiler-result": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Item",
+    "symbol": "Item",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 31
+  },
+  "compiler-decl": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration"
+    ],
+    "spelling": "Reader",
+    "symbol": "Reader<T>",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 64
+  },
+  "compiler-member": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration",
+      "InterfaceMethodDeclaration"
+    ],
+    "spelling": "Read",
+    "symbol": "T Read(int key)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 78
+  },
+  "compiler-impl": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Items",
+    "symbol": "Items",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 102
+  },
+  "compiler-bound": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "NamedType"
+    ],
+    "spelling": "Reader",
+    "symbol": "Reader<T>",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 110
+  },
+  "compiler-intBound": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "NamedType"
+    ],
+    "spelling": "Reader",
+    "symbol": "Reader<T>",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 195
+  },
+  "compiler-use": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "Parameter",
+      "ReferenceType",
+      "NamedType"
+    ],
+    "spelling": "Reader",
+    "symbol": "Reader<T>",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 261
+  },
+  "compiler-inferred": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "value",
+    "symbol": "Item value",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 289
+  },
+  "compiler-call": {
+    "callArguments": {
+      "end": 310,
+      "start": 309
+    },
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Read",
+    "symbol": "Item Read(int key)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 304
+  },
+  "compiler-arg": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "LiteralExpression"
+    ],
+    "spelling": "0",
+    "tokenKind": "IntegerLiteralToken",
+    "tokenStart": 309
+  },
+  "hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic interface Reader<T>\nReader<GenericViews.Item>\n```"
+    },
+    "range": "5:9..5:15"
+  },
+  "definition": [
+    {
+      "range": "2:10..2:16",
+      "uri": "main.xe"
+    }
+  ],
+  "type": [
+    {
+      "range": "2:10..2:16",
+      "uri": "main.xe"
+    }
+  ],
+  "references": [
+    {
+      "range": "2:10..2:16",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:15..3:21",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:17..4:23",
+      "uri": "main.xe"
+    },
+    {
+      "range": "5:9..5:15",
+      "uri": "main.xe"
+    }
+  ],
+  "tokens": [
+    "5:9-15 Reader | interface abstract"
+  ],
+  "outline": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int N",
+              "kind": 8,
+              "name": "N",
+              "range": "1:14..1:27",
+              "selectionRange": "1:25..1:26"
+            }
+          ],
+          "detail": "Item",
+          "kind": 23,
+          "name": "Item",
+          "range": "1:0..1:29",
+          "selectionRange": "1:7..1:11"
+        },
+        {
+          "children": [
+            {
+              "detail": "T",
+              "kind": 26,
+              "name": "T",
+              "range": "2:17..2:18",
+              "selectionRange": "2:17..2:18"
+            },
+            {
+              "detail": "T Read(int key)",
+              "kind": 6,
+              "name": "Read",
+              "range": "2:22..2:38",
+              "selectionRange": "2:24..2:28"
+            }
+          ],
+          "detail": "Reader<T>",
+          "kind": 11,
+          "name": "Reader<T>",
+          "range": "2:0..2:40",
+          "selectionRange": "2:10..2:16"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item Read(int key)",
+              "kind": 6,
+              "name": "Read",
+              "range": "3:30..3:80",
+              "selectionRange": "3:42..3:46"
+            }
+          ],
+          "detail": "Items",
+          "kind": 23,
+          "name": "Items",
+          "range": "3:0..3:82",
+          "selectionRange": "3:7..3:12"
+        },
+        {
+          "children": [
+            {
+              "detail": "int Read(int key)",
+              "kind": 6,
+              "name": "Read",
+              "range": "4:31..4:71",
+              "selectionRange": "4:42..4:46"
+            }
+          ],
+          "detail": "Numbers",
+          "kind": 23,
+          "name": "Numbers",
+          "range": "4:0..4:73",
+          "selectionRange": "4:7..4:14"
+        },
+        {
+          "detail": "Item Use(Reader<GenericViews.Item>& source)",
+          "kind": 12,
+          "name": "Use",
+          "range": "5:0..5:76",
+          "selectionRange": "5:5..5:8"
+        }
+      ],
+      "detail": "GenericViews",
+      "kind": 3,
+      "name": "GenericViews",
+      "range": "0:0..6:0",
+      "selectionRange": "0:10..0:22"
+    }
+  ],
+  "implementation": [
+    {
+      "range": "3:7..3:12",
+      "uri": "main.xe"
+    }
+  ],
+  "rename": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "RenamedReader",
+          "range": "5:9..5:15"
+        },
+        {
+          "newText": "RenamedReader",
+          "range": "4:17..4:23"
+        },
+        {
+          "newText": "RenamedReader",
+          "range": "3:15..3:21"
+        },
+        {
+          "newText": "RenamedReader",
+          "range": "2:10..2:16"
+        }
+      ]
+    }
+  },
+  "completion": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "GenericViews · namespace",
+        "filterText": "GenericViews",
+        "insertText": "GenericViews",
+        "kind": 9,
+        "label": "GenericViews",
+        "sortText": "0_GenericViews"
+      },
+      {
+        "detail": "Item · struct",
+        "filterText": "Item",
+        "insertText": "Item",
+        "kind": 22,
+        "label": "Item",
+        "sortText": "0_Item"
+      },
+      {
+        "detail": "Items · struct",
+        "filterText": "Items",
+        "insertText": "Items",
+        "kind": 22,
+        "label": "Items",
+        "sortText": "0_Items"
+      },
+      {
+        "detail": "Numbers · struct",
+        "filterText": "Numbers",
+        "insertText": "Numbers",
+        "kind": 22,
+        "label": "Numbers",
+        "sortText": "0_Numbers"
+      },
+      {
+        "detail": "Reader<T> · interface",
+        "filterText": "Reader",
+        "insertText": "Reader",
+        "kind": 8,
+        "label": "Reader",
+        "sortText": "0_Reader"
+      },
+      {
+        "detail": "Item Use(Reader<GenericViews.Item>& source) · function",
+        "filterText": "Use",
+        "insertText": "Use",
+        "kind": 3,
+        "label": "Use",
+        "sortText": "0_Use"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "atomic",
+        "insertText": "atomic",
+        "kind": 14,
+        "label": "atomic",
+        "sortText": "9_atomic"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "bool",
+        "insertText": "bool",
+        "kind": 22,
+        "label": "bool",
+        "sortText": "9_bool"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "byte",
+        "insertText": "byte",
+        "kind": 22,
+        "label": "byte",
+        "sortText": "9_byte"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "char",
+        "insertText": "char",
+        "kind": 22,
+        "label": "char",
+        "sortText": "9_char"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "clong",
+        "insertText": "clong",
+        "kind": 22,
+        "label": "clong",
+        "sortText": "9_clong"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "const",
+        "insertText": "const",
+        "kind": 14,
+        "label": "const",
+        "sortText": "9_const"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "culong",
+        "insertText": "culong",
+        "kind": 22,
+        "label": "culong",
+        "sortText": "9_culong"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "double",
+        "insertText": "double",
+        "kind": 22,
+        "label": "double",
+        "sortText": "9_double"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "float",
+        "insertText": "float",
+        "kind": 22,
+        "label": "float",
+        "sortText": "9_float"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "function",
+        "insertText": "function",
+        "kind": 14,
+        "label": "function",
+        "sortText": "9_function"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "int",
+        "insertText": "int",
+        "kind": 22,
+        "label": "int",
+        "sortText": "9_int"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "long",
+        "insertText": "long",
+        "kind": 22,
+        "label": "long",
+        "sortText": "9_long"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nint",
+        "insertText": "nint",
+        "kind": 22,
+        "label": "nint",
+        "sortText": "9_nint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nuint",
+        "insertText": "nuint",
+        "kind": 22,
+        "label": "nuint",
+        "sortText": "9_nuint"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "pin",
+        "insertText": "pin",
+        "kind": 14,
+        "label": "pin",
+        "sortText": "9_pin"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "readonly",
+        "insertText": "readonly",
+        "kind": 14,
+        "label": "readonly",
+        "sortText": "9_readonly"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "sbyte",
+        "insertText": "sbyte",
+        "kind": 22,
+        "label": "sbyte",
+        "sortText": "9_sbyte"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "shared",
+        "insertText": "shared",
+        "kind": 14,
+        "label": "shared",
+        "sortText": "9_shared"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "short",
+        "insertText": "short",
+        "kind": 22,
+        "label": "short",
+        "sortText": "9_short"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "storage",
+        "insertText": "storage",
+        "kind": 14,
+        "label": "storage",
+        "sortText": "9_storage"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "this",
+        "insertText": "this",
+        "kind": 14,
+        "label": "this",
+        "sortText": "9_this"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "uint",
+        "insertText": "uint",
+        "kind": 22,
+        "label": "uint",
+        "sortText": "9_uint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ulong",
+        "insertText": "ulong",
+        "kind": 22,
+        "label": "ulong",
+        "sortText": "9_ulong"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "unique",
+        "insertText": "unique",
+        "kind": 14,
+        "label": "unique",
+        "sortText": "9_unique"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ushort",
+        "insertText": "ushort",
+        "kind": 22,
+        "label": "ushort",
+        "sortText": "9_ushort"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "void",
+        "insertText": "void",
+        "kind": 22,
+        "label": "void",
+        "sortText": "9_void"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "weak",
+        "insertText": "weak",
+        "kind": 14,
+        "label": "weak",
+        "sortText": "9_weak"
+      }
+    ]
+  },
+  "workspace": [
+    {
+      "containerName": "GenericViews",
+      "kind": 11,
+      "location": {
+        "range": "2:10..2:16",
+        "uri": "main.xe"
+      },
+      "name": "Reader"
+    },
+    {
+      "containerName": "GenericViews.Reader",
+      "kind": 6,
+      "location": {
+        "range": "2:24..2:28",
+        "uri": "main.xe"
+      },
+      "name": "Read"
+    }
+  ],
+  "signature": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Item Read(int key)",
+        "parameters": [
+          {
+            "label": "int key"
+          }
+        ]
+      }
+    ]
+  },
+  "hints": [
+    {
+      "position": 294,
+      "type": "Item"
+    }
+  ],
+  "open-implementations": [
+    {
+      "range": "3:7..3:12",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:7..4:14",
+      "uri": "main.xe"
+    }
+  ],
+  "compiler-invalid": {
+    "diagnostics": [
+      "XE2062"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "Parameter",
+      "ReferenceType",
+      "NamedType",
+      "TypeArgumentList"
+    ],
+    "spelling": "Missing",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 268
+  },
+  "diagnostics": [
+    {
+      "code": "XE2062",
+      "message": "unknown type 'Missing'",
+      "range": "5:16..5:23",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

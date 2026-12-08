@@ -1,6 +1,13 @@
 {
   "compiler-explicit-delete": {
+    "callArguments": {
+      "end": 886,
+      "start": 885
+    },
     "diagnostics": [],
+    "intrinsicForms": [
+      "void delete(Value* pointer)"
+    ],
     "nodes": [
       "CompilationUnit",
       "FunctionDeclaration",
@@ -15,6 +22,9 @@
   },
   "compiler-custom-allocation": {
     "diagnostics": [],
+    "facts": [
+      "explicit-allocator"
+    ],
     "nodes": [
       "CompilationUnit",
       "FunctionDeclaration",
@@ -40,6 +50,10 @@
     "tokenStart": 556
   },
   "compiler-constructor-delegation": {
+    "callArguments": {
+      "end": 531,
+      "start": 530
+    },
     "diagnostics": [],
     "editorKind": "Constructor",
     "nodes": [
@@ -120,6 +134,9 @@
   "compiler-allocator-types": {
     "diagnostics": [],
     "editorKind": "Struct",
+    "facts": [
+      "allocator-type"
+    ],
     "nodes": [
       "CompilationUnit",
       "StructDeclaration"
@@ -368,7 +385,7 @@
               "selectionRange": "19:16..19:17"
             }
           ],
-          "detail": "int ReadContext<T>(T* ptr)",
+          "detail": "int ReadContext<T>(T* ptr) where T : Value",
           "kind": 12,
           "name": "ReadContext",
           "range": "19:0..19:74",
@@ -522,7 +539,7 @@
               "selectionRange": "19:16..19:17"
             }
           ],
-          "detail": "int ReadContext<T>(T* ptr)",
+          "detail": "int ReadContext<T>(T* ptr) where T : Value",
           "kind": 12,
           "name": "ReadContext",
           "range": "19:0..19:74",
@@ -1441,6 +1458,145 @@
     "tokenKind": "IdentifierToken",
     "tokenStart": 633
   },
+  "compiler-allocator-use": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NewExpression",
+      "NamedType"
+    ],
+    "spelling": "Heap",
+    "symbol": "Heap",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 758
+  },
+  "compiler-inherited-allocator": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "NamedType"
+    ],
+    "spelling": "Heap",
+    "symbol": "Heap",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 200
+  },
+  "compiler-access-context": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "MemberAccessExpression"
+    ],
+    "spelling": "context",
+    "symbol": "Heap* context",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 858
+  },
+  "compiler-allocated-constructor": {
+    "callArguments": {
+      "end": 795,
+      "start": 794
+    },
+    "diagnostics": [],
+    "editorKind": "Constructor",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NewExpression",
+      "NamedType"
+    ],
+    "spelling": "Value",
+    "symbol": "Value(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 788
+  },
+  "compiler-initializer-allocator-types": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "NewExpression",
+      "symbol": "Heap",
+      "text": "new Heap()"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "heap",
+    "symbol": "Heap* heap",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 747
+  },
+  "hint-from-allocator-types": [
+    {
+      "position": 751,
+      "type": "Heap*"
+    }
+  ],
+  "compiler-initializer-allocator-fields": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "MemberAccessExpression",
+      "symbol": "int Count",
+      "text": "p->context->Count"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "count",
+    "symbol": "int count",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 847
+  },
+  "hint-from-allocator-fields": [
+    {
+      "position": 852,
+      "type": "int"
+    }
+  ],
+  "compiler-initializer-custom-allocation": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "NewExpression",
+      "symbol": "Value(int n)",
+      "text": "new(heap) Value(2)"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "p",
+    "symbol": "Value* p",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 774
+  },
+  "hint-from-custom-allocation": [
+    {
+      "position": 775,
+      "type": "Value*"
+    }
+  ],
   "allocator-types-invalid": [
     {
       "code": "XE2062",
@@ -1486,6 +1642,24 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-allocator-fields": {
+    "diagnostics": [
+      "XE0806"
+    ],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "AssignmentExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "->",
+    "symbol": "Value* p",
+    "tokenKind": "ArrowToken",
+    "tokenStart": 844
+  },
   "constructors-invalid": [
     {
       "code": "XE2212",
@@ -1495,6 +1669,21 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-constructors": {
+    "diagnostics": [
+      "XE2212"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NewExpression"
+    ],
+    "spelling": "new",
+    "tokenKind": "NewKeyword",
+    "tokenStart": 778
+  },
   "constructor-delegation-invalid": [
     {
       "code": "XE2212",
@@ -1504,6 +1693,19 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-constructor-delegation": {
+    "diagnostics": [
+      "XE2212"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "ConstructorDeclaration"
+    ],
+    "spelling": "this",
+    "tokenKind": "ThisKeyword",
+    "tokenStart": 525
+  },
   "destructors-invalid": [
     {
       "code": "XE2064",
@@ -1522,6 +1724,22 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-custom-allocation": {
+    "diagnostics": [
+      "XE0801"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NewExpression",
+      "LiteralExpression"
+    ],
+    "spelling": "false",
+    "tokenKind": "FalseKeyword",
+    "tokenStart": 782
+  },
   "explicit-delete-invalid": [
     {
       "code": "XE2098",
@@ -1530,5 +1748,21 @@
       "severity": 1,
       "source": "xenon"
     }
-  ]
+  ],
+  "compiler-rejected-explicit-delete": {
+    "diagnostics": [
+      "XE2098"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "delete",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 878
+  }
 }

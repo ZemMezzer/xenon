@@ -120,16 +120,28 @@ public sealed partial class LanguageFixtureTests
         ["textDocument/implementation"] = "implementationProvider",
         ["textDocument/inlayHint"] = "inlayHintProvider",
         ["textDocument/completion"] = "completionProvider",
+        ["textDocument/hover"] = "hoverProvider",
+        ["textDocument/typeDefinition"] = "typeDefinitionProvider",
+        ["textDocument/references"] = "referencesProvider",
+        ["textDocument/rename"] = "renameProvider",
+        ["textDocument/prepareRename"] = "renameProvider",
+        ["textDocument/signatureHelp"] = "signatureHelpProvider",
+        ["textDocument/semanticTokens/full"] = "semanticTokensProvider",
+        ["textDocument/publishDiagnostics"] = "textDocumentSync",
     };
 
-    private static string? WireMethod(Query query) => query.WireMethod switch
+    private static string WireMethod(Query query)
     {
-        null when query.Method == "textDocument/completion" => null,
-        null => query.Method,
-        "textDocument/completion" when query.Method == query.WireMethod && query.At is not null && query.Label is null => query.WireMethod,
-        "textDocument/inlayHint" when query.Method == "inlayHints" && query.At is not null => query.WireMethod,
-        _ => throw new InvalidDataException($"Invalid stdio method binding for {query.Id}"),
-    };
+        string method = query.Method switch
+        {
+            "inlayHints" => "textDocument/inlayHint",
+            "diagnostics" => "textDocument/publishDiagnostics",
+            _ => query.Method,
+        };
+        if (query.WireMethod is not null && query.WireMethod != method)
+            throw new InvalidDataException($"Invalid stdio method binding for {query.Id}");
+        return method;
+    }
 
     internal static IEnumerable<object[]> WireCases() => Cases().Where(row =>
         ReadFixture((string)row[0], out _).Steps.SelectMany(s => s.Queries).Any(q => WireMethod(q) is { } method && WireProviders.ContainsKey(method)));
@@ -182,7 +194,7 @@ public sealed partial class LanguageFixtureTests
             else
                 await client.NotifyAsync("textDocument/didChange", new { textDocument = new { uri, version },
                     contentChanges = new[] { new { text = marked.Source.Text } } });
-            await client.WaitForNotificationAsync("textDocument/publishDiagnostics", message =>
+            var publication = await client.WaitForNotificationAsync("textDocument/publishDiagnostics", message =>
             {
                 var parameters = message.GetProperty("params");
                 return parameters.GetProperty("uri").GetString() == uri &&
@@ -192,19 +204,30 @@ public sealed partial class LanguageFixtureTests
             {
                 if (WireMethod(query) is not { } method || !WireProviders.ContainsKey(method)) continue;
                 var document = new { uri };
+                var position = query.At is null ? new LspPosition(0, 0) : marked.Position(query.At);
                 object parameters = method switch
                 {
                     "workspace/symbol" => new { query = query.Search ?? "" },
-                    "textDocument/documentSymbol" => new { textDocument = document },
+                    "textDocument/documentSymbol" or "textDocument/semanticTokens/full" or "textDocument/publishDiagnostics" => new { textDocument = document },
+                    "textDocument/references" => new { textDocument = document, position, context = new { includeDeclaration = true } },
+                    "textDocument/rename" => new { textDocument = document, position, newName = query.NewName },
                     "textDocument/completion" => new { textDocument = document, position = marked.Position(query.At!),
                         context = new { triggerKind = 1 } },
                     "textDocument/inlayHint" => new { textDocument = document,
-                        range = new LspRange(marked.Position(query.At!),
-                            LspTextCoordinates.ToPosition(marked.Source, marked.Offsets[query.At!] + 1)) },
-                    _ => new { textDocument = document, position = marked.Position(query.At!) },
+                        range = new LspRange(position, LspTextCoordinates.ToPosition(marked.Source, query.At is null
+                            ? marked.Source.Length : Math.Min(marked.Source.Length, marked.Offsets[query.At] + 1))) },
+                    _ => new { textDocument = document, position },
                 };
-                var response = await client.RequestAsync(method, parameters);
-                var observation = WireObservation(method, response, capabilities, directory.Path);
+                var response = method == "textDocument/publishDiagnostics" ? publication : await client.RequestAsync(method, parameters);
+                var observation = method switch
+                {
+                    "textDocument/publishDiagnostics" => NormalizeResult("diagnostics", publication.GetProperty("params").GetProperty("diagnostics"), directory.Path),
+                    "textDocument/semanticTokens/full" when response.TryGetProperty("result", out var tokenResult) &&
+                        capabilities.TryGetProperty("semanticTokensProvider", out var provider) &&
+                        provider.TryGetProperty("full", out var full) && full.ValueKind is JsonValueKind.True or JsonValueKind.Object =>
+                        DecodeTokens(tokenResult, marked.Source, provider.GetProperty("legend"), null),
+                    _ => WireObservation(method, response, capabilities, directory.Path),
+                };
                 actual.Add(query.Id, observation);
                 executed.Add(new ExecutedQuery(query.Id, method, step.File, index));
                 if (expected is not null)
@@ -217,7 +240,16 @@ public sealed partial class LanguageFixtureTests
                             var point = LspTextCoordinates.ToPosition(marked.Source, (int)h!["position"]!);
                             return new { position = $"{point.Line}:{point.Character}", label = ": " + (string?)h["type"], kind = 1 };
                         }));
-                    Assert.True(JsonNode.DeepEquals(reviewed, observation), $"{name}#{query.Id}: expected {reviewed}, received {observation}");
+                    var snapshot = observation;
+                    if (method == "textDocument/semanticTokens/full")
+                        snapshot = DecodeTokens(response.GetProperty("result"), marked.Source,
+                            capabilities.GetProperty("semanticTokensProvider").GetProperty("legend"), query.At is null ? null : position);
+                    if (query.Label is not null)
+                        snapshot = new JsonArray(observation!["items"]!.AsArray().Where(i => (string?)i!["label"] == query.Label)
+                            .Select(i => i!.DeepClone()).ToArray());
+                    if (query.ErrorCode is not null && observation?["wireError"] is JsonObject error)
+                        snapshot = new JsonObject { ["error"] = error["code"]!.DeepClone(), ["message"] = error["message"]!.DeepClone() };
+                    Assert.True(JsonNode.DeepEquals(reviewed, snapshot), $"{name}#{query.Id}: expected {reviewed}, received {snapshot}");
                 }
             }
         }
@@ -235,17 +267,19 @@ public sealed partial class LanguageFixtureTests
         Assert.Equal("2.0", response.GetProperty("jsonrpc").GetString());
         if (!capabilities.TryGetProperty(WireProviders[method], out var provider) ||
             provider.ValueKind is not (JsonValueKind.True or JsonValueKind.Object) ||
-            method == "textDocument/completion" && provider.ValueKind != JsonValueKind.Object)
+            method == "textDocument/completion" && provider.ValueKind != JsonValueKind.Object ||
+            method == "textDocument/prepareRename" && (provider.ValueKind != JsonValueKind.Object ||
+                !provider.TryGetProperty("prepareProvider", out var prepare) || prepare.ValueKind != JsonValueKind.True))
             return new JsonObject { ["wireError"] = "Missing " + WireProviders[method] };
         if (response.TryGetProperty("error", out var error))
             return new JsonObject { ["wireError"] = Normalize(error, root) };
         var result = response.GetProperty("result");
         if (method == "textDocument/inlayHint" && result.ValueKind == JsonValueKind.Array)
-            return new JsonArray(result.EnumerateArray().Select(h => (JsonNode)new JsonObject
+            return new JsonArray(result.EnumerateArray().Select(h =>
             {
-                ["position"] = HintPosition(h.GetProperty("position")),
-                ["label"] = JsonNode.Parse(h.GetProperty("label").GetRawText()),
-                ["kind"] = h.TryGetProperty("kind", out var kind) ? JsonNode.Parse(kind.GetRawText()) : null,
+                var hint = Normalize(h, root)!.AsObject();
+                hint["position"] = HintPosition(h.GetProperty("position"));
+                return (JsonNode)hint;
             }).ToArray());
         return NormalizeResult(method, result, root);
     }

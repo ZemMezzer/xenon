@@ -1,0 +1,384 @@
+{
+  "version": 1,
+  "base": "f2e852d8ed908e95aed1fb9558f7451799834b3f",
+  "changes": [
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/Parser.cs",
+      "before": "2cc6afd1cdcf40a12c674733fa427c7cebe7d53b",
+      "after": "ecebeb7e7c946c00cbf64efb940abd866e5e4768"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/Nodes/Expressions.cs",
+      "before": "5372a1d0342c31432bfecb51e7abe4eac3564f0b",
+      "after": "e2cc616e418924dbc50b3c0824ee8437ecc15930"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/FunctionBodyBinder.cs",
+      "before": "04b62f361574b7a36cad01c2d18ad83488bb8fe1",
+      "after": "0b03dc52916f68e4e3a8e3da59c8b9cdc2bc047d"
+    },
+    {
+      "path": "xenon/src/Xenon.ProjectSystem/LanguageServices/DocumentLanguageServices.Intelligence.cs",
+      "before": "53e73efdfbffce979c9fae62ecec4a780d1a6d35",
+      "after": "31bc38758ed2b62436f8cd0b9272b03ec843c647"
+    },
+    {
+      "path": "xenon/src/Xenon.ProjectSystem/WorkspaceSnapshot.cs",
+      "before": "e83fe7aec6570e12ef766f355c222e4bd8a4ae3e",
+      "after": "9bbe67c18349befa8efc37aecc4fb6f58e43dfa3"
+    }
+  ],
+  "features": [
+    {
+      "id": "context-constructors",
+      "description": "The explicit provider argument list selects the allocation context overload applicable to the allocator pointer.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/DocumentLanguageServicesTests.cs",
+          "method": "ConstructorProviderCastAndFieldListsPreserveDistinctArgumentRanges"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "signatureHelp",
+          "layer": "languageServices",
+          "fixture": "construction-signatures",
+          "query": "signature-heap-context-arg0",
+          "assertion": "selected-signature"
+        },
+        {
+          "capability": "signatureHelp",
+          "layer": "lsp",
+          "fixture": "construction-signatures",
+          "query": "signature-heap-context-arg0",
+          "assertion": "selected-signature"
+        },
+        {
+          "capability": "signatureHelp",
+          "layer": "editor",
+          "fixture": "construction-signatures",
+          "query": "signature-heap-context-arg0",
+          "assertion": "selected-signature"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/ConstructionSignatureProcessTests.cs",
+          "method": "ProviderArgumentsFieldSlotsAndConversionsSelectTheirOwnSignatures"
+        }
+      ]
+    },
+    {
+      "id": "positional-construction",
+      "description": "Signature help exposes the accessible positional fields in compiler initialization order and reports the field under the cursor.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/DocumentLanguageServicesTests.cs",
+          "method": "ConstructorProviderCastAndFieldListsPreserveDistinctArgumentRanges"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "signatureHelp",
+          "layer": "languageServices",
+          "fixture": "construction-signatures",
+          "query": "signature-field-list-arg1",
+          "assertion": "selected-signature"
+        },
+        {
+          "capability": "signatureHelp",
+          "layer": "lsp",
+          "fixture": "construction-signatures",
+          "query": "signature-field-list-arg1",
+          "assertion": "selected-signature"
+        },
+        {
+          "capability": "signatureHelp",
+          "layer": "editor",
+          "fixture": "construction-signatures",
+          "query": "signature-field-list-arg1",
+          "assertion": "selected-signature"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/ConstructionSignatureProcessTests.cs",
+          "method": "ProviderArgumentsFieldSlotsAndConversionsSelectTheirOwnSignatures"
+        }
+      ]
+    },
+    {
+      "id": "explicit-conversions",
+      "description": "Signature help inside a cast to a nominally selected user conversion displays the parameter declared by that operator.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/DocumentLanguageServicesTests.cs",
+          "method": "ConstructorProviderCastAndFieldListsPreserveDistinctArgumentRanges"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "signatureHelp",
+          "layer": "languageServices",
+          "fixture": "construction-signatures",
+          "query": "signature-cast-site-arg0",
+          "assertion": "selected-signature"
+        },
+        {
+          "capability": "signatureHelp",
+          "layer": "lsp",
+          "fixture": "construction-signatures",
+          "query": "signature-cast-site-arg0",
+          "assertion": "selected-signature"
+        },
+        {
+          "capability": "signatureHelp",
+          "layer": "editor",
+          "fixture": "construction-signatures",
+          "query": "signature-cast-site-arg0",
+          "assertion": "selected-signature"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/ConstructionSignatureProcessTests.cs",
+          "method": "ProviderArgumentsFieldSlotsAndConversionsSelectTheirOwnSignatures"
+        }
+      ]
+    },
+    {
+      "id": "custom-allocation",
+      "description": "The allocator operand and explicit constructor arguments select different operations inside a single allocation expression.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/DocumentLanguageServicesTests.cs",
+          "method": "ConstructorProviderCastAndFieldListsPreserveDistinctArgumentRanges"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "signatureHelp",
+          "layer": "languageServices",
+          "fixture": "construction-signatures",
+          "query": "signature-allocated-box-arg0",
+          "assertion": "selected-signature"
+        },
+        {
+          "capability": "signatureHelp",
+          "layer": "lsp",
+          "fixture": "construction-signatures",
+          "query": "signature-allocated-box-arg0",
+          "assertion": "selected-signature"
+        },
+        {
+          "capability": "signatureHelp",
+          "layer": "editor",
+          "fixture": "construction-signatures",
+          "query": "signature-allocated-box-arg0",
+          "assertion": "selected-signature"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/ConstructionSignatureProcessTests.cs",
+          "method": "ProviderArgumentsFieldSlotsAndConversionsSelectTheirOwnSignatures"
+        }
+      ]
+    },
+    {
+      "id": "function-values",
+      "description": "Type definition on an indirect field invocation follows the return type of the bound call.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/DocumentLanguageServicesTests.cs",
+          "method": "TypeDefinitionUsesTheResultOfAnIndirectFieldCall"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "typeDefinition",
+          "layer": "languageServices",
+          "fixture": "nominal-result-navigation",
+          "query": "typeDefinition-function-values",
+          "assertion": "declared-result-type"
+        },
+        {
+          "capability": "typeDefinition",
+          "layer": "lsp",
+          "fixture": "nominal-result-navigation",
+          "query": "typeDefinition-function-values",
+          "assertion": "declared-result-type"
+        },
+        {
+          "capability": "typeDefinition",
+          "layer": "editor",
+          "fixture": "nominal-result-navigation",
+          "query": "typeDefinition-function-values",
+          "assertion": "declared-result-type"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/ConstructionSignatureProcessTests.cs",
+          "method": "TypeDefinitionOfAnInvokedFunctionFieldTargetsItsReturnedType"
+        }
+      ]
+    },
+    {
+      "id": "access-modifiers",
+      "description": "Access diagnostics name the declared protection level of inaccessible fields and point to the illegal use.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/DocumentLanguageServicesTests.cs",
+          "method": "InaccessibleFieldDiagnosticPreservesTheDeclaredAccessModifier"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "diagnostics",
+          "layer": "languageServices",
+          "fixture": "rejected-declarations",
+          "query": "rejected-access-modifiers",
+          "assertion": "specific-rejection"
+        },
+        {
+          "capability": "diagnostics",
+          "layer": "lsp",
+          "fixture": "rejected-declarations",
+          "query": "rejected-access-modifiers",
+          "assertion": "specific-rejection"
+        },
+        {
+          "capability": "diagnostics",
+          "layer": "editor",
+          "fixture": "rejected-declarations",
+          "query": "rejected-access-modifiers",
+          "assertion": "specific-rejection"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/ConstructionSignatureProcessTests.cs",
+          "method": "InaccessibleProtectedFieldIsReportedAtTheMemberName"
+        }
+      ]
+    },
+    {
+      "id": "layout-intrinsics",
+      "description": "Signature help selects the type operand of sizeof and alignof and distinguishes the field operand of offsetof.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/CodeGen/StableLayoutTests.cs",
+          "method": "Layout_IsIndependentOfDescendantsAndSourceOrder"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "signatureHelp",
+          "layer": "languageServices",
+          "fixture": "storage-operations",
+          "query": "signature-layout-field",
+          "assertion": "intrinsic-active-parameter"
+        },
+        {
+          "capability": "signatureHelp",
+          "layer": "lsp",
+          "fixture": "storage-operations",
+          "query": "signature-layout-field",
+          "assertion": "intrinsic-active-parameter"
+        },
+        {
+          "capability": "signatureHelp",
+          "layer": "editor",
+          "fixture": "storage-operations",
+          "query": "signature-layout-field",
+          "assertion": "intrinsic-active-parameter"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/LayoutSignatureProcessTests.cs",
+          "method": "SizeAlignmentAndFieldOffsetExposeTheirOwnArgumentPositionsOnStdio"
+        }
+      ]
+    },
+    {
+      "id": "null-literals",
+      "description": "Type definition on a contextually typed null pointer resolves the declaration of its nominal pointee.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/CodeGen/LlvmIrGeneratorTests.cs",
+          "method": "Generator_EmitsContextuallyTypedNullPointers"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "typeDefinition",
+          "layer": "languageServices",
+          "fixture": "lifetime-intrinsics",
+          "query": "null-context-type",
+          "assertion": "all-and-only-targets"
+        },
+        {
+          "capability": "typeDefinition",
+          "layer": "lsp",
+          "fixture": "lifetime-intrinsics",
+          "query": "null-context-type",
+          "assertion": "all-and-only-targets"
+        },
+        {
+          "capability": "typeDefinition",
+          "layer": "editor",
+          "fixture": "lifetime-intrinsics",
+          "query": "null-context-type",
+          "assertion": "all-and-only-targets"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/LanguageFixtureTests.MetadataNavigation.cs",
+          "method": "ContextuallyConvertedNullPointsToTheNominalPointeeOnStdio"
+        }
+      ]
+    },
+    {
+      "id": "binary-libraries",
+      "description": "Implementation on an imported interface member navigates to source implementations in the consuming project.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/Driver/XenonBuildDriverTests.cs",
+          "method": "XelibInterfacePropertiesAndIndexersDispatchToConsumerType"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "implementation",
+          "layer": "languageServices",
+          "fixture": "binary-library",
+          "query": "client-implementation",
+          "assertion": "all-and-only-targets"
+        },
+        {
+          "capability": "implementation",
+          "layer": "lsp",
+          "fixture": "binary-library",
+          "query": "client-implementation",
+          "assertion": "all-and-only-targets"
+        },
+        {
+          "capability": "implementation",
+          "layer": "editor",
+          "fixture": "binary-library",
+          "query": "client-implementation",
+          "assertion": "all-and-only-targets"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/LanguageFixtureTests.MetadataNavigation.cs",
+          "method": "MetadataContractNavigatesToConsumerImplementationAndSourceShadowOnStdio"
+        }
+      ]
+    }
+  ]
+}

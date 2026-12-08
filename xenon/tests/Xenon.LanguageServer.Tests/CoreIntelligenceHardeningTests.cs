@@ -14,6 +14,35 @@ namespace Xenon.LanguageServer.Tests;
 public sealed class CoreIntelligenceHardeningTests
 {
     [Fact]
+    public async Task StdioClassifiesTheAwaitOperatorAndItsUseSeparately()
+    {
+        const string source = """
+            struct Result {
+                public static void operator resolve(Result& self, int value) {}
+                public static void operator reject(Result& self, int error) {}
+                public static bool operator await(readonly Result& self, storage<int>& value, function void() next) { value = 1; return true; }
+            }
+            async Result Read(Result job) { return await job; }
+            """;
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var client = new LspProcessClient(Path.Combine(AppContext.BaseDirectory, "xenon.dll"));
+        var initialized = await client.RequestAsync("initialize", new { rootUri = uri });
+        var legend = initialized.GetProperty("result").GetProperty("capabilities").GetProperty("semanticTokensProvider").GetProperty("legend");
+        var types = legend.GetProperty("tokenTypes").EnumerateArray().Select(t => t.GetString()).ToArray();
+        var modifiers = legend.GetProperty("tokenModifiers").EnumerateArray().Select(t => t.GetString()).ToArray();
+        await client.NotifyAsync("initialized", new { });
+        await client.NotifyAsync("textDocument/didOpen", new { textDocument = new { uri, version = 1, text = source } });
+        var reply = await client.RequestAsync("textDocument/semanticTokens/full", new { textDocument = new { uri } });
+        var tokens = DecodeTokens(source, reply.GetProperty("result").GetProperty("data")).Where(t => t.Text == "await").ToArray();
+        Assert.Equal(new[] { "method", "valueKeyword" }, tokens.Select(t => types[t.Type]));
+        Assert.Equal(new[] { "declaration", "definition", "static" },
+            modifiers.Where((_, bit) => (tokens[0].Modifiers & (1 << bit)) != 0).Order());
+        Assert.Equal(0, tokens[1].Modifiers);
+        Assert.Equal((0, string.Empty), await client.ShutdownAsync());
+    }
+
+    [Fact]
     public async Task UnicodeNamespacesAndSuffixedLiteralsKeepTheirExactSemanticRanges()
     {
         const string source = "namespace Мир.𐐀; ulong Value() { return 0xFAul; }";

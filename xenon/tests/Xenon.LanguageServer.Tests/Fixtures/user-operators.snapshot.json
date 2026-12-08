@@ -323,6 +323,81 @@
     "tokenKind": "IdentifierToken",
     "tokenStart": 166
   },
+  "compiler-initializer-operator-overloads": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "BinaryExpression",
+      "symbol": "Number operator +(readonly Number& left, readonly Number& right)",
+      "text": "first + first"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "next",
+    "symbol": "Number next",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 397
+  },
+  "hint-from-operator-overloads": [
+    {
+      "position": 401,
+      "type": "Number"
+    }
+  ],
+  "compiler-initializer-implicit-conversions": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "BinaryExpression",
+      "symbol": "Number operator +(readonly Number& left, readonly Number& right)",
+      "text": "first + 1"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "combined",
+    "symbol": "Number combined",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 427
+  },
+  "hint-from-implicit-conversions": [
+    {
+      "position": 435,
+      "type": "Number"
+    }
+  ],
+  "compiler-initializer-explicit-conversions": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "CastExpression",
+      "symbol": "int operator explicit(readonly Number& n)",
+      "text": "cast<int>(next)"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "integer",
+    "symbol": "int integer",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 457
+  },
+  "hint-from-explicit-conversions": [
+    {
+      "position": 464,
+      "type": "int"
+    }
+  ],
   "operator-overloads-invalid": [
     {
       "code": "XE2050",
@@ -332,6 +407,21 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-operator-overloads": {
+    "diagnostics": [
+      "XE2050"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "BinaryExpression"
+    ],
+    "spelling": "-",
+    "tokenKind": "MinusToken",
+    "tokenStart": 410
+  },
   "implicit-conversions-invalid": [
     {
       "code": "XE2003",
@@ -341,6 +431,21 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-implicit-conversions": {
+    "diagnostics": [
+      "XE2003"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "true",
+    "tokenKind": "TrueKeyword",
+    "tokenStart": 386
+  },
   "explicit-conversions-invalid": [
     {
       "code": "XE2028",
@@ -349,5 +454,20 @@
       "severity": 1,
       "source": "xenon"
     }
-  ]
+  ],
+  "compiler-rejected-explicit-conversions": {
+    "diagnostics": [
+      "XE2028"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CastExpression"
+    ],
+    "spelling": "cast",
+    "tokenKind": "CastKeyword",
+    "tokenStart": 437
+  }
 }

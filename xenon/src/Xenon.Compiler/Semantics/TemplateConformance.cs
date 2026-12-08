@@ -44,6 +44,15 @@ public sealed class TemplateConformanceMatcher
         return _cache.GetOrAdd((concrete, template), static pair => MatchCore(pair.Concrete, pair.Template));
     }
 
+    /// <summary>Explicit source members satisfying this requirement of a fully conforming type.</summary>
+    public ImmutableArray<Symbol> GetImplementingMembers(StructTypeSymbol concrete, TemplateMemberRequirementSymbol requirement)
+    {
+        if (!Match(concrete, requirement.Template).IsValid) return [];
+        return Candidates(concrete, requirement).Where(member =>
+            HasRequiredShape(requirement, member, requirement.Template, concrete) &&
+            HasRequiredAccessibility(requirement, member)).ToImmutableArray();
+    }
+
     public bool Guarantees(TemplateSymbol available, TemplateSymbol required)
         => MissingRequirements(available, required).IsEmpty;
 

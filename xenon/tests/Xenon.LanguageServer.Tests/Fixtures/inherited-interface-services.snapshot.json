@@ -1,0 +1,429 @@
+{
+  "compiler-implMethod": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Read",
+    "symbol": "Item Read(int key)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 214
+  },
+  "compiler-result": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Item",
+    "symbol": "Item",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 28
+  },
+  "compiler-root": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration"
+    ],
+    "spelling": "Root",
+    "symbol": "Root",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 61
+  },
+  "compiler-decl": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration",
+      "InterfaceMethodDeclaration"
+    ],
+    "spelling": "Read",
+    "symbol": "Item Read(int key)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 73
+  },
+  "compiler-left": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration"
+    ],
+    "spelling": "Left",
+    "symbol": "Left",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 100
+  },
+  "compiler-leftBase": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration",
+      "NamedType"
+    ],
+    "spelling": "Root",
+    "symbol": "Root",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 107
+  },
+  "compiler-right": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration"
+    ],
+    "spelling": "Right",
+    "symbol": "Right",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 125
+  },
+  "compiler-rightBase": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration",
+      "NamedType"
+    ],
+    "spelling": "Root",
+    "symbol": "Root",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 133
+  },
+  "compiler-diamond": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration"
+    ],
+    "spelling": "Diamond",
+    "symbol": "Diamond",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 151
+  },
+  "compiler-impl": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Stream",
+    "symbol": "Stream",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 183
+  },
+  "compiler-inferred": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "value",
+    "symbol": "Item value",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 355
+  },
+  "compiler-use": {
+    "callArguments": {
+      "end": 376,
+      "start": 375
+    },
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Read",
+    "symbol": "Item Read(int key)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 370
+  },
+  "compiler-arg": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "LiteralExpression"
+    ],
+    "spelling": "2",
+    "tokenKind": "IntegerLiteralToken",
+    "tokenStart": 375
+  },
+  "hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic abstract Item Read(int key)\n```"
+    },
+    "range": "8:47..8:51"
+  },
+  "definition": [
+    {
+      "range": "2:22..2:26",
+      "uri": "main.xe"
+    }
+  ],
+  "type": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "references": [
+    {
+      "range": "2:22..2:26",
+      "uri": "main.xe"
+    },
+    {
+      "range": "8:47..8:51",
+      "uri": "main.xe"
+    }
+  ],
+  "tokens": [
+    "8:47-51 Read | method abstract"
+  ],
+  "outline": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int N",
+              "kind": 8,
+              "name": "N",
+              "range": "1:14..1:27",
+              "selectionRange": "1:25..1:26"
+            }
+          ],
+          "detail": "Item",
+          "kind": 23,
+          "name": "Item",
+          "range": "1:0..1:29",
+          "selectionRange": "1:7..1:11"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item Read(int key)",
+              "kind": 6,
+              "name": "Read",
+              "range": "2:17..2:36",
+              "selectionRange": "2:22..2:26"
+            }
+          ],
+          "detail": "Root",
+          "kind": 11,
+          "name": "Root",
+          "range": "2:0..2:38",
+          "selectionRange": "2:10..2:14"
+        },
+        {
+          "detail": "Left",
+          "kind": 11,
+          "name": "Left",
+          "range": "3:0..3:24",
+          "selectionRange": "3:10..3:14"
+        },
+        {
+          "detail": "Right",
+          "kind": 11,
+          "name": "Right",
+          "range": "4:0..4:25",
+          "selectionRange": "4:10..4:15"
+        },
+        {
+          "detail": "Diamond",
+          "kind": 11,
+          "name": "Diamond",
+          "range": "5:0..5:34",
+          "selectionRange": "5:10..5:17"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item Read(int key)",
+              "kind": 6,
+              "name": "Read",
+              "range": "6:26..6:76",
+              "selectionRange": "6:38..6:42"
+            }
+          ],
+          "detail": "Stream",
+          "kind": 23,
+          "name": "Stream",
+          "range": "6:0..6:78",
+          "selectionRange": "6:7..6:13"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item Read(int key)",
+              "kind": 6,
+              "name": "Read",
+              "range": "7:15..7:65",
+              "selectionRange": "7:27..7:31"
+            }
+          ],
+          "detail": "Other",
+          "kind": 23,
+          "name": "Other",
+          "range": "7:0..7:67",
+          "selectionRange": "7:7..7:12"
+        },
+        {
+          "detail": "Item Use(Diamond& stream)",
+          "kind": 12,
+          "name": "Use",
+          "range": "8:0..8:71",
+          "selectionRange": "8:5..8:8"
+        }
+      ],
+      "detail": "Hierarchy",
+      "kind": 3,
+      "name": "Hierarchy",
+      "range": "0:0..9:0",
+      "selectionRange": "0:10..0:19"
+    }
+  ],
+  "implementation": [
+    {
+      "range": "3:10..3:14",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:10..4:15",
+      "uri": "main.xe"
+    },
+    {
+      "range": "5:10..5:17",
+      "uri": "main.xe"
+    },
+    {
+      "range": "6:7..6:13",
+      "uri": "main.xe"
+    }
+  ],
+  "rename": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "RenamedRead",
+          "range": "8:47..8:51"
+        },
+        {
+          "newText": "RenamedRead",
+          "range": "6:38..6:42"
+        },
+        {
+          "newText": "RenamedRead",
+          "range": "2:22..2:26"
+        }
+      ]
+    }
+  },
+  "completion": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "Item Read(int key) · method",
+        "filterText": "Read",
+        "insertText": "Read",
+        "kind": 3,
+        "label": "Read",
+        "sortText": "0_Read"
+      }
+    ]
+  },
+  "workspace": [
+    {
+      "containerName": "Hierarchy.Other",
+      "kind": 6,
+      "location": {
+        "range": "7:27..7:31",
+        "uri": "main.xe"
+      },
+      "name": "Read"
+    },
+    {
+      "containerName": "Hierarchy.Root",
+      "kind": 6,
+      "location": {
+        "range": "2:22..2:26",
+        "uri": "main.xe"
+      },
+      "name": "Read"
+    },
+    {
+      "containerName": "Hierarchy.Stream",
+      "kind": 6,
+      "location": {
+        "range": "6:38..6:42",
+        "uri": "main.xe"
+      },
+      "name": "Read"
+    }
+  ],
+  "signature": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Item Read(int key)",
+        "parameters": [
+          {
+            "label": "int key"
+          }
+        ]
+      }
+    ]
+  },
+  "hints": [
+    {
+      "position": 360,
+      "type": "Item"
+    }
+  ],
+  "compiler-invalid": {
+    "diagnostics": [
+      "XE2062"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration",
+      "NamedType"
+    ],
+    "spelling": "Missing",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 133
+  },
+  "diagnostics": [
+    {
+      "code": "XE2062",
+      "message": "unknown type 'Missing'",
+      "range": "4:18..4:25",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

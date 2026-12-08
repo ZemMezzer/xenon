@@ -1,7 +1,14 @@
 {
   "compiler-binary-libraries": {
+    "callArguments": {
+      "end": 86,
+      "start": 81
+    },
     "diagnostics": [],
     "editorKind": "Function",
+    "facts": [
+      "xelib:F:N:1:Resources:Load:0:(T:2:Resources.Item)->T:2:Resources.Item:1:0:False:False"
+    ],
     "nodes": [
       "CompilationUnit",
       "FunctionDeclaration",
@@ -43,6 +50,10 @@
     },
     {
       "position": 103,
+      "type": "Item"
+    },
+    {
+      "position": 334,
       "type": "Item"
     }
   ],
@@ -89,6 +100,78 @@
       "type": "Item"
     }
   ],
+  "source-import": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "UsingDirective"
+    ],
+    "spelling": "using",
+    "tokenKind": "UsingKeyword",
+    "tokenStart": 0
+  },
+  "source-first": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "first",
+    "symbol": "Item first",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 68
+  },
+  "source-slot": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Read",
+    "symbol": "Item Read(Item input)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 344
+  },
+  "client-implementation": [
+    {
+      "range": "8:49..8:53",
+      "uri": "main.xe"
+    }
+  ],
+  "source-identity": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Identity",
+    "symbol": "Ticket Identity<Consumer.Ticket>(Ticket item)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 364
+  },
+  "specialized-type": [
+    {
+      "range": "7:14..7:20",
+      "uri": "main.xe"
+    }
+  ],
+  "immutable-source-implementation": {
+    "error": -32602,
+    "message": "The complete semantic member family is not safely editable."
+  },
   "incompatible-input": [
     {
       "code": "XE2003",
@@ -97,5 +180,51 @@
       "severity": 1,
       "source": "xenon"
     }
-  ]
+  ],
+  "source-invalid": {
+    "diagnostics": [
+      "XE2003"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "LiteralExpression"
+    ],
+    "spelling": "true",
+    "tokenKind": "TrueKeyword",
+    "tokenStart": 81
+  },
+  "source-shadow": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "facts": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Load",
+    "symbol": "Item Load(Item item)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 76
+  },
+  "shadow-definition": [
+    {
+      "range": "11:12..11:16",
+      "uri": "main.xe"
+    }
+  ],
+  "shadow-hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic Item Load(Item item)\n```\n\nLoads the resource identified by its input."
+    },
+    "range": "3:16..3:20"
+  }
 }

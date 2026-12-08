@@ -19,7 +19,8 @@
           "method": "textDocument/semanticTokens/full",
           "features": [
             "free-functions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "field-completion",
@@ -33,7 +34,8 @@
           "selection": "fn",
           "features": [
             "free-functions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "signature",
@@ -41,7 +43,8 @@
           "at": "arg",
           "features": [
             "free-functions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "definition",
@@ -49,7 +52,8 @@
           "at": "fn.start",
           "features": [
             "free-functions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "type-definition",
@@ -62,7 +66,8 @@
           "at": "fn.start",
           "features": [
             "free-functions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rename",
@@ -71,7 +76,8 @@
           "newName": "DoubleValue",
           "features": [
             "free-functions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "prepare",
@@ -97,7 +103,8 @@
           "at": "fn.start",
           "features": [
             "free-functions"
-          ]
+          ],
+          "callSite": true
         },
         {
           "id": "function-completion",
@@ -106,7 +113,8 @@
           "label": "Twice",
           "features": [
             "free-functions"
-          ]
+          ],
+          "direct": true
         }
       ]
     },
@@ -166,14 +174,20 @@
     },
     {
       "file": "App/src/main.xe",
-      "text": "using Core;\nnamespace App;\nint Read(Box item) {\n    /* 🌒 */ return /*@fn.start*/Absent/*@fn.end*/(/*@arg*/item./*@field*/Size);\n}\n",
+      "text": "using Core;\nnamespace App;\nint Read(Box item) {\n    /* 🌒 */ return /*@fn.start*//*@rejected-free-functions.start*/Absent/*@fn.end*//*@rejected-free-functions.end*/(/*@arg*/item./*@field*/Size);\n}\n",
       "queries": [
         {
           "id": "unresolved-function",
           "method": "diagnostics",
           "features": [
             "free-functions"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-free-functions",
+          "method": "compiler",
+          "at": "rejected-free-functions.start"
         }
       ]
     },

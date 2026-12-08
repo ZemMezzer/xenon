@@ -166,6 +166,70 @@
       "type": "int"
     }
   ],
+  "witness-field": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression",
+      "IndexExpression"
+    ],
+    "spelling": "Value",
+    "symbol": "Node[] Value",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 228
+  },
+  "witness-decl": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "Value",
+    "symbol": "Node[] Value",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 175
+  },
+  "witness-binding": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "observed",
+    "symbol": "int observed",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 213
+  },
+  "witness-call": {
+    "callArguments": {
+      "end": 242,
+      "start": 242
+    },
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Read",
+    "symbol": "int readonly Read()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 237
+  },
   "invalid": [
     {
       "code": "XE2081",
@@ -174,5 +238,40 @@
       "severity": 1,
       "source": "xenon"
     }
-  ]
+  ],
+  "witness-error-form": {
+    "diagnostics": [
+      "XE2081"
+    ],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration",
+      "ArrayType"
+    ],
+    "spelling": "[",
+    "symbol": "Node",
+    "tokenKind": "OpenBracketToken",
+    "tokenStart": 172
+  },
+  "witness-symptom": {
+    "diagnostics": [
+      "XE2081"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression",
+      "IndexExpression",
+      "LiteralExpression"
+    ],
+    "receiverType": "Node[]",
+    "spelling": "false",
+    "tokenKind": "FalseKeyword",
+    "tokenStart": 234
+  }
 }

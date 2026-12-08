@@ -164,6 +164,69 @@
       "type": "int"
     }
   ],
+  "witness-field": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Value",
+    "symbol": "readonly Node& Value",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 236
+  },
+  "witness-decl": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "Value",
+    "symbol": "readonly Node& Value",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 183
+  },
+  "witness-binding": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "observed",
+    "symbol": "int observed",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 221
+  },
+  "witness-call": {
+    "callArguments": {
+      "end": 247,
+      "start": 247
+    },
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Read",
+    "symbol": "int readonly Read()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 242
+  },
   "invalid": [
     {
       "code": "XE2133",
@@ -172,5 +235,36 @@
       "severity": 1,
       "source": "xenon"
     }
-  ]
+  ],
+  "witness-error-form": {
+    "diagnostics": [
+      "XE2133"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration",
+      "QualifiedType"
+    ],
+    "spelling": "readonly",
+    "tokenKind": "ReadonlyKeyword",
+    "tokenStart": 168
+  },
+  "witness-symptom": {
+    "diagnostics": [
+      "XE2133"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "receiverType": "readonly Node&",
+    "spelling": "Change",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 242
+  }
 }

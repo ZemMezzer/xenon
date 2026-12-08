@@ -37,7 +37,8 @@
           "at": "override",
           "features": [
             "virtual-dispatch"
-          ]
+          ],
+          "compilerFacts": true
         },
         {
           "id": "compiler-inheritance",
@@ -69,7 +70,8 @@
           "at": "ctor",
           "features": [
             "structs"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ho-ctor",
@@ -123,7 +125,8 @@
         },
         {
           "id": "ds-document",
-          "method": "textDocument/documentSymbol"
+          "method": "textDocument/documentSymbol",
+          "direct": true
         },
         {
           "id": "ws-documentItem",
@@ -246,7 +249,8 @@
           "at": "parent",
           "features": [
             "inheritance"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-parent",

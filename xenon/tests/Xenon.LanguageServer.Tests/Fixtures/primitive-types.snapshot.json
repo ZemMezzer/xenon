@@ -371,6 +371,32 @@
       "type": "int"
     }
   ],
+  "witness-binding": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "answer",
+    "symbol": "int answer",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 275
+  },
+  "witness-routine": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "Types",
+    "symbol": "void Types(bool vbool, byte vbyte, char vchar, sbyte vsbyte, short vshort, ushort vushort, int vint, uint vuint, long vlong, ulong vulong, float vfloat, double vdouble, nint vnint, nuint vnuint, clong vclong, culong vculong)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 26
+  },
   "wrong-scalar-return": [
     {
       "code": "XE2003",
@@ -379,5 +405,20 @@
       "severity": 1,
       "source": "xenon"
     }
-  ]
+  ],
+  "witness-invalid-bool": {
+    "diagnostics": [
+      "XE2003"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "false",
+    "tokenKind": "FalseKeyword",
+    "tokenStart": 298
+  }
 }

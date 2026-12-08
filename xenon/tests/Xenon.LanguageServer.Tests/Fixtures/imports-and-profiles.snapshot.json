@@ -483,6 +483,81 @@
       "type": "Paint"
     }
   ],
+  "witness-qualified": {
+    "diagnostics": [],
+    "editorKind": "Namespace",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "CallExpression",
+      "MemberAccessExpression",
+      "NameExpression"
+    ],
+    "spelling": "Palette",
+    "symbol": "Palette",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 374
+  },
+  "witness-namespace-index": {
+    "diagnostics": [],
+    "editorKind": "Namespace",
+    "nodes": [
+      "CompilationUnit",
+      "NamespaceDeclaration"
+    ],
+    "spelling": "Tools",
+    "symbol": "Tools",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 18
+  },
+  "nested-namespace-index": [
+    {
+      "containerName": "Palette.Tools",
+      "kind": 12,
+      "location": {
+        "range": "3:13..3:16",
+        "uri": "tools.xe"
+      },
+      "name": "Mix"
+    },
+    {
+      "containerName": "Palette.Tools",
+      "kind": 23,
+      "location": {
+        "range": "1:14..1:19",
+        "uri": "tools.xe"
+      },
+      "name": "Paint"
+    },
+    {
+      "kind": 3,
+      "location": {
+        "range": "0:10..0:17",
+        "uri": "tools.xe"
+      },
+      "name": "Palette"
+    },
+    {
+      "containerName": "Palette.Tools.Paint",
+      "kind": 8,
+      "location": {
+        "range": "1:33..1:38",
+        "uri": "tools.xe"
+      },
+      "name": "Shade"
+    },
+    {
+      "containerName": "Palette",
+      "kind": 3,
+      "location": {
+        "range": "0:18..0:23",
+        "uri": "tools.xe"
+      },
+      "name": "Tools"
+    }
+  ],
   "namespaces-invalid": [
     {
       "code": "XE1001",
@@ -492,6 +567,18 @@
       "source": "xenon"
     }
   ],
+  "witness-namespace-fault": {
+    "diagnostics": [
+      "XE1001"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "NamespaceDeclaration"
+    ],
+    "spelling": ";",
+    "tokenKind": "SemicolonToken",
+    "tokenStart": 94
+  },
   "imports-invalid": [
     {
       "code": "XE2058",
@@ -501,6 +588,18 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-imports": {
+    "diagnostics": [
+      "XE2058"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "UsingDirective"
+    ],
+    "spelling": "Palette",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 6
+  },
   "aliases-invalid": [
     {
       "code": "XE2059",

@@ -11,6 +11,8 @@ public enum SymbolDisplayFormat
     Declaration,
     /// <summary>Qualified member name and parameter types, without return type or parameter names.</summary>
     Diagnostic,
+    /// <summary>Member signature followed by its declared generic constraints.</summary>
+    ConstrainedSignature,
 }
 
 /// <summary>Compiler-owned formatting for symbols. Embedded types always use the type display API.</summary>
@@ -20,6 +22,20 @@ public static class SymbolDisplay
     {
         ArgumentNullException.ThrowIfNull(symbol);
         if (!Enum.IsDefined(format)) throw new ArgumentOutOfRangeException(nameof(format));
+        if (format == SymbolDisplayFormat.ConstrainedSignature)
+        {
+            IEnumerable<GenericParameterSymbol> parameters = symbol switch
+            {
+                FunctionSymbol function => function.TypeParameters,
+                StructTypeSymbol structure => structure.TypeParameters,
+                InterfaceTypeSymbol contract => contract.TypeParameters,
+                _ => [],
+            };
+            return ToDisplayString(symbol, SymbolDisplayFormat.Signature) + string.Concat(parameters
+                .Where(parameter => !parameter.Constraints.IsEmpty)
+                .Select(parameter => $" where {parameter.Name} : {string.Join(", ", parameter.Constraints.Select(
+                    constraint => ToDisplayString(constraint.Target, SymbolDisplayFormat.ShortName)))}"));
+        }
 
         bool qualified = format is SymbolDisplayFormat.QualifiedName or SymbolDisplayFormat.QualifiedSignature or SymbolDisplayFormat.Diagnostic;
         TypeDisplayFormat typeFormat = format is SymbolDisplayFormat.QualifiedName or SymbolDisplayFormat.QualifiedSignature

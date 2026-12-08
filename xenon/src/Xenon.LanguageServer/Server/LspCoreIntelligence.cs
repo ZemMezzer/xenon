@@ -101,7 +101,7 @@ internal static class LspCoreIntelligence
     internal static LspDocumentSymbol DocumentSymbol(DocumentOutline node, SourceText source) => new()
     {
         Name = node.Symbol.ToDisplayString(SymbolDisplayFormat.ShortName),
-        Detail = node.Symbol.ToDisplayString(SymbolDisplayFormat.Signature),
+        Detail = node.Detail,
         Kind = SymbolKindNumber(EditorSymbolClassifier.GetKind(node.Symbol)),
         Range = ToRange(source, node.Span),
         SelectionRange = ToRange(source, node.Selection),

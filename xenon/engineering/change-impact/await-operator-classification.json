@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "base": "f2e852d8ed908e95aed1fb9558f7451799834b3f",
+  "changes": [
+    {
+      "path": "xenon/src/Xenon.ProjectSystem/LanguageServices/DocumentLanguageServices.Classification.cs",
+      "before": "8247b91acb07eba52cb7ec7c561df5d818324466",
+      "after": "b5e06e85ff6bc2b6051a332364b5c3d164300fcb"
+    }
+  ],
+  "features": [
+    {
+      "id": "await-operators",
+      "description": "The declared await operator is classified as a static method at its declaration span, consistent with the other named task operators.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/DocumentLanguageServicesTests.cs",
+          "method": "AwaitOperatorDeclarationAndAwaitExpressionHaveDistinctSemanticTokens"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "tokens",
+          "layer": "languageServices",
+          "fixture": "async-exceptions",
+          "query": "st-makeuse",
+          "assertion": "classification"
+        },
+        {
+          "capability": "tokens",
+          "layer": "lsp",
+          "fixture": "async-exceptions",
+          "query": "st-makeuse",
+          "assertion": "classification"
+        },
+        {
+          "capability": "tokens",
+          "layer": "editor",
+          "fixture": "async-exceptions",
+          "query": "st-makeuse",
+          "assertion": "classification"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/CoreIntelligenceHardeningTests.cs",
+          "method": "StdioClassifiesTheAwaitOperatorAndItsUseSeparately"
+        }
+      ]
+    },
+    {
+      "id": "await-expressions",
+      "description": "The await expression retains its value keyword classification beside a declared task operator with the same spelling.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/DocumentLanguageServicesTests.cs",
+          "method": "AwaitOperatorDeclarationAndAwaitExpressionHaveDistinctSemanticTokens"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "tokens",
+          "layer": "languageServices",
+          "fixture": "async-exceptions",
+          "query": "st-makeuse",
+          "assertion": "classification"
+        },
+        {
+          "capability": "tokens",
+          "layer": "lsp",
+          "fixture": "async-exceptions",
+          "query": "st-makeuse",
+          "assertion": "classification"
+        },
+        {
+          "capability": "tokens",
+          "layer": "editor",
+          "fixture": "async-exceptions",
+          "query": "st-makeuse",
+          "assertion": "classification"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/CoreIntelligenceHardeningTests.cs",
+          "method": "StdioClassifiesTheAwaitOperatorAndItsUseSeparately"
+        }
+      ]
+    }
+  ]
+}

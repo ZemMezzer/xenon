@@ -1,7 +1,7 @@
 {
   "entry": "main.xe",
   "files": {
-    "main.xe": "namespace Arithmetic;\nstruct Number {\n    public int Value;\n    public static Number operator /*@implicit*/implicit(int n) { return Number { n }; }\n    public static int operator /*@explicit*/explicit(readonly Number& n) { return n.Value; }\n    public static Number operator /*@declplus*//*@plus-symbol.start*/+/*@plus-symbol.end*/(readonly Number& left, readonly Number& right) { return Number { left.Value + right.Value }; }\n}\nint Run(int raw) {\n    Number /*@converted*/first = /*@input*/1;\n    var next/*@hint-next*/ = first /*@op*/+ first;\n    var combined/*@hint-combined*/ = first + 1;\n    var integer/*@hint-integer*/ = /*@cast*/cast<int>(/*@castarg*/next);\n    return integer;\n}\n"
+    "main.xe": "namespace Arithmetic;\nstruct /*@type-name.start*/Number/*@type-name.end*/ {\n    public int Value;\n    public static Number operator /*@implicit*/implicit(int n) { return Number { n }; }\n    public static int operator /*@explicit*/explicit(readonly Number& n) { return n.Value; }\n    public static Number operator /*@declplus*//*@plus-symbol.start*/+/*@plus-symbol.end*/(readonly Number& left, readonly Number& right) { return Number { left.Value + right.Value }; }\n}\nint Run(int raw) {\n    Number /*@converted*/first = /*@input*/1;\n    var /*@infer-operator-overloads.start*/next/*@hint-next*//*@infer-operator-overloads.end*/ = first /*@op*//*@operator-use.start*/+/*@operator-use.end*/ first;\n    var /*@infer-implicit-conversions.start*/combined/*@hint-combined*//*@infer-implicit-conversions.end*/ = first /*@combined-op.start*/+/*@combined-op.end*/ /*@combined-input.start*/1/*@combined-input.end*/;\n    var /*@infer-explicit-conversions.start*/integer/*@hint-integer*//*@infer-explicit-conversions.end*/ = /*@cast*/cast<int>(/*@castarg*/next);\n    return integer;\n}\n"
   },
   "steps": [
     {
@@ -37,7 +37,8 @@
           "at": "op",
           "features": [
             "operator-overloads"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ho-op",
@@ -45,7 +46,8 @@
           "at": "op",
           "features": [
             "operator-overloads"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-op",
@@ -53,7 +55,8 @@
           "at": "op",
           "features": [
             "operator-overloads"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-op",
@@ -61,7 +64,8 @@
           "at": "op",
           "features": [
             "operator-overloads"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-opUpdated",
@@ -71,7 +75,8 @@
             "operator-overloads"
           ],
           "newName": "Updated",
-          "errorCode": -32602
+          "errorCode": -32602,
+          "direct": true
         },
         {
           "id": "co-castargnext",
@@ -85,7 +90,8 @@
           "at": "op",
           "features": [
             "operator-overloads"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ws-documentoperator +",
@@ -93,11 +99,13 @@
           "features": [
             "operator-overloads"
           ],
-          "search": "operator +"
+          "search": "operator +",
+          "direct": true
         },
         {
           "id": "ds-document",
-          "method": "textDocument/documentSymbol"
+          "method": "textDocument/documentSymbol",
+          "direct": true
         },
         {
           "id": "ih-document",
@@ -117,7 +125,8 @@
           "at": "input",
           "features": [
             "implicit-conversions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-input",
@@ -125,7 +134,8 @@
           "at": "input",
           "features": [
             "implicit-conversions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-input",
@@ -133,7 +143,8 @@
           "at": "input",
           "features": [
             "implicit-conversions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-inputUpdated",
@@ -143,7 +154,8 @@
             "implicit-conversions"
           ],
           "newName": "Updated",
-          "errorCode": -32602
+          "errorCode": -32602,
+          "direct": true
         },
         {
           "id": "td-input",
@@ -151,7 +163,8 @@
           "at": "input",
           "features": [
             "implicit-conversions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ws-documentoperator implicit",
@@ -159,7 +172,8 @@
           "features": [
             "implicit-conversions"
           ],
-          "search": "operator implicit"
+          "search": "operator implicit",
+          "direct": true
         },
         {
           "id": "st-cast",
@@ -175,7 +189,8 @@
           "at": "cast",
           "features": [
             "explicit-conversions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-cast",
@@ -183,7 +198,8 @@
           "at": "cast",
           "features": [
             "explicit-conversions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-cast",
@@ -191,7 +207,8 @@
           "at": "cast",
           "features": [
             "explicit-conversions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-castUpdated",
@@ -201,7 +218,8 @@
             "explicit-conversions"
           ],
           "newName": "Updated",
-          "errorCode": -32602
+          "errorCode": -32602,
+          "direct": true
         },
         {
           "id": "ws-documentoperator explicit",
@@ -209,7 +227,8 @@
           "features": [
             "explicit-conversions"
           ],
-          "search": "operator explicit"
+          "search": "operator explicit",
+          "direct": true
         },
         {
           "method": "inlayHints",
@@ -249,6 +268,45 @@
           "id": "compiler-operator-explicit-declaration",
           "method": "compiler",
           "at": "explicit"
+        },
+        {
+          "id": "compiler-initializer-operator-overloads",
+          "method": "compiler",
+          "at": "infer-operator-overloads.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-operator-overloads",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-operator-overloads.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-initializer-implicit-conversions",
+          "method": "compiler",
+          "at": "infer-implicit-conversions.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-implicit-conversions",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-implicit-conversions.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-initializer-explicit-conversions",
+          "method": "compiler",
+          "at": "infer-explicit-conversions.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-explicit-conversions",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-explicit-conversions.end",
+          "direct": true
         }
       ],
       "lexical": [
@@ -283,40 +341,58 @@
     },
     {
       "file": "main.xe",
-      "text": "namespace Arithmetic;\nstruct Number {\n    public int Value;\n    public static Number operator /*@implicit*/implicit(int n) { return Number { n }; }\n    public static int operator /*@explicit*/explicit(readonly Number& n) { return n.Value; }\n    public static Number operator /*@declplus*/+(readonly Number& left, readonly Number& right) { return Number { left.Value + right.Value }; }\n}\nint Run(int raw) {\n    Number /*@converted*/first = /*@input*/1;\n    var next = first - true;\n    var integer = /*@cast*/cast<int>(/*@castarg*/next);\n    return integer;\n}\n",
+      "text": "namespace Arithmetic;\nstruct Number {\n    public int Value;\n    public static Number operator /*@implicit*/implicit(int n) { return Number { n }; }\n    public static int operator /*@explicit*/explicit(readonly Number& n) { return n.Value; }\n    public static Number operator /*@declplus*/+(readonly Number& left, readonly Number& right) { return Number { left.Value + right.Value }; }\n}\nint Run(int raw) {\n    Number /*@converted*/first = /*@input*/1;\n    var next = first /*@rejected-operator-overloads.start*/-/*@rejected-operator-overloads.end*/ true;\n    var integer = /*@cast*/cast<int>(/*@castarg*/next);\n    return integer;\n}\n",
       "queries": [
         {
           "id": "operator-overloads-invalid",
           "method": "diagnostics",
           "features": [
             "operator-overloads"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-operator-overloads",
+          "method": "compiler",
+          "at": "rejected-operator-overloads.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Arithmetic;\nstruct Number {\n    public int Value;\n    public static Number operator /*@implicit*/implicit(int n) { return Number { n }; }\n    public static int operator /*@explicit*/explicit(readonly Number& n) { return n.Value; }\n    public static Number operator /*@declplus*/+(readonly Number& left, readonly Number& right) { return Number { left.Value + right.Value }; }\n}\nint Run(int raw) {\n    Number /*@converted*/first = true;\n    var next = first /*@op*/+ first;\n    var integer = /*@cast*/cast<int>(/*@castarg*/next);\n    return integer;\n}\n",
+      "text": "namespace Arithmetic;\nstruct Number {\n    public int Value;\n    public static Number operator /*@implicit*/implicit(int n) { return Number { n }; }\n    public static int operator /*@explicit*/explicit(readonly Number& n) { return n.Value; }\n    public static Number operator /*@declplus*/+(readonly Number& left, readonly Number& right) { return Number { left.Value + right.Value }; }\n}\nint Run(int raw) {\n    Number /*@converted*/first = /*@rejected-implicit-conversions.start*/true/*@rejected-implicit-conversions.end*/;\n    var next = first /*@op*/+ first;\n    var integer = /*@cast*/cast<int>(/*@castarg*/next);\n    return integer;\n}\n",
       "queries": [
         {
           "id": "implicit-conversions-invalid",
           "method": "diagnostics",
           "features": [
             "implicit-conversions"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-implicit-conversions",
+          "method": "compiler",
+          "at": "rejected-implicit-conversions.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Arithmetic;\nstruct Number {\n    public int Value;\n    public static Number operator /*@implicit*/implicit(int n) { return Number { n }; }\n    public static int operator /*@explicit*/explicit(readonly Number& n) { return n.Value; }\n    public static Number operator /*@declplus*/+(readonly Number& left, readonly Number& right) { return Number { left.Value + right.Value }; }\n}\nint Run(int raw) {\n    Number /*@converted*/first = /*@input*/1;\n    var next = first /*@op*/+ first;\n    var integer = /*@cast*/cast<bool>(next);\n    return integer;\n}\n",
+      "text": "namespace Arithmetic;\nstruct Number {\n    public int Value;\n    public static Number operator /*@implicit*/implicit(int n) { return Number { n }; }\n    public static int operator /*@explicit*/explicit(readonly Number& n) { return n.Value; }\n    public static Number operator /*@declplus*/+(readonly Number& left, readonly Number& right) { return Number { left.Value + right.Value }; }\n}\nint Run(int raw) {\n    Number /*@converted*/first = /*@input*/1;\n    var next = first /*@op*/+ first;\n    var integer = /*@cast*//*@rejected-explicit-conversions.start*/cast/*@rejected-explicit-conversions.end*/<bool>(next);\n    return integer;\n}\n",
       "queries": [
         {
           "id": "explicit-conversions-invalid",
           "method": "diagnostics",
           "features": [
             "explicit-conversions"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-explicit-conversions",
+          "method": "compiler",
+          "at": "rejected-explicit-conversions.start"
         }
       ]
     }

@@ -1,7 +1,7 @@
 {
   "entry": "main.xe",
   "files": {
-    "main.xe": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong/*@hint-strong*/ = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes/*@hint-bytes*/ = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared/*@hint-cleared*/ = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var nextPointer = data /*@ptr-arithmetic*/+ 1;\n    nextPointer /*@ptr-compound*/+= 1;\n    nextPointer/*@ptr-post*/++;\n    var length/*@hint-length*/ = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var dereferenced/*@hint-dereferenced*/ = *data;\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n"
+    "main.xe": "namespace Intrinsics;\nstruct /*@element-decl*/Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var /*@bound-strong*/strong/*@hint-strong*/ = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var /*@bound-bytes*/bytes/*@hint-bytes*/ = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var /*@bound-cleared*/cleared/*@hint-cleared*/ = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*//*@deref-site.start*/*/*@deref-site.end*//*@data*/data).Value; }\n    var nextPointer = data /*@ptr-arithmetic*/+ 1;\n    nextPointer /*@ptr-compound*/+= 1;\n    nextPointer/*@ptr-post*/++;\n    var /*@bound-length*/length/*@hint-length*/ = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var /*@bound-dereferenced*/dereferenced/*@hint-dereferenced*/ = *data;\n    var rank = grid./*@length-second*/GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n"
   },
   "steps": [
     {
@@ -13,7 +13,9 @@
           "at": "getlen",
           "features": [
             "synthetic-members"
-          ]
+          ],
+          "callSite": true,
+          "compilerFacts": true
         },
         {
           "id": "compiler-pointer-dereference",
@@ -37,7 +39,8 @@
           "at": "destruct",
           "features": [
             "explicit-destruction"
-          ]
+          ],
+          "callSite": true
         },
         {
           "id": "compiler-raw-free",
@@ -45,7 +48,8 @@
           "at": "free",
           "features": [
             "raw-free"
-          ]
+          ],
+          "callSite": true
         },
         {
           "id": "compiler-raw-calloc",
@@ -53,7 +57,8 @@
           "at": "calloc",
           "features": [
             "raw-calloc"
-          ]
+          ],
+          "callSite": true
         },
         {
           "id": "compiler-raw-malloc",
@@ -61,7 +66,8 @@
           "at": "malloc",
           "features": [
             "raw-malloc"
-          ]
+          ],
+          "callSite": true
         },
         {
           "id": "compiler-weak-lock",
@@ -77,12 +83,14 @@
           "at": "lock",
           "features": [
             "weak-lock"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ho-lock",
           "method": "textDocument/hover",
-          "at": "lock"
+          "at": "lock",
+          "direct": true
         },
         {
           "id": "df-weak",
@@ -131,7 +139,8 @@
         {
           "id": "ho-malloc",
           "method": "textDocument/hover",
-          "at": "malloc"
+          "at": "malloc",
+          "direct": true
         },
         {
           "id": "df-freearg",
@@ -161,7 +170,8 @@
           "at": "alignment",
           "features": [
             "raw-malloc"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "st-calloc",
@@ -174,7 +184,8 @@
         {
           "id": "ho-calloc",
           "method": "textDocument/hover",
-          "at": "calloc"
+          "at": "calloc",
+          "direct": true
         },
         {
           "id": "df-zeroarg",
@@ -204,7 +215,8 @@
           "at": "sizearg",
           "features": [
             "raw-calloc"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "st-free",
@@ -217,7 +229,8 @@
         {
           "id": "ho-free",
           "method": "textDocument/hover",
-          "at": "free"
+          "at": "free",
+          "direct": true
         },
         {
           "id": "sg-freearg",
@@ -225,7 +238,8 @@
           "at": "freearg",
           "features": [
             "raw-free"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "st-destruct",
@@ -238,7 +252,8 @@
         {
           "id": "ho-destruct",
           "method": "textDocument/hover",
-          "at": "destruct"
+          "at": "destruct",
+          "direct": true
         },
         {
           "id": "df-slot",
@@ -273,7 +288,8 @@
           "at": "slot",
           "features": [
             "explicit-destruction"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "st-null",
@@ -286,7 +302,8 @@
         {
           "id": "ho-null",
           "method": "textDocument/hover",
-          "at": "null"
+          "at": "null",
+          "direct": true
         },
         {
           "id": "df-absent",
@@ -369,7 +386,8 @@
           "at": "getlen",
           "features": [
             "synthetic-members"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-getlen",
@@ -377,7 +395,8 @@
           "at": "getlen",
           "features": [
             "synthetic-members"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-getlenUpdated",
@@ -387,7 +406,8 @@
             "synthetic-members"
           ],
           "newName": "Updated",
-          "errorCode": -32602
+          "errorCode": -32602,
+          "direct": true
         },
         {
           "id": "co-getlenGetLength",
@@ -396,7 +416,8 @@
           "features": [
             "synthetic-members"
           ],
-          "label": "GetLength"
+          "label": "GetLength",
+          "direct": true
         },
         {
           "id": "sg-dim",
@@ -404,7 +425,8 @@
           "at": "dim",
           "features": [
             "synthetic-members"
-          ]
+          ],
+          "direct": true
         },
         {
           "method": "textDocument/definition",
@@ -438,7 +460,8 @@
           "features": [
             "null-literals"
           ],
-          "label": "null"
+          "label": "null",
+          "direct": true
         },
         {
           "method": "textDocument/definition",
@@ -472,7 +495,8 @@
           "features": [
             "raw-malloc"
           ],
-          "label": "malloc"
+          "label": "malloc",
+          "direct": true
         },
         {
           "method": "textDocument/definition",
@@ -506,7 +530,8 @@
           "features": [
             "raw-calloc"
           ],
-          "label": "calloc"
+          "label": "calloc",
+          "direct": true
         },
         {
           "method": "textDocument/definition",
@@ -540,7 +565,8 @@
           "features": [
             "raw-free"
           ],
-          "label": "free"
+          "label": "free",
+          "direct": true
         },
         {
           "method": "textDocument/definition",
@@ -574,7 +600,8 @@
           "features": [
             "explicit-destruction"
           ],
-          "label": "destruct"
+          "label": "destruct",
+          "direct": true
         },
         {
           "method": "textDocument/definition",
@@ -608,7 +635,8 @@
           "features": [
             "weak-lock"
           ],
-          "label": "lock"
+          "label": "lock",
+          "direct": true
         },
         {
           "method": "textDocument/definition",
@@ -633,7 +661,8 @@
           "at": "deref",
           "features": [
             "pointer-dereference"
-          ]
+          ],
+          "direct": true
         },
         {
           "method": "textDocument/typeDefinition",
@@ -641,15 +670,17 @@
           "at": "lock",
           "features": [
             "weak-lock"
-          ]
+          ],
+          "direct": true
         },
         {
           "method": "textDocument/typeDefinition",
           "id": "check-td-deref-pointer-dereference",
-          "at": "deref",
+          "at": "deref-site.start",
           "features": [
             "pointer-dereference"
-          ]
+          ],
+          "direct": true
         },
         {
           "method": "textDocument/signatureHelp",
@@ -657,7 +688,8 @@
           "at": "bytesArg",
           "features": [
             "raw-malloc"
-          ]
+          ],
+          "direct": true
         },
         {
           "method": "inlayHints",
@@ -665,7 +697,8 @@
           "at": "hint-strong",
           "features": [
             "weak-lock"
-          ]
+          ],
+          "direct": true
         },
         {
           "method": "inlayHints",
@@ -673,7 +706,8 @@
           "at": "hint-bytes",
           "features": [
             "raw-malloc"
-          ]
+          ],
+          "direct": true
         },
         {
           "method": "inlayHints",
@@ -681,7 +715,8 @@
           "at": "hint-cleared",
           "features": [
             "raw-calloc"
-          ]
+          ],
+          "direct": true
         },
         {
           "method": "inlayHints",
@@ -689,7 +724,8 @@
           "at": "hint-dereferenced",
           "features": [
             "pointer-dereference"
-          ]
+          ],
+          "direct": true
         },
         {
           "method": "inlayHints",
@@ -697,7 +733,8 @@
           "at": "hint-length",
           "features": [
             "synthetic-members"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "compiler-ptr-arithmetic",
@@ -746,6 +783,37 @@
           "features": [
             "increments"
           ]
+        },
+        {
+          "id": "source-strong",
+          "method": "compiler",
+          "at": "bound-strong"
+        },
+        {
+          "id": "source-bytes",
+          "method": "compiler",
+          "at": "bound-bytes"
+        },
+        {
+          "id": "source-cleared",
+          "method": "compiler",
+          "at": "bound-cleared"
+        },
+        {
+          "id": "source-dereferenced",
+          "method": "compiler",
+          "at": "bound-dereferenced"
+        },
+        {
+          "id": "source-length",
+          "method": "compiler",
+          "at": "bound-length"
+        },
+        {
+          "id": "null-context-type",
+          "method": "textDocument/typeDefinition",
+          "at": "null",
+          "direct": true
         }
       ],
       "lexical": [
@@ -825,105 +893,153 @@
     },
     {
       "file": "main.xe",
-      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock 1;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
+      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*//*@rejected-weak-lock.start*/lock/*@rejected-weak-lock.end*/ 1;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
       "queries": [
         {
           "id": "weak-lock-invalid",
           "method": "diagnostics",
           "features": [
             "weak-lock"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-weak-lock",
+          "method": "compiler",
+          "at": "rejected-weak-lock.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, true);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
+      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@rejected-raw-malloc.start*/true/*@rejected-raw-malloc.end*/);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
       "queries": [
         {
           "id": "raw-malloc-invalid",
           "method": "diagnostics",
           "features": [
             "raw-malloc"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-raw-malloc",
+          "method": "compiler",
+          "at": "rejected-raw-malloc.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(false, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
+      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(/*@rejected-raw-calloc.start*/false/*@rejected-raw-calloc.end*/, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
       "queries": [
         {
           "id": "raw-calloc-invalid",
           "method": "diagnostics",
           "features": [
             "raw-calloc"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-raw-calloc",
+          "method": "compiler",
+          "at": "rejected-raw-calloc.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(1);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
+      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*//*@rejected-raw-free.start*/free/*@rejected-raw-free.end*/(1);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
       "queries": [
         {
           "id": "raw-free-invalid",
           "method": "diagnostics",
           "features": [
             "raw-free"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-raw-free",
+          "method": "compiler",
+          "at": "rejected-raw-free.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(1);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
+      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@rejected-explicit-destruction.start*/1/*@rejected-explicit-destruction.end*/);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
       "queries": [
         {
           "id": "explicit-destruction-invalid",
           "method": "diagnostics",
           "features": [
             "explicit-destruction"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-explicit-destruction",
+          "method": "compiler",
+          "at": "rejected-explicit-destruction.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    int absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
+      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    int absent = /*@fault-null.start*//*@null*/null/*@fault-null.end*/;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
       "queries": [
         {
           "id": "null-literals-invalid",
           "method": "diagnostics",
           "features": [
             "null-literals"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "witness-null-error",
+          "method": "compiler",
+          "at": "null"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*1).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
+      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*//*@rejected-pointer-dereference.start*/*/*@rejected-pointer-dereference.end*/1).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
       "queries": [
         {
           "id": "pointer-dereference-invalid",
           "method": "diagnostics",
           "features": [
             "pointer-dereference"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-pointer-dereference",
+          "method": "compiler",
+          "at": "rejected-pointer-dereference.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(3);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
+      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*//*@rejected-synthetic-members.start*/GetLength/*@rejected-synthetic-members.end*/(3);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
       "queries": [
         {
           "id": "synthetic-members-invalid",
           "method": "diagnostics",
           "features": [
             "synthetic-members"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-synthetic-members",
+          "method": "compiler",
+          "at": "rejected-synthetic-members.start"
         }
       ]
     }

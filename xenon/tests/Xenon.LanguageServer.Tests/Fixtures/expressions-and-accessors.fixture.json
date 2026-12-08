@@ -1,7 +1,7 @@
 {
   "entry": "main.xe",
   "files": {
-    "main.xe": "namespace Values;\nstruct /*@measure*/Measure {\n    public /*@fieldtype*/int /*@field*/Value = 1;\n    public int Current { /*@getter*/get { return Value; } set { /*@setfield*/Value = /*@settervalue*/value; } }\n}\nint /*@inspect*/Inspect(int n) { return n; }\nint Test(int left, int right) {\n    var value/*@hint-value*/ = /*@construct*/Measure { /*@posarg*/left };\n    var address/*@hint-address*/ = /*@addrof*/&/*@binding*/value;\n    var scale/*@hint-scale*/ = /*@unary*/-left /*@times*/* (right + 2) / 2 % 4;\n    var mask/*@hint-mask*/ = (left /*@shift*/<< 1) | (right & 7) ^ ~scale;\n    var ok/*@hint-ok*/ = (scale <= mask /*@logical*/&& right != 0) || left > 1;\n    /*@lhs*/left /*@compound*/+= /*@rhs*/Inspect(/*@arg*/scale);\n    left <<= 1;\n    /*@increment*/++/*@prefix*/left;\n    /*@postfix*/right/*@dec*/--;\n    address->/*@usefield*/Value = mask;\n    var member/*@hint-member*/ = value.Value;\n    var previous/*@hint-previous*/ = right--;\n    var compoundValue/*@hint-compoundValue*/ = left += 1;\n    value./*@property*/Current += left;\n    if (ok) return value.Current;\n    return mask;\n}\n"
+    "main.xe": "namespace Values;\nstruct /*@measure*/Measure {\n    public /*@fieldtype*/int /*@field*/Value = 1;\n    public int /*@property-decl.start*/Current/*@property-decl.end*/ { /*@getter*/get { return /*@getter-field.start*/Value/*@getter-field.end*/; } set { /*@setfield*/Value = /*@settervalue*/value; } }\n}\nint /*@inspect*/Inspect(int n) { return n; }\nint Test(int left, int right) {\n    var /*@infer-positional-construction.start*/value/*@hint-value*//*@infer-positional-construction.end*/ = /*@construct*/Measure { /*@posarg*/left };\n    var /*@infer-address-of.start*/address/*@hint-address*//*@infer-address-of.end*/ = /*@addrof*/&/*@binding*/value;\n    var /*@infer-arithmetic-operators.start*/scale/*@hint-scale*//*@infer-arithmetic-operators.end*/ = /*@unary*/-left /*@times*/* (right + 2) / 2 % 4;\n    var /*@infer-bitwise-operators.start*/mask/*@hint-mask*//*@infer-bitwise-operators.end*/ = (left /*@shift*/<< 1) | (right & 7) ^ ~scale;\n    var /*@infer-logical-operators.start*/ok/*@hint-ok*//*@infer-logical-operators.end*/ = (scale <= mask /*@logical*/&& right != 0) || left > 1;\n    /*@lhs*/left /*@compound*/+= /*@rhs*/Inspect(/*@arg*/scale);\n    left <<= 1;\n    /*@increment*/++/*@prefix*/left;\n    /*@postfix*/right/*@dec*/--;\n    address->/*@usefield*/Value = mask;\n    var /*@infer-instance-fields.start*/member/*@hint-member*//*@infer-instance-fields.end*/ = value./*@read-field.start*/Value/*@read-field.end*/;\n    var /*@infer-increments.start*/previous/*@hint-previous*//*@infer-increments.end*/ = right--;\n    var /*@infer-compound-assignments.start*/compoundValue/*@hint-compoundValue*//*@infer-compound-assignments.end*/ = left += 1;\n    value./*@property*/Current /*@property-write-op.start*/+=/*@property-write-op.end*/ left;\n    if (ok) return value./*@property-read.start*/Current/*@property-read.end*/;\n    return mask;\n}\n"
   },
   "steps": [
     {
@@ -85,7 +85,8 @@
           "at": "usefield",
           "features": [
             "instance-fields"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ho-usefield",
@@ -93,7 +94,8 @@
           "at": "usefield",
           "features": [
             "instance-fields"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-usefield",
@@ -101,7 +103,8 @@
           "at": "usefield",
           "features": [
             "instance-fields"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-usefield",
@@ -109,7 +112,8 @@
           "at": "usefield",
           "features": [
             "instance-fields"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-usefieldmodifiedValue",
@@ -118,7 +122,8 @@
           "features": [
             "instance-fields"
           ],
-          "newName": "modifiedValue"
+          "newName": "modifiedValue",
+          "direct": true
         },
         {
           "id": "co-usefieldValue",
@@ -127,7 +132,8 @@
           "features": [
             "instance-fields"
           ],
-          "label": "Value"
+          "label": "Value",
+          "direct": true
         },
         {
           "id": "ws-documentValue",
@@ -135,11 +141,13 @@
           "features": [
             "instance-fields"
           ],
-          "search": "Value"
+          "search": "Value",
+          "direct": true
         },
         {
           "id": "ds-document",
-          "method": "textDocument/documentSymbol"
+          "method": "textDocument/documentSymbol",
+          "direct": true
         },
         {
           "id": "ih-document",
@@ -159,7 +167,8 @@
           "at": "property",
           "features": [
             "property-accessors"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-property",
@@ -167,7 +176,8 @@
           "at": "property",
           "features": [
             "property-accessors"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-property",
@@ -175,7 +185,8 @@
           "at": "property",
           "features": [
             "property-accessors"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-propertymodifiedCurrent",
@@ -184,7 +195,8 @@
           "features": [
             "property-accessors"
           ],
-          "newName": "modifiedCurrent"
+          "newName": "modifiedCurrent",
+          "direct": true
         },
         {
           "id": "co-propertyCurrent",
@@ -193,7 +205,8 @@
           "features": [
             "property-accessors"
           ],
-          "label": "Current"
+          "label": "Current",
+          "direct": true
         },
         {
           "id": "ws-documentCurrent",
@@ -201,7 +214,8 @@
           "features": [
             "property-accessors"
           ],
-          "search": "Current"
+          "search": "Current",
+          "direct": true
         },
         {
           "id": "st-construct",
@@ -217,7 +231,8 @@
           "at": "construct",
           "features": [
             "positional-construction"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-construct",
@@ -225,7 +240,8 @@
           "at": "construct",
           "features": [
             "positional-construction"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-construct",
@@ -233,7 +249,8 @@
           "at": "construct",
           "features": [
             "positional-construction"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-constructmodifiedMeasure",
@@ -242,7 +259,8 @@
           "features": [
             "positional-construction"
           ],
-          "newName": "modifiedMeasure"
+          "newName": "modifiedMeasure",
+          "direct": true
         },
         {
           "id": "co-constructMeasure",
@@ -251,7 +269,8 @@
           "features": [
             "positional-construction"
           ],
-          "label": "Measure"
+          "label": "Measure",
+          "direct": true
         },
         {
           "id": "td-construct",
@@ -259,7 +278,8 @@
           "at": "construct",
           "features": [
             "positional-construction"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ws-documentMeasure",
@@ -277,7 +297,8 @@
         {
           "id": "ho-addrof",
           "method": "textDocument/hover",
-          "at": "addrof"
+          "at": "addrof",
+          "direct": true
         },
         {
           "id": "df-binding",
@@ -317,7 +338,8 @@
         {
           "id": "ho-times",
           "method": "textDocument/hover",
-          "at": "times"
+          "at": "times",
+          "direct": true
         },
         {
           "id": "df-lhs",
@@ -352,7 +374,8 @@
         {
           "id": "ho-shift",
           "method": "textDocument/hover",
-          "at": "shift"
+          "at": "shift",
+          "direct": true
         },
         {
           "id": "st-logical",
@@ -365,7 +388,8 @@
         {
           "id": "ho-logical",
           "method": "textDocument/hover",
-          "at": "logical"
+          "at": "logical",
+          "direct": true
         },
         {
           "id": "st-compound",
@@ -378,7 +402,8 @@
         {
           "id": "ho-compound",
           "method": "textDocument/hover",
-          "at": "compound"
+          "at": "compound",
+          "direct": true
         },
         {
           "id": "sg-arg",
@@ -396,7 +421,8 @@
         {
           "id": "ho-dec",
           "method": "textDocument/hover",
-          "at": "dec"
+          "at": "dec",
+          "direct": true
         },
         {
           "id": "df-postfix",
@@ -659,6 +685,130 @@
           "features": [
             "compound-assignments"
           ]
+        },
+        {
+          "id": "compiler-bound-instance-fields",
+          "method": "compiler",
+          "at": "usefield"
+        },
+        {
+          "id": "compiler-bound-property-accessors",
+          "method": "compiler",
+          "at": "property"
+        },
+        {
+          "id": "compiler-initializer-positional-construction",
+          "method": "compiler",
+          "at": "infer-positional-construction.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-positional-construction",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-positional-construction.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-initializer-address-of",
+          "method": "compiler",
+          "at": "infer-address-of.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-address-of",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-address-of.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-initializer-arithmetic-operators",
+          "method": "compiler",
+          "at": "infer-arithmetic-operators.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-arithmetic-operators",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-arithmetic-operators.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-initializer-bitwise-operators",
+          "method": "compiler",
+          "at": "infer-bitwise-operators.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-bitwise-operators",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-bitwise-operators.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-initializer-logical-operators",
+          "method": "compiler",
+          "at": "infer-logical-operators.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-logical-operators",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-logical-operators.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-initializer-instance-fields",
+          "method": "compiler",
+          "at": "infer-instance-fields.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-instance-fields",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-instance-fields.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-initializer-increments",
+          "method": "compiler",
+          "at": "infer-increments.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-increments",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-increments.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-initializer-compound-assignments",
+          "method": "compiler",
+          "at": "infer-compound-assignments.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-compound-assignments",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-compound-assignments.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-indexed-property-accessors",
+          "method": "compiler",
+          "at": "property-decl.start"
+        },
+        {
+          "id": "compiler-field-type",
+          "method": "compiler",
+          "at": "fieldtype"
         }
       ],
       "lexical": [
@@ -742,6 +892,12 @@
           "features": [
             "increments"
           ]
+        },
+        {
+          "id": "lexical-positional-construction",
+          "at": "construct",
+          "text": "Measure",
+          "scope": "entity.name.type.xenon"
         }
       ]
     },
@@ -773,92 +929,134 @@
     },
     {
       "file": "main.xe",
-      "text": "namespace Values;\nstruct /*@measure*/Measure {\n    public /*@fieldtype*/int /*@field*/Value = 1;\n    public int Current { /*@getter*/get { return Value; } set { /*@setfield*/Value = /*@settervalue*/value; } }\n}\nint /*@inspect*/Inspect(int n) { return n; }\nint Test(int left, int right) {\n    var value = /*@construct*/Measure { false };\n    var address = /*@addrof*/&/*@binding*/value;\n    var scale = /*@unary*/-left /*@times*/* (right + 2) / 2 % 4;\n    var mask = (left /*@shift*/<< 1) | (right & 7) ^ ~scale;\n    var ok = (scale <= mask /*@logical*/&& right != 0) || left > 1;\n    /*@lhs*/left /*@compound*/+= /*@rhs*/Inspect(/*@arg*/scale);\n    left <<= 1;\n    /*@increment*/++/*@prefix*/left;\n    /*@postfix*/right/*@dec*/--;\n    address->/*@usefield*/Value = mask;\n    value./*@property*/Current += left;\n    if (ok) return value.Current;\n    return mask;\n}\n",
+      "text": "namespace Values;\nstruct /*@measure*/Measure {\n    public /*@fieldtype*/int /*@field*/Value = 1;\n    public int Current { /*@getter*/get { return Value; } set { /*@setfield*/Value = /*@settervalue*/value; } }\n}\nint /*@inspect*/Inspect(int n) { return n; }\nint Test(int left, int right) {\n    var value = /*@construct*/Measure { /*@rejected-positional-construction.start*/false/*@rejected-positional-construction.end*/ };\n    var address = /*@addrof*/&/*@binding*/value;\n    var scale = /*@unary*/-left /*@times*/* (right + 2) / 2 % 4;\n    var mask = (left /*@shift*/<< 1) | (right & 7) ^ ~scale;\n    var ok = (scale <= mask /*@logical*/&& right != 0) || left > 1;\n    /*@lhs*/left /*@compound*/+= /*@rhs*/Inspect(/*@arg*/scale);\n    left <<= 1;\n    /*@increment*/++/*@prefix*/left;\n    /*@postfix*/right/*@dec*/--;\n    address->/*@usefield*/Value = mask;\n    value./*@property*/Current += left;\n    if (ok) return value.Current;\n    return mask;\n}\n",
       "queries": [
         {
           "id": "positional-construction-invalid",
           "method": "diagnostics",
           "features": [
             "positional-construction"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-positional-construction",
+          "method": "compiler",
+          "at": "rejected-positional-construction.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Values;\nstruct /*@measure*/Measure {\n    public /*@fieldtype*/int /*@field*/Value = 1;\n    public int Current { /*@getter*/get { return Value; } set { /*@setfield*/Value = /*@settervalue*/value; } }\n}\nint /*@inspect*/Inspect(int n) { return n; }\nint Test(int left, int right) {\n    var value = /*@construct*/Measure { /*@posarg*/left };\n    var address = /*@addrof*/&1;\n    var scale = /*@unary*/-left /*@times*/* (right + 2) / 2 % 4;\n    var mask = (left /*@shift*/<< 1) | (right & 7) ^ ~scale;\n    var ok = (scale <= mask /*@logical*/&& right != 0) || left > 1;\n    /*@lhs*/left /*@compound*/+= /*@rhs*/Inspect(/*@arg*/scale);\n    left <<= 1;\n    /*@increment*/++/*@prefix*/left;\n    /*@postfix*/right/*@dec*/--;\n    address->/*@usefield*/Value = mask;\n    value./*@property*/Current += left;\n    if (ok) return value.Current;\n    return mask;\n}\n",
+      "text": "namespace Values;\nstruct /*@measure*/Measure {\n    public /*@fieldtype*/int /*@field*/Value = 1;\n    public int Current { /*@getter*/get { return Value; } set { /*@setfield*/Value = /*@settervalue*/value; } }\n}\nint /*@inspect*/Inspect(int n) { return n; }\nint Test(int left, int right) {\n    var value = /*@construct*/Measure { /*@posarg*/left };\n    var address = /*@addrof*//*@rejected-address-of.start*/&/*@rejected-address-of.end*/1;\n    var scale = /*@unary*/-left /*@times*/* (right + 2) / 2 % 4;\n    var mask = (left /*@shift*/<< 1) | (right & 7) ^ ~scale;\n    var ok = (scale <= mask /*@logical*/&& right != 0) || left > 1;\n    /*@lhs*/left /*@compound*/+= /*@rhs*/Inspect(/*@arg*/scale);\n    left <<= 1;\n    /*@increment*/++/*@prefix*/left;\n    /*@postfix*/right/*@dec*/--;\n    address->/*@usefield*/Value = mask;\n    value./*@property*/Current += left;\n    if (ok) return value.Current;\n    return mask;\n}\n",
       "queries": [
         {
           "id": "address-of-invalid",
           "method": "diagnostics",
           "features": [
             "address-of"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-address-of",
+          "method": "compiler",
+          "at": "rejected-address-of.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Values;\nstruct /*@measure*/Measure {\n    public /*@fieldtype*/int /*@field*/Value = 1;\n    public int Current { /*@getter*/get { return Value; } set { /*@setfield*/Value = /*@settervalue*/value; } }\n}\nint /*@inspect*/Inspect(int n) { return n; }\nint Test(int left, int right) {\n    var value = /*@construct*/Measure { /*@posarg*/left };\n    var address = /*@addrof*/&/*@binding*/value;\n    var scale = /*@unary*/-left /*@times*/* (true + 2) / 2 % 4;\n    var mask = (left /*@shift*/<< 1) | (right & 7) ^ ~scale;\n    var ok = (scale <= mask /*@logical*/&& right != 0) || left > 1;\n    /*@lhs*/left /*@compound*/+= /*@rhs*/Inspect(/*@arg*/scale);\n    left <<= 1;\n    /*@increment*/++/*@prefix*/left;\n    /*@postfix*/right/*@dec*/--;\n    address->/*@usefield*/Value = mask;\n    value./*@property*/Current += left;\n    if (ok) return value.Current;\n    return mask;\n}\n",
+      "text": "namespace Values;\nstruct /*@measure*/Measure {\n    public /*@fieldtype*/int /*@field*/Value = 1;\n    public int Current { /*@getter*/get { return Value; } set { /*@setfield*/Value = /*@settervalue*/value; } }\n}\nint /*@inspect*/Inspect(int n) { return n; }\nint Test(int left, int right) {\n    var value = /*@construct*/Measure { /*@posarg*/left };\n    var address = /*@addrof*/&/*@binding*/value;\n    var scale = /*@unary*/-left /*@times*/* (true /*@rejected-arithmetic-operators.start*/+/*@rejected-arithmetic-operators.end*/ 2) / 2 % 4;\n    var mask = (left /*@shift*/<< 1) | (right & 7) ^ ~scale;\n    var ok = (scale <= mask /*@logical*/&& right != 0) || left > 1;\n    /*@lhs*/left /*@compound*/+= /*@rhs*/Inspect(/*@arg*/scale);\n    left <<= 1;\n    /*@increment*/++/*@prefix*/left;\n    /*@postfix*/right/*@dec*/--;\n    address->/*@usefield*/Value = mask;\n    value./*@property*/Current += left;\n    if (ok) return value.Current;\n    return mask;\n}\n",
       "queries": [
         {
           "id": "arithmetic-operators-invalid",
           "method": "diagnostics",
           "features": [
             "arithmetic-operators"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-arithmetic-operators",
+          "method": "compiler",
+          "at": "rejected-arithmetic-operators.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Values;\nstruct /*@measure*/Measure {\n    public /*@fieldtype*/int /*@field*/Value = 1;\n    public int Current { /*@getter*/get { return Value; } set { /*@setfield*/Value = /*@settervalue*/value; } }\n}\nint /*@inspect*/Inspect(int n) { return n; }\nint Test(int left, int right) {\n    var value = /*@construct*/Measure { /*@posarg*/left };\n    var address = /*@addrof*/&/*@binding*/value;\n    var scale = /*@unary*/-left /*@times*/* (right + 2) / 2 % 4;\n    var mask = (left << false) | (right & 7) ^ ~scale;\n    var ok = (scale <= mask /*@logical*/&& right != 0) || left > 1;\n    /*@lhs*/left /*@compound*/+= /*@rhs*/Inspect(/*@arg*/scale);\n    left <<= 1;\n    /*@increment*/++/*@prefix*/left;\n    /*@postfix*/right/*@dec*/--;\n    address->/*@usefield*/Value = mask;\n    value./*@property*/Current += left;\n    if (ok) return value.Current;\n    return mask;\n}\n",
+      "text": "namespace Values;\nstruct /*@measure*/Measure {\n    public /*@fieldtype*/int /*@field*/Value = 1;\n    public int Current { /*@getter*/get { return Value; } set { /*@setfield*/Value = /*@settervalue*/value; } }\n}\nint /*@inspect*/Inspect(int n) { return n; }\nint Test(int left, int right) {\n    var value = /*@construct*/Measure { /*@posarg*/left };\n    var address = /*@addrof*/&/*@binding*/value;\n    var scale = /*@unary*/-left /*@times*/* (right + 2) / 2 % 4;\n    var mask = (left /*@rejected-bitwise-operators.start*/<</*@rejected-bitwise-operators.end*/ false) | (right & 7) ^ ~scale;\n    var ok = (scale <= mask /*@logical*/&& right != 0) || left > 1;\n    /*@lhs*/left /*@compound*/+= /*@rhs*/Inspect(/*@arg*/scale);\n    left <<= 1;\n    /*@increment*/++/*@prefix*/left;\n    /*@postfix*/right/*@dec*/--;\n    address->/*@usefield*/Value = mask;\n    value./*@property*/Current += left;\n    if (ok) return value.Current;\n    return mask;\n}\n",
       "queries": [
         {
           "id": "bitwise-operators-invalid",
           "method": "diagnostics",
           "features": [
             "bitwise-operators"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-bitwise-operators",
+          "method": "compiler",
+          "at": "rejected-bitwise-operators.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Values;\nstruct /*@measure*/Measure {\n    public /*@fieldtype*/int /*@field*/Value = 1;\n    public int Current { /*@getter*/get { return Value; } set { /*@setfield*/Value = /*@settervalue*/value; } }\n}\nint /*@inspect*/Inspect(int n) { return n; }\nint Test(int left, int right) {\n    var value = /*@construct*/Measure { /*@posarg*/left };\n    var address = /*@addrof*/&/*@binding*/value;\n    var scale = /*@unary*/-left /*@times*/* (right + 2) / 2 % 4;\n    var mask = (left /*@shift*/<< 1) | (right & 7) ^ ~scale;\n    var ok = (scale <= mask /*@logical*/&& right) || left > 1;\n    /*@lhs*/left /*@compound*/+= /*@rhs*/Inspect(/*@arg*/scale);\n    left <<= 1;\n    /*@increment*/++/*@prefix*/left;\n    /*@postfix*/right/*@dec*/--;\n    address->/*@usefield*/Value = mask;\n    value./*@property*/Current += left;\n    if (ok) return value.Current;\n    return mask;\n}\n",
+      "text": "namespace Values;\nstruct /*@measure*/Measure {\n    public /*@fieldtype*/int /*@field*/Value = 1;\n    public int Current { /*@getter*/get { return Value; } set { /*@setfield*/Value = /*@settervalue*/value; } }\n}\nint /*@inspect*/Inspect(int n) { return n; }\nint Test(int left, int right) {\n    var value = /*@construct*/Measure { /*@posarg*/left };\n    var address = /*@addrof*/&/*@binding*/value;\n    var scale = /*@unary*/-left /*@times*/* (right + 2) / 2 % 4;\n    var mask = (left /*@shift*/<< 1) | (right & 7) ^ ~scale;\n    var ok = (scale <= mask /*@logical*//*@rejected-logical-operators.start*/&&/*@rejected-logical-operators.end*/ right) || left > 1;\n    /*@lhs*/left /*@compound*/+= /*@rhs*/Inspect(/*@arg*/scale);\n    left <<= 1;\n    /*@increment*/++/*@prefix*/left;\n    /*@postfix*/right/*@dec*/--;\n    address->/*@usefield*/Value = mask;\n    value./*@property*/Current += left;\n    if (ok) return value.Current;\n    return mask;\n}\n",
       "queries": [
         {
           "id": "logical-operators-invalid",
           "method": "diagnostics",
           "features": [
             "logical-operators"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-logical-operators",
+          "method": "compiler",
+          "at": "rejected-logical-operators.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Values;\nstruct /*@measure*/Measure {\n    public /*@fieldtype*/int /*@field*/Value = 1;\n    public int Current { /*@getter*/get { return Value; } set { /*@setfield*/Value = /*@settervalue*/value; } }\n}\nint /*@inspect*/Inspect(int n) { return n; }\nint Test(int left, int right) {\n    var value = /*@construct*/Measure { /*@posarg*/left };\n    var address = /*@addrof*/&/*@binding*/value;\n    var scale = /*@unary*/-left /*@times*/* (right + 2) / 2 % 4;\n    var mask = (left /*@shift*/<< 1) | (right & 7) ^ ~scale;\n    var ok = (scale <= mask /*@logical*/&& right != 0) || left > 1;\n    /*@lhs*/left /*@compound*/+= true;\n    left <<= 1;\n    /*@increment*/++/*@prefix*/left;\n    /*@postfix*/right/*@dec*/--;\n    address->/*@usefield*/Value = mask;\n    value./*@property*/Current += left;\n    if (ok) return value.Current;\n    return mask;\n}\n",
+      "text": "namespace Values;\nstruct /*@measure*/Measure {\n    public /*@fieldtype*/int /*@field*/Value = 1;\n    public int Current { /*@getter*/get { return Value; } set { /*@setfield*/Value = /*@settervalue*/value; } }\n}\nint /*@inspect*/Inspect(int n) { return n; }\nint Test(int left, int right) {\n    var value = /*@construct*/Measure { /*@posarg*/left };\n    var address = /*@addrof*/&/*@binding*/value;\n    var scale = /*@unary*/-left /*@times*/* (right + 2) / 2 % 4;\n    var mask = (left /*@shift*/<< 1) | (right & 7) ^ ~scale;\n    var ok = (scale <= mask /*@logical*/&& right != 0) || left > 1;\n    /*@lhs*/left /*@compound*//*@rejected-compound-assignments.start*/+=/*@rejected-compound-assignments.end*/ true;\n    left <<= 1;\n    /*@increment*/++/*@prefix*/left;\n    /*@postfix*/right/*@dec*/--;\n    address->/*@usefield*/Value = mask;\n    value./*@property*/Current += left;\n    if (ok) return value.Current;\n    return mask;\n}\n",
       "queries": [
         {
           "id": "compound-assignments-invalid",
           "method": "diagnostics",
           "features": [
             "compound-assignments"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-compound-assignments",
+          "method": "compiler",
+          "at": "rejected-compound-assignments.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Values;\nstruct /*@measure*/Measure {\n    public /*@fieldtype*/int /*@field*/Value = 1;\n    public int Current { /*@getter*/get { return Value; } set { /*@setfield*/Value = /*@settervalue*/value; } }\n}\nint /*@inspect*/Inspect(int n) { return n; }\nint Test(int left, int right) {\n    var value = /*@construct*/Measure { /*@posarg*/left };\n    var address = /*@addrof*/&/*@binding*/value;\n    var scale = /*@unary*/-left /*@times*/* (right + 2) / 2 % 4;\n    var mask = (left /*@shift*/<< 1) | (right & 7) ^ ~scale;\n    var ok = (scale <= mask /*@logical*/&& right != 0) || left > 1;\n    /*@lhs*/left /*@compound*/+= /*@rhs*/Inspect(/*@arg*/scale);\n    left <<= 1;\n    /*@increment*/++/*@prefix*/left;\n    true--;\n    address->/*@usefield*/Value = mask;\n    value./*@property*/Current += left;\n    if (ok) return value.Current;\n    return mask;\n}\n",
+      "text": "namespace Values;\nstruct /*@measure*/Measure {\n    public /*@fieldtype*/int /*@field*/Value = 1;\n    public int Current { /*@getter*/get { return Value; } set { /*@setfield*/Value = /*@settervalue*/value; } }\n}\nint /*@inspect*/Inspect(int n) { return n; }\nint Test(int left, int right) {\n    var value = /*@construct*/Measure { /*@posarg*/left };\n    var address = /*@addrof*/&/*@binding*/value;\n    var scale = /*@unary*/-left /*@times*/* (right + 2) / 2 % 4;\n    var mask = (left /*@shift*/<< 1) | (right & 7) ^ ~scale;\n    var ok = (scale <= mask /*@logical*/&& right != 0) || left > 1;\n    /*@lhs*/left /*@compound*/+= /*@rhs*/Inspect(/*@arg*/scale);\n    left <<= 1;\n    /*@increment*/++/*@prefix*/left;\n    true/*@rejected-increments.start*/--/*@rejected-increments.end*/;\n    address->/*@usefield*/Value = mask;\n    value./*@property*/Current += left;\n    if (ok) return value.Current;\n    return mask;\n}\n",
       "queries": [
         {
           "id": "increments-invalid",
           "method": "diagnostics",
           "features": [
             "increments"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-increments",
+          "method": "compiler",
+          "at": "rejected-increments.start"
         }
       ]
     }

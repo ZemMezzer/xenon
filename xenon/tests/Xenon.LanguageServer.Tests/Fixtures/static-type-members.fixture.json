@@ -1,0 +1,138 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Statics;\nstruct /*@result*/Result { public int N; }\nstruct Holder { public /*@static*/static Result /*@decl*/Default; public Result Instance; public static Result /*@factory*/Make(int n) { return Result { n }; } }\nResult Use(Holder holder) { var /*@inferred*/item/*@hint*/ = Holder./*@use*/Default; return Holder./*@call*/Make(/*@arg*/item.N); }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-result",
+          "method": "compiler",
+          "at": "result"
+        },
+        {
+          "id": "compiler-static",
+          "method": "compiler",
+          "at": "static"
+        },
+        {
+          "id": "compiler-decl",
+          "method": "compiler",
+          "at": "decl"
+        },
+        {
+          "id": "compiler-factory",
+          "method": "compiler",
+          "at": "factory"
+        },
+        {
+          "id": "compiler-inferred",
+          "method": "compiler",
+          "at": "inferred"
+        },
+        {
+          "id": "compiler-use",
+          "method": "compiler",
+          "at": "use"
+        },
+        {
+          "id": "compiler-call",
+          "method": "compiler",
+          "at": "call",
+          "callSite": true
+        },
+        {
+          "id": "compiler-arg",
+          "method": "compiler",
+          "at": "arg"
+        },
+        {
+          "id": "hover",
+          "method": "textDocument/hover",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "definition",
+          "method": "textDocument/definition",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "type",
+          "method": "textDocument/typeDefinition",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "references",
+          "method": "textDocument/references",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "tokens",
+          "method": "textDocument/semanticTokens/full",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "outline",
+          "method": "textDocument/documentSymbol",
+          "direct": true
+        },
+        {
+          "id": "rename",
+          "method": "textDocument/rename",
+          "at": "use",
+          "direct": true,
+          "newName": "RenamedDefault"
+        },
+        {
+          "id": "completion",
+          "method": "textDocument/completion",
+          "at": "use",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "workspace",
+          "method": "workspace/symbol",
+          "direct": true,
+          "search": "Default"
+        },
+        {
+          "id": "signature",
+          "method": "textDocument/signatureHelp",
+          "at": "arg",
+          "direct": true
+        },
+        {
+          "id": "hints",
+          "method": "inlayHints",
+          "at": "hint",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Statics;\nstruct /*@result*/Result { public int N; }\nstruct Holder { public /*@static*/static Result /*@decl*/Default; public Result Instance; public static Result /*@factory*/Make(int n) { return Result { n }; } }\nResult Use(Holder holder) { var /*@inferred*/item/*@hint*/ = holder./*@invalid*/Default; return Holder./*@call*/Make(/*@arg*/item.N); }\n",
+      "queries": [
+        {
+          "id": "compiler-invalid",
+          "method": "compiler",
+          "at": "invalid"
+        },
+        {
+          "id": "diagnostics",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}

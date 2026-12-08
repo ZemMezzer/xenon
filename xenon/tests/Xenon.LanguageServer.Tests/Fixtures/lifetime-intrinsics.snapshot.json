@@ -1,7 +1,14 @@
 {
   "compiler-synthetic-members": {
+    "callArguments": {
+      "end": 576,
+      "start": 575
+    },
     "diagnostics": [],
     "editorKind": "Method",
+    "facts": [
+      "synthetic-member"
+    ],
     "nodes": [
       "CompilationUnit",
       "FunctionDeclaration",
@@ -46,7 +53,14 @@
     "tokenStart": 412
   },
   "compiler-explicit-destruction": {
+    "callArguments": {
+      "end": 390,
+      "start": 386
+    },
     "diagnostics": [],
+    "intrinsicForms": [
+      "void destruct(storage<Item> value)"
+    ],
     "nodes": [
       "CompilationUnit",
       "FunctionDeclaration",
@@ -60,7 +74,14 @@
     "tokenStart": 377
   },
   "compiler-raw-free": {
+    "callArguments": {
+      "end": 310,
+      "start": 305
+    },
     "diagnostics": [],
+    "intrinsicForms": [
+      "void free(void* pointer)"
+    ],
     "nodes": [
       "CompilationUnit",
       "FunctionDeclaration",
@@ -73,7 +94,14 @@
     "tokenStart": 300
   },
   "compiler-raw-calloc": {
+    "callArguments": {
+      "end": 293,
+      "start": 289
+    },
     "diagnostics": [],
+    "intrinsicForms": [
+      "void* calloc(nuint count, nuint size)"
+    ],
     "nodes": [
       "CompilationUnit",
       "FunctionDeclaration",
@@ -87,7 +115,15 @@
     "tokenStart": 282
   },
   "compiler-raw-malloc": {
+    "callArguments": {
+      "end": 261,
+      "start": 256
+    },
     "diagnostics": [],
+    "intrinsicForms": [
+      "void* malloc(nuint size)",
+      "void* malloc(nuint size, nuint alignment)"
+    ],
     "nodes": [
       "CompilationUnit",
       "FunctionDeclaration",
@@ -912,6 +948,82 @@
       "uri": "main.xe"
     }
   ],
+  "source-strong": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "strong",
+    "symbol": "shared<Item> strong",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 176
+  },
+  "source-bytes": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "bytes",
+    "symbol": "void* bytes",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 241
+  },
+  "source-cleared": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "cleared",
+    "symbol": "void* cleared",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 272
+  },
+  "source-dereferenced": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "dereferenced",
+    "symbol": "Item dereferenced",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 587
+  },
+  "source-length": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "length",
+    "symbol": "int length",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 551
+  },
+  "null-context-type": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
   "weak-lock-invalid": [
     {
       "code": "XE2237",
@@ -928,6 +1040,22 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-weak-lock": {
+    "diagnostics": [
+      "XE2237",
+      "XE2246"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LockExpression"
+    ],
+    "spelling": "lock",
+    "tokenKind": "LockKeyword",
+    "tokenStart": 185
+  },
   "raw-malloc-invalid": [
     {
       "code": "XE2003",
@@ -937,6 +1065,22 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-raw-malloc": {
+    "diagnostics": [
+      "XE2003"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "LiteralExpression"
+    ],
+    "spelling": "true",
+    "tokenKind": "TrueKeyword",
+    "tokenStart": 259
+  },
   "raw-calloc-invalid": [
     {
       "code": "XE2003",
@@ -946,6 +1090,22 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-raw-calloc": {
+    "diagnostics": [
+      "XE2003"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "LiteralExpression"
+    ],
+    "spelling": "false",
+    "tokenKind": "FalseKeyword",
+    "tokenStart": 289
+  },
   "raw-free-invalid": [
     {
       "code": "XE2098",
@@ -955,6 +1115,21 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-raw-free": {
+    "diagnostics": [
+      "XE2098"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "FreeExpression"
+    ],
+    "spelling": "free",
+    "tokenKind": "FreeKeyword",
+    "tokenStart": 300
+  },
   "explicit-destruction-invalid": [
     {
       "code": "XE2202",
@@ -964,6 +1139,22 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-explicit-destruction": {
+    "diagnostics": [
+      "XE2202"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "CallExpression",
+      "LiteralExpression"
+    ],
+    "spelling": "1",
+    "tokenKind": "IntegerLiteralToken",
+    "tokenStart": 386
+  },
   "null-literals-invalid": [
     {
       "code": "XE2003",
@@ -980,6 +1171,22 @@
       "source": "xenon"
     }
   ],
+  "witness-null-error": {
+    "diagnostics": [
+      "XE2003",
+      "XE2050"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "null",
+    "tokenKind": "NullKeyword",
+    "tokenStart": 410
+  },
   "pointer-dereference-invalid": [
     {
       "code": "XE2050",
@@ -996,6 +1203,26 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-pointer-dereference": {
+    "diagnostics": [
+      "XE2050",
+      "XE2050"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "IfStatement",
+      "ExpressionStatement",
+      "AssignmentExpression",
+      "MemberAccessExpression",
+      "ParenthesizedExpression",
+      "UnaryExpression"
+    ],
+    "spelling": "*",
+    "tokenKind": "StarToken",
+    "tokenStart": 454
+  },
   "synthetic-members-invalid": [
     {
       "code": "XE2067",
@@ -1004,5 +1231,23 @@
       "severity": 1,
       "source": "xenon"
     }
-  ]
+  ],
+  "compiler-rejected-synthetic-members": {
+    "diagnostics": [
+      "XE2067"
+    ],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "GetLength",
+    "symbol": "int GetLength(int dimension)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 492
+  }
 }

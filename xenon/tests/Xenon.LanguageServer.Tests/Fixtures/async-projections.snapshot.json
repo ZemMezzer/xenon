@@ -1,0 +1,3957 @@
+{
+  "c-opOperand": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "AwaitExpression",
+      "NameExpression"
+    ],
+    "spelling": "queued",
+    "symbol": "Task queued",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 757
+  },
+  "co-opOperand": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "Holder holder · parameter",
+        "filterText": "holder",
+        "insertText": "holder",
+        "kind": 12,
+        "label": "holder",
+        "sortText": "0_holder"
+      },
+      {
+        "detail": "Task created · local",
+        "filterText": "created",
+        "insertText": "created",
+        "kind": 6,
+        "label": "created",
+        "sortText": "0_created"
+      },
+      {
+        "detail": "Task queued · local",
+        "filterText": "queued",
+        "insertText": "queued",
+        "kind": 6,
+        "label": "queued",
+        "sortText": "0_queued"
+      },
+      {
+        "detail": "Item result · local",
+        "filterText": "result",
+        "insertText": "result",
+        "kind": 6,
+        "label": "result",
+        "sortText": "0_result"
+      },
+      {
+        "detail": "Item queuedResult · local",
+        "filterText": "queuedResult",
+        "insertText": "queuedResult",
+        "kind": 6,
+        "label": "queuedResult",
+        "sortText": "0_queuedResult"
+      },
+      {
+        "detail": "Jobs · namespace",
+        "filterText": "Jobs",
+        "insertText": "Jobs",
+        "kind": 9,
+        "label": "Jobs",
+        "sortText": "0_Jobs"
+      },
+      {
+        "detail": "void Complete(Task job, Item value, Fault error) · function",
+        "filterText": "Complete",
+        "insertText": "Complete",
+        "kind": 3,
+        "label": "Complete",
+        "sortText": "0_Complete"
+      },
+      {
+        "detail": "Fault · struct",
+        "filterText": "Fault",
+        "insertText": "Fault",
+        "kind": 22,
+        "label": "Fault",
+        "sortText": "0_Fault"
+      },
+      {
+        "detail": "Holder · struct",
+        "filterText": "Holder",
+        "insertText": "Holder",
+        "kind": 22,
+        "label": "Holder",
+        "sortText": "0_Holder"
+      },
+      {
+        "detail": "int Inspect(Fault value) · function",
+        "filterText": "Inspect",
+        "insertText": "Inspect",
+        "kind": 3,
+        "label": "Inspect",
+        "sortText": "0_Inspect"
+      },
+      {
+        "detail": "Item · struct",
+        "filterText": "Item",
+        "insertText": "Item",
+        "kind": 22,
+        "label": "Item",
+        "sortText": "0_Item"
+      },
+      {
+        "detail": "Leaf · struct",
+        "filterText": "Leaf",
+        "insertText": "Leaf",
+        "kind": 22,
+        "label": "Leaf",
+        "sortText": "0_Leaf"
+      },
+      {
+        "detail": "async Task Make() · function",
+        "filterText": "Make",
+        "insertText": "Make",
+        "kind": 3,
+        "label": "Make",
+        "sortText": "0_Make"
+      },
+      {
+        "detail": "Parent · struct",
+        "filterText": "Parent",
+        "insertText": "Parent",
+        "kind": 22,
+        "label": "Parent",
+        "sortText": "0_Parent"
+      },
+      {
+        "detail": "int Plain(int value) · function",
+        "filterText": "Plain",
+        "insertText": "Plain",
+        "kind": 3,
+        "label": "Plain",
+        "sortText": "0_Plain"
+      },
+      {
+        "detail": "void Reset(Task pending, Item payload) · function",
+        "filterText": "Reset",
+        "insertText": "Reset",
+        "kind": 3,
+        "label": "Reset",
+        "sortText": "0_Reset"
+      },
+      {
+        "detail": "Task · struct",
+        "filterText": "Task",
+        "insertText": "Task",
+        "kind": 22,
+        "label": "Task",
+        "sortText": "0_Task"
+      },
+      {
+        "detail": "async Task Work(Holder holder) · function",
+        "filterText": "Work",
+        "insertText": "Work",
+        "kind": 3,
+        "label": "Work",
+        "sortText": "0_Work"
+      },
+      {
+        "detail": "void operator resolve(Task& self, Item value) · function",
+        "filterText": "resolve",
+        "insertText": "resolve",
+        "kind": 3,
+        "label": "resolve",
+        "sortText": "0_resolve"
+      },
+      {
+        "detail": "void operator reject(Task& self, Fault error) · function",
+        "filterText": "reject",
+        "insertText": "reject",
+        "kind": 3,
+        "label": "reject",
+        "sortText": "0_reject"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "alignof",
+        "insertText": "alignof",
+        "kind": 14,
+        "label": "alignof",
+        "sortText": "9_alignof"
+      },
+      {
+        "detail": "function completion modifier",
+        "filterText": "async",
+        "insertText": "async",
+        "kind": 14,
+        "label": "async",
+        "sortText": "9_async"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "atomic",
+        "insertText": "atomic",
+        "kind": 14,
+        "label": "atomic",
+        "sortText": "9_atomic"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "await",
+        "insertText": "await",
+        "kind": 14,
+        "label": "await",
+        "sortText": "9_await"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "bool",
+        "insertText": "bool",
+        "kind": 22,
+        "label": "bool",
+        "sortText": "9_bool"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "byte",
+        "insertText": "byte",
+        "kind": 22,
+        "label": "byte",
+        "sortText": "9_byte"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "calloc",
+        "insertText": "calloc",
+        "kind": 14,
+        "label": "calloc",
+        "sortText": "9_calloc"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "cast",
+        "insertText": "cast",
+        "kind": 14,
+        "label": "cast",
+        "sortText": "9_cast"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "char",
+        "insertText": "char",
+        "kind": 22,
+        "label": "char",
+        "sortText": "9_char"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "clong",
+        "insertText": "clong",
+        "kind": 22,
+        "label": "clong",
+        "sortText": "9_clong"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "culong",
+        "insertText": "culong",
+        "kind": 22,
+        "label": "culong",
+        "sortText": "9_culong"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "delete",
+        "insertText": "delete",
+        "kind": 14,
+        "label": "delete",
+        "sortText": "9_delete"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "destruct",
+        "insertText": "destruct",
+        "kind": 14,
+        "label": "destruct",
+        "sortText": "9_destruct"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "double",
+        "insertText": "double",
+        "kind": 22,
+        "label": "double",
+        "sortText": "9_double"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "false",
+        "insertText": "false",
+        "kind": 14,
+        "label": "false",
+        "sortText": "9_false"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "float",
+        "insertText": "float",
+        "kind": 22,
+        "label": "float",
+        "sortText": "9_float"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "free",
+        "insertText": "free",
+        "kind": 14,
+        "label": "free",
+        "sortText": "9_free"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "function",
+        "insertText": "function",
+        "kind": 14,
+        "label": "function",
+        "sortText": "9_function"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "int",
+        "insertText": "int",
+        "kind": 22,
+        "label": "int",
+        "sortText": "9_int"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "lock",
+        "insertText": "lock",
+        "kind": 14,
+        "label": "lock",
+        "sortText": "9_lock"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "long",
+        "insertText": "long",
+        "kind": 22,
+        "label": "long",
+        "sortText": "9_long"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "malloc",
+        "insertText": "malloc",
+        "kind": 14,
+        "label": "malloc",
+        "sortText": "9_malloc"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "move",
+        "insertText": "move",
+        "kind": 14,
+        "label": "move",
+        "sortText": "9_move"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "new",
+        "insertText": "new",
+        "kind": 14,
+        "label": "new",
+        "sortText": "9_new"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nint",
+        "insertText": "nint",
+        "kind": 22,
+        "label": "nint",
+        "sortText": "9_nint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nuint",
+        "insertText": "nuint",
+        "kind": 22,
+        "label": "nuint",
+        "sortText": "9_nuint"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "null",
+        "insertText": "null",
+        "kind": 14,
+        "label": "null",
+        "sortText": "9_null"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "offsetof",
+        "insertText": "offsetof",
+        "kind": 14,
+        "label": "offsetof",
+        "sortText": "9_offsetof"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "sbyte",
+        "insertText": "sbyte",
+        "kind": 22,
+        "label": "sbyte",
+        "sortText": "9_sbyte"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "short",
+        "insertText": "short",
+        "kind": 22,
+        "label": "short",
+        "sortText": "9_short"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "sizeof",
+        "insertText": "sizeof",
+        "kind": 14,
+        "label": "sizeof",
+        "sortText": "9_sizeof"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "true",
+        "insertText": "true",
+        "kind": 14,
+        "label": "true",
+        "sortText": "9_true"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "uint",
+        "insertText": "uint",
+        "kind": 22,
+        "label": "uint",
+        "sortText": "9_uint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ulong",
+        "insertText": "ulong",
+        "kind": 22,
+        "label": "ulong",
+        "sortText": "9_ulong"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ushort",
+        "insertText": "ushort",
+        "kind": 22,
+        "label": "ushort",
+        "sortText": "9_ushort"
+      }
+    ]
+  },
+  "c-plain": {
+    "diagnostics": [],
+    "editorKind": "Parameter",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "NameExpression"
+    ],
+    "spelling": "value",
+    "symbol": "int value",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 886
+  },
+  "c-taskArg": {
+    "diagnostics": [],
+    "editorKind": "Parameter",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "payload",
+    "symbol": "Item payload",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 844
+  },
+  "c-taskResolve": {
+    "callArguments": {
+      "end": 851,
+      "start": 835
+    },
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "resolve",
+    "symbol": "void operator resolve(Task& self, Item value)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 827
+  },
+  "c-fault": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Fault",
+    "symbol": "Fault",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 53
+  },
+  "c-item": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Item",
+    "symbol": "Item",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 23
+  },
+  "c-task": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "facts": [
+      "protocol-resolve",
+      "protocol-reject",
+      "protocol-await"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Task",
+    "symbol": "Task",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 87
+  },
+  "c-resolve": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "resolve",
+    "symbol": "void operator resolve(Task& self, Item value)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 126
+  },
+  "c-reject": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "reject",
+    "symbol": "void operator reject(Task& self, Fault error)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 193
+  },
+  "c-awaiter": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "await",
+    "symbol": "bool operator await(readonly Task& self, storage<Item>& outValue, function void() next)",
+    "tokenKind": "AwaitKeyword",
+    "tokenStart": 260
+  },
+  "c-make": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "Make",
+    "symbol": "async Task Make()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 423
+  },
+  "c-asyncSlot": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Run",
+    "symbol": "async Task Run()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 495
+  },
+  "c-asyncImpl": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Run",
+    "symbol": "async Task Run()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 576
+  },
+  "c-asyncLocal": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "created",
+    "symbol": "Task created",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 648
+  },
+  "c-makeCall": {
+    "callArguments": {
+      "end": 663,
+      "start": 663
+    },
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Make",
+    "symbol": "async Task Make()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 658
+  },
+  "c-makeArg": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression"
+    ],
+    "spelling": ")",
+    "tokenKind": "CloseParenthesisToken",
+    "tokenStart": 663
+  },
+  "c-taskLocal": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "queued",
+    "symbol": "Task queued",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 674
+  },
+  "c-taskField": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Task",
+    "symbol": "Task Task",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 690
+  },
+  "c-awaitLocal": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "result",
+    "symbol": "Item result",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 704
+  },
+  "c-await": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "AwaitExpression"
+    ],
+    "spelling": "await",
+    "symbol": "bool operator await(readonly Task& self, storage<Item>& outValue, function void() next)",
+    "tokenKind": "AwaitKeyword",
+    "tokenStart": 713
+  },
+  "c-operand": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "AwaitExpression",
+      "NameExpression"
+    ],
+    "spelling": "created",
+    "symbol": "Task created",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 719
+  },
+  "c-opLocal": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "queuedResult",
+    "symbol": "Item queuedResult",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 736
+  },
+  "c-secondAwait": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "AwaitExpression"
+    ],
+    "spelling": "await",
+    "symbol": "bool operator await(readonly Task& self, storage<Item>& outValue, function void() next)",
+    "tokenKind": "AwaitKeyword",
+    "tokenStart": 751
+  },
+  "c-resolveCall": {
+    "callArguments": {
+      "end": 968,
+      "start": 958
+    },
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "resolve",
+    "symbol": "void operator resolve(Task& self, Item value)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 950
+  },
+  "c-resolveArg": {
+    "diagnostics": [],
+    "editorKind": "Parameter",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "value",
+    "symbol": "Item value",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 963
+  },
+  "c-rejectCall": {
+    "callArguments": {
+      "end": 992,
+      "start": 982
+    },
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "reject",
+    "symbol": "void operator reject(Task& self, Fault error)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 975
+  },
+  "c-rejectArg": {
+    "diagnostics": [],
+    "editorKind": "Parameter",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "error",
+    "symbol": "Fault error",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 987
+  },
+  "c-err": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "TryStatement",
+      "CatchClause"
+    ],
+    "spelling": "error",
+    "symbol": "readonly Fault& error",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 1076
+  },
+  "c-catchLocal": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "TryStatement",
+      "CatchClause",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "copy",
+    "symbol": "readonly Fault& copy",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 1089
+  },
+  "c-errUse": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "TryStatement",
+      "CatchClause",
+      "VariableDeclarationStatement",
+      "NameExpression"
+    ],
+    "spelling": "error",
+    "symbol": "readonly Fault& error",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 1096
+  },
+  "co-makeCall": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "Holder holder · parameter",
+        "filterText": "holder",
+        "insertText": "holder",
+        "kind": 12,
+        "label": "holder",
+        "sortText": "0_holder"
+      },
+      {
+        "detail": "Task created · local",
+        "filterText": "created",
+        "insertText": "created",
+        "kind": 6,
+        "label": "created",
+        "sortText": "0_created"
+      },
+      {
+        "detail": "Jobs · namespace",
+        "filterText": "Jobs",
+        "insertText": "Jobs",
+        "kind": 9,
+        "label": "Jobs",
+        "sortText": "0_Jobs"
+      },
+      {
+        "detail": "void Complete(Task job, Item value, Fault error) · function",
+        "filterText": "Complete",
+        "insertText": "Complete",
+        "kind": 3,
+        "label": "Complete",
+        "sortText": "0_Complete"
+      },
+      {
+        "detail": "Fault · struct",
+        "filterText": "Fault",
+        "insertText": "Fault",
+        "kind": 22,
+        "label": "Fault",
+        "sortText": "0_Fault"
+      },
+      {
+        "detail": "Holder · struct",
+        "filterText": "Holder",
+        "insertText": "Holder",
+        "kind": 22,
+        "label": "Holder",
+        "sortText": "0_Holder"
+      },
+      {
+        "detail": "int Inspect(Fault value) · function",
+        "filterText": "Inspect",
+        "insertText": "Inspect",
+        "kind": 3,
+        "label": "Inspect",
+        "sortText": "0_Inspect"
+      },
+      {
+        "detail": "Item · struct",
+        "filterText": "Item",
+        "insertText": "Item",
+        "kind": 22,
+        "label": "Item",
+        "sortText": "0_Item"
+      },
+      {
+        "detail": "Leaf · struct",
+        "filterText": "Leaf",
+        "insertText": "Leaf",
+        "kind": 22,
+        "label": "Leaf",
+        "sortText": "0_Leaf"
+      },
+      {
+        "detail": "async Task Make() · function",
+        "filterText": "Make",
+        "insertText": "Make",
+        "kind": 3,
+        "label": "Make",
+        "sortText": "0_Make"
+      },
+      {
+        "detail": "Parent · struct",
+        "filterText": "Parent",
+        "insertText": "Parent",
+        "kind": 22,
+        "label": "Parent",
+        "sortText": "0_Parent"
+      },
+      {
+        "detail": "int Plain(int value) · function",
+        "filterText": "Plain",
+        "insertText": "Plain",
+        "kind": 3,
+        "label": "Plain",
+        "sortText": "0_Plain"
+      },
+      {
+        "detail": "void Reset(Task pending, Item payload) · function",
+        "filterText": "Reset",
+        "insertText": "Reset",
+        "kind": 3,
+        "label": "Reset",
+        "sortText": "0_Reset"
+      },
+      {
+        "detail": "Task · struct",
+        "filterText": "Task",
+        "insertText": "Task",
+        "kind": 22,
+        "label": "Task",
+        "sortText": "0_Task"
+      },
+      {
+        "detail": "async Task Work(Holder holder) · function",
+        "filterText": "Work",
+        "insertText": "Work",
+        "kind": 3,
+        "label": "Work",
+        "sortText": "0_Work"
+      },
+      {
+        "detail": "void operator resolve(Task& self, Item value) · function",
+        "filterText": "resolve",
+        "insertText": "resolve",
+        "kind": 3,
+        "label": "resolve",
+        "sortText": "0_resolve"
+      },
+      {
+        "detail": "void operator reject(Task& self, Fault error) · function",
+        "filterText": "reject",
+        "insertText": "reject",
+        "kind": 3,
+        "label": "reject",
+        "sortText": "0_reject"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "alignof",
+        "insertText": "alignof",
+        "kind": 14,
+        "label": "alignof",
+        "sortText": "9_alignof"
+      },
+      {
+        "detail": "function completion modifier",
+        "filterText": "async",
+        "insertText": "async",
+        "kind": 14,
+        "label": "async",
+        "sortText": "9_async"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "atomic",
+        "insertText": "atomic",
+        "kind": 14,
+        "label": "atomic",
+        "sortText": "9_atomic"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "await",
+        "insertText": "await",
+        "kind": 14,
+        "label": "await",
+        "sortText": "9_await"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "bool",
+        "insertText": "bool",
+        "kind": 22,
+        "label": "bool",
+        "sortText": "9_bool"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "byte",
+        "insertText": "byte",
+        "kind": 22,
+        "label": "byte",
+        "sortText": "9_byte"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "calloc",
+        "insertText": "calloc",
+        "kind": 14,
+        "label": "calloc",
+        "sortText": "9_calloc"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "cast",
+        "insertText": "cast",
+        "kind": 14,
+        "label": "cast",
+        "sortText": "9_cast"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "char",
+        "insertText": "char",
+        "kind": 22,
+        "label": "char",
+        "sortText": "9_char"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "clong",
+        "insertText": "clong",
+        "kind": 22,
+        "label": "clong",
+        "sortText": "9_clong"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "culong",
+        "insertText": "culong",
+        "kind": 22,
+        "label": "culong",
+        "sortText": "9_culong"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "delete",
+        "insertText": "delete",
+        "kind": 14,
+        "label": "delete",
+        "sortText": "9_delete"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "destruct",
+        "insertText": "destruct",
+        "kind": 14,
+        "label": "destruct",
+        "sortText": "9_destruct"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "double",
+        "insertText": "double",
+        "kind": 22,
+        "label": "double",
+        "sortText": "9_double"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "false",
+        "insertText": "false",
+        "kind": 14,
+        "label": "false",
+        "sortText": "9_false"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "float",
+        "insertText": "float",
+        "kind": 22,
+        "label": "float",
+        "sortText": "9_float"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "free",
+        "insertText": "free",
+        "kind": 14,
+        "label": "free",
+        "sortText": "9_free"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "function",
+        "insertText": "function",
+        "kind": 14,
+        "label": "function",
+        "sortText": "9_function"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "int",
+        "insertText": "int",
+        "kind": 22,
+        "label": "int",
+        "sortText": "9_int"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "lock",
+        "insertText": "lock",
+        "kind": 14,
+        "label": "lock",
+        "sortText": "9_lock"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "long",
+        "insertText": "long",
+        "kind": 22,
+        "label": "long",
+        "sortText": "9_long"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "malloc",
+        "insertText": "malloc",
+        "kind": 14,
+        "label": "malloc",
+        "sortText": "9_malloc"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "move",
+        "insertText": "move",
+        "kind": 14,
+        "label": "move",
+        "sortText": "9_move"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "new",
+        "insertText": "new",
+        "kind": 14,
+        "label": "new",
+        "sortText": "9_new"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nint",
+        "insertText": "nint",
+        "kind": 22,
+        "label": "nint",
+        "sortText": "9_nint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nuint",
+        "insertText": "nuint",
+        "kind": 22,
+        "label": "nuint",
+        "sortText": "9_nuint"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "null",
+        "insertText": "null",
+        "kind": 14,
+        "label": "null",
+        "sortText": "9_null"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "offsetof",
+        "insertText": "offsetof",
+        "kind": 14,
+        "label": "offsetof",
+        "sortText": "9_offsetof"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "sbyte",
+        "insertText": "sbyte",
+        "kind": 22,
+        "label": "sbyte",
+        "sortText": "9_sbyte"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "short",
+        "insertText": "short",
+        "kind": 22,
+        "label": "short",
+        "sortText": "9_short"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "sizeof",
+        "insertText": "sizeof",
+        "kind": 14,
+        "label": "sizeof",
+        "sortText": "9_sizeof"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "true",
+        "insertText": "true",
+        "kind": 14,
+        "label": "true",
+        "sortText": "9_true"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "uint",
+        "insertText": "uint",
+        "kind": 22,
+        "label": "uint",
+        "sortText": "9_uint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ulong",
+        "insertText": "ulong",
+        "kind": 22,
+        "label": "ulong",
+        "sortText": "9_ulong"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ushort",
+        "insertText": "ushort",
+        "kind": 22,
+        "label": "ushort",
+        "sortText": "9_ushort"
+      }
+    ]
+  },
+  "co-taskField": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "Task Task · field",
+        "filterText": "Task",
+        "insertText": "Task",
+        "kind": 5,
+        "label": "Task",
+        "sortText": "0_Task"
+      }
+    ]
+  },
+  "co-resolveCall": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "Task job · parameter",
+        "filterText": "job",
+        "insertText": "job",
+        "kind": 12,
+        "label": "job",
+        "sortText": "0_job"
+      },
+      {
+        "detail": "Item value · parameter",
+        "filterText": "value",
+        "insertText": "value",
+        "kind": 12,
+        "label": "value",
+        "sortText": "0_value"
+      },
+      {
+        "detail": "Fault error · parameter",
+        "filterText": "error",
+        "insertText": "error",
+        "kind": 12,
+        "label": "error",
+        "sortText": "0_error"
+      },
+      {
+        "detail": "Jobs · namespace",
+        "filterText": "Jobs",
+        "insertText": "Jobs",
+        "kind": 9,
+        "label": "Jobs",
+        "sortText": "0_Jobs"
+      },
+      {
+        "detail": "void Complete(Task job, Item value, Fault error) · function",
+        "filterText": "Complete",
+        "insertText": "Complete",
+        "kind": 3,
+        "label": "Complete",
+        "sortText": "0_Complete"
+      },
+      {
+        "detail": "Fault · struct",
+        "filterText": "Fault",
+        "insertText": "Fault",
+        "kind": 22,
+        "label": "Fault",
+        "sortText": "0_Fault"
+      },
+      {
+        "detail": "Holder · struct",
+        "filterText": "Holder",
+        "insertText": "Holder",
+        "kind": 22,
+        "label": "Holder",
+        "sortText": "0_Holder"
+      },
+      {
+        "detail": "int Inspect(Fault value) · function",
+        "filterText": "Inspect",
+        "insertText": "Inspect",
+        "kind": 3,
+        "label": "Inspect",
+        "sortText": "0_Inspect"
+      },
+      {
+        "detail": "Item · struct",
+        "filterText": "Item",
+        "insertText": "Item",
+        "kind": 22,
+        "label": "Item",
+        "sortText": "0_Item"
+      },
+      {
+        "detail": "Leaf · struct",
+        "filterText": "Leaf",
+        "insertText": "Leaf",
+        "kind": 22,
+        "label": "Leaf",
+        "sortText": "0_Leaf"
+      },
+      {
+        "detail": "async Task Make() · function",
+        "filterText": "Make",
+        "insertText": "Make",
+        "kind": 3,
+        "label": "Make",
+        "sortText": "0_Make"
+      },
+      {
+        "detail": "Parent · struct",
+        "filterText": "Parent",
+        "insertText": "Parent",
+        "kind": 22,
+        "label": "Parent",
+        "sortText": "0_Parent"
+      },
+      {
+        "detail": "int Plain(int value) · function",
+        "filterText": "Plain",
+        "insertText": "Plain",
+        "kind": 3,
+        "label": "Plain",
+        "sortText": "0_Plain"
+      },
+      {
+        "detail": "void Reset(Task pending, Item payload) · function",
+        "filterText": "Reset",
+        "insertText": "Reset",
+        "kind": 3,
+        "label": "Reset",
+        "sortText": "0_Reset"
+      },
+      {
+        "detail": "Task · struct",
+        "filterText": "Task",
+        "insertText": "Task",
+        "kind": 22,
+        "label": "Task",
+        "sortText": "0_Task"
+      },
+      {
+        "detail": "async Task Work(Holder holder) · function",
+        "filterText": "Work",
+        "insertText": "Work",
+        "kind": 3,
+        "label": "Work",
+        "sortText": "0_Work"
+      },
+      {
+        "detail": "void operator resolve(Task& self, Item value) · function",
+        "filterText": "resolve",
+        "insertText": "resolve",
+        "kind": 3,
+        "label": "resolve",
+        "sortText": "0_resolve"
+      },
+      {
+        "detail": "void operator reject(Task& self, Fault error) · function",
+        "filterText": "reject",
+        "insertText": "reject",
+        "kind": 3,
+        "label": "reject",
+        "sortText": "0_reject"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "alignof",
+        "insertText": "alignof",
+        "kind": 14,
+        "label": "alignof",
+        "sortText": "9_alignof"
+      },
+      {
+        "detail": "function completion modifier",
+        "filterText": "async",
+        "insertText": "async",
+        "kind": 14,
+        "label": "async",
+        "sortText": "9_async"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "atomic",
+        "insertText": "atomic",
+        "kind": 14,
+        "label": "atomic",
+        "sortText": "9_atomic"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "bool",
+        "insertText": "bool",
+        "kind": 22,
+        "label": "bool",
+        "sortText": "9_bool"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "byte",
+        "insertText": "byte",
+        "kind": 22,
+        "label": "byte",
+        "sortText": "9_byte"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "calloc",
+        "insertText": "calloc",
+        "kind": 14,
+        "label": "calloc",
+        "sortText": "9_calloc"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "cast",
+        "insertText": "cast",
+        "kind": 14,
+        "label": "cast",
+        "sortText": "9_cast"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "char",
+        "insertText": "char",
+        "kind": 22,
+        "label": "char",
+        "sortText": "9_char"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "clong",
+        "insertText": "clong",
+        "kind": 22,
+        "label": "clong",
+        "sortText": "9_clong"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "const",
+        "insertText": "const",
+        "kind": 14,
+        "label": "const",
+        "sortText": "9_const"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "culong",
+        "insertText": "culong",
+        "kind": 22,
+        "label": "culong",
+        "sortText": "9_culong"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "delete",
+        "insertText": "delete",
+        "kind": 14,
+        "label": "delete",
+        "sortText": "9_delete"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "destruct",
+        "insertText": "destruct",
+        "kind": 14,
+        "label": "destruct",
+        "sortText": "9_destruct"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "do",
+        "insertText": "do",
+        "kind": 14,
+        "label": "do",
+        "sortText": "9_do"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "double",
+        "insertText": "double",
+        "kind": 22,
+        "label": "double",
+        "sortText": "9_double"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "false",
+        "insertText": "false",
+        "kind": 14,
+        "label": "false",
+        "sortText": "9_false"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "float",
+        "insertText": "float",
+        "kind": 22,
+        "label": "float",
+        "sortText": "9_float"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "for",
+        "insertText": "for",
+        "kind": 14,
+        "label": "for",
+        "sortText": "9_for"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "free",
+        "insertText": "free",
+        "kind": 14,
+        "label": "free",
+        "sortText": "9_free"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "function",
+        "insertText": "function",
+        "kind": 14,
+        "label": "function",
+        "sortText": "9_function"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "if",
+        "insertText": "if",
+        "kind": 14,
+        "label": "if",
+        "sortText": "9_if"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "int",
+        "insertText": "int",
+        "kind": 22,
+        "label": "int",
+        "sortText": "9_int"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "lock",
+        "insertText": "lock",
+        "kind": 14,
+        "label": "lock",
+        "sortText": "9_lock"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "long",
+        "insertText": "long",
+        "kind": 22,
+        "label": "long",
+        "sortText": "9_long"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "malloc",
+        "insertText": "malloc",
+        "kind": 14,
+        "label": "malloc",
+        "sortText": "9_malloc"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "move",
+        "insertText": "move",
+        "kind": 14,
+        "label": "move",
+        "sortText": "9_move"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "new",
+        "insertText": "new",
+        "kind": 14,
+        "label": "new",
+        "sortText": "9_new"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nint",
+        "insertText": "nint",
+        "kind": 22,
+        "label": "nint",
+        "sortText": "9_nint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nuint",
+        "insertText": "nuint",
+        "kind": 22,
+        "label": "nuint",
+        "sortText": "9_nuint"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "null",
+        "insertText": "null",
+        "kind": 14,
+        "label": "null",
+        "sortText": "9_null"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "offsetof",
+        "insertText": "offsetof",
+        "kind": 14,
+        "label": "offsetof",
+        "sortText": "9_offsetof"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "pin",
+        "insertText": "pin",
+        "kind": 14,
+        "label": "pin",
+        "sortText": "9_pin"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "readonly",
+        "insertText": "readonly",
+        "kind": 14,
+        "label": "readonly",
+        "sortText": "9_readonly"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "return",
+        "insertText": "return",
+        "kind": 14,
+        "label": "return",
+        "sortText": "9_return"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "sbyte",
+        "insertText": "sbyte",
+        "kind": 22,
+        "label": "sbyte",
+        "sortText": "9_sbyte"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "shared",
+        "insertText": "shared",
+        "kind": 14,
+        "label": "shared",
+        "sortText": "9_shared"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "short",
+        "insertText": "short",
+        "kind": 22,
+        "label": "short",
+        "sortText": "9_short"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "sizeof",
+        "insertText": "sizeof",
+        "kind": 14,
+        "label": "sizeof",
+        "sortText": "9_sizeof"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "storage",
+        "insertText": "storage",
+        "kind": 14,
+        "label": "storage",
+        "sortText": "9_storage"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "switch",
+        "insertText": "switch",
+        "kind": 14,
+        "label": "switch",
+        "sortText": "9_switch"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "throw",
+        "insertText": "throw",
+        "kind": 14,
+        "label": "throw",
+        "sortText": "9_throw"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "true",
+        "insertText": "true",
+        "kind": 14,
+        "label": "true",
+        "sortText": "9_true"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "try",
+        "insertText": "try",
+        "kind": 14,
+        "label": "try",
+        "sortText": "9_try"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "uint",
+        "insertText": "uint",
+        "kind": 22,
+        "label": "uint",
+        "sortText": "9_uint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ulong",
+        "insertText": "ulong",
+        "kind": 22,
+        "label": "ulong",
+        "sortText": "9_ulong"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "unique",
+        "insertText": "unique",
+        "kind": 14,
+        "label": "unique",
+        "sortText": "9_unique"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ushort",
+        "insertText": "ushort",
+        "kind": 22,
+        "label": "ushort",
+        "sortText": "9_ushort"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "using",
+        "insertText": "using",
+        "kind": 14,
+        "label": "using",
+        "sortText": "9_using"
+      },
+      {
+        "detail": "local variable type inference",
+        "filterText": "var",
+        "insertText": "var",
+        "kind": 14,
+        "label": "var",
+        "sortText": "9_var"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "void",
+        "insertText": "void",
+        "kind": 22,
+        "label": "void",
+        "sortText": "9_void"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "weak",
+        "insertText": "weak",
+        "kind": 14,
+        "label": "weak",
+        "sortText": "9_weak"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "while",
+        "insertText": "while",
+        "kind": 14,
+        "label": "while",
+        "sortText": "9_while"
+      }
+    ]
+  },
+  "co-rejectCall": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "Task job · parameter",
+        "filterText": "job",
+        "insertText": "job",
+        "kind": 12,
+        "label": "job",
+        "sortText": "0_job"
+      },
+      {
+        "detail": "Item value · parameter",
+        "filterText": "value",
+        "insertText": "value",
+        "kind": 12,
+        "label": "value",
+        "sortText": "0_value"
+      },
+      {
+        "detail": "Fault error · parameter",
+        "filterText": "error",
+        "insertText": "error",
+        "kind": 12,
+        "label": "error",
+        "sortText": "0_error"
+      },
+      {
+        "detail": "Jobs · namespace",
+        "filterText": "Jobs",
+        "insertText": "Jobs",
+        "kind": 9,
+        "label": "Jobs",
+        "sortText": "0_Jobs"
+      },
+      {
+        "detail": "void Complete(Task job, Item value, Fault error) · function",
+        "filterText": "Complete",
+        "insertText": "Complete",
+        "kind": 3,
+        "label": "Complete",
+        "sortText": "0_Complete"
+      },
+      {
+        "detail": "Fault · struct",
+        "filterText": "Fault",
+        "insertText": "Fault",
+        "kind": 22,
+        "label": "Fault",
+        "sortText": "0_Fault"
+      },
+      {
+        "detail": "Holder · struct",
+        "filterText": "Holder",
+        "insertText": "Holder",
+        "kind": 22,
+        "label": "Holder",
+        "sortText": "0_Holder"
+      },
+      {
+        "detail": "int Inspect(Fault value) · function",
+        "filterText": "Inspect",
+        "insertText": "Inspect",
+        "kind": 3,
+        "label": "Inspect",
+        "sortText": "0_Inspect"
+      },
+      {
+        "detail": "Item · struct",
+        "filterText": "Item",
+        "insertText": "Item",
+        "kind": 22,
+        "label": "Item",
+        "sortText": "0_Item"
+      },
+      {
+        "detail": "Leaf · struct",
+        "filterText": "Leaf",
+        "insertText": "Leaf",
+        "kind": 22,
+        "label": "Leaf",
+        "sortText": "0_Leaf"
+      },
+      {
+        "detail": "async Task Make() · function",
+        "filterText": "Make",
+        "insertText": "Make",
+        "kind": 3,
+        "label": "Make",
+        "sortText": "0_Make"
+      },
+      {
+        "detail": "Parent · struct",
+        "filterText": "Parent",
+        "insertText": "Parent",
+        "kind": 22,
+        "label": "Parent",
+        "sortText": "0_Parent"
+      },
+      {
+        "detail": "int Plain(int value) · function",
+        "filterText": "Plain",
+        "insertText": "Plain",
+        "kind": 3,
+        "label": "Plain",
+        "sortText": "0_Plain"
+      },
+      {
+        "detail": "void Reset(Task pending, Item payload) · function",
+        "filterText": "Reset",
+        "insertText": "Reset",
+        "kind": 3,
+        "label": "Reset",
+        "sortText": "0_Reset"
+      },
+      {
+        "detail": "Task · struct",
+        "filterText": "Task",
+        "insertText": "Task",
+        "kind": 22,
+        "label": "Task",
+        "sortText": "0_Task"
+      },
+      {
+        "detail": "async Task Work(Holder holder) · function",
+        "filterText": "Work",
+        "insertText": "Work",
+        "kind": 3,
+        "label": "Work",
+        "sortText": "0_Work"
+      },
+      {
+        "detail": "void operator resolve(Task& self, Item value) · function",
+        "filterText": "resolve",
+        "insertText": "resolve",
+        "kind": 3,
+        "label": "resolve",
+        "sortText": "0_resolve"
+      },
+      {
+        "detail": "void operator reject(Task& self, Fault error) · function",
+        "filterText": "reject",
+        "insertText": "reject",
+        "kind": 3,
+        "label": "reject",
+        "sortText": "0_reject"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "alignof",
+        "insertText": "alignof",
+        "kind": 14,
+        "label": "alignof",
+        "sortText": "9_alignof"
+      },
+      {
+        "detail": "function completion modifier",
+        "filterText": "async",
+        "insertText": "async",
+        "kind": 14,
+        "label": "async",
+        "sortText": "9_async"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "atomic",
+        "insertText": "atomic",
+        "kind": 14,
+        "label": "atomic",
+        "sortText": "9_atomic"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "bool",
+        "insertText": "bool",
+        "kind": 22,
+        "label": "bool",
+        "sortText": "9_bool"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "byte",
+        "insertText": "byte",
+        "kind": 22,
+        "label": "byte",
+        "sortText": "9_byte"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "calloc",
+        "insertText": "calloc",
+        "kind": 14,
+        "label": "calloc",
+        "sortText": "9_calloc"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "cast",
+        "insertText": "cast",
+        "kind": 14,
+        "label": "cast",
+        "sortText": "9_cast"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "char",
+        "insertText": "char",
+        "kind": 22,
+        "label": "char",
+        "sortText": "9_char"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "clong",
+        "insertText": "clong",
+        "kind": 22,
+        "label": "clong",
+        "sortText": "9_clong"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "const",
+        "insertText": "const",
+        "kind": 14,
+        "label": "const",
+        "sortText": "9_const"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "culong",
+        "insertText": "culong",
+        "kind": 22,
+        "label": "culong",
+        "sortText": "9_culong"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "delete",
+        "insertText": "delete",
+        "kind": 14,
+        "label": "delete",
+        "sortText": "9_delete"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "destruct",
+        "insertText": "destruct",
+        "kind": 14,
+        "label": "destruct",
+        "sortText": "9_destruct"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "do",
+        "insertText": "do",
+        "kind": 14,
+        "label": "do",
+        "sortText": "9_do"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "double",
+        "insertText": "double",
+        "kind": 22,
+        "label": "double",
+        "sortText": "9_double"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "false",
+        "insertText": "false",
+        "kind": 14,
+        "label": "false",
+        "sortText": "9_false"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "float",
+        "insertText": "float",
+        "kind": 22,
+        "label": "float",
+        "sortText": "9_float"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "for",
+        "insertText": "for",
+        "kind": 14,
+        "label": "for",
+        "sortText": "9_for"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "free",
+        "insertText": "free",
+        "kind": 14,
+        "label": "free",
+        "sortText": "9_free"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "function",
+        "insertText": "function",
+        "kind": 14,
+        "label": "function",
+        "sortText": "9_function"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "if",
+        "insertText": "if",
+        "kind": 14,
+        "label": "if",
+        "sortText": "9_if"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "int",
+        "insertText": "int",
+        "kind": 22,
+        "label": "int",
+        "sortText": "9_int"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "lock",
+        "insertText": "lock",
+        "kind": 14,
+        "label": "lock",
+        "sortText": "9_lock"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "long",
+        "insertText": "long",
+        "kind": 22,
+        "label": "long",
+        "sortText": "9_long"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "malloc",
+        "insertText": "malloc",
+        "kind": 14,
+        "label": "malloc",
+        "sortText": "9_malloc"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "move",
+        "insertText": "move",
+        "kind": 14,
+        "label": "move",
+        "sortText": "9_move"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "new",
+        "insertText": "new",
+        "kind": 14,
+        "label": "new",
+        "sortText": "9_new"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nint",
+        "insertText": "nint",
+        "kind": 22,
+        "label": "nint",
+        "sortText": "9_nint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nuint",
+        "insertText": "nuint",
+        "kind": 22,
+        "label": "nuint",
+        "sortText": "9_nuint"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "null",
+        "insertText": "null",
+        "kind": 14,
+        "label": "null",
+        "sortText": "9_null"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "offsetof",
+        "insertText": "offsetof",
+        "kind": 14,
+        "label": "offsetof",
+        "sortText": "9_offsetof"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "pin",
+        "insertText": "pin",
+        "kind": 14,
+        "label": "pin",
+        "sortText": "9_pin"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "readonly",
+        "insertText": "readonly",
+        "kind": 14,
+        "label": "readonly",
+        "sortText": "9_readonly"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "return",
+        "insertText": "return",
+        "kind": 14,
+        "label": "return",
+        "sortText": "9_return"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "sbyte",
+        "insertText": "sbyte",
+        "kind": 22,
+        "label": "sbyte",
+        "sortText": "9_sbyte"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "shared",
+        "insertText": "shared",
+        "kind": 14,
+        "label": "shared",
+        "sortText": "9_shared"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "short",
+        "insertText": "short",
+        "kind": 22,
+        "label": "short",
+        "sortText": "9_short"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "sizeof",
+        "insertText": "sizeof",
+        "kind": 14,
+        "label": "sizeof",
+        "sortText": "9_sizeof"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "storage",
+        "insertText": "storage",
+        "kind": 14,
+        "label": "storage",
+        "sortText": "9_storage"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "switch",
+        "insertText": "switch",
+        "kind": 14,
+        "label": "switch",
+        "sortText": "9_switch"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "throw",
+        "insertText": "throw",
+        "kind": 14,
+        "label": "throw",
+        "sortText": "9_throw"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "true",
+        "insertText": "true",
+        "kind": 14,
+        "label": "true",
+        "sortText": "9_true"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "try",
+        "insertText": "try",
+        "kind": 14,
+        "label": "try",
+        "sortText": "9_try"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "uint",
+        "insertText": "uint",
+        "kind": 22,
+        "label": "uint",
+        "sortText": "9_uint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ulong",
+        "insertText": "ulong",
+        "kind": 22,
+        "label": "ulong",
+        "sortText": "9_ulong"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "unique",
+        "insertText": "unique",
+        "kind": 14,
+        "label": "unique",
+        "sortText": "9_unique"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ushort",
+        "insertText": "ushort",
+        "kind": 22,
+        "label": "ushort",
+        "sortText": "9_ushort"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "using",
+        "insertText": "using",
+        "kind": 14,
+        "label": "using",
+        "sortText": "9_using"
+      },
+      {
+        "detail": "local variable type inference",
+        "filterText": "var",
+        "insertText": "var",
+        "kind": 14,
+        "label": "var",
+        "sortText": "9_var"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "void",
+        "insertText": "void",
+        "kind": 22,
+        "label": "void",
+        "sortText": "9_void"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "weak",
+        "insertText": "weak",
+        "kind": 14,
+        "label": "weak",
+        "sortText": "9_weak"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "while",
+        "insertText": "while",
+        "kind": 14,
+        "label": "while",
+        "sortText": "9_while"
+      }
+    ]
+  },
+  "co-operand": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "Holder holder · parameter",
+        "filterText": "holder",
+        "insertText": "holder",
+        "kind": 12,
+        "label": "holder",
+        "sortText": "0_holder"
+      },
+      {
+        "detail": "Task created · local",
+        "filterText": "created",
+        "insertText": "created",
+        "kind": 6,
+        "label": "created",
+        "sortText": "0_created"
+      },
+      {
+        "detail": "Task queued · local",
+        "filterText": "queued",
+        "insertText": "queued",
+        "kind": 6,
+        "label": "queued",
+        "sortText": "0_queued"
+      },
+      {
+        "detail": "Item result · local",
+        "filterText": "result",
+        "insertText": "result",
+        "kind": 6,
+        "label": "result",
+        "sortText": "0_result"
+      },
+      {
+        "detail": "Jobs · namespace",
+        "filterText": "Jobs",
+        "insertText": "Jobs",
+        "kind": 9,
+        "label": "Jobs",
+        "sortText": "0_Jobs"
+      },
+      {
+        "detail": "void Complete(Task job, Item value, Fault error) · function",
+        "filterText": "Complete",
+        "insertText": "Complete",
+        "kind": 3,
+        "label": "Complete",
+        "sortText": "0_Complete"
+      },
+      {
+        "detail": "Fault · struct",
+        "filterText": "Fault",
+        "insertText": "Fault",
+        "kind": 22,
+        "label": "Fault",
+        "sortText": "0_Fault"
+      },
+      {
+        "detail": "Holder · struct",
+        "filterText": "Holder",
+        "insertText": "Holder",
+        "kind": 22,
+        "label": "Holder",
+        "sortText": "0_Holder"
+      },
+      {
+        "detail": "int Inspect(Fault value) · function",
+        "filterText": "Inspect",
+        "insertText": "Inspect",
+        "kind": 3,
+        "label": "Inspect",
+        "sortText": "0_Inspect"
+      },
+      {
+        "detail": "Item · struct",
+        "filterText": "Item",
+        "insertText": "Item",
+        "kind": 22,
+        "label": "Item",
+        "sortText": "0_Item"
+      },
+      {
+        "detail": "Leaf · struct",
+        "filterText": "Leaf",
+        "insertText": "Leaf",
+        "kind": 22,
+        "label": "Leaf",
+        "sortText": "0_Leaf"
+      },
+      {
+        "detail": "async Task Make() · function",
+        "filterText": "Make",
+        "insertText": "Make",
+        "kind": 3,
+        "label": "Make",
+        "sortText": "0_Make"
+      },
+      {
+        "detail": "Parent · struct",
+        "filterText": "Parent",
+        "insertText": "Parent",
+        "kind": 22,
+        "label": "Parent",
+        "sortText": "0_Parent"
+      },
+      {
+        "detail": "int Plain(int value) · function",
+        "filterText": "Plain",
+        "insertText": "Plain",
+        "kind": 3,
+        "label": "Plain",
+        "sortText": "0_Plain"
+      },
+      {
+        "detail": "void Reset(Task pending, Item payload) · function",
+        "filterText": "Reset",
+        "insertText": "Reset",
+        "kind": 3,
+        "label": "Reset",
+        "sortText": "0_Reset"
+      },
+      {
+        "detail": "Task · struct",
+        "filterText": "Task",
+        "insertText": "Task",
+        "kind": 22,
+        "label": "Task",
+        "sortText": "0_Task"
+      },
+      {
+        "detail": "async Task Work(Holder holder) · function",
+        "filterText": "Work",
+        "insertText": "Work",
+        "kind": 3,
+        "label": "Work",
+        "sortText": "0_Work"
+      },
+      {
+        "detail": "void operator resolve(Task& self, Item value) · function",
+        "filterText": "resolve",
+        "insertText": "resolve",
+        "kind": 3,
+        "label": "resolve",
+        "sortText": "0_resolve"
+      },
+      {
+        "detail": "void operator reject(Task& self, Fault error) · function",
+        "filterText": "reject",
+        "insertText": "reject",
+        "kind": 3,
+        "label": "reject",
+        "sortText": "0_reject"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "alignof",
+        "insertText": "alignof",
+        "kind": 14,
+        "label": "alignof",
+        "sortText": "9_alignof"
+      },
+      {
+        "detail": "function completion modifier",
+        "filterText": "async",
+        "insertText": "async",
+        "kind": 14,
+        "label": "async",
+        "sortText": "9_async"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "atomic",
+        "insertText": "atomic",
+        "kind": 14,
+        "label": "atomic",
+        "sortText": "9_atomic"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "await",
+        "insertText": "await",
+        "kind": 14,
+        "label": "await",
+        "sortText": "9_await"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "bool",
+        "insertText": "bool",
+        "kind": 22,
+        "label": "bool",
+        "sortText": "9_bool"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "byte",
+        "insertText": "byte",
+        "kind": 22,
+        "label": "byte",
+        "sortText": "9_byte"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "calloc",
+        "insertText": "calloc",
+        "kind": 14,
+        "label": "calloc",
+        "sortText": "9_calloc"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "cast",
+        "insertText": "cast",
+        "kind": 14,
+        "label": "cast",
+        "sortText": "9_cast"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "char",
+        "insertText": "char",
+        "kind": 22,
+        "label": "char",
+        "sortText": "9_char"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "clong",
+        "insertText": "clong",
+        "kind": 22,
+        "label": "clong",
+        "sortText": "9_clong"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "culong",
+        "insertText": "culong",
+        "kind": 22,
+        "label": "culong",
+        "sortText": "9_culong"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "delete",
+        "insertText": "delete",
+        "kind": 14,
+        "label": "delete",
+        "sortText": "9_delete"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "destruct",
+        "insertText": "destruct",
+        "kind": 14,
+        "label": "destruct",
+        "sortText": "9_destruct"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "double",
+        "insertText": "double",
+        "kind": 22,
+        "label": "double",
+        "sortText": "9_double"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "false",
+        "insertText": "false",
+        "kind": 14,
+        "label": "false",
+        "sortText": "9_false"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "float",
+        "insertText": "float",
+        "kind": 22,
+        "label": "float",
+        "sortText": "9_float"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "free",
+        "insertText": "free",
+        "kind": 14,
+        "label": "free",
+        "sortText": "9_free"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "function",
+        "insertText": "function",
+        "kind": 14,
+        "label": "function",
+        "sortText": "9_function"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "int",
+        "insertText": "int",
+        "kind": 22,
+        "label": "int",
+        "sortText": "9_int"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "lock",
+        "insertText": "lock",
+        "kind": 14,
+        "label": "lock",
+        "sortText": "9_lock"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "long",
+        "insertText": "long",
+        "kind": 22,
+        "label": "long",
+        "sortText": "9_long"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "malloc",
+        "insertText": "malloc",
+        "kind": 14,
+        "label": "malloc",
+        "sortText": "9_malloc"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "move",
+        "insertText": "move",
+        "kind": 14,
+        "label": "move",
+        "sortText": "9_move"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "new",
+        "insertText": "new",
+        "kind": 14,
+        "label": "new",
+        "sortText": "9_new"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nint",
+        "insertText": "nint",
+        "kind": 22,
+        "label": "nint",
+        "sortText": "9_nint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nuint",
+        "insertText": "nuint",
+        "kind": 22,
+        "label": "nuint",
+        "sortText": "9_nuint"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "null",
+        "insertText": "null",
+        "kind": 14,
+        "label": "null",
+        "sortText": "9_null"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "offsetof",
+        "insertText": "offsetof",
+        "kind": 14,
+        "label": "offsetof",
+        "sortText": "9_offsetof"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "sbyte",
+        "insertText": "sbyte",
+        "kind": 22,
+        "label": "sbyte",
+        "sortText": "9_sbyte"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "short",
+        "insertText": "short",
+        "kind": 22,
+        "label": "short",
+        "sortText": "9_short"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "sizeof",
+        "insertText": "sizeof",
+        "kind": 14,
+        "label": "sizeof",
+        "sortText": "9_sizeof"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "true",
+        "insertText": "true",
+        "kind": 14,
+        "label": "true",
+        "sortText": "9_true"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "uint",
+        "insertText": "uint",
+        "kind": 22,
+        "label": "uint",
+        "sortText": "9_uint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ulong",
+        "insertText": "ulong",
+        "kind": 22,
+        "label": "ulong",
+        "sortText": "9_ulong"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ushort",
+        "insertText": "ushort",
+        "kind": 22,
+        "label": "ushort",
+        "sortText": "9_ushort"
+      }
+    ]
+  },
+  "sig-makeCall": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "async Task Make()",
+        "parameters": []
+      }
+    ]
+  },
+  "sig-resolveCall": {
+    "activeParameter": 1,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "void operator resolve(Task& self, Item value)",
+        "parameters": [
+          {
+            "label": "Task& self"
+          },
+          {
+            "label": "Item value"
+          }
+        ]
+      }
+    ]
+  },
+  "sig-rejectCall": {
+    "activeParameter": 1,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "void operator reject(Task& self, Fault error)",
+        "parameters": [
+          {
+            "label": "Task& self"
+          },
+          {
+            "label": "Fault error"
+          }
+        ]
+      }
+    ]
+  },
+  "typeDefinition-await": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "typeDefinition-errUse": [
+    {
+      "range": "2:7..2:12",
+      "uri": "main.xe"
+    }
+  ],
+  "impl-asyncSlot": [
+    {
+      "range": "11:50..11:53",
+      "uri": "main.xe"
+    }
+  ],
+  "rename-resolve": {
+    "error": -32602,
+    "message": "The symbol has no safe user-editable identifier."
+  },
+  "rename-reject": {
+    "error": -32602,
+    "message": "The symbol has no safe user-editable identifier."
+  },
+  "rename-awaiter": {
+    "error": -32602,
+    "message": "The symbol has no safe user-editable identifier."
+  },
+  "rename-await": {
+    "error": -32602,
+    "message": "The symbol has no safe user-editable identifier."
+  },
+  "ws-Make": [
+    {
+      "containerName": "Jobs",
+      "kind": 12,
+      "location": {
+        "range": "9:11..9:15",
+        "uri": "main.xe"
+      },
+      "name": "Make"
+    }
+  ],
+  "ws-Task": [
+    {
+      "containerName": "Jobs.Holder",
+      "kind": 8,
+      "location": {
+        "range": "8:28..8:32",
+        "uri": "main.xe"
+      },
+      "name": "Task"
+    },
+    {
+      "containerName": "Jobs",
+      "kind": 23,
+      "location": {
+        "range": "3:7..3:11",
+        "uri": "main.xe"
+      },
+      "name": "Task"
+    },
+    {
+      "containerName": "Jobs.Task",
+      "kind": 6,
+      "location": {
+        "range": "6:32..6:37",
+        "uri": "main.xe"
+      },
+      "name": "operator await"
+    },
+    {
+      "containerName": "Jobs.Task",
+      "kind": 6,
+      "location": {
+        "range": "5:32..5:38",
+        "uri": "main.xe"
+      },
+      "name": "operator reject"
+    },
+    {
+      "containerName": "Jobs.Task",
+      "kind": 6,
+      "location": {
+        "range": "4:32..4:39",
+        "uri": "main.xe"
+      },
+      "name": "operator resolve"
+    }
+  ],
+  "ws-operator-resolve": [
+    {
+      "containerName": "Jobs.Task",
+      "kind": 6,
+      "location": {
+        "range": "4:32..4:39",
+        "uri": "main.xe"
+      },
+      "name": "operator resolve"
+    }
+  ],
+  "ws-operator-reject": [
+    {
+      "containerName": "Jobs.Task",
+      "kind": 6,
+      "location": {
+        "range": "5:32..5:38",
+        "uri": "main.xe"
+      },
+      "name": "operator reject"
+    }
+  ],
+  "ws-operator-await": [
+    {
+      "containerName": "Jobs.Task",
+      "kind": 6,
+      "location": {
+        "range": "6:32..6:37",
+        "uri": "main.xe"
+      },
+      "name": "operator await"
+    }
+  ],
+  "outline": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int N",
+              "kind": 8,
+              "name": "N",
+              "range": "1:14..1:27",
+              "selectionRange": "1:25..1:26"
+            }
+          ],
+          "detail": "Item",
+          "kind": 23,
+          "name": "Item",
+          "range": "1:0..1:29",
+          "selectionRange": "1:7..1:11"
+        },
+        {
+          "children": [
+            {
+              "detail": "int Code",
+              "kind": 8,
+              "name": "Code",
+              "range": "2:15..2:31",
+              "selectionRange": "2:26..2:30"
+            }
+          ],
+          "detail": "Fault",
+          "kind": 23,
+          "name": "Fault",
+          "range": "2:0..2:33",
+          "selectionRange": "2:7..2:12"
+        },
+        {
+          "children": [
+            {
+              "detail": "void operator resolve(Task& self, Item value)",
+              "kind": 6,
+              "name": "operator resolve",
+              "range": "4:4..4:66",
+              "selectionRange": "4:32..4:39"
+            },
+            {
+              "detail": "void operator reject(Task& self, Fault error)",
+              "kind": 6,
+              "name": "operator reject",
+              "range": "5:4..5:66",
+              "selectionRange": "5:32..5:38"
+            },
+            {
+              "detail": "bool operator await(readonly Task& self, storage<Item>& outValue, function void() next)",
+              "kind": 6,
+              "name": "operator await",
+              "range": "6:4..6:145",
+              "selectionRange": "6:32..6:37"
+            }
+          ],
+          "detail": "Task",
+          "kind": 23,
+          "name": "Task",
+          "range": "3:0..7:1",
+          "selectionRange": "3:7..3:11"
+        },
+        {
+          "children": [
+            {
+              "detail": "Task Task",
+              "kind": 8,
+              "name": "Task",
+              "range": "8:16..8:33",
+              "selectionRange": "8:28..8:32"
+            }
+          ],
+          "detail": "Holder",
+          "kind": 23,
+          "name": "Holder",
+          "range": "8:0..8:35",
+          "selectionRange": "8:7..8:13"
+        },
+        {
+          "detail": "async Task Make()",
+          "kind": 12,
+          "name": "Make",
+          "range": "9:0..9:40",
+          "selectionRange": "9:11..9:15"
+        },
+        {
+          "children": [
+            {
+              "detail": "async Task Run()",
+              "kind": 6,
+              "name": "Run",
+              "range": "10:16..10:70",
+              "selectionRange": "10:42..10:45"
+            }
+          ],
+          "detail": "Parent",
+          "kind": 23,
+          "name": "Parent",
+          "range": "10:0..10:72",
+          "selectionRange": "10:7..10:13"
+        },
+        {
+          "children": [
+            {
+              "detail": "async Task Run()",
+              "kind": 6,
+              "name": "Run",
+              "range": "11:23..11:78",
+              "selectionRange": "11:50..11:53"
+            }
+          ],
+          "detail": "Leaf",
+          "kind": 23,
+          "name": "Leaf",
+          "range": "11:0..11:80",
+          "selectionRange": "11:7..11:11"
+        },
+        {
+          "detail": "async Task Work(Holder holder)",
+          "kind": 12,
+          "name": "Work",
+          "range": "12:0..18:1",
+          "selectionRange": "12:11..12:15"
+        },
+        {
+          "detail": "void Reset(Task pending, Item payload)",
+          "kind": 12,
+          "name": "Reset",
+          "range": "19:0..19:69",
+          "selectionRange": "19:5..19:10"
+        },
+        {
+          "detail": "int Plain(int value)",
+          "kind": 12,
+          "name": "Plain",
+          "range": "20:0..20:38",
+          "selectionRange": "20:4..20:9"
+        },
+        {
+          "detail": "void Complete(Task job, Item value, Fault error)",
+          "kind": 12,
+          "name": "Complete",
+          "range": "21:0..24:1",
+          "selectionRange": "21:5..21:13"
+        },
+        {
+          "detail": "int Inspect(Fault value)",
+          "kind": 12,
+          "name": "Inspect",
+          "range": "25:0..29:1",
+          "selectionRange": "25:4..25:11"
+        }
+      ],
+      "detail": "Jobs",
+      "kind": 3,
+      "name": "Jobs",
+      "range": "0:0..30:0",
+      "selectionRange": "0:10..0:14"
+    }
+  ],
+  "tokens": [
+    "0:0-9 namespace | declarationKeyword",
+    "0:10-14 Jobs | namespace declaration",
+    "1:0-6 struct | declarationKeyword",
+    "1:7-11 Item | type declaration definition",
+    "1:14-20 public | modifier",
+    "1:21-24 int | baseTypeKeyword defaultLibrary",
+    "1:25-26 N | field declaration definition",
+    "2:0-6 struct | declarationKeyword",
+    "2:7-12 Fault | type declaration definition",
+    "2:15-21 public | modifier",
+    "2:22-25 int | baseTypeKeyword defaultLibrary",
+    "2:26-30 Code | field declaration definition",
+    "3:0-6 struct | declarationKeyword",
+    "3:7-11 Task | type declaration definition",
+    "4:4-10 public | modifier",
+    "4:11-17 static | modifier",
+    "4:18-22 void | baseTypeKeyword defaultLibrary",
+    "4:23-31 operator | modifier",
+    "4:32-39 resolve | method declaration definition static",
+    "4:40-44 Task | type",
+    "4:44-45 & | operator",
+    "4:46-50 self | parameter declaration",
+    "4:52-56 Item | type",
+    "4:57-62 value | parameter declaration",
+    "5:4-10 public | modifier",
+    "5:11-17 static | modifier",
+    "5:18-22 void | baseTypeKeyword defaultLibrary",
+    "5:23-31 operator | modifier",
+    "5:32-38 reject | method declaration definition static",
+    "5:39-43 Task | type",
+    "5:43-44 & | operator",
+    "5:45-49 self | parameter declaration",
+    "5:51-56 Fault | type",
+    "5:57-62 error | parameter declaration",
+    "6:4-10 public | modifier",
+    "6:11-17 static | modifier",
+    "6:18-22 bool | baseTypeKeyword defaultLibrary",
+    "6:23-31 operator | modifier",
+    "6:32-37 await | method declaration definition static",
+    "6:38-46 readonly | modifier",
+    "6:47-51 Task | type",
+    "6:51-52 & | operator",
+    "6:53-57 self | parameter declaration readonly",
+    "6:59-66 storage | typeKeyword",
+    "6:67-71 Item | type",
+    "6:72-73 & | operator",
+    "6:74-82 outValue | parameter declaration",
+    "6:84-92 function | typeKeyword",
+    "6:93-97 void | baseTypeKeyword defaultLibrary",
+    "6:100-104 next | parameter declaration",
+    "6:108-116 outValue | parameter modification",
+    "6:117-118 = | operator",
+    "6:119-123 Item | type",
+    "6:126-127 1 | number",
+    "6:131-137 return | controlKeyword",
+    "6:138-142 true | literalKeyword",
+    "8:0-6 struct | declarationKeyword",
+    "8:7-13 Holder | type declaration definition",
+    "8:16-22 public | modifier",
+    "8:23-27 Task | type",
+    "8:28-32 Task | field declaration definition",
+    "9:0-5 async | modifier",
+    "9:6-10 Task | type",
+    "9:11-15 Make | function declaration definition async",
+    "9:20-26 return | controlKeyword",
+    "9:27-31 Item | type",
+    "9:34-35 1 | number",
+    "10:0-6 struct | declarationKeyword",
+    "10:7-13 Parent | type declaration definition",
+    "10:16-22 public | modifier",
+    "10:23-30 virtual | modifier",
+    "10:31-36 async | modifier",
+    "10:37-41 Task | type",
+    "10:42-45 Run | method declaration definition async",
+    "10:50-56 return | controlKeyword",
+    "10:57-61 Item | type",
+    "10:64-65 1 | number",
+    "11:0-6 struct | declarationKeyword",
+    "11:7-11 Leaf | type declaration definition",
+    "11:14-20 Parent | type",
+    "11:23-29 public | modifier",
+    "11:30-38 override | modifier",
+    "11:39-44 async | modifier",
+    "11:45-49 Task | type",
+    "11:50-53 Run | method declaration definition async",
+    "11:58-64 return | controlKeyword",
+    "11:65-69 Item | type",
+    "11:72-73 2 | number",
+    "12:0-5 async | modifier",
+    "12:6-10 Task | type",
+    "12:11-15 Work | function declaration definition async",
+    "12:16-22 Holder | type",
+    "12:23-29 holder | parameter declaration",
+    "13:4-7 var | declarationKeyword",
+    "13:8-15 created | variable declaration definition",
+    "13:16-17 = | operator",
+    "13:18-22 Make | function async",
+    "14:4-7 var | declarationKeyword",
+    "14:8-14 queued | variable declaration definition",
+    "14:15-16 = | operator",
+    "14:17-23 holder | parameter",
+    "14:24-28 Task | field",
+    "15:4-7 var | declarationKeyword",
+    "15:8-14 result | variable declaration definition",
+    "15:15-16 = | operator",
+    "15:17-22 await | valueKeyword",
+    "15:23-30 created | variable",
+    "16:4-7 var | declarationKeyword",
+    "16:8-20 queuedResult | variable declaration definition",
+    "16:21-22 = | operator",
+    "16:23-28 await | valueKeyword",
+    "16:29-35 queued | variable",
+    "17:4-10 return | controlKeyword",
+    "17:11-17 result | variable",
+    "19:0-4 void | baseTypeKeyword defaultLibrary",
+    "19:5-10 Reset | function declaration definition",
+    "19:11-15 Task | type",
+    "19:16-23 pending | parameter declaration",
+    "19:25-29 Item | type",
+    "19:30-37 payload | parameter declaration",
+    "19:41-48 resolve | lifetimeOperation defaultLibrary",
+    "19:49-56 pending | parameter",
+    "19:58-65 payload | parameter",
+    "20:0-3 int | baseTypeKeyword defaultLibrary",
+    "20:4-9 Plain | function declaration definition",
+    "20:10-13 int | baseTypeKeyword defaultLibrary",
+    "20:14-19 value | parameter declaration",
+    "20:23-29 return | controlKeyword",
+    "20:30-35 value | parameter",
+    "21:0-4 void | baseTypeKeyword defaultLibrary",
+    "21:5-13 Complete | function declaration definition",
+    "21:14-18 Task | type",
+    "21:19-22 job | parameter declaration",
+    "21:24-28 Item | type",
+    "21:29-34 value | parameter declaration",
+    "21:36-41 Fault | type",
+    "21:42-47 error | parameter declaration",
+    "22:4-11 resolve | lifetimeOperation defaultLibrary",
+    "22:12-15 job | parameter",
+    "22:17-22 value | parameter",
+    "23:4-10 reject | lifetimeOperation defaultLibrary",
+    "23:11-14 job | parameter",
+    "23:16-21 error | parameter",
+    "25:0-3 int | baseTypeKeyword defaultLibrary",
+    "25:4-11 Inspect | function declaration definition",
+    "25:12-17 Fault | type",
+    "25:18-23 value | parameter declaration",
+    "26:4-7 try | controlKeyword",
+    "26:10-15 throw | controlKeyword",
+    "26:16-21 value | parameter",
+    "27:4-9 catch | controlKeyword",
+    "27:11-19 readonly | modifier",
+    "27:20-25 Fault | type",
+    "27:25-26 & | operator",
+    "27:27-32 error | variable declaration definition readonly",
+    "27:36-39 var | declarationKeyword",
+    "27:40-44 copy | variable declaration definition",
+    "27:45-46 = | operator",
+    "27:47-52 error | variable readonly",
+    "27:54-60 return | controlKeyword",
+    "27:61-65 copy | variable",
+    "27:66-70 Code | field",
+    "28:4-10 return | controlKeyword",
+    "28:11-12 0 | number"
+  ],
+  "hint-asyncEnd": [
+    {
+      "position": 655,
+      "type": "Task"
+    }
+  ],
+  "hint-taskEnd": [
+    {
+      "position": 680,
+      "type": "Task"
+    }
+  ],
+  "hint-awaitEnd": [
+    {
+      "position": 710,
+      "type": "Item"
+    }
+  ],
+  "hint-opEnd": [
+    {
+      "position": 748,
+      "type": "Item"
+    }
+  ],
+  "hint-catchEnd": [
+    {
+      "position": 1093,
+      "type": "readonly Fault&"
+    }
+  ],
+  "co-plain": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "int value · parameter",
+        "filterText": "value",
+        "insertText": "value",
+        "kind": 12,
+        "label": "value",
+        "sortText": "0_value"
+      },
+      {
+        "detail": "Jobs · namespace",
+        "filterText": "Jobs",
+        "insertText": "Jobs",
+        "kind": 9,
+        "label": "Jobs",
+        "sortText": "0_Jobs"
+      },
+      {
+        "detail": "void Complete(Task job, Item value, Fault error) · function",
+        "filterText": "Complete",
+        "insertText": "Complete",
+        "kind": 3,
+        "label": "Complete",
+        "sortText": "0_Complete"
+      },
+      {
+        "detail": "Fault · struct",
+        "filterText": "Fault",
+        "insertText": "Fault",
+        "kind": 22,
+        "label": "Fault",
+        "sortText": "0_Fault"
+      },
+      {
+        "detail": "Holder · struct",
+        "filterText": "Holder",
+        "insertText": "Holder",
+        "kind": 22,
+        "label": "Holder",
+        "sortText": "0_Holder"
+      },
+      {
+        "detail": "int Inspect(Fault value) · function",
+        "filterText": "Inspect",
+        "insertText": "Inspect",
+        "kind": 3,
+        "label": "Inspect",
+        "sortText": "0_Inspect"
+      },
+      {
+        "detail": "Item · struct",
+        "filterText": "Item",
+        "insertText": "Item",
+        "kind": 22,
+        "label": "Item",
+        "sortText": "0_Item"
+      },
+      {
+        "detail": "Leaf · struct",
+        "filterText": "Leaf",
+        "insertText": "Leaf",
+        "kind": 22,
+        "label": "Leaf",
+        "sortText": "0_Leaf"
+      },
+      {
+        "detail": "async Task Make() · function",
+        "filterText": "Make",
+        "insertText": "Make",
+        "kind": 3,
+        "label": "Make",
+        "sortText": "0_Make"
+      },
+      {
+        "detail": "Parent · struct",
+        "filterText": "Parent",
+        "insertText": "Parent",
+        "kind": 22,
+        "label": "Parent",
+        "sortText": "0_Parent"
+      },
+      {
+        "detail": "int Plain(int value) · function",
+        "filterText": "Plain",
+        "insertText": "Plain",
+        "kind": 3,
+        "label": "Plain",
+        "sortText": "0_Plain"
+      },
+      {
+        "detail": "void Reset(Task pending, Item payload) · function",
+        "filterText": "Reset",
+        "insertText": "Reset",
+        "kind": 3,
+        "label": "Reset",
+        "sortText": "0_Reset"
+      },
+      {
+        "detail": "Task · struct",
+        "filterText": "Task",
+        "insertText": "Task",
+        "kind": 22,
+        "label": "Task",
+        "sortText": "0_Task"
+      },
+      {
+        "detail": "async Task Work(Holder holder) · function",
+        "filterText": "Work",
+        "insertText": "Work",
+        "kind": 3,
+        "label": "Work",
+        "sortText": "0_Work"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "alignof",
+        "insertText": "alignof",
+        "kind": 14,
+        "label": "alignof",
+        "sortText": "9_alignof"
+      },
+      {
+        "detail": "function completion modifier",
+        "filterText": "async",
+        "insertText": "async",
+        "kind": 14,
+        "label": "async",
+        "sortText": "9_async"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "atomic",
+        "insertText": "atomic",
+        "kind": 14,
+        "label": "atomic",
+        "sortText": "9_atomic"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "bool",
+        "insertText": "bool",
+        "kind": 22,
+        "label": "bool",
+        "sortText": "9_bool"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "byte",
+        "insertText": "byte",
+        "kind": 22,
+        "label": "byte",
+        "sortText": "9_byte"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "calloc",
+        "insertText": "calloc",
+        "kind": 14,
+        "label": "calloc",
+        "sortText": "9_calloc"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "cast",
+        "insertText": "cast",
+        "kind": 14,
+        "label": "cast",
+        "sortText": "9_cast"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "char",
+        "insertText": "char",
+        "kind": 22,
+        "label": "char",
+        "sortText": "9_char"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "clong",
+        "insertText": "clong",
+        "kind": 22,
+        "label": "clong",
+        "sortText": "9_clong"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "culong",
+        "insertText": "culong",
+        "kind": 22,
+        "label": "culong",
+        "sortText": "9_culong"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "delete",
+        "insertText": "delete",
+        "kind": 14,
+        "label": "delete",
+        "sortText": "9_delete"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "destruct",
+        "insertText": "destruct",
+        "kind": 14,
+        "label": "destruct",
+        "sortText": "9_destruct"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "double",
+        "insertText": "double",
+        "kind": 22,
+        "label": "double",
+        "sortText": "9_double"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "false",
+        "insertText": "false",
+        "kind": 14,
+        "label": "false",
+        "sortText": "9_false"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "float",
+        "insertText": "float",
+        "kind": 22,
+        "label": "float",
+        "sortText": "9_float"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "free",
+        "insertText": "free",
+        "kind": 14,
+        "label": "free",
+        "sortText": "9_free"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "function",
+        "insertText": "function",
+        "kind": 14,
+        "label": "function",
+        "sortText": "9_function"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "int",
+        "insertText": "int",
+        "kind": 22,
+        "label": "int",
+        "sortText": "9_int"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "lock",
+        "insertText": "lock",
+        "kind": 14,
+        "label": "lock",
+        "sortText": "9_lock"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "long",
+        "insertText": "long",
+        "kind": 22,
+        "label": "long",
+        "sortText": "9_long"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "malloc",
+        "insertText": "malloc",
+        "kind": 14,
+        "label": "malloc",
+        "sortText": "9_malloc"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "move",
+        "insertText": "move",
+        "kind": 14,
+        "label": "move",
+        "sortText": "9_move"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "new",
+        "insertText": "new",
+        "kind": 14,
+        "label": "new",
+        "sortText": "9_new"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nint",
+        "insertText": "nint",
+        "kind": 22,
+        "label": "nint",
+        "sortText": "9_nint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nuint",
+        "insertText": "nuint",
+        "kind": 22,
+        "label": "nuint",
+        "sortText": "9_nuint"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "null",
+        "insertText": "null",
+        "kind": 14,
+        "label": "null",
+        "sortText": "9_null"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "offsetof",
+        "insertText": "offsetof",
+        "kind": 14,
+        "label": "offsetof",
+        "sortText": "9_offsetof"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "sbyte",
+        "insertText": "sbyte",
+        "kind": 22,
+        "label": "sbyte",
+        "sortText": "9_sbyte"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "short",
+        "insertText": "short",
+        "kind": 22,
+        "label": "short",
+        "sortText": "9_short"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "sizeof",
+        "insertText": "sizeof",
+        "kind": 14,
+        "label": "sizeof",
+        "sortText": "9_sizeof"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "true",
+        "insertText": "true",
+        "kind": 14,
+        "label": "true",
+        "sortText": "9_true"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "uint",
+        "insertText": "uint",
+        "kind": 22,
+        "label": "uint",
+        "sortText": "9_uint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ulong",
+        "insertText": "ulong",
+        "kind": 22,
+        "label": "ulong",
+        "sortText": "9_ulong"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ushort",
+        "insertText": "ushort",
+        "kind": 22,
+        "label": "ushort",
+        "sortText": "9_ushort"
+      }
+    ]
+  },
+  "sig-taskResolve": {
+    "activeParameter": 1,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "void operator resolve(Task& self, Item value)",
+        "parameters": [
+          {
+            "label": "Task& self"
+          },
+          {
+            "label": "Item value"
+          }
+        ]
+      }
+    ]
+  },
+  "c-invalid-async": {
+    "diagnostics": [
+      "XE2003"
+    ],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "StructPositionalConstructionExpression",
+      "NamedType"
+    ],
+    "spelling": "Item",
+    "symbol": "Item",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 433
+  },
+  "invalid-async": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'Item' to 'Task'",
+      "range": "9:21..9:25",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "c-invalid-task": {
+    "diagnostics": [
+      "XE2279",
+      "XE2281",
+      "XE2281"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement"
+    ],
+    "spelling": "return",
+    "tokenKind": "ReturnKeyword",
+    "tokenStart": 433
+  },
+  "invalid-task": [
+    {
+      "code": "XE2279",
+      "message": "type 'Fault' has no suitable operator await",
+      "range": "15:17..15:22",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2281",
+      "message": "async return type 'Fault' requires an accessible operator resolve(Fault&, value) or operator resolve(Fault&)",
+      "range": "9:19..9:20",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2281",
+      "message": "no suitable operator resolve for completion target",
+      "range": "9:21..9:27",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "c-invalid-resolve": {
+    "diagnostics": [
+      "XE2003"
+    ],
+    "editorKind": "Parameter",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "error",
+    "symbol": "Fault error",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 963
+  },
+  "invalid-resolve": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'Fault' to 'Item'",
+      "range": "22:17..22:22",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "c-invalid-reject": {
+    "diagnostics": [
+      "XE2003"
+    ],
+    "editorKind": "Parameter",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "value",
+    "symbol": "Item value",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 987
+  },
+  "invalid-reject": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'Item' to 'Fault'",
+      "range": "23:16..23:21",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

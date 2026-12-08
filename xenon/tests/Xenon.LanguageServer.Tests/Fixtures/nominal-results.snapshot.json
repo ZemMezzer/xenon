@@ -113,6 +113,9 @@
   },
   "compiler-export": {
     "diagnostics": [],
+    "facts": [
+      "export-declaration"
+    ],
     "nodes": [
       "CompilationUnit",
       "FunctionDeclaration"

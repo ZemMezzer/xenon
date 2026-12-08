@@ -1,7 +1,7 @@
 {
   "entry": "main.xe",
   "files": {
-    "main.xe": "namespace Primitive;\n/*@void*/void Types(/*@bool*/bool vbool, /*@byte*/byte vbyte, /*@char*/char vchar, /*@sbyte*/sbyte vsbyte, /*@short*/short vshort, /*@ushort*/ushort vushort, /*@int*/int vint, /*@uint*/uint vuint, /*@long*/long vlong, /*@ulong*/ulong vulong, /*@float*/float vfloat, /*@double*/double vdouble, /*@nint*/nint vnint, /*@nuint*/nuint vnuint, /*@clong*/clong vclong, /*@culong*/culong vculong) {}\nint Read(int input) { var answer/*@hint-answer*/ = input; return answer; }\n"
+    "main.xe": "namespace Primitive;\n/*@void*/void /*@routine*/Types(/*@bool*/bool vbool, /*@byte*/byte vbyte, /*@char*/char vchar, /*@sbyte*/sbyte vsbyte, /*@short*/short vshort, /*@ushort*/ushort vushort, /*@int*/int vint, /*@uint*/uint vuint, /*@long*/long vlong, /*@ulong*/ulong vulong, /*@float*/float vfloat, /*@double*/double vdouble, /*@nint*/nint vnint, /*@nuint*/nuint vnuint, /*@clong*/clong vclong, /*@culong*/culong vculong) {}\nint Read(int input) { var /*@binding*/answer/*@hint-answer*/ = input; return answer; }\n"
   },
   "steps": [
     {
@@ -21,7 +21,8 @@
           "at": "bool",
           "features": [
             "primitive-types"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "bool-hover",
@@ -379,7 +380,8 @@
           "at": "clong",
           "features": [
             "primitive-types"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "clong-completion",
@@ -388,7 +390,8 @@
           "features": [
             "primitive-types"
           ],
-          "label": "clong"
+          "label": "clong",
+          "direct": true
         },
         {
           "id": "culong-token",
@@ -435,7 +438,8 @@
           ],
           "outlineItems": {
             "primitive-types": "Types"
-          }
+          },
+          "direct": true
         },
         {
           "method": "inlayHints",
@@ -443,7 +447,18 @@
           "at": "hint-answer",
           "features": [
             "primitive-types"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "witness-binding",
+          "method": "compiler",
+          "at": "binding"
+        },
+        {
+          "id": "witness-routine",
+          "method": "compiler",
+          "at": "routine"
         }
       ],
       "lexical": [
@@ -595,14 +610,20 @@
     },
     {
       "file": "main.xe",
-      "text": "namespace Primitive;\n/*@void*/void Types(/*@bool*/bool vbool, /*@byte*/byte vbyte, /*@char*/char vchar, /*@sbyte*/sbyte vsbyte, /*@short*/short vshort, /*@ushort*/ushort vushort, /*@int*/int vint, /*@uint*/uint vuint, /*@long*/long vlong, /*@ulong*/ulong vulong, /*@float*/float vfloat, /*@double*/double vdouble, /*@nint*/nint vnint, /*@nuint*/nuint vnuint, /*@clong*/clong vclong, /*@culong*/culong vculong) {}\nint Read(int input) { var answer = input; return false; }\n",
+      "text": "namespace Primitive;\n/*@void*/void Types(/*@bool*/bool vbool, /*@byte*/byte vbyte, /*@char*/char vchar, /*@sbyte*/sbyte vsbyte, /*@short*/short vshort, /*@ushort*/ushort vushort, /*@int*/int vint, /*@uint*/uint vuint, /*@long*/long vlong, /*@ulong*/ulong vulong, /*@float*/float vfloat, /*@double*/double vdouble, /*@nint*/nint vnint, /*@nuint*/nuint vnuint, /*@clong*/clong vclong, /*@culong*/culong vculong) {}\nint Read(int input) { var answer = input; return /*@fault.start*//*@invalid-bool*/false/*@fault.end*/; }\n",
       "queries": [
         {
           "id": "wrong-scalar-return",
           "method": "diagnostics",
           "features": [
             "primitive-types"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "witness-invalid-bool",
+          "method": "compiler",
+          "at": "invalid-bool"
         }
       ]
     }

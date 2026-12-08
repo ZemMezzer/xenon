@@ -18,6 +18,74 @@ function experiment(capability, assertion, actual) {
 const workspace = { kind: "workspaceSymbol", name: "~Value", symbolKind: 12, container: "App.Value" };
 const destructor = { name: "~Value", kind: 12, containerName: "App.Value", location: declaration };
 
+test("an unresolved workspace name must be the actual search term", () => {
+  const data = experiment("workspaceSymbols", { kind: "unresolvedWorkspaceSymbol", name: "View",
+    code: "XE2135", node: "GenericConstraint" }, []);
+  data.context.anchors = [{ ...declaration, spelling: "View", nodes: ["GenericConstraint"], diagnostics: ["XE2135"] }];
+  data.context.querySearch = "View";
+  assert.equal(data.check().state, "PASS");
+  data.context.querySearch = "Absent";
+  assert.equal(data.check().state, "FAIL");
+});
+
+test("completion of an overload group requires every declared signature at its own source location", () => {
+  const first = { at: "declaration", symbol: "int Pick(int x)", kind: 3, detail: "int Pick(int x) · function" };
+  const second = { at: "use", symbol: "bool Pick(bool x)", kind: 3, detail: "bool Pick(bool x) · function" };
+  const items = [first, second].map(c => ({ label: "Pick", kind: c.kind, detail: c.detail }));
+  const data = experiment("completion", { kind: "declaredCandidates", label: "Pick", selected: first.symbol,
+    candidates: [first, second] }, { isIncomplete: false, items });
+  data.context.anchors = [{ ...declaration, spelling: "Pick", symbol: first.symbol }, { ...use, spelling: "Pick", symbol: second.symbol }];
+  assert.equal(data.check().state, "PASS");
+  for (const invalid of [[items[1]], [items[0], items[0]], [...items, items[0]]]) {
+    data.context.actual = { isIncomplete: false, items: invalid };
+    assert.equal(data.check().state, "FAIL");
+  }
+  data.context.actual = { isIncomplete: false, items };
+  data.context.anchors[1].symbol = first.symbol;
+  assert.equal(data.check().state, "FAIL");
+});
+
+test("non-editable indexers require the rejection from the actual surface", () => {
+  const message = "The symbol has no safe user-editable identifier.";
+  const symbol = "Result this[int key]";
+  const responses = [
+    ["languageServices", "typedRenameRejected", { exception: "RenameException", message }],
+    ["editor", "editorRenameRejected", { editorError: message }],
+    ["lsp", "wireRenameRejected", { wireError: { code: -32602, message } }],
+  ];
+  for (const [layer, kind, response] of responses) {
+    const data = experiment("rename", { kind, message, symbol }, response);
+    data.contract.layer = data.context.layer = layer;
+    data.context.anchors = [{ ...anchor, symbol }];
+    assert.equal(data.check().state, "PASS");
+    for (const [, , other] of responses.filter(item => item[0] !== layer)) {
+      data.context.actual = other;
+      assert.equal(data.check().state, "FAIL");
+    }
+    data.context.actual = response;
+    data.context.anchors = [{ ...anchor, symbol: "bool this[bool key]" }];
+    assert.equal(data.check().state, "FAIL");
+  }
+});
+
+test("bound extension completion removes exactly the declared receiver", () => {
+  const data = experiment("completion", { kind: "receiverCompletion", label: "Choose",
+    receiver: "this View& view", signature: "Item Choose(int n)", itemKind: 3 },
+    { isIncomplete: false, items: [{ label: "Choose", kind: 3, detail: "Item Choose(int n) · method" }] });
+  data.context.anchors = [{ ...anchor, spelling: "Choose", symbol: "Item Choose(this View& view, int n)" }];
+  assert.equal(data.check().state, "PASS");
+  data.context.anchors[0].symbol = "Item Choose(this Other& view, int n)";
+  assert.equal(data.check().state, "FAIL");
+});
+
+test("the right TextMate scope on another occurrence cannot confirm a compiler token", () => {
+  const data = experiment("lexical", { kind: "lexical", text: "Value", scope: "entity.name.type.xenon" },
+    { start: use.offset, text: "Value", scopes: ["source.xenon", "entity.name.type.xenon"] });
+  assert.equal(data.check().state, "FAIL");
+  data.context.actual.start = declaration.offset;
+  assert.equal(data.check().state, "PASS");
+});
+
 test("an inferred type hint matches the compiler's declared type and the end of the same local name", () => {
   const data = experiment("inlayHints", { kind: "inferredLocalHint", type: "Data" },
     [{ position: declaration.offset + 5, type: "Data" }]);
@@ -184,7 +252,8 @@ test("operation predicates inspect the selected value and reject unrelated resul
     ["compiler", { kind: "compiler", node: "DestructorDeclaration", spelling: "Value", tokenKind: "IdentifierToken" },
       { ...anchor, nodes: ["DestructorDeclaration"], tokenKind: "IdentifierToken" }, { ...anchor, nodes: ["StructDeclaration"] }],
     ["lexical", { kind: "lexical", text: "Value", scope: "entity.name.type.xenon" },
-      { text: "Value", scopes: ["source.xenon", "entity.name.type.xenon"] }, { text: "Value", scopes: ["source.xenon"] }],
+      { text: "Value", start: declaration.offset, scopes: ["source.xenon", "entity.name.type.xenon"] },
+      { text: "Value", start: declaration.offset, scopes: ["source.xenon"] }],
     ["tokens", { kind: "token", text: "Value", type: "method", modifiers: ["declaration"] },
       ["1:5-10 Value | method declaration"], ["1:6-11 Value | method declaration"]],
     ["hover", { kind: "hover", signature: "~Value()" },
@@ -217,4 +286,83 @@ test("operation predicates inspect the selected value and reject unrelated resul
     data.context.actual = unrelated;
     assert.equal(data.check().state, "FAIL", capability);
   }
+});
+
+test("two symptom or argument markers at one location cannot prove two assertions", () => {
+  for (const [capability, field, assertion] of [
+    ["diagnostics", "symptom", { kind: "diagnosticAtConstruct", code: "XE1", severity: 1, message: "Invalid type" }],
+    ["signatureHelp", "cursor", { kind: "callSignature", label: "F(int x)", parameter: 0, parameters: ["int x"] }],
+  ]) {
+    const data = experiment(capability, { ...assertion, [field]: "use" }, []);
+    data.context.site = name => name === "alias" ? use : sites[name];
+    data.contract.assertions.push({ ...data.contract.assertions[0], id: "duplicate", [field]: "alias" });
+    assert.throws(data.check, /Duplicate assertion predicate/);
+  }
+});
+
+test("reference and rename sets reject extra edits, duplicate locations and same-name references in another file", () => {
+  for (const rename of [false, true]) {
+    const locations = [declaration, use];
+    function payload(points) {
+      if (!rename) return points;
+      return { changes: Object.groupBy(points.map(p => ({ ...p, newText: "Changed" })), p => p.uri) };
+    }
+    const data = experiment(rename ? "rename" : "references",
+      { kind: rename ? "renameEdits" : "locationSet", targets: [{ at: "declaration" }, { at: "use" }],
+        ...(rename ? { newText: "Changed" } : {}) }, payload(locations));
+    assert.equal(data.check().state, "PASS");
+    for (const points of [[declaration], [declaration, declaration], [...locations, use],
+      [declaration, { ...use, uri: "other.xe" }]]) {
+      data.context.actual = payload(points);
+      assert.equal(data.check().state, "FAIL");
+    }
+  }
+});
+
+test("hover signature and documentation require the complete code block at the compiler token", () => {
+  const expected = { range: declaration.range, contents: { kind: "markdown", value: "```xenon\n~Value()\n```\n\nRelease the resource." } };
+  const data = experiment("hover", { kind: "hoverDisplay", spelling: "Value", lines: ["~Value()"],
+    documentation: "Release the resource." }, expected);
+  assert.equal(data.check().state, "PASS");
+  for (const value of [expected.contents.value.replace("~Value", "Value"),
+    expected.contents.value.replace("~Value()", "~Value()\nint Other()"), expected.contents.value.split("\n\n")[0]]) {
+    data.context.actual = { ...expected, contents: { ...expected.contents, value } };
+    assert.equal(data.check().state, "FAIL");
+  }
+  data.context.actual = { ...expected, range: use.range };
+  assert.equal(data.check().state, "FAIL");
+});
+
+test("special members stay off the member list of an owner with that exact protocol signature", () => {
+  const signature = "~Item()";
+  const assertion = { kind: "protocolMemberList", ownerSignature: signature, hiddenNames: ["~Item", "$destructor"], fields: ["int Count", "Pool* PoolField"] };
+  const field = { label: "Count", detail: "int Count · field", kind: 5 };
+  const pool = { label: "PoolField", detail: "Pool* PoolField · field", kind: 5 };
+  const data = experiment("completion", assertion, { isIncomplete: false, items: [field, pool] });
+  data.context.anchors = [{ ...anchor, editorKind: "Field", symbol: "int Count", facts: ["owner-member:" + signature] }];
+  assert.equal(data.check().state, "PASS");
+  for (const items of [[field], [field, pool, { label: "~Item", kind: 2 }],
+    [field, { ...pool, kind: 10 }], [field, { ...pool, label: "Other" }]]) {
+    data.context.actual = { isIncomplete: false, items };
+    assert.equal(data.check().state, "FAIL");
+  }
+  data.context.actual = { isIncomplete: false, items: [field, pool] };
+  data.context.anchors[0].facts = ["owner-member:~Other()"];
+  assert.equal(data.check().state, "FAIL");
+});
+
+test("constructor initializer keywords require a resolved delegation site and exclude statement introducers", () => {
+  const target = "Item(int n)";
+  const keyword = label => ({ label, detail: "keyword", kind: 14 });
+  const data = experiment("completion", { kind: "constructorInitializerKeywords", selected: target },
+    { isIncomplete: false, items: ["this", "base"].map(keyword) });
+  data.context.anchors = [{ ...anchor, symbol: target, nodes: ["ConstructorDeclaration"], tokenKind: "ThisKeyword" }];
+  assert.equal(data.check().state, "PASS");
+  data.context.actual.items.pop();
+  assert.equal(data.check().state, "FAIL");
+  data.context.actual.items.push(keyword("base"), keyword("return"));
+  assert.equal(data.check().state, "FAIL");
+  data.context.actual.items.pop();
+  data.context.anchors[0].nodes = ["CallExpression"];
+  assert.equal(data.check().state, "FAIL");
 });

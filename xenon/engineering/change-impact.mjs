@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { expandLayerBindings } from "./coverage-layers.mjs";
 
 const directory = "xenon/engineering/change-impact/";
 const catalog = "xenon/engineering/";
@@ -166,12 +167,13 @@ function exception(value, feature, repo) {
 function features(rows, repo) {
   unique(rows, row => row?.id, "features");
   const registry = repo.json(repo.head, catalog + "language-feature-registry.json").features;
-  const contracts = repo.json(repo.head, catalog + "language-service-contracts.json");
+  const contracts = expandLayerBindings(repo.json(repo.head, catalog + "language-service-contracts.json"));
   for (const row of rows) {
     shape(row, ["id", "description", "compilerTests", "ideAssertions", "lspTests",
       ...(Object.hasOwn(row, "exceptions") ? ["exceptions"] : [])], "feature impact");
     const feature = registry.find(f => f.id === row.id);
     requireThat(feature, "Unknown language feature: " + row.id);
+    const required = expandLayerBindings(feature.requiredAssertions ?? [], "required assertion");
     rationale(row.description, row.id);
     tests(row.compilerTests, "compilerTests", repo);
     if (Object.hasOwn(row, "exceptions")) {
@@ -187,7 +189,7 @@ function features(rows, repo) {
       const rule = contracts.find(c => c.feature === row.id && binds(c))?.assertions.find(a => a.id === ref.assertion);
       requireThat(!Object.hasOwn(feature.notApplicable ?? {}, ref.capability) &&
         ["lexical", "languageServices", "session", "lsp", "editor"].includes(ref.layer) && rule &&
-        feature.requiredAssertions?.some(c => binds(c) && c.ids.includes(ref.assertion)),
+        required.some(c => binds(c) && c.ids.includes(ref.assertion)),
         "Unknown registered IDE assertion for " + row.id + ": " + JSON.stringify(ref));
       if (typeof rule.kind === "string" && rule.kind !== "forbiddenCompletion") positive = true;
     }

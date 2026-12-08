@@ -1,9 +1,9 @@
 {
   "entry": "Palette.xeproj",
   "files": {
-    "main.xe": "/*@using*/using Palette.Tools;\nusing /*@alias*/P = Palette.Tools.Paint;\nusing Q = /*@importns*/Palette.Tools;\nnamespace /*@namespace*/Canvas;\nstruct Tag {}\n/*@if*/#if NEVER_DEFINED\nbroken inactive Ω {{{\n// offsets after this branch belong to the original document\n#else\n/*@doc*//// Prepares a paint value.\nP /*@active*/Build(Tag tag) { return /*@aliasUse*/P { 1 }; }\n#endif\nP Use(Tag tag) {\n    var color/*@hint-color*/ = /*@call*/Build(/*@buildarg*/tag);\n    var mixed/*@hint-mixed*/ = Q./*@mixed*/Mix(/*@mixarg*/color);\n    return /*@qualified*/Palette.Tools.Mix(mixed);\n}\n",
+    "main.xe": "/*@using*/using /*@palette-import*/Palette.Tools;\nusing /*@alias*/P = /*@palette-alias*/Palette.Tools.Paint;\nusing Q = /*@importns*/Palette.Tools;\nnamespace /*@namespace*/Canvas;\nstruct Tag {}\n/*@if*/#if NEVER_DEFINED\nbroken inactive Ω {{{\n// offsets after this branch belong to the original document\n#else\n/*@doc*//// Prepares a paint value.\nP /*@active*/Build(Tag tag) { return /*@aliasUse*/P { 1 }; }\n#endif\nP Use(Tag tag) {\n    var color/*@hint-color*/ = /*@call*/Build(/*@buildarg*/tag);\n    var mixed/*@hint-mixed*/ = Q./*@mixed*/Mix(/*@mixarg*/color);\n    return /*@qualified*/Palette.Tools.Mix(mixed);\n}\n",
     "Palette.xeproj": "[project]\nname=\"Palette\"\ntype=\"static-library\"\n[source]\nroot=\".\"\n",
-    "tools.xe": "namespace Palette.Tools;\npublic struct Paint { public int Shade; }\n/// Returns the input color.\npublic Paint Mix(Paint color) { return color; }\n"
+    "tools.xe": "namespace /*@palette-decl*/Palette./*@tools-decl*/Tools;\npublic struct Paint { public int Shade; }\n/// Returns the input color.\npublic Paint Mix(Paint color) { return color; }\n"
   },
   "steps": [
     {
@@ -55,7 +55,8 @@
           "at": "qualified",
           "features": [
             "namespaces"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ho-qualified",
@@ -63,7 +64,8 @@
           "at": "qualified",
           "features": [
             "namespaces"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-qualified",
@@ -71,7 +73,8 @@
           "at": "qualified",
           "features": [
             "namespaces"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-qualified",
@@ -79,7 +82,8 @@
           "at": "qualified",
           "features": [
             "namespaces"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-qualifiedUpdated",
@@ -89,7 +93,8 @@
             "namespaces"
           ],
           "newName": "Updated",
-          "errorCode": -32602
+          "errorCode": -32602,
+          "direct": true
         },
         {
           "id": "co-qualifiedPalette",
@@ -98,7 +103,8 @@
           "features": [
             "namespaces"
           ],
-          "label": "Palette"
+          "label": "Palette",
+          "direct": true
         },
         {
           "id": "ws-documentPalette",
@@ -110,7 +116,8 @@
         },
         {
           "id": "ds-document",
-          "method": "textDocument/documentSymbol"
+          "method": "textDocument/documentSymbol",
+          "direct": true
         },
         {
           "id": "st-mixed",
@@ -323,6 +330,11 @@
           "method": "inlayHints",
           "id": "check-n-hint-mixed-documentation",
           "at": "hint-mixed"
+        },
+        {
+          "id": "witness-qualified",
+          "at": "qualified",
+          "method": "compiler"
         }
       ],
       "lexical": [
@@ -374,28 +386,56 @@
       ]
     },
     {
+      "file": "tools.xe",
+      "queries": [
+        {
+          "id": "witness-namespace-index",
+          "at": "tools-decl",
+          "method": "compiler"
+        },
+        {
+          "id": "nested-namespace-index",
+          "method": "workspace/symbol",
+          "direct": true,
+          "search": "Palette"
+        }
+      ]
+    },
+    {
       "file": "main.xe",
-      "text": "/*@using*/using Palette.Tools;\nusing /*@alias*/P = Palette.Tools.Paint;\nusing Q = /*@importns*/Palette.Tools;\nnamespace Canvas.;\nstruct Tag {}\n/*@if*/#if NEVER_DEFINED\nbroken inactive Ω {{{\n// offsets after this branch belong to the original document\n#else\n/*@doc*//// Prepares a paint value.\nP /*@active*/Build(Tag tag) { return /*@aliasUse*/P { 1 }; }\n#endif\nP Use(Tag tag) {\n    var color = /*@call*/Build(/*@buildarg*/tag);\n    var mixed = Q./*@mixed*/Mix(/*@mixarg*/color);\n    return /*@qualified*/Palette.Tools.Mix(mixed);\n}\n",
+      "text": "/*@using*/using Palette.Tools;\nusing /*@alias*/P = Palette.Tools.Paint;\nusing Q = /*@importns*/Palette.Tools;\nnamespace Canvas./*@ns-error.start*/;/*@ns-error.end*/\nstruct Tag {}\n/*@if*/#if NEVER_DEFINED\nbroken inactive Ω {{{\n// offsets after this branch belong to the original document\n#else\n/*@doc*//// Prepares a paint value.\nP /*@active*/Build(Tag tag) { return /*@aliasUse*/P { 1 }; }\n#endif\nP Use(Tag tag) {\n    var color = /*@call*/Build(/*@buildarg*/tag);\n    var mixed = Q./*@mixed*/Mix(/*@mixarg*/color);\n    return /*@qualified*/Palette.Tools.Mix(mixed);\n}\n",
       "queries": [
         {
           "id": "namespaces-invalid",
           "method": "diagnostics",
           "features": [
             "namespaces"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "witness-namespace-fault",
+          "at": "ns-error.start",
+          "method": "compiler"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "using Palette.Missing;\nusing /*@alias*/P = Palette.Tools.Paint;\nusing Q = /*@importns*/Palette.Tools;\nnamespace /*@namespace*/Canvas;\nstruct Tag {}\n/*@if*/#if NEVER_DEFINED\nbroken inactive Ω {{{\n// offsets after this branch belong to the original document\n#else\n/*@doc*//// Prepares a paint value.\nP /*@active*/Build(Tag tag) { return /*@aliasUse*/P { 1 }; }\n#endif\nP Use(Tag tag) {\n    var color = /*@call*/Build(/*@buildarg*/tag);\n    var mixed = Q./*@mixed*/Mix(/*@mixarg*/color);\n    return /*@qualified*/Palette.Tools.Mix(mixed);\n}\n",
+      "text": "using /*@rejected-imports.start*/Palette/*@rejected-imports.end*/.Missing;\nusing /*@alias*/P = Palette.Tools.Paint;\nusing Q = /*@importns*/Palette.Tools;\nnamespace /*@namespace*/Canvas;\nstruct Tag {}\n/*@if*/#if NEVER_DEFINED\nbroken inactive Ω {{{\n// offsets after this branch belong to the original document\n#else\n/*@doc*//// Prepares a paint value.\nP /*@active*/Build(Tag tag) { return /*@aliasUse*/P { 1 }; }\n#endif\nP Use(Tag tag) {\n    var color = /*@call*/Build(/*@buildarg*/tag);\n    var mixed = Q./*@mixed*/Mix(/*@mixarg*/color);\n    return /*@qualified*/Palette.Tools.Mix(mixed);\n}\n",
       "queries": [
         {
           "id": "imports-invalid",
           "method": "diagnostics",
           "features": [
             "imports"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-imports",
+          "method": "compiler",
+          "at": "rejected-imports.start"
         }
       ]
     },

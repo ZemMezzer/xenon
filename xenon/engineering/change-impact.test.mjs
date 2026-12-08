@@ -16,7 +16,7 @@ const assertion = { capability: "completion", layer: "lsp", fixture: "bindings",
 const feature = { id: "locals", description: "Completion shows the local binding in the return operand.",
   compilerTests: [compilerTest], lspTests: [stdioTest], ideAssertions: [assertion] };
 
-function repository(t) {
+function repository(t, grouped = false) {
   const root = mkdtempSync(join(tmpdir(), "xenon-impact-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const git = (...args) => {
@@ -42,9 +42,11 @@ function repository(t) {
   write(binder, "binder one\n");
   write(compilerTest.file, 'namespace Compiler.Tests;\npublic class Binding { [Fact] public void BindsLocal() { Assert.True(true); } }');
   write(stdioTest.file, 'namespace Lsp.Tests;\npublic class Protocol { [Fact] public async Task RequestsCompletion() { var client = new LspProcessClient("xenon"); await client.RequestAsync("textDocument/completion", param); } }');
+  const { layer, assertion: id, ...identity } = assertion;
+  const binding = { ...identity, ...(grouped ? { layers: ["languageServices", layer] } : { layer }) };
   write("xenon/engineering/language-feature-registry.json", { features: [{ id: "locals",
-    requiredAssertions: [{ ...assertion, ids: [assertion.assertion] }], notApplicable: { rename: "The implicit name has no editable declaration." } }] });
-  write("xenon/engineering/language-service-contracts.json", [{ ...assertion, feature: "locals", assertions: [{ id: assertion.assertion, kind: "completion" }] }]);
+    requiredAssertions: [{ ...binding, ids: [id] }], notApplicable: { rename: "The implicit name has no editable declaration." } }] });
+  write("xenon/engineering/language-service-contracts.json", [{ ...binding, feature: "locals", assertions: [{ id, kind: "completion" }] }]);
   write("xenon/engineering/language-applicability.json", { "The implicit name has no editable declaration.": ["locals/rename"] });
   const base = commit();
   const changes = (from, to) => checkChanges(root, from, to, true);
@@ -107,7 +109,7 @@ test("a synthetic PR merge accepts a branch declaration when the target independ
 });
 
 test("feature declarations validate every test and each registered assertion against the head revision", t => {
-  const r = repository(t);
+  const r = repository(t, true);
   r.write(parser, "parser two");
   const modified = r.commit();
   const doc = { version: 1, base: r.base, changes: r.changes(r.base, modified), features: [feature] };

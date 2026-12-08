@@ -120,6 +120,10 @@
     }
   ],
   "compiler-function": {
+    "callArguments": {
+      "end": 83,
+      "start": 74
+    },
     "diagnostics": [],
     "editorKind": "Function",
     "nodes": [
@@ -211,6 +215,22 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-free-functions": {
+    "diagnostics": [
+      "XE2060"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Absent",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 68
+  },
   "inferred-call-result": [
     {
       "position": 49,

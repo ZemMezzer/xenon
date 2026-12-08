@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { expandLayerBindings } from "./coverage-layers.mjs";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
@@ -29,7 +30,7 @@ test("the audit accounts for each original fixture, query and feature assignment
 });
 
 test("multi-feature queries can only name features with reviewed contracts", () => {
-  const contracts = JSON.parse(read("./language-service-contracts.json"));
+  const contracts = expandLayerBindings(JSON.parse(read("./language-service-contracts.json")));
   const directory = new URL("../tests/Xenon.LanguageServer.Tests/Fixtures/", import.meta.url);
   for (const file of readdirSync(directory).filter(name => name.endsWith(".fixture.json"))) {
     const name = file.slice(0, -".fixture.json".length);

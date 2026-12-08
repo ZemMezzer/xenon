@@ -47,7 +47,7 @@ internal sealed partial class FunctionBodyBinder
     private IEnumerable<FunctionSymbol> DiscoverOperators(IEnumerable<TypeSymbol> types, OperatorKind kind)
         => DiscoverOperators(types, kind, LexicalAccessContext);
 
-    private static IEnumerable<FunctionSymbol> DiscoverOperators(IEnumerable<TypeSymbol> types, OperatorKind kind, Symbol context)
+    internal static IEnumerable<FunctionSymbol> DiscoverOperators(IEnumerable<TypeSymbol> types, OperatorKind kind, Symbol context)
     {
         var discovered = new HashSet<FunctionSymbol>();
         foreach (StructTypeSymbol type in types.Select(OperatorFacts.ValueType).OfType<StructTypeSymbol>().Distinct())

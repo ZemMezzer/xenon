@@ -82,6 +82,11 @@
   "compiler-task-types": {
     "diagnostics": [],
     "editorKind": "Struct",
+    "facts": [
+      "protocol-resolve",
+      "protocol-reject",
+      "protocol-await"
+    ],
     "nodes": [
       "CompilationUnit",
       "StructDeclaration"
@@ -464,7 +469,7 @@
     }
   ],
   "st-awaiter": [
-    "5:32-37 await | valueKeyword"
+    "5:32-37 await | method declaration definition static"
   ],
   "ho-awaiter": {
     "contents": {
@@ -699,6 +704,54 @@
       "type": "unique<Payload>"
     }
   ],
+  "source-owner": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "owner",
+    "symbol": "unique<Payload> owner",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 492
+  },
+  "compiler-bound-async-functions": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Make",
+    "symbol": "async Result Make()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 449
+  },
+  "compiler-bound-typed-exceptions": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "TryStatement",
+      "CatchClause",
+      "ExpressionStatement",
+      "AssignmentExpression",
+      "NameExpression"
+    ],
+    "spelling": "error",
+    "symbol": "readonly int& error",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 595
+  },
   "async-functions-invalid": [
     {
       "code": "XE2269",
@@ -793,6 +846,24 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-await-operators": {
+    "diagnostics": [
+      "XE2269",
+      "XE2269",
+      "XE2272",
+      "XE2279"
+    ],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "await",
+    "symbol": "bool operator await(readonly Result& self, int& outValue, function void() next)",
+    "tokenKind": "AwaitKeyword",
+    "tokenStart": 236
+  },
   "await-expressions-invalid": [
     {
       "code": "XE2269",
@@ -816,6 +887,23 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-await-expressions": {
+    "diagnostics": [
+      "XE2269",
+      "XE2269",
+      "XE2279"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "AwaitExpression"
+    ],
+    "spelling": "await",
+    "tokenKind": "AwaitKeyword",
+    "tokenStart": 473
+  },
   "move-semantics-invalid": [
     {
       "code": "XE2215",
@@ -825,6 +913,25 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-move-semantics": {
+    "diagnostics": [
+      "XE2215"
+    ],
+    "editorKind": "Parameter",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "BinaryExpression",
+      "MemberAccessExpression",
+      "NameExpression"
+    ],
+    "spelling": "input",
+    "symbol": "unique<Payload> input",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 683
+  },
   "typed-exceptions-invalid": [
     {
       "code": "XE2002",
@@ -840,5 +947,22 @@
       "severity": 1,
       "source": "xenon"
     }
-  ]
+  ],
+  "compiler-rejected-typed-exceptions": {
+    "diagnostics": [
+      "XE2002",
+      "XE2268"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "TryStatement",
+      "CatchClause",
+      "NamedType"
+    ],
+    "spelling": "int",
+    "tokenKind": "IntKeyword",
+    "tokenStart": 564
+  }
 }

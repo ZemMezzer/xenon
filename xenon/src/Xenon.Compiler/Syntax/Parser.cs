@@ -2194,11 +2194,12 @@ internal sealed partial class Parser
         {
             SyntaxToken newKeyword = NextToken();
             ExpressionSyntax? allocator = null;
+            SyntaxToken? allocatorOpen = null, allocatorClose = null;
             if (Current.Kind == SyntaxKind.OpenParenthesisToken)
             {
-                NextToken();
+                allocatorOpen = NextToken();
                 allocator = ParseExpression();
-                MatchToken(SyntaxKind.CloseParenthesisToken);
+                allocatorClose = MatchToken(SyntaxKind.CloseParenthesisToken);
             }
             TypeSyntax type = StartsEnclosingDeclaration()
                 ? new NamedTypeSyntax([MissingToken(SyntaxKind.IdentifierToken)], [])
@@ -2216,7 +2217,7 @@ internal sealed partial class Parser
                     openBracket,
                     dimensions,
                     dimensionCommas,
-                    closeBracket) { Allocator = allocator };
+                    closeBracket) { Allocator = allocator, AllocatorOpenParenthesis = allocatorOpen, AllocatorCloseParenthesis = allocatorClose };
             }
 
             SyntaxKind closeKind = Current.Kind switch
@@ -2236,7 +2237,7 @@ internal sealed partial class Parser
                 openDelimiter,
                 arguments,
                 commas,
-                closeDelimiter) { Allocator = allocator };
+                closeDelimiter) { Allocator = allocator, AllocatorOpenParenthesis = allocatorOpen, AllocatorCloseParenthesis = allocatorClose };
         }
 
         if (Current.Kind == SyntaxKind.FreeKeyword)

@@ -1,7 +1,7 @@
 {
   "entry": "main.xe",
   "files": {
-    "main.xe": "namespace Values;\nstruct Data { public int Count; }\n/*@const-key*/const int /*@const-decl*/Limit = 2;\nint Read(/*@parameter-type*/Data /*@parameter*/seed) {\n    /*@local-type*/Data /*@local*/sample = /*@seed-use*/seed;\n    /*@infer*/var /*@result*/result/*@hint-result*/ = /*@sample-use*/sample;\n    int first = /*@limit-use*/Limit;\n    { /*@inner-type*/Data /*@shadow*/sample = result; first += /*@inner-use*/sample.Count; }\n    return /*@result-use*/result.Count + first;\n}\nint Caller(Data value) { return Read(/*@read-args*/value); }\n"
+    "main.xe": "namespace Values;\nstruct /*@data-type.start*/Data/*@data-type.end*/ { public int Count; }\n/*@const-key*/const int /*@const-decl*/Limit = 2;\nint Read(/*@parameter-type*/Data /*@parameter*/seed) {\n    /*@local-type*/Data /*@local*/sample = /*@seed-use*/seed;\n    /*@infer*/var /*@result*/result/*@hint-result*/ = /*@sample-use*/sample;\n    int first = /*@limit-use*/Limit;\n    { /*@inner-type*/Data /*@shadow*/sample = /*@nested-result.start*/result/*@nested-result.end*/; first += /*@inner-use*/sample.Count; }\n    return /*@result-use*/result.Count + first;\n}\nint Caller(Data value) { return Read(/*@read-args*/value); }\n"
   },
   "steps": [
     {
@@ -53,7 +53,8 @@
           "at": "sample-use",
           "features": [
             "locals"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "locals-df",
@@ -61,7 +62,8 @@
           "at": "sample-use",
           "features": [
             "locals"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "locals-rf",
@@ -69,7 +71,8 @@
           "at": "sample-use",
           "features": [
             "locals"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "locals-st",
@@ -77,7 +80,8 @@
           "at": "sample-use",
           "features": [
             "locals"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "locals-td",
@@ -85,7 +89,8 @@
           "at": "sample-use",
           "features": [
             "locals"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "locals-rn",
@@ -94,7 +99,8 @@
           "features": [
             "locals"
           ],
-          "newName": "OuterValue"
+          "newName": "OuterValue",
+          "direct": true
         },
         {
           "id": "locals-co",
@@ -103,7 +109,8 @@
           "features": [
             "locals"
           ],
-          "label": "sample"
+          "label": "sample",
+          "direct": true
         },
         {
           "id": "parameters-ho",
@@ -111,7 +118,8 @@
           "at": "seed-use",
           "features": [
             "parameters"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "parameters-df",
@@ -119,7 +127,8 @@
           "at": "seed-use",
           "features": [
             "parameters"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "parameters-rf",
@@ -127,7 +136,8 @@
           "at": "seed-use",
           "features": [
             "parameters"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "parameters-st",
@@ -143,7 +153,8 @@
           "at": "seed-use",
           "features": [
             "parameters"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "parameters-rn",
@@ -152,7 +163,8 @@
           "features": [
             "parameters"
           ],
-          "newName": "input"
+          "newName": "input",
+          "direct": true
         },
         {
           "id": "parameters-co",
@@ -161,7 +173,8 @@
           "features": [
             "parameters"
           ],
-          "label": "seed"
+          "label": "seed",
+          "direct": true
         },
         {
           "id": "type-inference-ho",
@@ -169,7 +182,8 @@
           "at": "result-use",
           "features": [
             "type-inference"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "type-inference-df",
@@ -177,7 +191,8 @@
           "at": "result-use",
           "features": [
             "type-inference"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "type-inference-rf",
@@ -185,7 +200,8 @@
           "at": "result-use",
           "features": [
             "type-inference"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "type-inference-st",
@@ -201,7 +217,8 @@
           "at": "result-use",
           "features": [
             "type-inference"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "type-inference-rn",
@@ -210,7 +227,8 @@
           "features": [
             "type-inference"
           ],
-          "newName": "inferred"
+          "newName": "inferred",
+          "direct": true
         },
         {
           "id": "type-inference-co",
@@ -219,7 +237,8 @@
           "features": [
             "type-inference"
           ],
-          "label": "result"
+          "label": "result",
+          "direct": true
         },
         {
           "id": "shadowing-ho",
@@ -285,7 +304,8 @@
           "at": "limit-use",
           "features": [
             "constants"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "constants-df",
@@ -293,7 +313,8 @@
           "at": "limit-use",
           "features": [
             "constants"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "constants-rf",
@@ -301,7 +322,8 @@
           "at": "limit-use",
           "features": [
             "constants"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "constants-st",
@@ -318,7 +340,8 @@
           "features": [
             "constants"
           ],
-          "newName": "Maximum"
+          "newName": "Maximum",
+          "direct": true
         },
         {
           "id": "constants-co",
@@ -327,7 +350,8 @@
           "features": [
             "constants"
           ],
-          "label": "Limit"
+          "label": "Limit",
+          "direct": true
         },
         {
           "id": "inferred-types",
@@ -335,7 +359,8 @@
         },
         {
           "id": "declared-constants",
-          "method": "textDocument/documentSymbol"
+          "method": "textDocument/documentSymbol",
+          "direct": true
         },
         {
           "id": "find-constant",
@@ -343,7 +368,8 @@
           "features": [
             "constants"
           ],
-          "search": "Limit"
+          "search": "Limit",
+          "direct": true
         },
         {
           "id": "signature-parameter",
@@ -366,6 +392,41 @@
           "id": "compiler-inferred-result",
           "method": "compiler",
           "at": "result"
+        },
+        {
+          "id": "compiler-bound-locals",
+          "method": "compiler",
+          "at": "sample-use"
+        },
+        {
+          "id": "compiler-bound-parameters",
+          "method": "compiler",
+          "at": "seed-use"
+        },
+        {
+          "id": "compiler-bound-type-inference",
+          "method": "compiler",
+          "at": "result-use"
+        },
+        {
+          "id": "compiler-bound-constants",
+          "method": "compiler",
+          "at": "limit-use"
+        },
+        {
+          "id": "compiler-lexical-locals",
+          "method": "compiler",
+          "at": "local-type"
+        },
+        {
+          "id": "compiler-lexical-parameters",
+          "method": "compiler",
+          "at": "parameter-type"
+        },
+        {
+          "id": "compiler-lexical-constants",
+          "method": "compiler",
+          "at": "const-key"
         }
       ],
       "lexical": [
@@ -418,14 +479,20 @@
     },
     {
       "file": "main.xe",
-      "text": "namespace Values;\nstruct Data { public int Count; }\n/*@const-key*/const int /*@const-decl*/Limit = 2;\nint Read(/*@parameter-type*/Data /*@parameter*/seed) {\n    /*@local-type*/Data /*@local*/sample = false;\n    /*@infer*/var /*@result*/result = /*@sample-use*/sample;\n    int first = /*@limit-use*/Limit;\n    { /*@inner-type*/Data /*@shadow*/sample = result; first += /*@inner-use*/sample.Count; }\n    return /*@result-use*/result.Count + first;\n}\nint Caller(Data value) { return Read(/*@read-args*/value); }\n",
+      "text": "namespace Values;\nstruct Data { public int Count; }\n/*@const-key*/const int /*@const-decl*/Limit = 2;\nint Read(/*@parameter-type*/Data /*@parameter*/seed) {\n    /*@local-type*/Data /*@local*/sample = /*@rejected-locals.start*/false/*@rejected-locals.end*/;\n    /*@infer*/var /*@result*/result = /*@sample-use*/sample;\n    int first = /*@limit-use*/Limit;\n    { /*@inner-type*/Data /*@shadow*/sample = result; first += /*@inner-use*/sample.Count; }\n    return /*@result-use*/result.Count + first;\n}\nint Caller(Data value) { return Read(/*@read-args*/value); }\n",
       "queries": [
         {
           "id": "locals-invalid",
           "method": "diagnostics",
           "features": [
             "locals"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-locals",
+          "method": "compiler",
+          "at": "rejected-locals.start"
         }
       ]
     },
@@ -444,14 +511,20 @@
     },
     {
       "file": "main.xe",
-      "text": "namespace Values;\nstruct Data { public int Count; }\n/*@const-key*/const int /*@const-decl*/Limit = 2;\nint Read(/*@parameter-type*/Data /*@parameter*/seed) {\n    /*@local-type*/Data /*@local*/sample = /*@seed-use*/seed;\n    /*@infer*/var result;\n    int first = /*@limit-use*/Limit;\n    { /*@inner-type*/Data /*@shadow*/sample = result; first += /*@inner-use*/sample.Count; }\n    return /*@result-use*/result.Count + first;\n}\nint Caller(Data value) { return Read(/*@read-args*/value); }\n",
+      "text": "namespace Values;\nstruct Data { public int Count; }\n/*@const-key*/const int /*@const-decl*/Limit = 2;\nint Read(/*@parameter-type*/Data /*@parameter*/seed) {\n    /*@local-type*/Data /*@local*/sample = /*@seed-use*/seed;\n    /*@infer*//*@rejected-type-inference.start*/var/*@rejected-type-inference.end*/ result;\n    int first = /*@limit-use*/Limit;\n    { /*@inner-type*/Data /*@shadow*/sample = result; first += /*@inner-use*/sample.Count; }\n    return /*@result-use*/result.Count + first;\n}\nint Caller(Data value) { return Read(/*@read-args*/value); }\n",
       "queries": [
         {
           "id": "type-inference-invalid",
           "method": "diagnostics",
           "features": [
             "type-inference"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-type-inference",
+          "method": "compiler",
+          "at": "rejected-type-inference.start"
         }
       ]
     },
@@ -470,14 +543,20 @@
     },
     {
       "file": "main.xe",
-      "text": "namespace Values;\nstruct Data { public int Count; }\n/*@const-key*/const int Limit = false;\nint Read(/*@parameter-type*/Data /*@parameter*/seed) {\n    /*@local-type*/Data /*@local*/sample = /*@seed-use*/seed;\n    /*@infer*/var /*@result*/result = /*@sample-use*/sample;\n    int first = /*@limit-use*/Limit;\n    { /*@inner-type*/Data /*@shadow*/sample = result; first += /*@inner-use*/sample.Count; }\n    return /*@result-use*/result.Count + first;\n}\nint Caller(Data value) { return Read(/*@read-args*/value); }\n",
+      "text": "namespace Values;\nstruct Data { public int Count; }\n/*@const-key*/const int /*@rejected-constants.start*/Limit/*@rejected-constants.end*/ = false;\nint Read(/*@parameter-type*/Data /*@parameter*/seed) {\n    /*@local-type*/Data /*@local*/sample = /*@seed-use*/seed;\n    /*@infer*/var /*@result*/result = /*@sample-use*/sample;\n    int first = /*@limit-use*/Limit;\n    { /*@inner-type*/Data /*@shadow*/sample = result; first += /*@inner-use*/sample.Count; }\n    return /*@result-use*/result.Count + first;\n}\nint Caller(Data value) { return Read(/*@read-args*/value); }\n",
       "queries": [
         {
           "id": "constants-invalid",
           "method": "diagnostics",
           "features": [
             "constants"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-constants",
+          "method": "compiler",
+          "at": "rejected-constants.start"
         }
       ]
     }

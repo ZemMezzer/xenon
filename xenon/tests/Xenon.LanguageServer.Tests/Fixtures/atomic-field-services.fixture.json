@@ -1,0 +1,29 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Cache;\nstruct Item { public int Value; }\nstruct Shared { public /*@atomic*/atomic<Item> /*@field*/Current; }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "atomic-field",
+          "method": "compiler",
+          "at": "field"
+        },
+        {
+          "id": "atom",
+          "method": "compiler",
+          "at": "atomic"
+        },
+        {
+          "id": "indexed-field",
+          "method": "workspace/symbol",
+          "search": "Current",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}

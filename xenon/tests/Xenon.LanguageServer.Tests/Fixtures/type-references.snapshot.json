@@ -166,6 +166,69 @@
       "type": "int"
     }
   ],
+  "witness-field": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Value",
+    "symbol": "Node& Value",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 227
+  },
+  "witness-decl": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "Value",
+    "symbol": "Node& Value",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 174
+  },
+  "witness-binding": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "observed",
+    "symbol": "int observed",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 212
+  },
+  "witness-call": {
+    "callArguments": {
+      "end": 238,
+      "start": 238
+    },
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Read",
+    "symbol": "int readonly Read()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 233
+  },
   "invalid": [
     {
       "code": "XE2008",
@@ -174,5 +237,39 @@
       "severity": 1,
       "source": "xenon"
     }
-  ]
+  ],
+  "witness-error-form": {
+    "diagnostics": [
+      "XE2008"
+    ],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration",
+      "ReferenceType"
+    ],
+    "spelling": "&",
+    "symbol": "Node",
+    "tokenKind": "AmpersandToken",
+    "tokenStart": 172
+  },
+  "witness-symptom": {
+    "diagnostics": [
+      "XE2008"
+    ],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "MemberAccessExpression"
+    ],
+    "receiverType": "Node&",
+    "spelling": "->",
+    "symbol": "Node& Value",
+    "tokenKind": "ArrowToken",
+    "tokenStart": 232
+  }
 }

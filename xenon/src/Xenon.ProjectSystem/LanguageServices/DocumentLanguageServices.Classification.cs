@@ -33,7 +33,8 @@ public sealed partial class DocumentLanguageServices
                 ClassificationKind? type = SemanticTokenType(symbol, declaration: true);
                 if (type.HasValue)
                     tokens.Add((location.Span, type.Value, SemanticModifiers(symbol, declaration: true),
-                        symbol is IndexerSymbol or InterfaceIndexerSymbol ? 4 : 2));
+                        symbol is IndexerSymbol or InterfaceIndexerSymbol or
+                            FunctionSymbol { OperatorKind: OperatorKind.Await } ? 4 : 2));
             }
         foreach (ResolvedSymbolReference reference in model.GetResolvedReferences(CancellationToken))
             if (EditorSymbolClassifier.IsEditorVisible(reference.Symbol) &&

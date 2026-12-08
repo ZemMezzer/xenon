@@ -1,7 +1,7 @@
 {
   "entry": "main.xe",
   "files": {
-    "main.xe": "namespace Storage;\nstruct Item { public int Value; public int Read(int extra) { return Value + extra; } }\nItem/*@borrow-return*/& /*@borrowDecl*/Borrow(Item& input) { return input; }\nItem/*@pointer-return*/* /*@lifeDecl*/Pass(Item* input) { return input; }\nint Use(Item& input, /*@atomic*/atomic<Item>& current, Item previous) {\n    /*@using*/using var own/*@hint-own*/ = new Item();\n    var count = /*@usingRead*/own->/*@usingMethod*/Read(/*@usingArg*/1);\n    var borrowed/*@hint-borrowed*/ = Borrow(input).Value;\n    Item& slot = /*@borrow*/Borrow(/*@borrowArg*/input);\n    var addr/*@hint-addr*/ = /*@life*/Pass(/*@lifeArg*/&slot);\n    var local/*@hint-local*/ = /*@stack*/Item/*@bracket*/[2];\n    /*@stackuse*/local[0] = previous;\n    var allocated/*@hint-allocated*/ = /*@heap*/new Item[2];\n    /*@heapuse*/allocated[0] = local[0];\n    var observed/*@hint-snapshot*/ = current;\n    Item snapshot = /*@atomicRead*/current;\n    /*@swapTarget*/current /*@swap*/<-> snapshot;\n    var success/*@hint-success*/ = /*@casTarget*/current : previous /*@cas*/--> snapshot;\n    var offset/*@hint-offset*/ = /*@layout*/offsetof(Item, /*@offsetField*/Value);\n    var width = sizeof(Item) + alignof(Item);\n    delete(allocated);\n    return addr->/*@lifeRead*/Read(/*@lifeCall*/count);\n}\n"
+    "main.xe": "namespace Storage;\nstruct /*@element-decl*/Item { public int /*@value-decl*/Value; public int Read(int extra) { return /*@value-read*/Value + extra; } }\nItem/*@borrow-return*/& /*@borrowDecl*/Borrow(Item& input) { return input; }\nItem/*@pointer-return*/* /*@lifeDecl*/Pass(Item* input) { return input; }\nint /*@use-decl*/Use(Item& input, /*@atomic*/atomic<Item>& /*@current-decl*/current, Item previous) {\n    /*@using*/using var /*@bound-own*/own/*@hint-own*/ = new Item();\n    var count = /*@usingRead*/own->/*@usingMethod*/Read(/*@usingArg*/1);\n    var /*@bound-borrowed*/borrowed/*@hint-borrowed*/ = /*@borrow-read*/Borrow(input)./*@borrow-value*/Value;\n    Item& slot = /*@borrow*/Borrow(/*@borrowArg*/input);\n    var /*@bound-addr*/addr/*@hint-addr*/ = /*@life*/Pass(/*@lifeArg*/&slot);\n    var /*@bound-local*/local/*@hint-local*/ = /*@stack*/Item/*@bracket*/[2];\n    /*@stackuse*/local[0] = previous;\n    var /*@bound-allocated*/allocated/*@hint-allocated*/ = /*@heap*/new Item[2];\n    /*@heapuse*/allocated[0] = /*@local-read*/local[0];\n    var /*@bound-observed*/observed/*@hint-snapshot*/ = /*@current-read*/current;\n    Item snapshot = /*@atomicRead*/current;\n    /*@swapTarget*/current /*@swap*/<-> snapshot;\n    var /*@bound-success*/success/*@hint-success*/ = /*@casTarget*/current : previous /*@cas*/--> snapshot;\n    var /*@bound-offset*/offset/*@hint-offset*/ = /*@layout*/offsetof(/*@offset-type*/Item, /*@offsetField*/Value);\n    var width = /*@size*/sizeof(/*@size-type*/Item) + /*@alignment*/alignof(/*@align-type*/Item);\n    delete(/*@allocated-delete*/allocated);\n    return addr->/*@lifeRead*/Read(/*@lifeCall*/count);\n}\n"
   },
   "steps": [
     {
@@ -13,7 +13,8 @@
           "at": "layout",
           "features": [
             "layout-intrinsics"
-          ]
+          ],
+          "callSite": true
         },
         {
           "id": "compiler-compare-exchange",
@@ -45,7 +46,8 @@
           "at": "heap",
           "features": [
             "heap-arrays"
-          ]
+          ],
+          "compilerFacts": true
         },
         {
           "id": "compiler-stack-arrays",
@@ -61,7 +63,9 @@
           "at": "life",
           "features": [
             "lifetime-analysis"
-          ]
+          ],
+          "compilerFacts": true,
+          "callSite": true
         },
         {
           "id": "compiler-borrow-checking",
@@ -69,7 +73,9 @@
           "at": "borrow",
           "features": [
             "borrow-checking"
-          ]
+          ],
+          "compilerFacts": true,
+          "callSite": true
         },
         {
           "id": "compiler-using-declarations",
@@ -85,7 +91,8 @@
           "at": "usingRead",
           "features": [
             "using-declarations"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ho-usingRead",
@@ -93,7 +100,8 @@
           "at": "usingRead",
           "features": [
             "using-declarations"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-usingRead",
@@ -101,7 +109,8 @@
           "at": "usingRead",
           "features": [
             "using-declarations"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-usingRead",
@@ -109,7 +118,8 @@
           "at": "usingRead",
           "features": [
             "using-declarations"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-usingReadupdatedown",
@@ -118,7 +128,8 @@
           "features": [
             "using-declarations"
           ],
-          "newName": "updatedown"
+          "newName": "updatedown",
+          "direct": true
         },
         {
           "id": "co-usingReadown",
@@ -127,7 +138,8 @@
           "features": [
             "using-declarations"
           ],
-          "label": "own"
+          "label": "own",
+          "direct": true
         },
         {
           "id": "td-usingRead",
@@ -135,7 +147,8 @@
           "at": "usingRead",
           "features": [
             "using-declarations"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "sg-usingArg",
@@ -143,7 +156,8 @@
           "at": "usingArg",
           "features": [
             "using-declarations"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ih-document",
@@ -155,7 +169,8 @@
           "at": "borrow",
           "features": [
             "borrow-checking"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ho-borrow",
@@ -163,7 +178,8 @@
           "at": "borrow",
           "features": [
             "borrow-checking"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-borrow",
@@ -171,7 +187,8 @@
           "at": "borrow",
           "features": [
             "borrow-checking"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-borrow",
@@ -179,7 +196,8 @@
           "at": "borrow",
           "features": [
             "borrow-checking"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-borrowupdatedBorrow",
@@ -188,7 +206,8 @@
           "features": [
             "borrow-checking"
           ],
-          "newName": "updatedBorrow"
+          "newName": "updatedBorrow",
+          "direct": true
         },
         {
           "id": "co-borrowBorrow",
@@ -197,7 +216,8 @@
           "features": [
             "borrow-checking"
           ],
-          "label": "Borrow"
+          "label": "Borrow",
+          "direct": true
         },
         {
           "id": "td-borrow",
@@ -205,19 +225,18 @@
           "at": "borrow",
           "features": [
             "borrow-checking"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ws-documentBorrow",
           "method": "workspace/symbol",
-          "features": [
-            "borrow-checking"
-          ],
           "search": "Borrow"
         },
         {
           "id": "ds-document",
-          "method": "textDocument/documentSymbol"
+          "method": "textDocument/documentSymbol",
+          "direct": true
         },
         {
           "id": "sg-borrowArg",
@@ -225,7 +244,8 @@
           "at": "borrowArg",
           "features": [
             "borrow-checking"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "st-life",
@@ -233,7 +253,8 @@
           "at": "life",
           "features": [
             "lifetime-analysis"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ho-life",
@@ -241,7 +262,8 @@
           "at": "life",
           "features": [
             "lifetime-analysis"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-life",
@@ -249,7 +271,8 @@
           "at": "life",
           "features": [
             "lifetime-analysis"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-life",
@@ -257,7 +280,8 @@
           "at": "life",
           "features": [
             "lifetime-analysis"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-lifeupdatedPass",
@@ -266,7 +290,8 @@
           "features": [
             "lifetime-analysis"
           ],
-          "newName": "updatedPass"
+          "newName": "updatedPass",
+          "direct": true
         },
         {
           "id": "co-lifePass",
@@ -275,7 +300,8 @@
           "features": [
             "lifetime-analysis"
           ],
-          "label": "Pass"
+          "label": "Pass",
+          "direct": true
         },
         {
           "id": "td-life",
@@ -283,14 +309,12 @@
           "at": "life",
           "features": [
             "lifetime-analysis"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ws-documentPass",
           "method": "workspace/symbol",
-          "features": [
-            "lifetime-analysis"
-          ],
           "search": "Pass"
         },
         {
@@ -299,7 +323,8 @@
           "at": "lifeArg",
           "features": [
             "lifetime-analysis"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "st-stackuse",
@@ -307,7 +332,8 @@
           "at": "stackuse",
           "features": [
             "stack-arrays"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ho-stackuse",
@@ -315,7 +341,8 @@
           "at": "stackuse",
           "features": [
             "stack-arrays"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-stackuse",
@@ -323,7 +350,8 @@
           "at": "stackuse",
           "features": [
             "stack-arrays"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-stackuse",
@@ -331,7 +359,8 @@
           "at": "stackuse",
           "features": [
             "stack-arrays"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-stackuseupdatedlocal",
@@ -340,7 +369,8 @@
           "features": [
             "stack-arrays"
           ],
-          "newName": "updatedlocal"
+          "newName": "updatedlocal",
+          "direct": true
         },
         {
           "id": "co-stackuselocal",
@@ -349,7 +379,8 @@
           "features": [
             "stack-arrays"
           ],
-          "label": "local"
+          "label": "local",
+          "direct": true
         },
         {
           "id": "td-stackuse",
@@ -357,7 +388,8 @@
           "at": "stackuse",
           "features": [
             "stack-arrays"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "st-heapuse",
@@ -373,7 +405,8 @@
           "at": "heapuse",
           "features": [
             "heap-arrays"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-heapuse",
@@ -381,7 +414,8 @@
           "at": "heapuse",
           "features": [
             "heap-arrays"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-heapuse",
@@ -389,7 +423,8 @@
           "at": "heapuse",
           "features": [
             "heap-arrays"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-heapuseupdatedallocated",
@@ -398,7 +433,8 @@
           "features": [
             "heap-arrays"
           ],
-          "newName": "updatedallocated"
+          "newName": "updatedallocated",
+          "direct": true
         },
         {
           "id": "co-heapuseallocated",
@@ -407,7 +443,8 @@
           "features": [
             "heap-arrays"
           ],
-          "label": "allocated"
+          "label": "allocated",
+          "direct": true
         },
         {
           "id": "td-heapuse",
@@ -415,7 +452,8 @@
           "at": "heapuse",
           "features": [
             "heap-arrays"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "st-atomicRead",
@@ -431,7 +469,8 @@
           "at": "atomicRead",
           "features": [
             "atomic-types"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-atomicRead",
@@ -439,7 +478,8 @@
           "at": "atomicRead",
           "features": [
             "atomic-types"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-atomicRead",
@@ -447,7 +487,8 @@
           "at": "atomicRead",
           "features": [
             "atomic-types"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-atomicReadupdatedcurrent",
@@ -456,7 +497,8 @@
           "features": [
             "atomic-types"
           ],
-          "newName": "updatedcurrent"
+          "newName": "updatedcurrent",
+          "direct": true
         },
         {
           "id": "co-atomicReadcurrent",
@@ -465,7 +507,8 @@
           "features": [
             "atomic-types"
           ],
-          "label": "current"
+          "label": "current",
+          "direct": true
         },
         {
           "id": "td-atomicRead",
@@ -473,7 +516,8 @@
           "at": "atomicRead",
           "features": [
             "atomic-types"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "st-swapTarget",
@@ -569,7 +613,8 @@
           "at": "offsetField",
           "features": [
             "layout-intrinsics"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-offsetField",
@@ -577,7 +622,8 @@
           "at": "offsetField",
           "features": [
             "layout-intrinsics"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-offsetField",
@@ -585,7 +631,8 @@
           "at": "offsetField",
           "features": [
             "layout-intrinsics"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-offsetFieldupdatedValue",
@@ -594,7 +641,8 @@
           "features": [
             "layout-intrinsics"
           ],
-          "newName": "updatedValue"
+          "newName": "updatedValue",
+          "direct": true
         },
         {
           "id": "co-usingMethodValue",
@@ -633,7 +681,8 @@
           "at": "swap",
           "features": [
             "swap"
-          ]
+          ],
+          "direct": true
         },
         {
           "method": "textDocument/definition",
@@ -658,7 +707,8 @@
           "at": "cas",
           "features": [
             "compare-exchange"
-          ]
+          ],
+          "direct": true
         },
         {
           "method": "inlayHints",
@@ -666,7 +716,8 @@
           "at": "hint-own",
           "features": [
             "using-declarations"
-          ]
+          ],
+          "direct": true
         },
         {
           "method": "inlayHints",
@@ -674,7 +725,8 @@
           "at": "hint-borrowed",
           "features": [
             "borrow-checking"
-          ]
+          ],
+          "direct": true
         },
         {
           "method": "inlayHints",
@@ -682,7 +734,8 @@
           "at": "hint-addr",
           "features": [
             "lifetime-analysis"
-          ]
+          ],
+          "direct": true
         },
         {
           "method": "inlayHints",
@@ -690,7 +743,8 @@
           "at": "hint-local",
           "features": [
             "stack-arrays"
-          ]
+          ],
+          "direct": true
         },
         {
           "method": "inlayHints",
@@ -698,7 +752,8 @@
           "at": "hint-allocated",
           "features": [
             "heap-arrays"
-          ]
+          ],
+          "direct": true
         },
         {
           "method": "inlayHints",
@@ -706,7 +761,8 @@
           "at": "hint-snapshot",
           "features": [
             "atomic-types"
-          ]
+          ],
+          "direct": true
         },
         {
           "method": "inlayHints",
@@ -714,7 +770,8 @@
           "at": "hint-success",
           "features": [
             "compare-exchange"
-          ]
+          ],
+          "direct": true
         },
         {
           "method": "inlayHints",
@@ -722,7 +779,175 @@
           "at": "hint-offset",
           "features": [
             "layout-intrinsics"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "signature-layout-offsetof",
+          "method": "textDocument/signatureHelp",
+          "at": "offset-type",
+          "direct": true
+        },
+        {
+          "id": "signature-layout-field",
+          "method": "textDocument/signatureHelp",
+          "at": "offsetField",
+          "direct": true
+        },
+        {
+          "id": "hover-layout-offsetof",
+          "method": "textDocument/hover",
+          "at": "layout",
+          "direct": true
+        },
+        {
+          "id": "complete-layout-offsetof",
+          "method": "textDocument/completion",
+          "at": "layout",
+          "direct": true,
+          "label": "offsetof"
+        },
+        {
+          "id": "compiler-layout-sizeof",
+          "method": "compiler",
+          "at": "size",
+          "callSite": true
+        },
+        {
+          "id": "signature-layout-sizeof",
+          "method": "textDocument/signatureHelp",
+          "at": "size-type",
+          "direct": true
+        },
+        {
+          "id": "hover-layout-sizeof",
+          "method": "textDocument/hover",
+          "at": "size",
+          "direct": true
+        },
+        {
+          "id": "complete-layout-sizeof",
+          "method": "textDocument/completion",
+          "at": "size",
+          "direct": true,
+          "label": "sizeof"
+        },
+        {
+          "id": "compiler-layout-alignof",
+          "method": "compiler",
+          "at": "alignment",
+          "callSite": true
+        },
+        {
+          "id": "signature-layout-alignof",
+          "method": "textDocument/signatureHelp",
+          "at": "align-type",
+          "direct": true
+        },
+        {
+          "id": "hover-layout-alignof",
+          "method": "textDocument/hover",
+          "at": "alignment",
+          "direct": true
+        },
+        {
+          "id": "complete-layout-alignof",
+          "method": "textDocument/completion",
+          "at": "alignment",
+          "direct": true,
+          "label": "alignof"
+        },
+        {
+          "id": "source-own",
+          "method": "compiler",
+          "at": "bound-own"
+        },
+        {
+          "id": "source-borrowed",
+          "method": "compiler",
+          "at": "bound-borrowed"
+        },
+        {
+          "id": "source-addr",
+          "method": "compiler",
+          "at": "bound-addr"
+        },
+        {
+          "id": "source-local",
+          "method": "compiler",
+          "at": "bound-local"
+        },
+        {
+          "id": "source-allocated",
+          "method": "compiler",
+          "at": "bound-allocated"
+        },
+        {
+          "id": "source-observed",
+          "method": "compiler",
+          "at": "bound-observed"
+        },
+        {
+          "id": "source-success",
+          "method": "compiler",
+          "at": "bound-success"
+        },
+        {
+          "id": "source-offset",
+          "method": "compiler",
+          "at": "bound-offset"
+        },
+        {
+          "id": "source-usingRead",
+          "method": "compiler",
+          "at": "usingRead"
+        },
+        {
+          "id": "source-stackuse",
+          "method": "compiler",
+          "at": "stackuse"
+        },
+        {
+          "id": "source-heapuse",
+          "method": "compiler",
+          "at": "heapuse"
+        },
+        {
+          "id": "source-atomicRead",
+          "method": "compiler",
+          "at": "atomicRead"
+        },
+        {
+          "id": "source-offsetField",
+          "method": "compiler",
+          "at": "offsetField"
+        },
+        {
+          "id": "source-bracket",
+          "method": "compiler",
+          "at": "bracket"
+        },
+        {
+          "id": "source-offset-type",
+          "method": "compiler",
+          "at": "offset-type"
+        },
+        {
+          "id": "source-use-decl",
+          "method": "compiler",
+          "at": "use-decl"
+        },
+        {
+          "id": "source-usingMethod",
+          "method": "compiler",
+          "at": "usingMethod",
+          "callSite": true
+        },
+        {
+          "id": "td-layout-operand",
+          "method": "textDocument/typeDefinition",
+          "at": "offset-type",
+          "direct": true
         }
       ],
       "lexical": [
@@ -739,19 +964,13 @@
           "id": "borrow-checking-lex",
           "at": "borrow-return",
           "text": "&",
-          "scope": "keyword.operator.xenon",
-          "features": [
-            "borrow-checking"
-          ]
+          "scope": "keyword.operator.xenon"
         },
         {
           "id": "lifetime-analysis-lex",
           "at": "pointer-return",
           "text": "*",
-          "scope": "keyword.operator.xenon",
-          "features": [
-            "lifetime-analysis"
-          ]
+          "scope": "keyword.operator.xenon"
         },
         {
           "id": "stack-arrays-lex",
@@ -811,118 +1030,172 @@
     },
     {
       "file": "main.xe",
-      "text": "namespace Storage;\nstruct Item { public int Value; public int Read(int extra) { return Value + extra; } }\nItem& /*@borrowDecl*/Borrow(Item& input) { return input; }\nItem* /*@lifeDecl*/Pass(Item* input) { return input; }\nint Use(Item& input, /*@atomic*/atomic<Item>& current, Item previous) {\n    using var own = 7;\n    var count = /*@usingRead*/own->/*@usingMethod*/Read(/*@usingArg*/1);\n    Item& slot = /*@borrow*/Borrow(/*@borrowArg*/input);\n    var addr = /*@life*/Pass(/*@lifeArg*/&slot);\n    var local = /*@stack*/Item/*@bracket*/[2];\n    /*@stackuse*/local[0] = previous;\n    var allocated = /*@heap*/new Item[2];\n    /*@heapuse*/allocated[0] = local[0];\n    Item snapshot = /*@atomicRead*/current;\n    /*@swapTarget*/current /*@swap*/<-> snapshot;\n    var success = /*@casTarget*/current : previous /*@cas*/--> snapshot;\n    var offset = /*@layout*/offsetof(Item, /*@offsetField*/Value);\n    var width = sizeof(Item) + alignof(Item);\n    delete(allocated);\n    return addr->/*@lifeRead*/Read(/*@lifeCall*/count);\n}\n",
+      "text": "namespace Storage;\nstruct Item { public int Value; public int Read(int extra) { return Value + extra; } }\nItem& /*@borrowDecl*/Borrow(Item& input) { return input; }\nItem* /*@lifeDecl*/Pass(Item* input) { return input; }\nint Use(Item& input, /*@atomic*/atomic<Item>& current, Item previous) {\n    /*@rejected-using-declarations.start*/using/*@rejected-using-declarations.end*/ var own = 7;\n    var count = /*@usingRead*/own->/*@usingMethod*/Read(/*@usingArg*/1);\n    Item& slot = /*@borrow*/Borrow(/*@borrowArg*/input);\n    var addr = /*@life*/Pass(/*@lifeArg*/&slot);\n    var local = /*@stack*/Item/*@bracket*/[2];\n    /*@stackuse*/local[0] = previous;\n    var allocated = /*@heap*/new Item[2];\n    /*@heapuse*/allocated[0] = local[0];\n    Item snapshot = /*@atomicRead*/current;\n    /*@swapTarget*/current /*@swap*/<-> snapshot;\n    var success = /*@casTarget*/current : previous /*@cas*/--> snapshot;\n    var offset = /*@layout*/offsetof(Item, /*@offsetField*/Value);\n    var width = sizeof(Item) + alignof(Item);\n    delete(allocated);\n    return addr->/*@lifeRead*/Read(/*@lifeCall*/count);\n}\n",
       "queries": [
         {
           "id": "using-declarations-invalid",
           "method": "diagnostics",
           "features": [
             "using-declarations"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-using-declarations",
+          "method": "compiler",
+          "at": "rejected-using-declarations.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Storage;\nstruct Item { public int Value; public int Read(int extra) { return Value + extra; } }\nItem& /*@borrowDecl*/Borrow(Item& input) { Item temporary = Item(); return temporary; }\nItem* /*@lifeDecl*/Pass(Item* input) { return input; }\nint Use(Item& input, /*@atomic*/atomic<Item>& current, Item previous) {\n    /*@using*/using var own = new Item();\n    var count = /*@usingRead*/own->/*@usingMethod*/Read(/*@usingArg*/1);\n    Item& slot = /*@borrow*/Borrow(/*@borrowArg*/input);\n    var addr = /*@life*/Pass(/*@lifeArg*/&slot);\n    var local = /*@stack*/Item/*@bracket*/[2];\n    /*@stackuse*/local[0] = previous;\n    var allocated = /*@heap*/new Item[2];\n    /*@heapuse*/allocated[0] = local[0];\n    Item snapshot = /*@atomicRead*/current;\n    /*@swapTarget*/current /*@swap*/<-> snapshot;\n    var success = /*@casTarget*/current : previous /*@cas*/--> snapshot;\n    var offset = /*@layout*/offsetof(Item, /*@offsetField*/Value);\n    var width = sizeof(Item) + alignof(Item);\n    delete(allocated);\n    return addr->/*@lifeRead*/Read(/*@lifeCall*/count);\n}\n",
+      "text": "namespace Storage;\nstruct Item { public int Value; public int Read(int extra) { return Value + extra; } }\nItem& /*@borrowDecl*//*@rejected-borrow-checking.start*/Borrow/*@rejected-borrow-checking.end*/(Item& input) { Item temporary = Item(); return temporary; }\nItem* /*@lifeDecl*/Pass(Item* input) { return input; }\nint Use(Item& input, /*@atomic*/atomic<Item>& current, Item previous) {\n    /*@using*/using var own = new Item();\n    var count = /*@usingRead*/own->/*@usingMethod*/Read(/*@usingArg*/1);\n    Item& slot = /*@borrow*/Borrow(/*@borrowArg*/input);\n    var addr = /*@life*/Pass(/*@lifeArg*/&slot);\n    var local = /*@stack*/Item/*@bracket*/[2];\n    /*@stackuse*/local[0] = previous;\n    var allocated = /*@heap*/new Item[2];\n    /*@heapuse*/allocated[0] = local[0];\n    Item snapshot = /*@atomicRead*/current;\n    /*@swapTarget*/current /*@swap*/<-> snapshot;\n    var success = /*@casTarget*/current : previous /*@cas*/--> snapshot;\n    var offset = /*@layout*/offsetof(Item, /*@offsetField*/Value);\n    var width = sizeof(Item) + alignof(Item);\n    delete(allocated);\n    return addr->/*@lifeRead*/Read(/*@lifeCall*/count);\n}\n",
       "queries": [
         {
           "id": "borrow-checking-invalid",
           "method": "diagnostics",
           "features": [
             "borrow-checking"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-borrow-checking",
+          "method": "compiler",
+          "at": "rejected-borrow-checking.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Storage;\nstruct Item { public int Value; public int Read(int extra) { return Value + extra; } }\nItem& /*@borrowDecl*/Borrow(Item& input) { return input; }\nItem* /*@lifeDecl*/Pass(Item* input) { Item temporary = Item(); return &temporary; }\nint Use(Item& input, /*@atomic*/atomic<Item>& current, Item previous) {\n    /*@using*/using var own = new Item();\n    var count = /*@usingRead*/own->/*@usingMethod*/Read(/*@usingArg*/1);\n    Item& slot = /*@borrow*/Borrow(/*@borrowArg*/input);\n    var addr = /*@life*/Pass(/*@lifeArg*/&slot);\n    var local = /*@stack*/Item/*@bracket*/[2];\n    /*@stackuse*/local[0] = previous;\n    var allocated = /*@heap*/new Item[2];\n    /*@heapuse*/allocated[0] = local[0];\n    Item snapshot = /*@atomicRead*/current;\n    /*@swapTarget*/current /*@swap*/<-> snapshot;\n    var success = /*@casTarget*/current : previous /*@cas*/--> snapshot;\n    var offset = /*@layout*/offsetof(Item, /*@offsetField*/Value);\n    var width = sizeof(Item) + alignof(Item);\n    delete(allocated);\n    return addr->/*@lifeRead*/Read(/*@lifeCall*/count);\n}\n",
+      "text": "namespace Storage;\nstruct Item { public int Value; public int Read(int extra) { return Value + extra; } }\nItem& /*@borrowDecl*/Borrow(Item& input) { return input; }\nItem* /*@lifeDecl*/Pass(Item* input) { Item temporary = Item(); return /*@rejected-lifetime-analysis.start*/&/*@rejected-lifetime-analysis.end*/temporary; }\nint Use(Item& input, /*@atomic*/atomic<Item>& current, Item previous) {\n    /*@using*/using var own = new Item();\n    var count = /*@usingRead*/own->/*@usingMethod*/Read(/*@usingArg*/1);\n    Item& slot = /*@borrow*/Borrow(/*@borrowArg*/input);\n    var addr = /*@life*/Pass(/*@lifeArg*/&slot);\n    var local = /*@stack*/Item/*@bracket*/[2];\n    /*@stackuse*/local[0] = previous;\n    var allocated = /*@heap*/new Item[2];\n    /*@heapuse*/allocated[0] = local[0];\n    Item snapshot = /*@atomicRead*/current;\n    /*@swapTarget*/current /*@swap*/<-> snapshot;\n    var success = /*@casTarget*/current : previous /*@cas*/--> snapshot;\n    var offset = /*@layout*/offsetof(Item, /*@offsetField*/Value);\n    var width = sizeof(Item) + alignof(Item);\n    delete(allocated);\n    return addr->/*@lifeRead*/Read(/*@lifeCall*/count);\n}\n",
       "queries": [
         {
           "id": "lifetime-analysis-invalid",
           "method": "diagnostics",
           "features": [
             "lifetime-analysis"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-lifetime-analysis",
+          "method": "compiler",
+          "at": "rejected-lifetime-analysis.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Storage;\nstruct Item { public int Value; public int Read(int extra) { return Value + extra; } }\nItem& /*@borrowDecl*/Borrow(Item& input) { return input; }\nItem* /*@lifeDecl*/Pass(Item* input) { return input; }\nint Use(Item& input, /*@atomic*/atomic<Item>& current, Item previous) {\n    /*@using*/using var own = new Item();\n    var count = /*@usingRead*/own->/*@usingMethod*/Read(/*@usingArg*/1);\n    Item& slot = /*@borrow*/Borrow(/*@borrowArg*/input);\n    var addr = /*@life*/Pass(/*@lifeArg*/&slot);\n    var local = Item[false];\n    /*@stackuse*/local[0] = previous;\n    var allocated = /*@heap*/new Item[2];\n    /*@heapuse*/allocated[0] = local[0];\n    Item snapshot = /*@atomicRead*/current;\n    /*@swapTarget*/current /*@swap*/<-> snapshot;\n    var success = /*@casTarget*/current : previous /*@cas*/--> snapshot;\n    var offset = /*@layout*/offsetof(Item, /*@offsetField*/Value);\n    var width = sizeof(Item) + alignof(Item);\n    delete(allocated);\n    return addr->/*@lifeRead*/Read(/*@lifeCall*/count);\n}\n",
+      "text": "namespace Storage;\nstruct Item { public int Value; public int Read(int extra) { return Value + extra; } }\nItem& /*@borrowDecl*/Borrow(Item& input) { return input; }\nItem* /*@lifeDecl*/Pass(Item* input) { return input; }\nint Use(Item& input, /*@atomic*/atomic<Item>& current, Item previous) {\n    /*@using*/using var own = new Item();\n    var count = /*@usingRead*/own->/*@usingMethod*/Read(/*@usingArg*/1);\n    Item& slot = /*@borrow*/Borrow(/*@borrowArg*/input);\n    var addr = /*@life*/Pass(/*@lifeArg*/&slot);\n    var local = Item[/*@rejected-stack-arrays.start*/false/*@rejected-stack-arrays.end*/];\n    /*@stackuse*/local[0] = previous;\n    var allocated = /*@heap*/new Item[2];\n    /*@heapuse*/allocated[0] = local[0];\n    Item snapshot = /*@atomicRead*/current;\n    /*@swapTarget*/current /*@swap*/<-> snapshot;\n    var success = /*@casTarget*/current : previous /*@cas*/--> snapshot;\n    var offset = /*@layout*/offsetof(Item, /*@offsetField*/Value);\n    var width = sizeof(Item) + alignof(Item);\n    delete(allocated);\n    return addr->/*@lifeRead*/Read(/*@lifeCall*/count);\n}\n",
       "queries": [
         {
           "id": "stack-arrays-invalid",
           "method": "diagnostics",
           "features": [
             "stack-arrays"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-stack-arrays",
+          "method": "compiler",
+          "at": "rejected-stack-arrays.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Storage;\nstruct Item { public int Value; public int Read(int extra) { return Value + extra; } }\nItem& /*@borrowDecl*/Borrow(Item& input) { return input; }\nItem* /*@lifeDecl*/Pass(Item* input) { return input; }\nint Use(Item& input, /*@atomic*/atomic<Item>& current, Item previous) {\n    /*@using*/using var own = new Item();\n    var count = /*@usingRead*/own->/*@usingMethod*/Read(/*@usingArg*/1);\n    Item& slot = /*@borrow*/Borrow(/*@borrowArg*/input);\n    var addr = /*@life*/Pass(/*@lifeArg*/&slot);\n    var local = /*@stack*/Item/*@bracket*/[2];\n    /*@stackuse*/local[0] = previous;\n    var allocated = new Item[false];\n    /*@heapuse*/allocated[0] = local[0];\n    Item snapshot = /*@atomicRead*/current;\n    /*@swapTarget*/current /*@swap*/<-> snapshot;\n    var success = /*@casTarget*/current : previous /*@cas*/--> snapshot;\n    var offset = /*@layout*/offsetof(Item, /*@offsetField*/Value);\n    var width = sizeof(Item) + alignof(Item);\n    delete(allocated);\n    return addr->/*@lifeRead*/Read(/*@lifeCall*/count);\n}\n",
+      "text": "namespace Storage;\nstruct Item { public int Value; public int Read(int extra) { return Value + extra; } }\nItem& /*@borrowDecl*/Borrow(Item& input) { return input; }\nItem* /*@lifeDecl*/Pass(Item* input) { return input; }\nint Use(Item& input, /*@atomic*/atomic<Item>& current, Item previous) {\n    /*@using*/using var own = new Item();\n    var count = /*@usingRead*/own->/*@usingMethod*/Read(/*@usingArg*/1);\n    Item& slot = /*@borrow*/Borrow(/*@borrowArg*/input);\n    var addr = /*@life*/Pass(/*@lifeArg*/&slot);\n    var local = /*@stack*/Item/*@bracket*/[2];\n    /*@stackuse*/local[0] = previous;\n    var allocated = new Item[/*@rejected-heap-arrays.start*/false/*@rejected-heap-arrays.end*/];\n    /*@heapuse*/allocated[0] = local[0];\n    Item snapshot = /*@atomicRead*/current;\n    /*@swapTarget*/current /*@swap*/<-> snapshot;\n    var success = /*@casTarget*/current : previous /*@cas*/--> snapshot;\n    var offset = /*@layout*/offsetof(Item, /*@offsetField*/Value);\n    var width = sizeof(Item) + alignof(Item);\n    delete(allocated);\n    return addr->/*@lifeRead*/Read(/*@lifeCall*/count);\n}\n",
       "queries": [
         {
           "id": "heap-arrays-invalid",
           "method": "diagnostics",
           "features": [
             "heap-arrays"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-heap-arrays",
+          "method": "compiler",
+          "at": "rejected-heap-arrays.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Storage;\nstruct Item { public int Value; public int Read(int extra) { return Value + extra; } }\nItem& /*@borrowDecl*/Borrow(Item& input) { return input; }\nItem* /*@lifeDecl*/Pass(Item* input) { return input; }\nint Use(Item& input, atomic<void>& current, Item previous) {\n    /*@using*/using var own = new Item();\n    var count = /*@usingRead*/own->/*@usingMethod*/Read(/*@usingArg*/1);\n    Item& slot = /*@borrow*/Borrow(/*@borrowArg*/input);\n    var addr = /*@life*/Pass(/*@lifeArg*/&slot);\n    var local = /*@stack*/Item/*@bracket*/[2];\n    /*@stackuse*/local[0] = previous;\n    var allocated = /*@heap*/new Item[2];\n    /*@heapuse*/allocated[0] = local[0];\n    Item snapshot = /*@atomicRead*/current;\n    /*@swapTarget*/current /*@swap*/<-> snapshot;\n    var success = /*@casTarget*/current : previous /*@cas*/--> snapshot;\n    var offset = /*@layout*/offsetof(Item, /*@offsetField*/Value);\n    var width = sizeof(Item) + alignof(Item);\n    delete(allocated);\n    return addr->/*@lifeRead*/Read(/*@lifeCall*/count);\n}\n",
+      "text": "namespace Storage;\nstruct Item { public int Value; public int Read(int extra) { return Value + extra; } }\nItem& /*@borrowDecl*/Borrow(Item& input) { return input; }\nItem* /*@lifeDecl*/Pass(Item* input) { return input; }\nint Use(Item& input, atomic</*@rejected-atomic-types.start*/void/*@rejected-atomic-types.end*/>& current, Item previous) {\n    /*@using*/using var own = new Item();\n    var count = /*@usingRead*/own->/*@usingMethod*/Read(/*@usingArg*/1);\n    Item& slot = /*@borrow*/Borrow(/*@borrowArg*/input);\n    var addr = /*@life*/Pass(/*@lifeArg*/&slot);\n    var local = /*@stack*/Item/*@bracket*/[2];\n    /*@stackuse*/local[0] = previous;\n    var allocated = /*@heap*/new Item[2];\n    /*@heapuse*/allocated[0] = local[0];\n    Item snapshot = /*@atomicRead*/current;\n    /*@swapTarget*/current /*@swap*/<-> snapshot;\n    var success = /*@casTarget*/current : previous /*@cas*/--> snapshot;\n    var offset = /*@layout*/offsetof(Item, /*@offsetField*/Value);\n    var width = sizeof(Item) + alignof(Item);\n    delete(allocated);\n    return addr->/*@lifeRead*/Read(/*@lifeCall*/count);\n}\n",
       "queries": [
         {
           "id": "atomic-types-invalid",
           "method": "diagnostics",
           "features": [
             "atomic-types"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-atomic-types",
+          "method": "compiler",
+          "at": "rejected-atomic-types.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Storage;\nstruct Item { public int Value; public int Read(int extra) { return Value + extra; } }\nItem& /*@borrowDecl*/Borrow(Item& input) { return input; }\nItem* /*@lifeDecl*/Pass(Item* input) { return input; }\nint Use(Item& input, /*@atomic*/atomic<Item>& current, Item previous) {\n    /*@using*/using var own = new Item();\n    var count = /*@usingRead*/own->/*@usingMethod*/Read(/*@usingArg*/1);\n    Item& slot = /*@borrow*/Borrow(/*@borrowArg*/input);\n    var addr = /*@life*/Pass(/*@lifeArg*/&slot);\n    var local = /*@stack*/Item/*@bracket*/[2];\n    /*@stackuse*/local[0] = previous;\n    var allocated = /*@heap*/new Item[2];\n    /*@heapuse*/allocated[0] = local[0];\n    Item snapshot = /*@atomicRead*/current;\n    /*@swapTarget*/current <-> current;\n    var success = /*@casTarget*/current : previous /*@cas*/--> snapshot;\n    var offset = /*@layout*/offsetof(Item, /*@offsetField*/Value);\n    var width = sizeof(Item) + alignof(Item);\n    delete(allocated);\n    return addr->/*@lifeRead*/Read(/*@lifeCall*/count);\n}\n",
+      "text": "namespace Storage;\nstruct Item { public int Value; public int Read(int extra) { return Value + extra; } }\nItem& /*@borrowDecl*/Borrow(Item& input) { return input; }\nItem* /*@lifeDecl*/Pass(Item* input) { return input; }\nint Use(Item& input, /*@atomic*/atomic<Item>& current, Item previous) {\n    /*@using*/using var own = new Item();\n    var count = /*@usingRead*/own->/*@usingMethod*/Read(/*@usingArg*/1);\n    Item& slot = /*@borrow*/Borrow(/*@borrowArg*/input);\n    var addr = /*@life*/Pass(/*@lifeArg*/&slot);\n    var local = /*@stack*/Item/*@bracket*/[2];\n    /*@stackuse*/local[0] = previous;\n    var allocated = /*@heap*/new Item[2];\n    /*@heapuse*/allocated[0] = local[0];\n    Item snapshot = /*@atomicRead*/current;\n    /*@swapTarget*/current /*@rejected-swap.start*/<->/*@rejected-swap.end*/ current;\n    var success = /*@casTarget*/current : previous /*@cas*/--> snapshot;\n    var offset = /*@layout*/offsetof(Item, /*@offsetField*/Value);\n    var width = sizeof(Item) + alignof(Item);\n    delete(allocated);\n    return addr->/*@lifeRead*/Read(/*@lifeCall*/count);\n}\n",
       "queries": [
         {
           "id": "swap-invalid",
           "method": "diagnostics",
           "features": [
             "swap"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-swap",
+          "method": "compiler",
+          "at": "rejected-swap.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Storage;\nstruct Item { public int Value; public int Read(int extra) { return Value + extra; } }\nItem& /*@borrowDecl*/Borrow(Item& input) { return input; }\nItem* /*@lifeDecl*/Pass(Item* input) { return input; }\nint Use(Item& input, /*@atomic*/atomic<Item>& current, Item previous) {\n    /*@using*/using var own = new Item();\n    var count = /*@usingRead*/own->/*@usingMethod*/Read(/*@usingArg*/1);\n    Item& slot = /*@borrow*/Borrow(/*@borrowArg*/input);\n    var addr = /*@life*/Pass(/*@lifeArg*/&slot);\n    var local = /*@stack*/Item/*@bracket*/[2];\n    /*@stackuse*/local[0] = previous;\n    var allocated = /*@heap*/new Item[2];\n    /*@heapuse*/allocated[0] = local[0];\n    Item snapshot = /*@atomicRead*/current;\n    /*@swapTarget*/current /*@swap*/<-> snapshot;\n    var success = /*@casTarget*/current : previous --> false;\n    var offset = /*@layout*/offsetof(Item, /*@offsetField*/Value);\n    var width = sizeof(Item) + alignof(Item);\n    delete(allocated);\n    return addr->/*@lifeRead*/Read(/*@lifeCall*/count);\n}\n",
+      "text": "namespace Storage;\nstruct Item { public int Value; public int Read(int extra) { return Value + extra; } }\nItem& /*@borrowDecl*/Borrow(Item& input) { return input; }\nItem* /*@lifeDecl*/Pass(Item* input) { return input; }\nint Use(Item& input, /*@atomic*/atomic<Item>& current, Item previous) {\n    /*@using*/using var own = new Item();\n    var count = /*@usingRead*/own->/*@usingMethod*/Read(/*@usingArg*/1);\n    Item& slot = /*@borrow*/Borrow(/*@borrowArg*/input);\n    var addr = /*@life*/Pass(/*@lifeArg*/&slot);\n    var local = /*@stack*/Item/*@bracket*/[2];\n    /*@stackuse*/local[0] = previous;\n    var allocated = /*@heap*/new Item[2];\n    /*@heapuse*/allocated[0] = local[0];\n    Item snapshot = /*@atomicRead*/current;\n    /*@swapTarget*/current /*@swap*/<-> snapshot;\n    var success = /*@casTarget*/current : previous /*@rejected-compare-exchange.start*/-->/*@rejected-compare-exchange.end*/ false;\n    var offset = /*@layout*/offsetof(Item, /*@offsetField*/Value);\n    var width = sizeof(Item) + alignof(Item);\n    delete(allocated);\n    return addr->/*@lifeRead*/Read(/*@lifeCall*/count);\n}\n",
       "queries": [
         {
           "id": "compare-exchange-invalid",
           "method": "diagnostics",
           "features": [
             "compare-exchange"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-compare-exchange",
+          "method": "compiler",
+          "at": "rejected-compare-exchange.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Storage;\nstruct Item { public int Value; public int Read(int extra) { return Value + extra; } }\nItem& /*@borrowDecl*/Borrow(Item& input) { return input; }\nItem* /*@lifeDecl*/Pass(Item* input) { return input; }\nint Use(Item& input, /*@atomic*/atomic<Item>& current, Item previous) {\n    /*@using*/using var own = new Item();\n    var count = /*@usingRead*/own->/*@usingMethod*/Read(/*@usingArg*/1);\n    Item& slot = /*@borrow*/Borrow(/*@borrowArg*/input);\n    var addr = /*@life*/Pass(/*@lifeArg*/&slot);\n    var local = /*@stack*/Item/*@bracket*/[2];\n    /*@stackuse*/local[0] = previous;\n    var allocated = /*@heap*/new Item[2];\n    /*@heapuse*/allocated[0] = local[0];\n    Item snapshot = /*@atomicRead*/current;\n    /*@swapTarget*/current /*@swap*/<-> snapshot;\n    var success = /*@casTarget*/current : previous /*@cas*/--> snapshot;\n    var offset = /*@layout*/offsetof(Item, Missing);\n    var width = sizeof(Item) + alignof(Item);\n    delete(allocated);\n    return addr->/*@lifeRead*/Read(/*@lifeCall*/count);\n}\n",
+      "text": "namespace Storage;\nstruct Item { public int Value; public int Read(int extra) { return Value + extra; } }\nItem& /*@borrowDecl*/Borrow(Item& input) { return input; }\nItem* /*@lifeDecl*/Pass(Item* input) { return input; }\nint Use(Item& input, /*@atomic*/atomic<Item>& current, Item previous) {\n    /*@using*/using var own = new Item();\n    var count = /*@usingRead*/own->/*@usingMethod*/Read(/*@usingArg*/1);\n    Item& slot = /*@borrow*/Borrow(/*@borrowArg*/input);\n    var addr = /*@life*/Pass(/*@lifeArg*/&slot);\n    var local = /*@stack*/Item/*@bracket*/[2];\n    /*@stackuse*/local[0] = previous;\n    var allocated = /*@heap*/new Item[2];\n    /*@heapuse*/allocated[0] = local[0];\n    Item snapshot = /*@atomicRead*/current;\n    /*@swapTarget*/current /*@swap*/<-> snapshot;\n    var success = /*@casTarget*/current : previous /*@cas*/--> snapshot;\n    var offset = /*@layout*/offsetof(Item, /*@rejected-layout-intrinsics.start*/Missing/*@rejected-layout-intrinsics.end*/);\n    var width = sizeof(Item) + alignof(Item);\n    delete(allocated);\n    return addr->/*@lifeRead*/Read(/*@lifeCall*/count);\n}\n",
       "queries": [
         {
           "id": "layout-intrinsics-invalid",
           "method": "diagnostics",
           "features": [
             "layout-intrinsics"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-layout-intrinsics",
+          "method": "compiler",
+          "at": "rejected-layout-intrinsics.start"
         }
       ]
     }

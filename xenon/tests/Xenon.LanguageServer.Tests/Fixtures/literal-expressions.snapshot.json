@@ -143,6 +143,62 @@
       "type": "bool"
     }
   ],
+  "witness-count": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "count",
+    "symbol": "ulong count",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 42
+  },
+  "witness-rune": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "rune",
+    "symbol": "char rune",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 64
+  },
+  "witness-label": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "label",
+    "symbol": "readonly byte* label",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 85
+  },
+  "witness-enabled": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "enabled",
+    "symbol": "bool enabled",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 110
+  },
   "numeric-suffixes-diagnostic": [
     {
       "code": "XE0011",
@@ -152,6 +208,21 @@
       "source": "xenon"
     }
   ],
+  "witness-error-numeric-suffixes": {
+    "diagnostics": [
+      "XE0011"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "42zzz",
+    "tokenKind": "IntegerLiteralToken",
+    "tokenStart": 50
+  },
   "unicode-characters-diagnostic": [
     {
       "code": "XE0008",
@@ -161,6 +232,21 @@
       "source": "xenon"
     }
   ],
+  "witness-error-unicode-characters": {
+    "diagnostics": [
+      "XE0008"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "'ab'",
+    "tokenKind": "CharacterLiteralToken",
+    "tokenStart": 71
+  },
   "strings-diagnostic": [
     {
       "code": "XE0004",
@@ -170,6 +256,21 @@
       "source": "xenon"
     }
   ],
+  "witness-error-strings": {
+    "diagnostics": [
+      "XE0004"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "\"bad\\q\"",
+    "tokenKind": "StringLiteralToken",
+    "tokenStart": 93
+  },
   "booleans-diagnostic": [
     {
       "code": "XE2050",
@@ -178,5 +279,36 @@
       "severity": 1,
       "source": "xenon"
     }
-  ]
+  ],
+  "witness-error-booleans": {
+    "diagnostics": [
+      "XE2050"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "BinaryExpression",
+      "LiteralExpression"
+    ],
+    "spelling": "true",
+    "tokenKind": "TrueKeyword",
+    "tokenStart": 120
+  },
+  "witness-symptom": {
+    "diagnostics": [
+      "XE2050"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "BinaryExpression"
+    ],
+    "spelling": "+",
+    "tokenKind": "PlusToken",
+    "tokenStart": 125
+  }
 }

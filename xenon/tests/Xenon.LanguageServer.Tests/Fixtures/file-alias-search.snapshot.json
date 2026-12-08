@@ -1,0 +1,89 @@
+{
+  "first-alias": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "UsingDirective"
+    ],
+    "spelling": "View",
+    "symbol": "View",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 6
+  },
+  "first-use": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "Parameter",
+      "NamedType"
+    ],
+    "spelling": "View",
+    "symbol": "One",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 59
+  },
+  "first-definition": [
+    {
+      "range": "1:14..1:17",
+      "uri": "types.xe"
+    }
+  ],
+  "second-alias": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "UsingDirective"
+    ],
+    "spelling": "View",
+    "symbol": "View",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 6
+  },
+  "second-use": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "Parameter",
+      "NamedType"
+    ],
+    "spelling": "View",
+    "symbol": "Two",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 60
+  },
+  "second-definition": [
+    {
+      "range": "2:14..2:17",
+      "uri": "types.xe"
+    }
+  ],
+  "public-declaration": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "View",
+    "symbol": "View",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 109
+  },
+  "indexed": [
+    {
+      "containerName": "Definitions",
+      "kind": 23,
+      "location": {
+        "range": "3:14..3:18",
+        "uri": "types.xe"
+      },
+      "name": "View"
+    }
+  ]
+}

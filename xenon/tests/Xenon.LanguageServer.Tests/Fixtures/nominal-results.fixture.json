@@ -85,7 +85,8 @@
           "at": "export",
           "features": [
             "export-declarations"
-          ]
+          ],
+          "compilerFacts": true
         },
         {
           "method": "compiler",

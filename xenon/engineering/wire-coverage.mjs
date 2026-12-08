@@ -5,13 +5,13 @@ import { acceptFixtureResults, collectLayer, inputFingerprint } from "./coverage
 
 const filter = "FullyQualifiedName~StdioFixtureTests";
 const methods = new Set(["textDocument/documentSymbol", "workspace/symbol", "textDocument/definition", "textDocument/implementation",
-  "textDocument/inlayHint", "textDocument/completion"]);
-function wireMethod(query) {
-  if (query.wireMethod === undefined) return query.method === "textDocument/completion" ? undefined : query.method;
-  if (query.method === "textDocument/completion" && query.wireMethod === query.method && query.at && query.label === undefined)
-    return query.wireMethod;
-  if (query.method === "inlayHints" && query.wireMethod === "textDocument/inlayHint" && query.at) return query.wireMethod;
-  throw new Error("Invalid stdio method binding: " + query.id);
+  "textDocument/inlayHint", "textDocument/completion", "textDocument/hover", "textDocument/typeDefinition",
+  "textDocument/references", "textDocument/rename", "textDocument/prepareRename", "textDocument/signatureHelp",
+  "textDocument/semanticTokens/full", "textDocument/publishDiagnostics"]);
+export function wireMethod(query) {
+  const method = { inlayHints: "textDocument/inlayHint", diagnostics: "textDocument/publishDiagnostics" }[query.method] ?? query.method;
+  if (query.wireMethod !== undefined && query.wireMethod !== method) throw new Error("Invalid stdio method binding: " + query.id);
+  return methods.has(method) ? method : undefined;
 }
 const supported = query => methods.has(query.method);
 

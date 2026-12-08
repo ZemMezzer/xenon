@@ -446,6 +446,107 @@
     "tokenKind": "IdentifierToken",
     "tokenStart": 127
   },
+  "compiler-bound-locals": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NameExpression"
+    ],
+    "spelling": "sample",
+    "symbol": "Data sample",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 136
+  },
+  "compiler-bound-parameters": {
+    "diagnostics": [],
+    "editorKind": "Parameter",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NameExpression"
+    ],
+    "spelling": "seed",
+    "symbol": "Data seed",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 113
+  },
+  "compiler-bound-type-inference": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "BinaryExpression",
+      "MemberAccessExpression",
+      "NameExpression"
+    ],
+    "spelling": "result",
+    "symbol": "Data result",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 231
+  },
+  "compiler-bound-constants": {
+    "diagnostics": [],
+    "editorKind": "Constant",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NameExpression"
+    ],
+    "spelling": "Limit",
+    "symbol": "const int Limit",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 160
+  },
+  "compiler-lexical-locals": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NamedType"
+    ],
+    "spelling": "Data",
+    "symbol": "Data",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 99
+  },
+  "compiler-lexical-parameters": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "Parameter",
+      "NamedType"
+    ],
+    "spelling": "Data",
+    "symbol": "Data",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 82
+  },
+  "compiler-lexical-constants": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "ConstantDeclaration"
+    ],
+    "spelling": "const",
+    "tokenKind": "ConstKeyword",
+    "tokenStart": 52
+  },
   "locals-invalid": [
     {
       "code": "XE2003",
@@ -455,6 +556,21 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-locals": {
+    "diagnostics": [
+      "XE2003"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "false",
+    "tokenKind": "FalseKeyword",
+    "tokenStart": 113
+  },
   "parameters-invalid": [
     {
       "code": "XE2062",
@@ -473,6 +589,21 @@
       "source": "xenon"
     }
   ],
+  "compiler-rejected-type-inference": {
+    "diagnostics": [
+      "XE2286"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "InferredType"
+    ],
+    "spelling": "var",
+    "tokenKind": "VarKeyword",
+    "tokenStart": 123
+  },
   "shadowing-invalid": [
     {
       "code": "XE2001",
@@ -499,5 +630,19 @@
       "severity": 1,
       "source": "xenon"
     }
-  ]
+  ],
+  "compiler-rejected-constants": {
+    "diagnostics": [
+      "XE2003"
+    ],
+    "editorKind": "Constant",
+    "nodes": [
+      "CompilationUnit",
+      "ConstantDeclaration"
+    ],
+    "spelling": "Limit",
+    "symbol": "const int Limit",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 62
+  }
 }

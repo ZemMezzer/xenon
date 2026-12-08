@@ -1,76 +1,654 @@
 {
-  "A built-in operator token has no source declaration or user-defined name.": ["address-of/definition","address-of/implementation","address-of/references","address-of/rename","arithmetic-operators/definition","arithmetic-operators/implementation","arithmetic-operators/references","arithmetic-operators/rename","bitwise-operators/definition","bitwise-operators/implementation","bitwise-operators/references","bitwise-operators/rename","compare-exchange/definition","compare-exchange/implementation","compare-exchange/references","compare-exchange/rename","compound-assignments/definition","compound-assignments/implementation","compound-assignments/references","compound-assignments/rename","increments/definition","increments/implementation","increments/references","increments/rename","logical-operators/definition","logical-operators/implementation","logical-operators/references","logical-operators/rename","pointer-dereference/definition","pointer-dereference/implementation","pointer-dereference/references","pointer-dereference/rename","swap/definition","swap/implementation","swap/references","swap/rename"],
-  "A compiler-provided array member has no source declaration.": ["synthetic-members/definition"],
-  "A concrete namespace function has no implementation relationship or dispatch slot.": ["free-functions/implementation"],
-  "A delete expression is executable code inside a function and has no outline declaration.": ["explicit-delete/documentSymbols","explicit-delete/workspaceSymbols"],
-  "A file namespace or type alias declaration has no parameter list.": ["aliases/signatureHelp","namespaces/signatureHelp"],
-  "A literal occurrence has a value and no reference identity.": ["booleans/references","numeric-suffixes/references","strings/references","unicode-characters/references"],
-  "A literal or prefix expression has no function argument list.": ["null-literals/signatureHelp","pointer-dereference/signatureHelp"],
-  "A local function pointer has no implementation slot.": ["function-pointers/implementation"],
-  "A local pointer variable is absent from the workspace symbol index.": ["function-pointers/workspaceSymbols"],
-  "A local pointer variable is scoped to its function body.": ["function-pointers/documentSymbols"],
-  "A namespace is a container and has no value type.": ["namespaces/typeDefinition"],
-  "A static field has no implementation or virtual slot.": ["static-members/implementation"],
-  "A storage binding has no implementation relationship.": ["access-modifiers/implementation","atomic-types/implementation","borrow-checking/implementation","constants/implementation","enum-members/implementation","enums/implementation","export-declarations/implementation","extern-declarations/implementation","function-values/implementation","heap-arrays/implementation","instance-fields/implementation","lambda-captures/implementation","layout-intrinsics/implementation","lifetime-analysis/implementation","locals/implementation","loops/implementation","parameters/implementation","positional-construction/implementation","shadowing/implementation","stack-arrays/implementation","switch-statements/implementation","synthetic-members/implementation","thread-local-storage/implementation","type-inference/implementation","typed-exceptions/implementation","using-declarations/implementation"],
-  "A switch is a statement inside its callable.": ["switch-statements/documentSymbols","switch-statements/workspaceSymbols"],
-  "A type constructor or value projection defines no dispatch slot.": ["arrays/implementation","pin/implementation","pointers/implementation","readonly-references/implementation","references/implementation","shared-handles/implementation","storage/implementation","unique-handles/implementation","weak-handles/implementation"],
-  "An expression is not a declaration in the document outline or workspace symbol index.": ["await-expressions/documentSymbols","await-expressions/workspaceSymbols","custom-allocation/documentSymbols","custom-allocation/workspaceSymbols","layout-intrinsics/documentSymbols","layout-intrinsics/workspaceSymbols","positional-construction/documentSymbols","positional-construction/workspaceSymbols"],
-  "An extension is a free function and has no override or interface implementation.": ["interface-extensions/implementation"],
-  "An infix operator or conversion has no parenthesized callable parameter list.": ["explicit-conversions/signatureHelp","implicit-conversions/signatureHelp","operator-overloads/signatureHelp"],
-  "An untyped null literal requires a contextual pointer type and cannot determine an inferred type on its own.": ["null-literals/inlayHints"],
-  "API comments enrich hover and signature documentation. DocumentSymbol has no documentation field.": ["documentation/documentSymbols"],
-  "Array Length, Rank, and GetLength return intrinsic integer types.": ["synthetic-members/typeDefinition"],
-  "Block-scoped bindings are absent from the workspace symbol index.": ["address-of/workspaceSymbols","arithmetic-operators/workspaceSymbols","atomic-types/workspaceSymbols","bitwise-operators/workspaceSymbols","compare-exchange/workspaceSymbols","compound-assignments/workspaceSymbols","explicit-destruction/workspaceSymbols","function-values/workspaceSymbols","heap-arrays/workspaceSymbols","increments/workspaceSymbols","lambda-captures/workspaceSymbols","locals/workspaceSymbols","logical-operators/workspaceSymbols","loops/workspaceSymbols","move-semantics/workspaceSymbols","null-literals/workspaceSymbols","pointer-dereference/workspaceSymbols","raw-calloc/workspaceSymbols","raw-free/workspaceSymbols","raw-malloc/workspaceSymbols","shadowing/workspaceSymbols","stack-arrays/workspaceSymbols","swap/workspaceSymbols","synthetic-members/workspaceSymbols","type-inference/workspaceSymbols","typed-exceptions/workspaceSymbols","using-declarations/workspaceSymbols","weak-lock/workspaceSymbols"],
-  "Built-in bitwise and shift expressions have integral result types. User-defined operators have their own navigation fixtures.": ["bitwise-operators/typeDefinition"],
-  "Built-in comparisons and short-circuit expressions always yield bool.": ["logical-operators/typeDefinition"],
-  "Built-in type keywords have fixed spellings.": ["primitive-types/rename"],
-  "Compiler-defined primitive types do not add workspace symbols.": ["primitive-types/workspaceSymbols"],
-  "Delete ends the allocation lifetime and returns void.": ["explicit-delete/inlayHints"],
-  "Explicit destruction ends the operand lifetime and returns void.": ["explicit-destruction/inlayHints"],
-  "Free returns void and provides no inferred value.": ["raw-free/inlayHints"],
-  "Imported library members are outside the document outline.": ["binary-libraries/documentSymbols"],
-  "Inferred type hints convey the compiler type, independently of declaration comments.": ["documentation/inlayHints"],
-  "Keyword type names do not introduce a source symbol with editable references.": ["primitive-types/references"],
-  "Literal expressions have no parameter list.": ["booleans/signatureHelp","numeric-suffixes/signatureHelp","strings/signatureHelp","unicode-characters/signatureHelp"],
-  "Literal expressions introduce no document outline entry.": ["booleans/documentSymbols","numeric-suffixes/documentSymbols","strings/documentSymbols","unicode-characters/documentSymbols"],
-  "Literal expressions introduce no workspace symbol.": ["booleans/workspaceSymbols","numeric-suffixes/workspaceSymbols","strings/workspaceSymbols","unicode-characters/workspaceSymbols"],
-  "Literal source text has no editable declaration name.": ["booleans/rename","numeric-suffixes/rename","strings/rename","unicode-characters/rename"],
-  "Literal values have no source declaration.": ["booleans/definition","numeric-suffixes/definition","strings/definition","unicode-characters/definition"],
-  "Literal values introduce no dispatch or implementation relationship.": ["booleans/implementation","numeric-suffixes/implementation","primitive-types/implementation","strings/implementation","unicode-characters/implementation"],
-  "Local bindings do not appear in the declaration outline.": ["address-of/documentSymbols","arithmetic-operators/documentSymbols","atomic-types/documentSymbols","bitwise-operators/documentSymbols","compare-exchange/documentSymbols","compound-assignments/documentSymbols","explicit-destruction/documentSymbols","function-values/documentSymbols","heap-arrays/documentSymbols","increments/documentSymbols","lambda-captures/documentSymbols","locals/documentSymbols","logical-operators/documentSymbols","loops/documentSymbols","move-semantics/documentSymbols","null-literals/documentSymbols","pointer-dereference/documentSymbols","raw-calloc/documentSymbols","raw-free/documentSymbols","raw-malloc/documentSymbols","shadowing/documentSymbols","stack-arrays/documentSymbols","swap/documentSymbols","synthetic-members/documentSymbols","type-inference/documentSymbols","typed-exceptions/documentSymbols","using-declarations/documentSymbols","weak-lock/documentSymbols"],
-  "Namespace callables have no implementation slot.": ["extensions/implementation","generic-functions/implementation"],
-  "Namespaces do not produce values requiring type inference.": ["namespaces/inlayHints"],
-  "No virtual or interface member is involved in this construct.": ["aliases/implementation","async-functions/implementation","await-expressions/implementation","await-operators/implementation","conditional-source/implementation","documentation/implementation","explicit-conversions/implementation","implicit-conversions/implementation","imports/implementation","namespaces/implementation","operator-overloads/implementation","reject-operators/implementation","resolve-operators/implementation","task-types/implementation"],
-  "Parameters are scoped to the callable.": ["parameters/workspaceSymbols"],
-  "Primitive type keywords are compiler-defined and have no source declaration.": ["primitive-types/definition"],
-  "Primitive types do not declare a callable signature.": ["primitive-types/signatureHelp"],
-  "Reading a property has no explicit argument list.": ["properties/signatureHelp"],
-  "Reading a storage binding does not invoke a callable.": ["access-modifiers/signatureHelp","constants/signatureHelp","enum-members/signatureHelp","enums/signatureHelp","locals/signatureHelp","loops/signatureHelp","move-semantics/signatureHelp","shadowing/signatureHelp","switch-statements/signatureHelp","thread-local-storage/signatureHelp","type-inference/signatureHelp","typed-exceptions/signatureHelp"],
-  "Structural template conformance is inferred at specialization and has no nominal implements clause.": ["templates/implementation"],
-  "Swap exchanges two existing locations and has no inferred binding.": ["swap/inlayHints"],
-  "Swap has no result value with a declared type.": ["swap/typeDefinition"],
-  "The allocation expression always returns void*, whose element type has no source declaration.": ["raw-calloc/typeDefinition","raw-malloc/typeDefinition"],
-  "The async protocol invokes this operator implicitly without a written argument list.": ["await-expressions/signatureHelp","await-operators/signatureHelp"],
-  "The await protocol operator must return bool. Its output storage is covered by type navigation on the await expression.": ["await-operators/typeDefinition"],
-  "The compare-exchange expression returns the intrinsic bool type.": ["compare-exchange/typeDefinition"],
-  "The compiler's intrinsic literal type has no source definition.": ["booleans/typeDefinition","numeric-suffixes/typeDefinition","primitive-types/typeDefinition","strings/typeDefinition","unicode-characters/typeDefinition"],
-  "The completion protocol enforces a void return type for this operator.": ["reject-operators/typeDefinition","resolve-operators/typeDefinition"],
-  "The completion service enumerates identifiers and keywords. This built-in punctuation has no completion item.": ["address-of/completion","arithmetic-operators/completion","bitwise-operators/completion","compare-exchange/completion","compound-assignments/completion","increments/completion","logical-operators/completion","pointer-dereference/completion","swap/completion"],
-  "The compound assignment operator has no argument list.": ["compound-assignments/signatureHelp"],
-  "The declaration spells its type explicitly.": ["constants/inlayHints","locals/inlayHints","parameters/inlayHints","shadowing/inlayHints"],
-  "The editor does not enumerate possible literal spellings as completion items.": ["numeric-suffixes/completion","strings/completion","unicode-characters/completion"],
-  "The imported free function has no interface or override relation.": ["binary-libraries/implementation"],
-  "The library return type has no source file.": ["binary-libraries/typeDefinition"],
-  "The lifetime-ending operation returns void, which has no source declaration.": ["explicit-delete/typeDefinition","explicit-destruction/typeDefinition","raw-free/typeDefinition"],
-  "The lock keyword takes one operand without an argument list.": ["weak-lock/signatureHelp"],
-  "The null literal has no nominal type declaration of its own.": ["null-literals/typeDefinition"],
-  "The workspace declaration index lists declarations with source locations.": ["binary-libraries/workspaceSymbols"],
-  "This alias exists only in the importing file.": ["aliases/workspaceSymbols"],
-  "This compiler primitive has a fixed spelling and no source-defined symbol.": ["explicit-delete/definition","explicit-delete/implementation","explicit-delete/references","explicit-delete/rename","explicit-destruction/definition","explicit-destruction/implementation","explicit-destruction/references","explicit-destruction/rename","move-semantics/definition","move-semantics/implementation","move-semantics/references","move-semantics/rename","null-literals/definition","null-literals/implementation","null-literals/references","null-literals/rename","raw-calloc/definition","raw-calloc/implementation","raw-calloc/references","raw-calloc/rename","raw-free/definition","raw-free/implementation","raw-free/references","raw-free/rename","raw-malloc/definition","raw-malloc/implementation","raw-malloc/references","raw-malloc/rename","weak-lock/definition","weak-lock/implementation","weak-lock/references","weak-lock/rename"],
-  "This declaration has no virtual or interface contract.": ["allocator-fields/implementation","constructor-delegation/implementation","constructors/implementation","context-constructors/implementation","custom-allocation/implementation"],
-  "This intrinsic or operation has no callable argument list.": ["atomic-types/signatureHelp","compare-exchange/signatureHelp","heap-arrays/signatureHelp","layout-intrinsics/signatureHelp","stack-arrays/signatureHelp","swap/signatureHelp"],
-  "This operation is invoked by the allocation or cleanup protocol and has no explicit argument list in source.": ["allocator-allocation/signatureHelp","allocator-deallocation/signatureHelp","allocator-fields/signatureHelp","context-constructors/signatureHelp","destructors/signatureHelp"],
-  "This protocol hook or control-flow clause does not itself yield a value usable as an inferred initializer.": ["allocator-allocation/inlayHints","allocator-deallocation/inlayHints","constructor-delegation/inlayHints","context-constructors/inlayHints","destructors/inlayHints","reject-operators/inlayHints","resolve-operators/inlayHints","switch-statements/inlayHints"],
-  "This syntax has no callable argument list.": ["address-of/signatureHelp","arithmetic-operators/signatureHelp","bitwise-operators/signatureHelp","increments/signatureHelp","instance-fields/signatureHelp","logical-operators/signatureHelp","positional-construction/signatureHelp","property-accessors/signatureHelp"],
-  "XELIB metadata has no source declaration location.": ["binary-libraries/definition"]
+  "A borrowed place and the live loan associated with a returned reference are storage relationships, not implementing types or overriding members.": [
+    "borrow-checking/implementation"
+  ],
+  "A built-in arithmetic or unary-negation expression is executable expression syntax and does not introduce a named source declaration in workspace search.": [
+    "arithmetic-operators/workspaceSymbols"
+  ],
+  "A built-in arithmetic or unary-negation expression is executable expression syntax with no named source declaration of its own in the document outline.": [
+    "arithmetic-operators/documentSymbols"
+  ],
+  "A built-in bitwise or shift expression is executable expression syntax and does not introduce a named source declaration in workspace search.": [
+    "bitwise-operators/workspaceSymbols"
+  ],
+  "A built-in bitwise or shift expression is executable expression syntax with no named source declaration of its own in the document outline.": [
+    "bitwise-operators/documentSymbols"
+  ],
+  "A built-in comparison or short-circuit expression is executable expression syntax and does not introduce a named source declaration in workspace search.": [
+    "logical-operators/workspaceSymbols"
+  ],
+  "A built-in comparison or short-circuit expression is executable expression syntax with no named source declaration of its own in the document outline.": [
+    "logical-operators/documentSymbols"
+  ],
+  "A built-in compound assignment is executable expression syntax and does not introduce a named source declaration in workspace search.": [
+    "compound-assignments/workspaceSymbols"
+  ],
+  "A built-in compound assignment is executable expression syntax with no named source declaration of its own in the document outline.": [
+    "compound-assignments/documentSymbols"
+  ],
+  "A built-in operator token has no source declaration or user-defined name.": [
+    "address-of/definition",
+    "address-of/implementation",
+    "address-of/references",
+    "address-of/rename",
+    "arithmetic-operators/definition",
+    "arithmetic-operators/implementation",
+    "arithmetic-operators/references",
+    "arithmetic-operators/rename",
+    "bitwise-operators/definition",
+    "bitwise-operators/implementation",
+    "bitwise-operators/references",
+    "bitwise-operators/rename",
+    "compare-exchange/definition",
+    "compare-exchange/implementation",
+    "compare-exchange/references",
+    "compare-exchange/rename",
+    "compound-assignments/definition",
+    "compound-assignments/implementation",
+    "compound-assignments/references",
+    "compound-assignments/rename",
+    "increments/definition",
+    "increments/implementation",
+    "increments/references",
+    "increments/rename",
+    "logical-operators/definition",
+    "logical-operators/implementation",
+    "logical-operators/references",
+    "logical-operators/rename",
+    "pointer-dereference/definition",
+    "pointer-dereference/implementation",
+    "pointer-dereference/references",
+    "pointer-dereference/rename",
+    "swap/definition",
+    "swap/implementation",
+    "swap/references",
+    "swap/rename"
+  ],
+  "A built-in prefix or postfix increment or decrement is executable expression syntax and does not introduce a named source declaration in workspace search.": [
+    "increments/workspaceSymbols"
+  ],
+  "A built-in prefix or postfix increment or decrement is executable expression syntax with no named source declaration of its own in the document outline.": [
+    "increments/documentSymbols"
+  ],
+  "A call to the built-in calloc operation is executable expression syntax and does not introduce a named source declaration in workspace search.": [
+    "raw-calloc/workspaceSymbols"
+  ],
+  "A call to the built-in calloc operation is executable expression syntax with no named source declaration of its own in the document outline.": [
+    "raw-calloc/documentSymbols"
+  ],
+  "A call to the built-in destruct operation is executable expression syntax and does not introduce a named source declaration in workspace search.": [
+    "explicit-destruction/workspaceSymbols"
+  ],
+  "A call to the built-in destruct operation is executable expression syntax with no named source declaration of its own in the document outline.": [
+    "explicit-destruction/documentSymbols"
+  ],
+  "A call to the built-in free operation is executable expression syntax and does not introduce a named source declaration in workspace search.": [
+    "raw-free/workspaceSymbols"
+  ],
+  "A call to the built-in free operation is executable expression syntax with no named source declaration of its own in the document outline.": [
+    "raw-free/documentSymbols"
+  ],
+  "A call to the built-in malloc operation is executable expression syntax and does not introduce a named source declaration in workspace search.": [
+    "raw-malloc/workspaceSymbols"
+  ],
+  "A call to the built-in malloc operation is executable expression syntax with no named source declaration of its own in the document outline.": [
+    "raw-malloc/documentSymbols"
+  ],
+  "A capture records how an existing binding is held by a closure. It does not declare an implementing type or overridable source member.": [
+    "lambda-captures/implementation"
+  ],
+  "A catch parameter declares the exception binding and throw supplies an expression; neither invokes a signature with caller-supplied arguments.": [
+    "typed-exceptions/signatureHelp"
+  ],
+  "A compare-exchange expression is executable expression syntax and does not introduce a named source declaration in workspace search.": [
+    "compare-exchange/workspaceSymbols"
+  ],
+  "A compare-exchange expression is executable expression syntax with no named source declaration of its own in the document outline.": [
+    "compare-exchange/documentSymbols"
+  ],
+  "A compiler-provided array member has no source declaration.": [
+    "synthetic-members/definition"
+  ],
+  "A concrete namespace function has no implementation relationship or dispatch slot.": [
+    "free-functions/implementation"
+  ],
+  "A delete expression is executable code inside a function and has no outline declaration.": [
+    "explicit-delete/documentSymbols",
+    "explicit-delete/workspaceSymbols"
+  ],
+  "A document outline exposes declarations, ranges and signatures. The same declaration has the same outline when a body returns a parameter or incorrectly returns destroyed local storage.": [
+    "borrow-checking/documentSymbols",
+    "lifetime-analysis/documentSymbols"
+  ],
+  "A documentation comment attaches prose to a declaration. The prose and its tags create no implementation relationship; any override or interface target belongs to the documented declaration.": [
+    "documentation/implementation"
+  ],
+  "A file namespace or type alias declaration has no parameter list.": [
+    "aliases/signatureHelp",
+    "namespaces/signatureHelp"
+  ],
+  "A formal parameter belongs to a specific callable. Parameter names do not introduce independently implemented or overridden members.": [
+    "parameters/implementation"
+  ],
+  "A function-valued variable is invoked through its callable type. Its storage binding has no virtual or interface slot.": [
+    "function-values/implementation"
+  ],
+  "A heap-array creation constructs an array value. The allocation and element assignment do not declare a type-implementation or override relationship.": [
+    "heap-arrays/implementation"
+  ],
+  "A heap-array creation or element assignment is executable expression syntax and does not introduce a named source declaration in workspace search.": [
+    "heap-arrays/workspaceSymbols"
+  ],
+  "A heap-array creation or element assignment is executable expression syntax with no named source declaration of its own in the document outline.": [
+    "heap-arrays/documentSymbols"
+  ],
+  "A literal occurrence has a value and no reference identity.": [
+    "booleans/references",
+    "numeric-suffixes/references",
+    "strings/references",
+    "unicode-characters/references"
+  ],
+  "A literal or prefix expression has no function argument list.": [
+    "null-literals/signatureHelp",
+    "pointer-dereference/signatureHelp"
+  ],
+  "A local function pointer has no implementation slot.": [
+    "function-pointers/implementation"
+  ],
+  "A loop, its iteration local, and its break/continue targets are control-flow or local bindings; they do not create implementation relationships.": [
+    "loops/implementation"
+  ],
+  "A module constant declaration or constant-value read is not a call and supplies no callable parameter list.": [
+    "constants/signatureHelp"
+  ],
+  "A module constant denotes a fixed value; it cannot be an abstract member, overridden member or implemented type.": [
+    "constants/implementation"
+  ],
+  "A namespace groups declarations; a namespace does not implement an interface, derive from a type, or override a member.": [
+    "namespaces/implementation"
+  ],
+  "A namespace is a container and has no value type.": [
+    "namespaces/typeDefinition"
+  ],
+  "A null literal is executable expression syntax and does not introduce a named source declaration in workspace search.": [
+    "null-literals/workspaceSymbols"
+  ],
+  "A null literal is executable expression syntax with no named source declaration of its own in the document outline.": [
+    "null-literals/documentSymbols"
+  ],
+  "A source-declared extern free function binds to an external ABI entry point; Xenon source does not implement it through member or type dispatch.": [
+    "extern-declarations/implementation"
+  ],
+  "A stack-array creation allocates elements, and indexing selects element storage. Neither operation introduces an implementing type or overriding member.": [
+    "stack-arrays/implementation"
+  ],
+  "A stack-array creation or element access is executable expression syntax and does not introduce a named source declaration in workspace search.": [
+    "stack-arrays/workspaceSymbols"
+  ],
+  "A stack-array creation or element access is executable expression syntax with no named source declaration of its own in the document outline.": [
+    "stack-arrays/documentSymbols"
+  ],
+  "A swap expression is executable expression syntax and does not introduce a named source declaration in workspace search.": [
+    "swap/workspaceSymbols"
+  ],
+  "A swap expression is executable expression syntax with no named source declaration of its own in the document outline.": [
+    "swap/documentSymbols"
+  ],
+  "A switch is a statement inside its callable.": [
+    "switch-statements/documentSymbols",
+    "switch-statements/workspaceSymbols"
+  ],
+  "A switch selects a control-flow branch. Its switch/case/default constructs are not declarations with implementations.": [
+    "switch-statements/implementation"
+  ],
+  "A threadlocal declaration is a static field with per-thread storage. Fields are not overridden or implemented as virtual members.": [
+    "thread-local-storage/implementation"
+  ],
+  "A throw, catch clause and catch-local binding do not declare dispatch slots. An exception type may separately participate in type inheritance.": [
+    "typed-exceptions/implementation"
+  ],
+  "A type constructor or value projection defines no dispatch slot.": [
+    "arrays/implementation",
+    "pin/implementation",
+    "pointers/implementation",
+    "readonly-references/implementation",
+    "references/implementation",
+    "shared-handles/implementation",
+    "storage/implementation",
+    "unique-handles/implementation",
+    "weak-handles/implementation"
+  ],
+  "A unary move expression is executable expression syntax and does not introduce a named source declaration in workspace search.": [
+    "move-semantics/workspaceSymbols"
+  ],
+  "A unary move expression is executable expression syntax with no named source declaration of its own in the document outline.": [
+    "move-semantics/documentSymbols"
+  ],
+  "A user-defined implicit conversion is a static conversion operator chosen by source and destination types; it has no override or interface slot.": [
+    "implicit-conversions/implementation"
+  ],
+  "A using declaration creates a scoped local with cleanup. The binding has no implementation or override slot; cleanup is a separate operation on its value.": [
+    "using-declarations/implementation"
+  ],
+  "A weak-handle lock expression is executable expression syntax and does not introduce a named source declaration in workspace search.": [
+    "weak-lock/workspaceSymbols"
+  ],
+  "A weak-handle lock expression is executable expression syntax with no named source declaration of its own in the document outline.": [
+    "weak-lock/documentSymbols"
+  ],
+  "A workspace symbol carries a name, kind, container and location. These values are identical for functions with the same declaration and different borrow or pointer return origins.": [
+    "borrow-checking/workspaceSymbols",
+    "lifetime-analysis/workspaceSymbols"
+  ],
+  "Accessing a threadlocal field reads storage. The thread-local storage qualifier does not define a callable signature.": [
+    "thread-local-storage/signatureHelp"
+  ],
+  "Aggregate brace initialization binds positional values to declared fields. The operation does not select a virtual constructor or interface implementation.": [
+    "positional-construction/implementation"
+  ],
+  "An async result's reject operator is a static protocol hook, not an overridable member or interface implementation slot.": [
+    "reject-operators/implementation"
+  ],
+  "An async result's resolve operator is a static protocol hook, not an overridable member or interface implementation slot.": [
+    "resolve-operators/implementation"
+  ],
+  "An await expression selects a specific static protocol operator. The expression itself has no implementing declaration; definition navigates to the selected operator.": [
+    "await-expressions/implementation"
+  ],
+  "An enum member in an expression or case label is a named constant, not an invocation with arguments.": [
+    "enum-members/signatureHelp"
+  ],
+  "An enum member is a named constant within the enum, not an implementation slot.": [
+    "enum-members/implementation"
+  ],
+  "An enumeration is a closed set of named underlying values. Xenon enums do not declare derived types or interface implementations.": [
+    "enums/implementation"
+  ],
+  "An explicitly typed local variable is a storage declaration in a function. It has no derived-type or overriding-member relationship.": [
+    "locals/implementation"
+  ],
+  "An exported namespace function has a concrete source body and ABI entry point. Exporting it creates no override or interface relationship.": [
+    "export-declarations/implementation"
+  ],
+  "An expression is not a declaration in the document outline or workspace symbol index.": [
+    "await-expressions/documentSymbols",
+    "await-expressions/workspaceSymbols",
+    "custom-allocation/documentSymbols",
+    "custom-allocation/workspaceSymbols",
+    "layout-intrinsics/documentSymbols",
+    "layout-intrinsics/workspaceSymbols",
+    "positional-construction/documentSymbols",
+    "positional-construction/workspaceSymbols"
+  ],
+  "An extension is a free function and has no override or interface implementation.": [
+    "interface-extensions/implementation"
+  ],
+  "An individual closure capture belongs to a callable body and is not an independently searchable project declaration.": [
+    "lambda-captures/workspaceSymbols"
+  ],
+  "An individual closure capture belongs to a callable body. The declaration outline lists its enclosing callable and does not expose a child entry for the body-local construct.": [
+    "lambda-captures/documentSymbols"
+  ],
+  "An infix operator or conversion has no parenthesized callable parameter list.": [
+    "implicit-conversions/signatureHelp",
+    "operator-overloads/signatureHelp"
+  ],
+  "An inner binding hides a different name in its lexical scope. Hiding does not establish an implementation relationship between the two locals.": [
+    "shadowing/implementation"
+  ],
+  "An instance field denotes storage in its declaring type. Fields are not virtual methods, properties or indexers and have no implementation slot.": [
+    "instance-fields/implementation"
+  ],
+  "An untyped null literal requires a contextual pointer type and cannot determine an inferred type on its own.": [
+    "null-literals/inlayHints"
+  ],
+  "API comments enrich hover and signature documentation. DocumentSymbol has no documentation field.": [
+    "documentation/documentSymbols"
+  ],
+  "Array Length, Rank, and GetLength return intrinsic integer types.": [
+    "synthetic-members/typeDefinition"
+  ],
+  "Built-in array Length, Rank and GetLength are compiler-supplied shape operations. They provide no user-extensible virtual or interface slot.": [
+    "synthetic-members/implementation"
+  ],
+  "Built-in bitwise and shift expressions have integral result types. User-defined operators have their own navigation fixtures.": [
+    "bitwise-operators/typeDefinition"
+  ],
+  "Built-in comparisons and short-circuit expressions always yield bool.": [
+    "logical-operators/typeDefinition"
+  ],
+  "Built-in type keywords have fixed spellings.": [
+    "primitive-types/rename"
+  ],
+  "Compiler-defined primitive types do not add workspace symbols.": [
+    "primitive-types/workspaceSymbols"
+  ],
+  "Delete ends the allocation lifetime and returns void.": [
+    "explicit-delete/inlayHints"
+  ],
+  "Explicit destruction ends the operand lifetime and returns void.": [
+    "explicit-destruction/inlayHints"
+  ],
+  "Free returns void and provides no inferred value.": [
+    "raw-free/inlayHints"
+  ],
+  "Imported library members are outside the document outline.": [
+    "binary-libraries/documentSymbols"
+  ],
+  "Inferred type hints convey the compiler type, independently of declaration comments.": [
+    "documentation/inlayHints"
+  ],
+  "Keyword type names do not introduce a source symbol with editable references.": [
+    "primitive-types/references"
+  ],
+  "Lexical shadowing selects a binding by scope. The act of binding or reading a non-callable shadowed local has no argument list of its own.": [
+    "shadowing/signatureHelp"
+  ],
+  "Literal expressions have no parameter list.": [
+    "booleans/signatureHelp",
+    "numeric-suffixes/signatureHelp",
+    "strings/signatureHelp",
+    "unicode-characters/signatureHelp"
+  ],
+  "Literal expressions introduce no document outline entry.": [
+    "booleans/documentSymbols",
+    "numeric-suffixes/documentSymbols",
+    "strings/documentSymbols",
+    "unicode-characters/documentSymbols"
+  ],
+  "Literal expressions introduce no workspace symbol.": [
+    "booleans/workspaceSymbols",
+    "numeric-suffixes/workspaceSymbols",
+    "strings/workspaceSymbols",
+    "unicode-characters/workspaceSymbols"
+  ],
+  "Literal source text has no editable declaration name.": [
+    "booleans/rename",
+    "numeric-suffixes/rename",
+    "strings/rename",
+    "unicode-characters/rename"
+  ],
+  "Literal values have no source declaration.": [
+    "booleans/definition",
+    "numeric-suffixes/definition",
+    "strings/definition",
+    "unicode-characters/definition"
+  ],
+  "Literal values introduce no dispatch or implementation relationship.": [
+    "booleans/implementation",
+    "numeric-suffixes/implementation",
+    "primitive-types/implementation",
+    "strings/implementation",
+    "unicode-characters/implementation"
+  ],
+  "Loop conditions and the clauses of for/while/do govern control flow. They do not have a callable signature or active formal parameter.": [
+    "loops/signatureHelp"
+  ],
+  "Namespace callables have no implementation slot.": [
+    "extensions/implementation",
+    "generic-functions/implementation"
+  ],
+  "Namespaces do not produce values requiring type inference.": [
+    "namespaces/inlayHints"
+  ],
+  "Parameters are scoped to the callable.": [
+    "parameters/workspaceSymbols"
+  ],
+  "Pointer provenance identifies the origins and lifetime of a value. An origin relation is not a type or member implementation relation.": [
+    "lifetime-analysis/implementation"
+  ],
+  "Primitive type keywords are compiler-defined and have no source declaration.": [
+    "primitive-types/definition"
+  ],
+  "Primitive types do not declare a callable signature.": [
+    "primitive-types/signatureHelp"
+  ],
+  "protected and the inherited field it qualifies control visibility. Neither exposes a callable argument list at a field access.": [
+    "access-modifiers/signatureHelp"
+  ],
+  "Reading a non-callable explicitly typed local has no argument list. An invocation through a function-typed local is covered by the callable-value and pointer features.": [
+    "locals/signatureHelp"
+  ],
+  "Reading a property has no explicit argument list.": [
+    "properties/signatureHelp"
+  ],
+  "sizeof, alignof and offsetof are compiler layout queries. They have operands, but no overrideable or user-implemented intrinsic declaration.": [
+    "layout-intrinsics/implementation"
+  ],
+  "Swap exchanges two existing locations and has no inferred binding.": [
+    "swap/inlayHints"
+  ],
+  "Swap has no result value with a declared type.": [
+    "swap/typeDefinition"
+  ],
+  "TextMate assigns scopes from source spelling and grammar. Changing the storage returned by a function can invalidate its lifetime while leaving the lexical scopes at the call identical.": [
+    "borrow-checking/lexical",
+    "lifetime-analysis/lexical"
+  ],
+  "The allocation expression always returns void*, whose element type has no source declaration.": [
+    "raw-calloc/typeDefinition",
+    "raw-malloc/typeDefinition"
+  ],
+  "The async protocol invokes this operator implicitly without a written argument list.": [
+    "await-expressions/signatureHelp",
+    "await-operators/signatureHelp"
+  ],
+  "The async result protocol is satisfied by structural operator signatures. Protocol satisfaction alone creates no nominal base-type or overriding-member relationship.": [
+    "task-types/implementation"
+  ],
+  "The await protocol operator must return bool. Its output storage is covered by type navigation on the await expression.": [
+    "await-operators/typeDefinition"
+  ],
+  "The await protocol selects a static operator by signature; that operator has no overriding-member or nominal interface slot.": [
+    "await-operators/implementation"
+  ],
+  "The built-in array Length, Rank and GetLength members have no declarations in the source document to place in its outline.": [
+    "synthetic-members/documentSymbols"
+  ],
+  "The built-in array Length, Rank and GetLength members have no source declarations to return as workspace symbol locations. Their source uses remain valid reference targets.": [
+    "synthetic-members/workspaceSymbols"
+  ],
+  "The catch-local binding belongs to a callable body and is not an independently searchable project declaration.": [
+    "typed-exceptions/workspaceSymbols"
+  ],
+  "The catch-local binding belongs to a callable body. The declaration outline lists its enclosing callable and does not expose a child entry for the body-local construct.": [
+    "typed-exceptions/documentSymbols"
+  ],
+  "The compare-exchange expression returns the intrinsic bool type.": [
+    "compare-exchange/typeDefinition"
+  ],
+  "The compiler-provided atomic<T> form and its built-in load specify access to a value; neither is a user-declared virtual slot.": [
+    "atomic-types/implementation"
+  ],
+  "The compiler's intrinsic literal type has no source definition.": [
+    "booleans/typeDefinition",
+    "numeric-suffixes/typeDefinition",
+    "primitive-types/typeDefinition",
+    "strings/typeDefinition",
+    "unicode-characters/typeDefinition"
+  ],
+  "The completion protocol enforces a void return type for this operator.": [
+    "reject-operators/typeDefinition",
+    "resolve-operators/typeDefinition"
+  ],
+  "The completion service enumerates identifiers and keywords. This built-in punctuation has no completion item.": [
+    "address-of/completion",
+    "arithmetic-operators/completion",
+    "bitwise-operators/completion",
+    "compare-exchange/completion",
+    "compound-assignments/completion",
+    "increments/completion",
+    "logical-operators/completion",
+    "pointer-dereference/completion",
+    "swap/completion"
+  ],
+  "The compound assignment operator has no argument list.": [
+    "compound-assignments/signatureHelp"
+  ],
+  "The declaration spells its type explicitly.": [
+    "constants/inlayHints",
+    "locals/inlayHints",
+    "parameters/inlayHints"
+  ],
+  "The editor does not enumerate possible literal spellings as completion items.": [
+    "numeric-suffixes/completion",
+    "strings/completion",
+    "unicode-characters/completion"
+  ],
+  "The enum declaration and selection of its underlying integral type are not callable and have no invocation parameter list.": [
+    "enums/signatureHelp"
+  ],
+  "The explicitly typed local belongs to a callable body and is not an independently searchable project declaration.": [
+    "locals/workspaceSymbols"
+  ],
+  "The explicitly typed local belongs to a callable body. The declaration outline lists its enclosing callable and does not expose a child entry for the body-local construct.": [
+    "locals/documentSymbols"
+  ],
+  "The inferred local is a variable. Its inferred value type can be navigated separately, but the binding itself has no implementing declaration.": [
+    "type-inference/implementation"
+  ],
+  "The lifetime-ending operation returns void, which has no source declaration.": [
+    "explicit-delete/typeDefinition",
+    "explicit-destruction/typeDefinition",
+    "raw-free/typeDefinition"
+  ],
+  "The lock keyword takes one operand without an argument list.": [
+    "weak-lock/signatureHelp"
+  ],
+  "The loop-local binding belongs to a callable body and is not an independently searchable project declaration.": [
+    "loops/workspaceSymbols"
+  ],
+  "The loop-local binding belongs to a callable body. The declaration outline lists its enclosing callable and does not expose a child entry for the body-local construct.": [
+    "loops/documentSymbols"
+  ],
+  "The scoped using local belongs to a callable body and is not an independently searchable project declaration.": [
+    "using-declarations/workspaceSymbols"
+  ],
+  "The scoped using local belongs to a callable body. The declaration outline lists its enclosing callable and does not expose a child entry for the body-local construct.": [
+    "using-declarations/documentSymbols"
+  ],
+  "The shadowing inner local belongs to a callable body and is not an independently searchable project declaration.": [
+    "shadowing/workspaceSymbols"
+  ],
+  "The shadowing inner local belongs to a callable body. The declaration outline lists its enclosing callable and does not expose a child entry for the body-local construct.": [
+    "shadowing/documentSymbols"
+  ],
+  "The source conversion operator selected by cast is static; implementations are not selected through a virtual or interface slot.": [
+    "explicit-conversions/implementation"
+  ],
+  "The switch discriminant and case labels control branching; the switch parentheses do not supply callable arguments.": [
+    "switch-statements/signatureHelp"
+  ],
+  "The var binding and inference operation have no callable arguments. An invocation used as its initializer has the callable's separate signature.": [
+    "type-inference/signatureHelp"
+  ],
+  "The var local belongs to a callable body and is not an independently searchable project declaration.": [
+    "type-inference/workspaceSymbols"
+  ],
+  "The var local belongs to a callable body. The declaration outline lists its enclosing callable and does not expose a child entry for the body-local construct.": [
+    "type-inference/documentSymbols"
+  ],
+  "The workspace declaration index lists declarations with source locations.": [
+    "binary-libraries/workspaceSymbols"
+  ],
+  "This compiler primitive has a fixed spelling and no source-defined symbol.": [
+    "explicit-delete/definition",
+    "explicit-delete/implementation",
+    "explicit-delete/references",
+    "explicit-delete/rename",
+    "explicit-destruction/definition",
+    "explicit-destruction/implementation",
+    "explicit-destruction/references",
+    "explicit-destruction/rename",
+    "move-semantics/definition",
+    "move-semantics/implementation",
+    "move-semantics/references",
+    "move-semantics/rename",
+    "null-literals/definition",
+    "null-literals/implementation",
+    "null-literals/references",
+    "null-literals/rename",
+    "raw-calloc/definition",
+    "raw-calloc/implementation",
+    "raw-calloc/references",
+    "raw-calloc/rename",
+    "raw-free/definition",
+    "raw-free/implementation",
+    "raw-free/references",
+    "raw-free/rename",
+    "raw-malloc/definition",
+    "raw-malloc/implementation",
+    "raw-malloc/references",
+    "raw-malloc/rename",
+    "weak-lock/definition",
+    "weak-lock/implementation",
+    "weak-lock/references",
+    "weak-lock/rename"
+  ],
+  "This declaration has no virtual or interface contract.": [
+    "allocator-fields/implementation",
+    "constructor-delegation/implementation",
+    "constructors/implementation",
+    "context-constructors/implementation",
+    "custom-allocation/implementation"
+  ],
+  "This intrinsic or operation has no callable argument list.": [
+    "atomic-types/signatureHelp",
+    "compare-exchange/signatureHelp",
+    "heap-arrays/signatureHelp",
+    "stack-arrays/signatureHelp",
+    "swap/signatureHelp"
+  ],
+  "This operation is invoked by the allocation or cleanup protocol and has no explicit argument list in source.": [
+    "allocator-allocation/signatureHelp",
+    "allocator-deallocation/signatureHelp",
+    "allocator-fields/signatureHelp",
+    "destructors/signatureHelp"
+  ],
+  "This protocol hook or control-flow clause does not itself yield a value usable as an inferred initializer.": [
+    "allocator-allocation/inlayHints",
+    "allocator-deallocation/inlayHints",
+    "constructor-delegation/inlayHints",
+    "context-constructors/inlayHints",
+    "destructors/inlayHints",
+    "reject-operators/inlayHints",
+    "resolve-operators/inlayHints",
+    "switch-statements/inlayHints"
+  ],
+  "This row covers inherited protected fields. Access checks determine visibility of the declared field; they do not create an override slot for it.": [
+    "access-modifiers/implementation"
+  ],
+  "This row covers static fields and static methods. Neither is dispatched through an instance virtual or interface slot. An unrelated instance member with the same spelling has its own implementation relationships.": [
+    "static-members/implementation"
+  ],
+  "This syntax has no callable argument list.": [
+    "address-of/signatureHelp",
+    "arithmetic-operators/signatureHelp",
+    "bitwise-operators/signatureHelp",
+    "increments/signatureHelp",
+    "instance-fields/signatureHelp",
+    "logical-operators/signatureHelp",
+    "property-accessors/signatureHelp"
+  ],
+  "Unary address-of is executable expression syntax and does not introduce a named source declaration in workspace search.": [
+    "address-of/workspaceSymbols"
+  ],
+  "Unary address-of is executable expression syntax with no named source declaration of its own in the document outline.": [
+    "address-of/documentSymbols"
+  ],
+  "Unary move takes one ownership operand without a written call argument list. Parentheses grouping that operand do not make move a callable.": [
+    "move-semantics/signatureHelp"
+  ],
+  "Unary pointer dereference is executable expression syntax and does not introduce a named source declaration in workspace search.": [
+    "pointer-dereference/workspaceSymbols"
+  ],
+  "Unary pointer dereference is executable expression syntax with no named source declaration of its own in the document outline.": [
+    "pointer-dereference/documentSymbols"
+  ],
+  "User-defined arithmetic operators are static operators selected by operand types. Their overload relationship is not a virtual dispatch slot.": [
+    "operator-overloads/implementation"
+  ],
+  "XELIB metadata has no source declaration location.": [
+    "binary-libraries/definition"
+  ]
 }

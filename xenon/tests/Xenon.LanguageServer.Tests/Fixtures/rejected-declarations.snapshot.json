@@ -1,0 +1,204 @@
+{
+  "compiler-parameters": {
+    "diagnostics": [
+      "XE2001"
+    ],
+    "editorKind": "Parameter",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "Parameter"
+    ],
+    "spelling": "x",
+    "symbol": "int x",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 44
+  },
+  "rejected-parameters": [
+    {
+      "code": "XE2001",
+      "message": "parameter 'x' is already declared",
+      "range": "1:25..1:26",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "compiler-loops": {
+    "diagnostics": [
+      "XE2014"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ContinueStatement"
+    ],
+    "spelling": "continue",
+    "tokenKind": "ContinueKeyword",
+    "tokenStart": 32
+  },
+  "rejected-loops": [
+    {
+      "code": "XE2014",
+      "message": "'continue' can only be used inside a loop",
+      "range": "1:13..1:21",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "compiler-access-modifiers": {
+    "diagnostics": [
+      "XE2004"
+    ],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Hidden",
+    "symbol": "int Hidden",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 92
+  },
+  "rejected-access-modifiers": [
+    {
+      "code": "XE2004",
+      "message": "field 'Hidden' is protected in struct 'Base'",
+      "range": "1:73..1:79",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "compiler-extern-declarations": {
+    "diagnostics": [
+      "XE2222"
+    ],
+    "facts": [
+      "extern-declaration"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "NamedType"
+    ],
+    "spelling": "unique",
+    "tokenKind": "UniqueKeyword",
+    "tokenStart": 43
+  },
+  "rejected-extern-declarations": [
+    {
+      "code": "XE2222",
+      "message": "external ABI does not support ownership type 'unique'; use a raw pointer instead",
+      "range": "1:24..1:30",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "compiler-export-declarations": {
+    "diagnostics": [
+      "XE2277"
+    ],
+    "facts": [
+      "export-declaration"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "FunctionValueType"
+    ],
+    "spelling": "function",
+    "tokenKind": "FunctionKeyword",
+    "tokenStart": 26
+  },
+  "rejected-export-declarations": [
+    {
+      "code": "XE2277",
+      "message": "external ABI does not support Xenon function value 'function int()'; use a raw function pointer instead",
+      "range": "1:7..1:15",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "compiler-instance-fields": {
+    "diagnostics": [
+      "XE2064"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Missing",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 87
+  },
+  "rejected-instance-fields": [
+    {
+      "code": "XE2064",
+      "message": "struct 'Cell' does not contain field 'Missing'",
+      "range": "1:68..1:75",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "compiler-property-accessors": {
+    "diagnostics": [
+      "XE2026"
+    ],
+    "editorKind": "Property",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "AssignmentExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Level",
+    "symbol": "int Level",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 103
+  },
+  "rejected-property-accessors": [
+    {
+      "code": "XE2026",
+      "message": "property 'Level' does not declare a setter",
+      "range": "1:84..1:89",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "compiler-function-values": {
+    "diagnostics": [
+      "XE2003"
+    ],
+    "facts": [
+      "indirect-function-value-call"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "CallExpression",
+      "LiteralExpression"
+    ],
+    "spelling": "3",
+    "tokenKind": "IntegerLiteralToken",
+    "tokenStart": 68
+  },
+  "rejected-function-values": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'int' to 'bool'",
+      "range": "1:49..1:50",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

@@ -1,5 +1,8 @@
 // Contracts are reviewed separately from snapshots. The caller supplies a
 // query result and compiler anchors observed in the same fixture run.
+import { callAndDiagnosticRules } from "./call-and-diagnostic-rules.mjs";
+import { projectServiceRules } from "./project-service-rules.mjs";
+import { callableCoverageRules } from "./callable-coverage-rules.mjs";
 const text = value => typeof value === "string" && value.trim().length > 0;
 const integer = value => Number.isSafeInteger(value) && value >= 0;
 const enumValue = (value, maximum) => integer(value) && value >= 1 && value <= maximum;
@@ -10,12 +13,23 @@ const any = (items, predicate) => Array.isArray(items) && items.some(predicate);
 const exactlyOne = (items, predicate) => Array.isArray(items) && items.length === 1 && predicate(items[0]);
 const identity = ["feature", "capability", "layer", "fixture", "query"];
 const describes = (signature, symbol) => text(symbol) && (signature === symbol || signature.endsWith(" " + symbol));
+const targetList = value => Array.isArray(value) && value.length > 0 && value.every(t => t && text(t.at) &&
+  (t.file === undefined || text(t.file)) && Object.keys(t).every(key => key === "at" || key === "file"));
+
+function equalLocations(items, expected) {
+  if (!Array.isArray(items) || items.length !== expected.length) return false;
+  const keys = items.map(item => JSON.stringify([item?.uri, item?.range]));
+  return new Set(keys).size === expected.length && expected.every(site => items.some(item => sameSite(item, site)));
+}
 
 function containsDocumentSymbol(items, predicate, parent) {
   return any(items, item => predicate(item, parent) || containsDocumentSymbol(item?.children, predicate, item));
 }
 
 const rules = {
+  ...callableCoverageRules,
+  ...callAndDiagnosticRules,
+  ...projectServiceRules,
   compiler: {
     capability: "compiler", fields: { node: text, tokenKind: text, spelling: text },
     optional: { editorKind: text, symbol: text },
@@ -25,17 +39,19 @@ const rules = {
   },
   lexical: {
     capability: "lexical", cursor: true, fields: { text, scope: value => text(value) && value !== "source.xenon" },
-    matches: (a, value, site, anchor) => anchor.spelling === a.text && value?.text === a.text &&
+    matches: (a, value, site, anchor) => anchor.spelling === a.text && value?.text === a.text && value.start === anchor.offset &&
       any(value.scopes, scope => scope === a.scope),
   },
   token: {
     capability: "tokens", fields: { text, type: text, modifiers: values => strings(values) && new Set(values).size === values.length },
     matches(a, value, site, anchor) {
-      const range = /^(\d+):(\d+)\.\.(\d+):(\d+)$/.exec(site.range);
+      const range = /^(\d+):(\d+)\.\.(\d+):(\d+)$/.exec(anchor.range);
       if (!range || range[1] !== range[3] || anchor.spelling !== a.text) return false;
       const prefix = `${range[1]}:${range[2]}-${range[4]} ${a.text} | `;
-      return any(value, item => {
-        if (typeof item !== "string" || !item.startsWith(prefix)) return false;
+      const location = `${range[1]}:${range[2]}-${range[4]} `;
+      const tokens = Array.isArray(value) ? value.filter(item => typeof item === "string" && item.startsWith(location)) : [];
+      return exactlyOne(tokens, item => {
+        if (!item.startsWith(prefix)) return false;
         const [type, ...modifiers] = item.slice(prefix.length).split(" ");
         return type === a.type && modifiers.length === a.modifiers.length && a.modifiers.every(m => modifiers.includes(m));
       });
@@ -66,11 +82,50 @@ const rules = {
       any(value?.items, item => item?.label === a.label && item.detail === a.detail &&
         item.kind === (context.layer === "languageServices" ? "Keyword" : 14)),
   },
+  constructorInitializerKeywords: {
+    capability: "completion", cursor: true, fields: { selected: text },
+    matches(a, value, site, anchor, context) {
+      if (anchor.tokenKind !== "ThisKeyword" || anchor.symbol !== a.selected ||
+          !anchor.nodes?.includes("ConstructorDeclaration") || context.projected !== false ||
+          value?.isIncomplete !== false || !Array.isArray(value.items)) return false;
+      const keywords = value.items.filter(item => item?.kind === 14);
+      return ["this", "base"].every(name => keywords.some(item => item.label === name && item.detail === "keyword")) &&
+        !keywords.some(item => ["return", "namespace", "while"].includes(item.label));
+    },
+  },
+  protocolMemberList: {
+    capability: "completion", cursor: true,
+    fields: { ownerSignature: text, hiddenNames: value => strings(value) && value.length > 0 && new Set(value).size === value.length,
+      fields: value => strings(value) && value.length > 0 && new Set(value).size === value.length },
+    matches(a, value, site, anchor, context) {
+      if (!anchor.facts?.includes("owner-member:" + a.ownerSignature) || anchor.editorKind !== "Field" ||
+          !a.fields.includes(anchor.symbol) || context.projected !== false || value?.isIncomplete !== false ||
+          !Array.isArray(value.items) || value.items.some(item => a.hiddenNames.includes(item?.label))) return false;
+      // VS Code independently contributes user and extension snippets alongside semantic candidates.
+      const members = value.items.filter(item => !(context.layer === "editor" && item?.kind === 15 && item.insertTextFormat === 2));
+      return members.length === a.fields.length && a.fields.every(field => members.some(item => item?.kind === 5 &&
+        item.detail === field + " · field" && field.slice(field.lastIndexOf(" ") + 1) === item.label));
+    },
+  },
   hover: {
     capability: "hover", fields: { signature: text },
     matches: (a, value, site, anchor) => value?.range === site.range &&
       describes(a.signature, anchor.symbol ?? anchor.spelling) && typeof value.contents?.value === "string" &&
       value.contents.value.split(/\r?\n/).includes(a.signature),
+  },
+  hoverDisplay: {
+    capability: "hover", cursor: true,
+    fields: { spelling: text, lines: value => strings(value) && value.length > 0 },
+    optional: { documentation: text },
+    matches(a, value, site, anchor) {
+      if (anchor.spelling !== a.spelling || value?.range !== anchor.range ||
+          value.contents?.kind !== "markdown" || !text(value.contents.value)) return false;
+      const lines = value.contents.value.replaceAll("\r\n", "\n").trim().split("\n");
+      const end = lines.indexOf("```", 1);
+      return lines[0] === "```xenon" && end === a.lines.length + 1 &&
+        a.lines.every((line, index) => lines[index + 1] === line) &&
+        (!a.documentation || lines.slice(end + 1).includes(a.documentation));
+    },
   },
   location: {
     capability: ["definition", "typeDefinition", "implementation", "references"], fields: { target: text },
@@ -78,6 +133,23 @@ const rules = {
     matches: (a, value, site, anchor, context) => any(value, item => sameSite(item, context.site(a.target))) &&
       (!a.onlyTarget || value.length === 1) &&
       (context.queryAt === a.at || sameSite(site, context.site(a.target))),
+  },
+  locationSet: {
+    capability: ["definition", "typeDefinition", "implementation", "references"], cursor: true, tokenOffset: true,
+    fields: { targets: targetList },
+    matches: (a, value, site, anchor, context) => equalLocations(value, a.targets.map(t => context.site(t.at, t.file))),
+  },
+  renameEdits: {
+    capability: "rename", cursor: true, tokenOffset: true, fields: { targets: targetList, newText: text },
+    matches(a, value, site, anchor, context) {
+      if (!value?.changes || Object.keys(value).some(k => k !== "changes")) return false;
+      const edits = [];
+      for (const [uri, changes] of Object.entries(value.changes)) {
+        if (!Array.isArray(changes) || !changes.length || changes.some(edit => edit?.newText !== a.newText)) return false;
+        edits.push(...changes.map(edit => ({ uri, range: edit.range })));
+      }
+      return equalLocations(edits, a.targets.map(t => context.site(t.at, t.file)));
+    },
   },
   rename: {
     capability: "rename", fields: { target: text, newText: text },
@@ -90,6 +162,35 @@ const rules = {
   renameRejected: {
     capability: "rename", cursor: true, fields: { message: text },
     matches: (a, value) => value?.error === -32602 && value.message === a.message,
+  },
+  typedRenameRejected: {
+    capability: "rename", cursor: true, tokenOffset: true, fields: { message: text, symbol: text },
+    matches: (a, value, site, anchor, context) => context.layer === "languageServices" &&
+      anchor.symbol === a.symbol && value?.exception === "RenameException" && value.message === a.message,
+  },
+  wireRenameRejected: {
+    capability: "rename", cursor: true, tokenOffset: true, fields: { message: text, symbol: text },
+    matches: (a, value, site, anchor, context) => context.layer === "lsp" && anchor.symbol === a.symbol &&
+      value?.wireError?.code === -32602 && value.wireError.message === a.message,
+  },
+  editorRenameRejected: {
+    capability: "rename", cursor: true, tokenOffset: true, fields: { message: text, symbol: text },
+    matches: (a, value, site, anchor, context) => context.layer === "editor" &&
+      anchor.symbol === a.symbol && value?.editorError === a.message,
+  },
+  receiverCompletion: {
+    capability: "completion", cursor: true,
+    fields: { label: text, receiver: value => text(value) && value.startsWith("this "),
+      signature: text, itemKind: value => enumValue(value, 25) },
+    matches(a, value, site, anchor, context) {
+      const opening = a.signature.indexOf("(");
+      if (opening < 0 || !a.signature.endsWith(")")) return false;
+      const remaining = a.signature.slice(opening + 1, -1);
+      const full = a.signature.slice(0, opening + 1) + a.receiver + (remaining ? ", " + remaining : "") + ")";
+      return context.projected === false && value?.isIncomplete === false && anchor.symbol === full &&
+        anchor.spelling === a.label && any(value.items, item => item?.label === a.label &&
+          item.kind === a.itemKind && item.detail === a.signature + " · method");
+    },
   },
   signature: {
     capability: "signatureHelp", cursor: true, fields: { label: text, parameter: integer, parameters: strings },
@@ -108,16 +209,37 @@ const rules = {
   },
   documentSymbol: {
     capability: "documentSymbols", fields: { name: text, symbolKind, detail: text },
-    optional: { parent: text, childDetails: value => strings(value) && value.length > 0 && new Set(value).size === value.length },
+    optional: { parent: text, topLevel: value => value === true,
+      childDetails: value => strings(value) && value.length > 0 && new Set(value).size === value.length },
     matches: (a, value, site) => containsDocumentSymbol(value, (item, parent) => item?.name === a.name &&
       item.kind === a.symbolKind && item.detail === a.detail && item.selectionRange === site.range &&
       (a.parent === undefined || parent?.name === a.parent) &&
+      (!a.topLevel || !parent) &&
       (a.childDetails ?? []).every(detail => any(item.children, child => child.detail === detail))),
+  },
+  aliasCompletion: {
+    capability: "completion", cursor: true, fields: { name: text, resolved: text, detail: text, itemKind: value => enumValue(value, 25) },
+    matches: (a, value, site, anchor) => anchor.spelling === a.name && anchor.symbol === a.resolved &&
+      any(value?.items, item => item?.label === a.name && item.kind === a.itemKind && item.detail === a.detail),
+  },
+  bindingCompletion: {
+    capability: "completion", cursor: true, fields: { name: text, signature: text },
+    matches: (a, value, site, anchor, context) => context.projected === false && value?.isIncomplete === false &&
+      anchor.spelling === a.name && anchor.symbol === a.signature && anchor.editorKind === "LocalVariable" &&
+      Array.isArray(value.items) && exactlyOne(value.items.filter(item => item?.label === a.name),
+        item => item.kind === 6 && item.detail === a.signature + " · local"),
   },
   workspaceSymbol: {
     capability: "workspaceSymbols", fields: { name: text, symbolKind, container: value => typeof value === "string" },
-    matches: (a, value, site) => any(value, item => item?.name === a.name && item.kind === a.symbolKind &&
+    optional: { resultCount: value => integer(value) && value > 0 },
+    matches: (a, value, site) => (a.resultCount === undefined || value?.length === a.resultCount) &&
+      any(value, item => item?.name === a.name && item.kind === a.symbolKind &&
       item.containerName === a.container && sameSite(item.location, site)),
+  },
+  unresolvedWorkspaceSymbol: {
+    capability: "workspaceSymbols", fields: { name: text, code: text, node: text },
+    matches: (a, value, site, anchor, context) => context.querySearch === a.name && anchor.spelling === a.name && anchor.nodes?.includes(a.node) &&
+      anchor.diagnostics?.includes(a.code) && !anchor.symbol && Array.isArray(value) && value.length === 0,
   },
   inlayHint: {
     capability: "inlayHints", fields: { type: text },
@@ -131,10 +253,14 @@ const rules = {
   },
   inferredProtocolHint: {
     capability: "inlayHints", fields: { type: text },
+    optional: { initializer: text, expressionKind: text, sourceSymbol: text },
     matches(a, value, site, anchor, context) {
       const endpoint = site.range.split("..")[1];
       const start = context.queryAt && context.site(context.queryAt);
       return start?.uri === site.uri && start.range.split("..")[0] === endpoint &&
+        (!a.initializer || anchor.initializer?.text === a.initializer) &&
+        (!a.expressionKind || anchor.initializer?.kind === a.expressionKind) &&
+        (!a.sourceSymbol || anchor.initializer?.symbol === a.sourceSymbol) &&
         anchor.editorKind === "LocalVariable" && anchor.symbol === a.type + " " + anchor.spelling &&
         exactlyOne(value, item => item?.position === endpoint && item.kind === 1 && item.label === ": " + a.type);
     },
@@ -175,9 +301,17 @@ export function checkContract(contract, context) {
       throw new Error(`Unknown target marker ${assertion.target} for ${label}`);
     const { id, ...fieldsAtSite } = assertion;
     fieldsAtSite.at = [site.uri, site.range];
-    if (assertion.target) {
-      const target = context.site(assertion.target);
-      fieldsAtSite.target = [target.uri, target.range];
+    for (const field of ["target", "symptom", "cursor"]) {
+      if (!assertion[field]) continue;
+      const marker = context.site(assertion[field]);
+      if (!text(marker?.uri) || !text(marker.range)) throw new Error(`Unknown ${field} in ${label}/${id}`);
+      fieldsAtSite[field] = [marker.uri, marker.range];
+    }
+    if (assertion.targets) {
+      const sites = assertion.targets.map(t => context.site(t.at, t.file));
+      if (sites.some(target => !text(target?.uri) || !text(target?.range)) || !equalLocations(sites, sites))
+        throw new Error(`Invalid or duplicate expected locations in ${label}/${id}`);
+      fieldsAtSite.targets = sites.map(t => JSON.stringify([t.uri, t.range])).sort();
     }
     if (assertion.modifiers) fieldsAtSite.modifiers = [...assertion.modifiers].sort();
     if (assertion.childDetails) fieldsAtSite.childDetails = [...assertion.childDetails].sort();
@@ -187,7 +321,11 @@ export function checkContract(contract, context) {
     context.registerPredicate?.(predicate);
     if (context.actual === undefined || !context.anchors?.length)
       return result("NOT_RUN", "Missing current observation or compiler anchor");
-    const anchor = context.anchors.find(candidate => sameSite(candidate, site));
+    // The compiler supplies the full lexical range, including punctuation and
+    // suffixes that a point marker alone cannot delimit.
+    const anchor = context.anchors.find(candidate => (rule.tokenOffset || ["lexical", "token", "hoverDisplay"].includes(assertion.kind))
+      ? candidate.uri === site.uri && integer(candidate.offset) && candidate.offset === site.offset
+      : sameSite(candidate, site));
     if (!anchor) return result("FAIL", `No compiler anchor for this feature at ${assertion.at}`);
     if (rule.cursor && assertion.at !== context.queryAt)
       return result("FAIL", `Request site ${context.queryAt} differs from ${assertion.at}`);

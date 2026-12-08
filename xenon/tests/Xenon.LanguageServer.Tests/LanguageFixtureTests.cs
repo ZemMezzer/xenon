@@ -150,14 +150,28 @@ public sealed partial class LanguageFixtureTests
                             model.GetEditorSymbolAtPosition(doc.SyntaxTree, marked.Offsets[query.At]);
                         int offset = query.At is null ? -1 : marked.Offsets[query.At];
                         var token = doc.SyntaxTree.Tokens.FirstOrDefault(t => t.Location.Span.Start <= offset && offset < t.Location.Span.End);
-                        var nodes = SyntaxNavigator.DescendantNodesAndSelf(doc.SyntaxTree.Root)
+                        var enclosing = SyntaxNavigator.DescendantNodesAndSelf(doc.SyntaxTree.Root)
                             .Where(node => SyntaxNavigator.GetSpan(node) is var span && span.Start <= offset && offset < span.End)
-                            .Select(node => node.Kind.ToString()).Distinct().ToArray();
+                            .ToArray();
+                        var nodes = enclosing.Select(node => node.Kind.ToString()).Distinct().ToArray();
+                        var callee = query.CallSite ? FindCompilerCallee(enclosing, token, model) : null;
                         result = JsonSerializer.SerializeToElement(new
                         {
                             symbol = occurrence?.Symbol.ToDisplayString(SymbolDisplayFormat.Signature),
                             editorKind = occurrence is { } match ? EditorSymbolClassifier.GetKind(match.Symbol).ToString() : null,
                             tokenKind = token?.Kind.ToString(), spelling = token?.Text, tokenStart = token?.Location.Span.Start, nodes,
+                            facts = query.CompilerFacts ? GetCompilerFacts(occurrence?.Symbol, enclosing, query.Documentation, model) : null,
+                            initializer = query.Inference && enclosing.OfType<VariableDeclarationStatementSyntax>()
+                                .LastOrDefault(declaration => declaration.IdentifierToken == token &&
+                                    declaration.Type is InferredTypeSyntax)?.Initializer is { } expression
+                                ? new { kind = expression.Kind.ToString(), text = marked.Source.GetText(SyntaxNavigator.GetSpan(expression)),
+                                    symbol = model.GetSymbolInfo(expression).Symbol?.ToDisplayString(SymbolDisplayFormat.Signature) }
+                                : null,
+                            callArguments = callee?.Bounds, intrinsicForms = callee?.IntrinsicForms,
+                            nestedArguments = NestedArgumentLists(doc.SyntaxTree.Root, callee?.Bounds, model),
+                            receiverType = query.ReceiverType ? CompilerReceiverType(enclosing, token, model) : null,
+                            trivia = query.Trivia is not null ? CompilerTrivia(doc.SyntaxTree, token, marked.Offsets[query.Trivia]) : null,
+                            documentedSummary = query.Documentation ? occurrence?.Symbol.Documentation?.Summary : null,
                             diagnostics = compilation.Diagnostics.Select(d => d.Id).Order(StringComparer.Ordinal).ToArray(),
                         }, Json);
                     }
@@ -397,7 +411,8 @@ public sealed partial class LanguageFixtureTests
         Dictionary<string, string>? Libraries = null);
     private sealed record Step(string File, string? Text, Query[] Queries);
     private sealed record Query(string Id, string Method, string? At, string? Selection, string? NewName, string? Search, string? Label, int? ErrorCode,
-        string? WireMethod);
+        string? WireMethod, bool Direct = false, bool CallSite = false, bool CompilerFacts = false, bool Inference = false,
+        bool ReceiverType = false, string? Trivia = null, bool Documentation = false);
 
     private sealed record MarkedText(SourceText Source, Dictionary<string, int> Offsets)
     {

@@ -92,7 +92,8 @@ public sealed partial class DocumentLanguageServices
                 (!scalarAllocation || type is GenericParameterSymbol or StructTypeSymbol { IsAbstract: false }));
         var receiver = access is null ? default : model.GetCompletionReceiver(access.Receiver, CancellationToken);
         bool instanceCompletion = receiver.Kind == CompletionReceiverKind.Value;
-        var items = symbols.Where(EditorSymbolClassifier.IsEditorVisible).Where(symbol => symbol.Kind != SymbolKind.Error)
+        var visible = symbols.ToArray();
+        var items = visible.Where(EditorSymbolClassifier.IsEditorVisible).Where(symbol => symbol.Kind != SymbolKind.Error)
             .Where(symbol => symbol is not FunctionSymbol { AllocationOperation: not AllocationOperation.None })
             .DistinctBy(symbol => (symbol.Name, EditorSymbolClassifier.GetKind(symbol),
                 symbol.ToDisplayString(SymbolDisplayFormat.Signature)))
@@ -101,10 +102,17 @@ public sealed partial class DocumentLanguageServices
                     ? EditorSymbolKind.Method : EditorSymbolClassifier.GetKind(symbol),
                 SymbolDisplay.CallSignature(symbol, instanceCompletion, receiver.Type as GenericParameterSymbol), symbol.Documentation)).ToList();
         if (access is null && import is null && depth == 0)
-            items.AddRange(Document.SyntaxTree.GetCompletionKeywords(position, CancellationToken).Where(keyword => allocation is null ||
+        {
+            var keywords = Document.SyntaxTree.GetCompletionKeywords(position, CancellationToken);
+            if (allocation is null && keywords.Contains("new"))
+                foreach (var op in model.GetTaskCompletionOperators(Document.SyntaxTree, position, visible, CancellationToken))
+                    items.Add(new CompletionCandidate(OperatorFacts.GetSpelling(op.OperatorKind!.Value), EditorSymbolKind.Function,
+                        op.ToDisplayString(SymbolDisplayFormat.Signature), op.Documentation));
+            items.AddRange(keywords.Where(keyword => allocation is null ||
                 keyword != "void" && (SyntaxFacts.IsPrimitiveTypeKeyword(SyntaxFacts.GetKeywordKind(keyword)) ||
                 keyword == "storage" || !scalarAllocation && SyntaxFacts.IsTypeName(SyntaxFacts.GetKeywordKind(keyword)))).Select(keyword =>
                 new CompletionCandidate(keyword, null, KeywordCompletionDetail(keyword), null)));
+        }
         return items.ToArray();
     }
 
@@ -113,16 +121,50 @@ public sealed partial class DocumentLanguageServices
         CheckPosition(position);
         SemanticModel model = await GetModelAsync().ConfigureAwait(false);
         SyntaxNode? call = SyntaxNavigator.DescendantNodesAndSelf(Document.SyntaxTree.Root)
-            .Where(node => node is CallExpressionSyntax or NewExpressionSyntax or IndexExpressionSyntax or FreeExpressionSyntax or
+            .Where(node => node is CallExpressionSyntax or NewExpressionSyntax or IndexExpressionSyntax or FreeExpressionSyntax or TypeLayoutExpressionSyntax or
+                CastExpressionSyntax or StructPositionalConstructionExpressionSyntax or
                 ConstructorDeclarationSyntax { BaseKeyword: not null, BaseOpenParenthesisToken: not null })
-            .Where(node => CallStart(node) <= position && position <= CallEnd(node))
+            .Where(node => CallStart(node) <= position && position <= CallEnd(node) ||
+                node is NewExpressionSyntax allocation && InProviderArguments(allocation, position))
             .OrderBy(node => SyntaxNavigator.GetSpan(node).Length).FirstOrDefault();
         if (call is null) return null;
+        if (call is StructPositionalConstructionExpressionSyntax aggregate)
+        {
+            if (model.GetTypeInfo(aggregate.Type, CancellationToken).Type is not StructTypeSymbol structure)
+                return null;
+            var fields = structure.AllInstanceFields;
+            var writablePrefix = fields.TakeWhile(field => !field.IsAllocatorField &&
+                model.IsAccessibleAt(field, Document.SyntaxTree, position, structure)).ToArray();
+            if (writablePrefix.Length == 0 || fields.Skip(writablePrefix.Length)
+                .Any(field => field.Initializer is null && !field.IsAllocatorField)) return null;
+            var slots = writablePrefix.Select(field => new SignatureParameter(field.Name,
+                field.ToDisplayString(SymbolDisplayFormat.Signature), field.Documentation.Summary)).ToArray();
+            int activeSlot = aggregate.CommaTokens.Count(comma => comma.Location.Span.Start < position);
+            if (activeSlot >= slots.Length) return null;
+            var signature = new SignatureCandidate(structure,
+                structure.ToDisplayString() + " { " + string.Join(", ", slots.Select(slot => slot.Display)) + " }", slots);
+            return new SignatureResult([signature], 0, activeSlot);
+        }
+        if (call is TypeLayoutExpressionSyntax layout)
+            return new SignatureResult([LayoutSignature(layout)], 0,
+                layout.CommaToken is { } comma && comma.Location.Span.Start < position ? 1 : 0);
         SymbolInfo info;
         bool memberCall = false;
         TypeSymbol? receiverType = null;
         IEnumerable<Symbol?> available;
-        if (call is ConstructorDeclarationSyntax initializer)
+        if (call is NewExpressionSyntax { Allocator: { } provider } allocationCall && InProviderArguments(allocationCall, position))
+        {
+            if (model.GetTypeInfo(allocationCall.Type, CancellationToken).Type is not StructTypeSymbol allocatedType) return null;
+            var providerType = model.GetTypeInfo(provider, CancellationToken).Type;
+            var contextOwner = allocatedType;
+            while (contextOwner.AllocationConstructors.IsEmpty && contextOwner.BaseType is { } parent) contextOwner = parent;
+            var selected = AllocationRules.SelectConstructor(contextOwner, providerType);
+            if (selected is null || !model.IsAccessibleAt(selected, Document.SyntaxTree, position, contextOwner)) return null;
+            info = SymbolInfo.FromSymbol(selected);
+            available = contextOwner.AllocationConstructors.Where(candidate => candidate.Parameters.Length == 1);
+            receiverType = contextOwner;
+        }
+        else if (call is ConstructorDeclarationSyntax initializer)
         {
             info = model.GetSymbolInfoAtPosition(Document.SyntaxTree,
                 initializer.BaseKeyword!.Location.Span.Start, CancellationToken);
@@ -231,6 +273,15 @@ public sealed partial class DocumentLanguageServices
             var parameters = form.Parameters.Select(arg => new SignatureParameter(arg.Name, $"{arg.TypeDisplay} {arg.Name}", null)).ToArray();
             return new SignatureCandidate(null, $"{form.ReturnType} {intrinsic.Name}({string.Join(", ", parameters.Select(p => p.Display))})", parameters);
         }).ToArray();
+
+    private static SignatureCandidate LayoutSignature(TypeLayoutExpressionSyntax layout)
+    {
+        SignatureParameter[] operands = layout.Keyword.Kind == SyntaxKind.OffsetOfKeyword
+            ? [new("type", "type", null), new("field", "field", null)]
+            : [new("type", "type", null)];
+        return new SignatureCandidate(null,
+            $"{BuiltinTypes.NUInt.ToDisplayString()} {layout.Keyword.Text}({string.Join(", ", operands.Select(p => p.Display))})", operands);
+    }
     private static string HoverDisplay(Symbol symbol)
     {
         string display = symbol.ToDisplayString(SymbolDisplayFormat.Declaration);
@@ -274,9 +325,12 @@ public sealed partial class DocumentLanguageServices
     private static int CallStart(SyntaxNode node) => node switch
     {
         CallExpressionSyntax call => call.OpenParenthesisToken.Location.Span.End,
+        CastExpressionSyntax cast => cast.OpenParenthesisToken.Location.Span.End,
+        StructPositionalConstructionExpressionSyntax aggregate => aggregate.OpenBraceToken.Location.Span.End,
         NewExpressionSyntax creation => creation.OpenDelimiterToken.Location.Span.End,
         IndexExpressionSyntax index => index.OpenBracketToken.Location.Span.End,
         FreeExpressionSyntax free => free.OpenParenthesisToken.Location.Span.End,
+        TypeLayoutExpressionSyntax layout => layout.OpenParenthesisToken.Location.Span.End,
         ConstructorDeclarationSyntax { BaseOpenParenthesisToken: { } open } => open.Location.Span.End,
         _ => int.MaxValue,
     };
@@ -284,11 +338,18 @@ public sealed partial class DocumentLanguageServices
     private static int CallEnd(SyntaxNode node) => node switch
     {
         CallExpressionSyntax call => call.CloseParenthesisToken.Location.Span.Start,
+        CastExpressionSyntax cast => cast.CloseParenthesisToken.Location.Span.Start,
+        StructPositionalConstructionExpressionSyntax aggregate => aggregate.CloseBraceToken.Location.Span.Start,
         NewExpressionSyntax creation => creation.CloseDelimiterToken.Location.Span.Start,
         IndexExpressionSyntax index => index.CloseBracketToken.Location.Span.Start,
         FreeExpressionSyntax free => free.CloseParenthesisToken.Location.Span.Start,
+        TypeLayoutExpressionSyntax layout => layout.CloseParenthesisToken.Location.Span.Start,
         ConstructorDeclarationSyntax { BaseCloseParenthesisToken: { } close } =>
             close.Location.Span.Start,
         _ => -1,
     };
+
+    private static bool InProviderArguments(NewExpressionSyntax allocation, int position) =>
+        allocation.AllocatorOpenParenthesis is { } open && allocation.AllocatorCloseParenthesis is { } close &&
+        open.Location.Span.End <= position && position <= close.Location.Span.Start;
 }

@@ -95,4 +95,7 @@ public sealed record CompletionCandidate(string Name, EditorSymbolKind? Kind, st
 public sealed record SignatureParameter(string? Name, string Display, string? Documentation);
 public sealed record SignatureCandidate(Symbol? Symbol, string Display, SignatureParameter[] Parameters);
 public sealed record SignatureResult(SignatureCandidate[] Candidates, int ActiveSignature, int ActiveParameter);
-public sealed record DocumentOutline(Symbol Symbol, TextSpan Span, TextSpan Selection, List<DocumentOutline> Children);
+public sealed record DocumentOutline(Symbol Symbol, TextSpan Span, TextSpan Selection, List<DocumentOutline> Children)
+{
+    public string Detail => Symbol.ToDisplayString(SymbolDisplayFormat.ConstrainedSignature);
+}

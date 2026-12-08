@@ -99,6 +99,9 @@ public sealed class WorkspaceSnapshot
         return WorkspaceIndexBuilder.FindDeclaration(symbol, _sourceMap);
     }
 
+    internal bool TryGetRelationshipId(Symbol symbol, out WorkspaceSymbolId id) =>
+        TryGetSymbolId(symbol, out id) || WorkspaceIndexBuilder.TryCreateLibraryReferenceId(symbol, out id);
+
     public async Task<WorkspaceTypeRelationshipIndex> GetTypeRelationshipIndexAsync(
         CancellationToken cancellationToken = default)
     {
@@ -130,7 +133,7 @@ public sealed class WorkspaceSnapshot
                 void Add(Xenon.Compiler.Semantics.Symbols.DeclaredTypeSymbol? baseType,
                     TypeRelationshipKind kind)
                 {
-                    if (baseType is not null && TryGetSymbolId(baseType, out WorkspaceSymbolId target))
+                    if (baseType is not null && TryGetRelationshipId(baseType, out WorkspaceSymbolId target))
                         entries.Add(new TypeRelationshipIndexEntry(target, derived, declaration.Value, kind));
                 }
             }
@@ -189,10 +192,13 @@ public sealed class WorkspaceSnapshot
         void Add(Xenon.Compiler.Semantics.Symbols.Symbol contract,
             Xenon.Compiler.Semantics.Symbols.Symbol implementation, MemberRelationshipKind kind)
         {
-            bool hasContract = TryGetSymbolId(contract, out WorkspaceSymbolId contractId);
+            bool hasContract = TryGetRelationshipId(contract, out WorkspaceSymbolId contractId);
             bool hasImplementation = TryGetSymbolId(implementation, out WorkspaceSymbolId implementationId);
             if (hasContract && hasImplementation)
+            {
                 entries.Add(new MemberRelationshipIndexEntry(contractId, implementationId, kind));
+                if (!contract.GetOriginalDefinition().IsSourceDefined) nonEditable.Add(implementationId);
+            }
             else if (hasContract)
                 nonEditable.Add(contractId);
             else if (hasImplementation)
@@ -225,7 +231,7 @@ public sealed class WorkspaceSnapshot
     internal WorkspaceSymbolIndex? TryGetCachedSymbolIndex() => Volatile.Read(ref _symbolIndex);
     internal WorkspaceReferenceIndex? TryGetCachedReferenceIndex() => Volatile.Read(ref _referenceIndex);
 
-    private static IEnumerable<Xenon.Compiler.Semantics.Symbols.DeclaredTypeSymbol> EnumerateTypes(
+    internal static IEnumerable<Xenon.Compiler.Semantics.Symbols.DeclaredTypeSymbol> EnumerateTypes(
         Xenon.Compiler.Semantics.Symbols.NamespaceSymbol root)
     {
         foreach (Xenon.Compiler.Semantics.Symbols.DeclaredTypeSymbol type in root.Types)

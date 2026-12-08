@@ -292,6 +292,28 @@ public sealed class SemanticModel
         return result.Where(symbol => !EditorSymbolClassifier.HasReservedName(symbol)).ToImmutableArray();
     }
 
+    public IEnumerable<FunctionSymbol> GetTaskCompletionOperators(SyntaxTree tree, int position,
+        IReadOnlyList<Symbol> visible, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        EnsureTree(tree);
+        if (GetScopes(tree.Source, position).FirstOrDefault()?.Function is not { } function) yield break;
+        var types = visible.Select(symbol => symbol switch
+        {
+            VariableSymbol { IsReadonly: false } variable => variable.Type,
+            FieldSymbol { IsReadonly: false } field => field.Type,
+            _ => null,
+        }).OfType<TypeSymbol>().Where(type => type is not ReferenceTypeSymbol { IsReadonly: true }).ToArray();
+        foreach (var kind in new[] { OperatorKind.Resolve, OperatorKind.Reject })
+        {
+            foreach (var candidate in FunctionBodyBinder.DiscoverOperators(types, kind, function))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (OperatorFacts.ProtocolSignatureError(candidate) is null) yield return candidate;
+            }
+        }
+    }
+
     public ImmutableArray<Symbol> GetUsingCompletionSymbols(SyntaxTree tree, UsingDirectiveSyntax directive,
         int position, CancellationToken cancellationToken = default)
     {

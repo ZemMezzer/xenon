@@ -1,0 +1,116 @@
+{
+  "compiler-parent-0": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Measure",
+    "symbol": "int Measure()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 51
+  },
+  "compiler-use-0": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Measure",
+    "symbol": "int Measure()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 137
+  },
+  "workspace-0": [
+    {
+      "containerName": "Tree.Parent",
+      "kind": 6,
+      "location": {
+        "range": "1:35..1:42",
+        "uri": "main.xe"
+      },
+      "name": "Measure"
+    }
+  ],
+  "definition-0": [
+    {
+      "range": "1:35..1:42",
+      "uri": "main.xe"
+    }
+  ],
+  "compiler-parent-1": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Measure",
+    "symbol": "int Measure()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 51
+  },
+  "compiler-use-1": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Measure",
+    "symbol": "int Measure()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 181
+  },
+  "compiler-override-1": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Measure",
+    "symbol": "int Measure()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 120
+  },
+  "workspace-1": [
+    {
+      "containerName": "Tree.Leaf",
+      "kind": 6,
+      "location": {
+        "range": "2:43..2:50",
+        "uri": "main.xe"
+      },
+      "name": "Measure"
+    },
+    {
+      "containerName": "Tree.Parent",
+      "kind": 6,
+      "location": {
+        "range": "1:35..1:42",
+        "uri": "main.xe"
+      },
+      "name": "Measure"
+    }
+  ],
+  "definition-1": [
+    {
+      "range": "2:43..2:50",
+      "uri": "main.xe"
+    }
+  ]
+}

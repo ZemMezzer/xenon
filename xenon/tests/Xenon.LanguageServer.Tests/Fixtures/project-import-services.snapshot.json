@@ -1,0 +1,186 @@
+{
+  "source-callee": {
+    "callArguments": {
+      "end": 102,
+      "start": 97
+    },
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Blend",
+    "symbol": "Paint Blend(Paint input)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 91
+  },
+  "hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic Paint Blend(Paint input)\n```"
+    },
+    "range": "3:16..3:21"
+  },
+  "complete": [
+    {
+      "detail": "Paint Blend(Paint input) · function",
+      "filterText": "Blend",
+      "insertText": "Blend",
+      "kind": 3,
+      "label": "Blend",
+      "sortText": "0_Blend"
+    }
+  ],
+  "definition": [
+    {
+      "range": "4:13..4:18",
+      "uri": "tools.xe"
+    }
+  ],
+  "type": [
+    {
+      "range": "1:14..1:19",
+      "uri": "tools.xe"
+    }
+  ],
+  "references": [
+    {
+      "range": "3:16..3:21",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:13..4:18",
+      "uri": "tools.xe"
+    }
+  ],
+  "rename": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "Measured",
+          "range": "3:16..3:21"
+        }
+      ],
+      "tools.xe": [
+        {
+          "newText": "Measured",
+          "range": "4:13..4:18"
+        }
+      ]
+    }
+  },
+  "call": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Paint Blend(Paint input)",
+        "parameters": [
+          {
+            "label": "Paint input"
+          }
+        ]
+      }
+    ]
+  },
+  "source-slot": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Read",
+    "symbol": "Paint Read(Paint input)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 120
+  },
+  "implementation": [
+    {
+      "range": "3:44..3:48",
+      "uri": "tools.xe"
+    }
+  ],
+  "source-routine": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "Render",
+    "symbol": "Paint Render(Reader api, Paint input)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 41
+  },
+  "outline": [
+    {
+      "children": [
+        {
+          "detail": "Paint Render(Reader api, Paint input)",
+          "kind": 12,
+          "name": "Render",
+          "range": "2:0..5:1",
+          "selectionRange": "2:6..2:12"
+        }
+      ],
+      "detail": "ImportUser",
+      "kind": 3,
+      "name": "ImportUser",
+      "range": "1:0..6:0",
+      "selectionRange": "1:10..1:20"
+    }
+  ],
+  "source-mixed": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "mixed",
+    "symbol": "Paint mixed",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 83
+  },
+  "inference": [
+    {
+      "position": 88,
+      "type": "Paint"
+    }
+  ],
+  "source-export": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "Blend",
+    "symbol": "Paint Blend(Paint input)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 207
+  },
+  "export-index": [
+    {
+      "containerName": "Tools",
+      "kind": 12,
+      "location": {
+        "range": "4:13..4:18",
+        "uri": "tools.xe"
+      },
+      "name": "Blend"
+    }
+  ]
+}

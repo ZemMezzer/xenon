@@ -1,0 +1,128 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Extensions;\nstruct /*@result*/Item { public int N; }\ninterface View { Item Fetch(int key); }\nstruct Stream : View { public Item Fetch(int key) { return Item { key }; } }\nItem /*@decl*/Choose(/*@receiver*/this View& view, int n) { return view.Fetch(n); }\nstruct Own { public Item Choose(bool b) { return Item { 0 }; } }\nItem Use(View& view) { var /*@inferred*/value/*@hint*/ = view./*@use*/Choose(/*@arg*/1); return value; }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-result",
+          "method": "compiler",
+          "at": "result"
+        },
+        {
+          "id": "compiler-decl",
+          "method": "compiler",
+          "at": "decl"
+        },
+        {
+          "id": "compiler-receiver",
+          "method": "compiler",
+          "at": "receiver"
+        },
+        {
+          "id": "compiler-inferred",
+          "method": "compiler",
+          "at": "inferred"
+        },
+        {
+          "id": "compiler-use",
+          "method": "compiler",
+          "at": "use",
+          "callSite": true
+        },
+        {
+          "id": "compiler-arg",
+          "method": "compiler",
+          "at": "arg"
+        },
+        {
+          "id": "hover",
+          "method": "textDocument/hover",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "definition",
+          "method": "textDocument/definition",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "type",
+          "method": "textDocument/typeDefinition",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "references",
+          "method": "textDocument/references",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "tokens",
+          "method": "textDocument/semanticTokens/full",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "outline",
+          "method": "textDocument/documentSymbol",
+          "direct": true
+        },
+        {
+          "id": "rename",
+          "method": "textDocument/rename",
+          "at": "use",
+          "direct": true,
+          "newName": "RenamedChoose"
+        },
+        {
+          "id": "completion",
+          "method": "textDocument/completion",
+          "at": "use",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "workspace",
+          "method": "workspace/symbol",
+          "direct": true,
+          "search": "Choose"
+        },
+        {
+          "id": "signature",
+          "method": "textDocument/signatureHelp",
+          "at": "arg",
+          "direct": true
+        },
+        {
+          "id": "hints",
+          "method": "inlayHints",
+          "at": "hint",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Extensions;\nstruct /*@result*/Item { public int N; }\ninterface View { Item Fetch(int key); }\nstruct Stream : View { public Item Fetch(int key) { return Item { key }; } }\nItem /*@decl*/Choose(/*@receiver*/this View& view, int n) { return view.Fetch(n); }\nstruct Own { public Item Choose(bool b) { return Item { 0 }; } }\nItem Use(View& view) { var /*@inferred*/value/*@hint*/ = view./*@use*/Choose(/*@invalid*/true); return value; }\n",
+      "queries": [
+        {
+          "id": "compiler-invalid",
+          "method": "compiler",
+          "at": "invalid"
+        },
+        {
+          "id": "diagnostics",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}

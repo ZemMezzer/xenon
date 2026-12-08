@@ -1,0 +1,157 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Fathers;\nstruct /*@result*/Result { public int N; }\nstruct /*@root*/Root { public Result /*@decl*/Inherited(int n) { return Result { n }; } }\nstruct /*@middle*/Middle : /*@base*/Root {}\nstruct /*@leaf*/Leaf : Middle {}\nstruct Stranger { public Result Inherited(int n) { return Result { n }; } }\nResult Use(Leaf leaf) { var /*@inferred*/item/*@hint*/ = leaf./*@use*/Inherited(/*@arg*/3); return item; }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-result",
+          "method": "compiler",
+          "at": "result"
+        },
+        {
+          "id": "compiler-root",
+          "method": "compiler",
+          "at": "root"
+        },
+        {
+          "id": "compiler-decl",
+          "method": "compiler",
+          "at": "decl"
+        },
+        {
+          "id": "compiler-middle",
+          "method": "compiler",
+          "at": "middle"
+        },
+        {
+          "id": "compiler-base",
+          "method": "compiler",
+          "at": "base"
+        },
+        {
+          "id": "compiler-leaf",
+          "method": "compiler",
+          "at": "leaf"
+        },
+        {
+          "id": "compiler-inferred",
+          "method": "compiler",
+          "at": "inferred"
+        },
+        {
+          "id": "compiler-use",
+          "method": "compiler",
+          "at": "use",
+          "callSite": true
+        },
+        {
+          "id": "compiler-arg",
+          "method": "compiler",
+          "at": "arg"
+        },
+        {
+          "id": "hover",
+          "method": "textDocument/hover",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "definition",
+          "method": "textDocument/definition",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "type",
+          "method": "textDocument/typeDefinition",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "references",
+          "method": "textDocument/references",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "tokens",
+          "method": "textDocument/semanticTokens/full",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "outline",
+          "method": "textDocument/documentSymbol",
+          "direct": true
+        },
+        {
+          "id": "implementation",
+          "method": "textDocument/implementation",
+          "at": "base",
+          "direct": true
+        },
+        {
+          "id": "rename",
+          "method": "textDocument/rename",
+          "at": "use",
+          "direct": true,
+          "newName": "RenamedInherited"
+        },
+        {
+          "id": "completion",
+          "method": "textDocument/completion",
+          "at": "use",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "workspace",
+          "method": "workspace/symbol",
+          "direct": true,
+          "search": "Inherited"
+        },
+        {
+          "id": "signature",
+          "method": "textDocument/signatureHelp",
+          "at": "arg",
+          "direct": true
+        },
+        {
+          "id": "hints",
+          "method": "inlayHints",
+          "at": "hint",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        }
+      ],
+      "lexical": [
+        {
+          "id": "scope",
+          "at": "base",
+          "text": "Root",
+          "scope": "entity.name.type.xenon"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Fathers;\nstruct /*@result*/Result { public int N; }\nstruct /*@root*/Root { public Result /*@decl*/Inherited(int n) { return Result { n }; } }\nstruct /*@middle*/Middle : /*@invalid*/UnknownBase {}\nstruct /*@leaf*/Leaf : Middle {}\nstruct Stranger { public Result Inherited(int n) { return Result { n }; } }\nResult Use(Leaf leaf) { var /*@inferred*/item/*@hint*/ = leaf./*@use*/Inherited(/*@arg*/3); return item; }\n",
+      "queries": [
+        {
+          "id": "compiler-invalid",
+          "method": "compiler",
+          "at": "invalid"
+        },
+        {
+          "id": "diagnostics",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}

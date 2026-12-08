@@ -45,7 +45,8 @@
           "at": "closed",
           "features": [
             "generic-interfaces"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ho-closed",
@@ -115,7 +116,8 @@
         },
         {
           "id": "ds-document",
-          "method": "textDocument/documentSymbol"
+          "method": "textDocument/documentSymbol",
+          "direct": true
         },
         {
           "id": "sg-memberArg",
@@ -140,7 +142,8 @@
           "at": "base",
           "features": [
             "interface-inheritance"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-base",
@@ -211,7 +214,8 @@
           "at": "constraint",
           "features": [
             "generic-constraints"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-constraint",

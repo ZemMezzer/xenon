@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { evaluate } from "./feature-coverage.mjs";
+import { expandLayerBindings } from "./coverage-layers.mjs";
 
 function scenario(layers, method = "textDocument/hover") {
   const capability = method === "inlayHints" ? "inlayHints" : "hover";
@@ -20,7 +21,7 @@ function scenario(layers, method = "textDocument/hover") {
   const extra = {};
   const check = () => evaluate([feature], { sample: { fixture } }, managed, {}, contracts, extra).fields[capability];
   const record = layer => { extra[layer] = { sample: { inspect: structuredClone(observation) } }; };
-  return { check, record, extra, feature, managed };
+  return { check, record, extra, feature, managed, contracts };
 }
 
 test("an in-process LSP response cannot also prove direct services, wire protocol or editor execution", () => {
@@ -72,4 +73,41 @@ test("requested operations cannot cross the applicability boundary between lexic
   assert.throws(check, /Invalid required assertion binding/);
   feature.requiredAssertions[0].layer = "compiler";
   assert.throws(check, /Invalid required assertion binding/);
+});
+
+test("shared expectations and independent required IDs expand to the same physical layer results", () => {
+  const layers = ["languageServices", "lsp", "editor"];
+  const { check, record, contracts, feature } = scenario(layers, "inlayHints");
+  record("lsp");
+  const individual = check();
+  function group(rows) {
+    const { layer, ...shared } = rows[0];
+    rows.splice(0, rows.length, { ...shared, layers });
+  }
+  group(contracts);
+  group(feature.requiredAssertions);
+  assert.deepEqual(check(), individual);
+  assert.equal(check().layers.lsp.state, "PASS");
+  assert.equal(check().layers.editor.state, "NOT_RUN");
+  record("editor");
+  assert.equal(check().state, "PASS");
+  contracts[0].layers = ["languageServices", "lsp"];
+  assert.equal(check().layers.editor.state, "MISSING");
+  contracts[0].layers = layers;
+  feature.requiredAssertions[0].layers = ["languageServices", "editor"];
+  assert.throws(check, /Unregistered assertion/);
+});
+
+test("invalid layer groups and overlapping obligations fail before a producer runs", () => {
+  const binding = { feature: "sample", capability: "tokens", fixture: "fixture", query: "colors", ids: ["field-role"] };
+  const group = { ...binding, layers: ["lsp", "editor"] };
+  for (const layers of [[], ["lsp"], "lsp", ["editor", "missing"], ["lsp", "compiler"], ["lsp", "lsp"]])
+    assert.throws(() => expandLayerBindings([{ ...binding, layers }]));
+  assert.throws(() => expandLayerBindings([{ ...group, layer: "session" }]));
+  for (const other of [{ ...binding, layer: "lsp" }, { ...binding, layers: ["editor", "session"] }])
+    assert.throws(() => expandLayerBindings([group, other]), /Duplicate contract/);
+  const expanded = expandLayerBindings([group], "required assertion");
+  expanded[0].ids.push("another");
+  assert.deepEqual(expanded[1].ids, ["field-role"]);
+  assert.deepEqual(group.ids, ["field-role"]);
 });

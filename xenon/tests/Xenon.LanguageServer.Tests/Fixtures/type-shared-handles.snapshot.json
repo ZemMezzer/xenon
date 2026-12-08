@@ -164,6 +164,69 @@
       "type": "int"
     }
   ],
+  "witness-field": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Value",
+    "symbol": "shared<Node> Value",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 234
+  },
+  "witness-decl": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "Value",
+    "symbol": "shared<Node> Value",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 181
+  },
+  "witness-binding": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "observed",
+    "symbol": "int observed",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 219
+  },
+  "witness-call": {
+    "callArguments": {
+      "end": 246,
+      "start": 246
+    },
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Read",
+    "symbol": "int readonly Read()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 241
+  },
   "invalid": [
     {
       "code": "XE2008",
@@ -172,5 +235,37 @@
       "severity": 1,
       "source": "xenon"
     }
-  ]
+  ],
+  "witness-error-form": {
+    "diagnostics": [
+      "XE2008"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration",
+      "NamedType"
+    ],
+    "spelling": "shared",
+    "tokenKind": "SharedKeyword",
+    "tokenStart": 168
+  },
+  "witness-symptom": {
+    "diagnostics": [
+      "XE2008"
+    ],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "MemberAccessExpression"
+    ],
+    "receiverType": "shared<Node>",
+    "spelling": ".",
+    "symbol": "shared<Node> Value",
+    "tokenKind": "DotToken",
+    "tokenStart": 239
+  }
 }

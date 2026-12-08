@@ -1,7 +1,7 @@
 {
   "entry": "main.xe",
   "files": {
-    "main.xe": "namespace Types;\nstruct Node { public int Count; public int readonly Read() { return Count; } public int Change() { Count = 1; return Count; } }\nstruct Holder { public Node/*@form*/& Value; }\nint Visit(Holder& bag) { var observed/*@hint-observed*/ = bag./*@field*/Value./*@method*/Read(/*@arg*/); return observed; }\n"
+    "main.xe": "namespace Types;\nstruct /*@node-decl*/Node { public int Count; public int readonly Read() { return Count; } public int Change() { Count = 1; return Count; } }\nstruct Holder { public Node/*@form*/& /*@field-decl*/Value; }\nint Visit(Holder& bag) { var /*@binding*/observed/*@hint-observed*/ = bag./*@field*/Value./*@method*/Read(/*@arg*/); return observed; }\n"
   },
   "steps": [
     {
@@ -21,7 +21,8 @@
           "at": "field",
           "features": [
             "references"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df",
@@ -29,7 +30,8 @@
           "at": "field",
           "features": [
             "references"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "td",
@@ -37,7 +39,8 @@
           "at": "field",
           "features": [
             "references"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf",
@@ -45,7 +48,8 @@
           "at": "field",
           "features": [
             "references"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn",
@@ -54,7 +58,8 @@
           "features": [
             "references"
           ],
-          "newName": "Payload"
+          "newName": "Payload",
+          "direct": true
         },
         {
           "id": "st",
@@ -62,7 +67,8 @@
           "at": "field",
           "features": [
             "references"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "co",
@@ -71,7 +77,8 @@
           "features": [
             "references"
           ],
-          "label": "Read"
+          "label": "Read",
+          "direct": true
         },
         {
           "id": "sg",
@@ -79,7 +86,8 @@
           "at": "arg",
           "features": [
             "references"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ds",
@@ -89,7 +97,8 @@
           ],
           "outlineItems": {
             "references": "Value"
-          }
+          },
+          "direct": true
         },
         {
           "id": "ws",
@@ -97,7 +106,8 @@
           "features": [
             "references"
           ],
-          "search": "Value"
+          "search": "Value",
+          "direct": true
         },
         {
           "id": "ih",
@@ -109,7 +119,29 @@
           "at": "hint-observed",
           "features": [
             "references"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "witness-field",
+          "method": "compiler",
+          "at": "field"
+        },
+        {
+          "id": "witness-decl",
+          "method": "compiler",
+          "at": "field-decl"
+        },
+        {
+          "id": "witness-binding",
+          "method": "compiler",
+          "at": "binding"
+        },
+        {
+          "id": "witness-call",
+          "method": "compiler",
+          "at": "method",
+          "callSite": true
         }
       ],
       "lexical": [
@@ -126,14 +158,26 @@
     },
     {
       "file": "main.xe",
-      "text": "namespace Types;\nstruct Node { public int Count; public int readonly Read() { return Count; } public int Change() { Count = 1; return Count; } }\nstruct Holder { public Node/*@form*/& Value; }\nint Visit(Holder& bag) { var observed = bag.Value->Count; return observed; }\n",
+      "text": "namespace Types;\nstruct Node { public int Count; public int readonly Read() { return Count; } public int Change() { Count = 1; return Count; } }\nstruct Holder { public Node/*@form*/& Value; }\nint Visit(Holder& bag) { var observed = bag.Value/*@fault.start*/->/*@fault.end*/Count; return observed; }\n",
       "queries": [
         {
           "id": "invalid",
           "method": "diagnostics",
           "features": [
             "references"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "witness-error-form",
+          "method": "compiler",
+          "at": "form"
+        },
+        {
+          "method": "compiler",
+          "id": "witness-symptom",
+          "at": "fault.start",
+          "receiverType": true
         }
       ]
     }

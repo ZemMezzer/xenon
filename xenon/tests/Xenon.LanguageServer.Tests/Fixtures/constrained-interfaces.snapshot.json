@@ -245,7 +245,7 @@
               "selectionRange": "9:10..9:11"
             }
           ],
-          "detail": "Item Take<T>(T& source)",
+          "detail": "Item Take<T>(T& source) where T : Reader<Constraints.Item>",
           "kind": 12,
           "name": "Take",
           "range": "9:0..9:73",

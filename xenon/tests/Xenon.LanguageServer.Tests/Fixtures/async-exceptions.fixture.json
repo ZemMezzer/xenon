@@ -1,7 +1,7 @@
 {
   "entry": "main.xe",
   "files": {
-    "main.xe": "namespace Jobs;\nstruct Payload { public int Count; }\nstruct /*@task*/Result {\n    public static void operator /*@resolve*/resolve(Result& self, int value) {}\n    public static void operator /*@reject*/reject(Result& self, int error) {}\n    public static bool operator /*@awaiter*/await(readonly Result& self, storage<int>& outValue, function void() next) { outValue = 1; return true; }\n}\npublic /*@async*/async Result /*@make*/Make() { return 1; }\npublic async Result Work(unique<Payload> input) {\n    var /*@job*/job/*@hint-job*/ = /*@makeuse*/Make(/*@makearg*/);\n    var count/*@hint-count*/ = /*@await*/await /*@awaited*/job;\n    var owner/*@hint-owner*/ = /*@move*/move /*@moved*/input;\n    /*@try*/try { if (count == 0) /*@throw*/throw count; }\n    /*@catch*/catch (readonly int& /*@err*/error) { count = /*@erruse*/error; }\n    /*@finally*/finally { count += 1; }\n    if (count < 0) throw count;\n    return count + /*@owner*/owner->Count;\n}\n"
+    "main.xe": "namespace Jobs;\nstruct /*@payload-decl*//*@payload-type.start*/Payload/*@payload-type.end*/ { public int Count; }\nstruct /*@task*/Result {\n    public static void operator /*@resolve*/resolve(/*@resolve-self.start*/Result/*@resolve-self.end*/& self, int value) {}\n    public static void operator /*@reject*/reject(/*@reject-self.start*/Result/*@reject-self.end*/& self, int error) {}\n    public static bool operator /*@awaiter*/await(readonly /*@await-self.start*/Result/*@await-self.end*/& self, storage<int>& outValue, function void() next) { outValue = 1; return true; }\n}\npublic /*@async*/async /*@make-result.start*/Result/*@make-result.end*/ /*@make*/Make() { return 1; }\npublic async /*@work-result.start*/Result/*@work-result.end*/ Work(unique<Payload> input) {\n    var /*@job*/job/*@hint-job*/ = /*@makeuse*/Make(/*@makearg*/);\n    var count/*@hint-count*/ = /*@await*/await /*@awaited*/job;\n    var /*@bound-owner*/owner/*@hint-owner*/ = /*@move*/move /*@moved*/input;\n    /*@try*/try { if (count == 0) /*@throw*/throw count; }\n    /*@catch*/catch (readonly int& /*@err*/error) { count = /*@erruse*/error; }\n    /*@finally*/finally { count += 1; }\n    if (count < 0) throw count;\n    return count + /*@owner*/owner->Count;\n}\n"
   },
   "steps": [
     {
@@ -61,7 +61,8 @@
           "at": "task",
           "features": [
             "task-types"
-          ]
+          ],
+          "compilerFacts": true
         },
         {
           "id": "compiler-async-functions",
@@ -77,7 +78,8 @@
           "at": "makeuse",
           "features": [
             "async-functions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ho-makeuse",
@@ -85,7 +87,8 @@
           "at": "makeuse",
           "features": [
             "async-functions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-makeuse",
@@ -93,7 +96,8 @@
           "at": "makeuse",
           "features": [
             "async-functions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-makeuse",
@@ -101,7 +105,8 @@
           "at": "makeuse",
           "features": [
             "async-functions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-makeuseLaunch",
@@ -110,13 +115,15 @@
           "features": [
             "async-functions"
           ],
-          "newName": "Launch"
+          "newName": "Launch",
+          "direct": true
         },
         {
           "id": "co-makeuseMake",
           "method": "textDocument/completion",
           "at": "makeuse",
-          "label": "Make"
+          "label": "Make",
+          "direct": true
         },
         {
           "id": "td-makeuse",
@@ -124,7 +131,8 @@
           "at": "makeuse",
           "features": [
             "async-functions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ws-documentMake",
@@ -136,7 +144,8 @@
         },
         {
           "id": "ds-document",
-          "method": "textDocument/documentSymbol"
+          "method": "textDocument/documentSymbol",
+          "direct": true
         },
         {
           "id": "sg-makearg",
@@ -161,7 +170,8 @@
           "at": "task",
           "features": [
             "task-types"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-task",
@@ -169,7 +179,8 @@
           "at": "task",
           "features": [
             "task-types"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-task",
@@ -177,7 +188,8 @@
           "at": "task",
           "features": [
             "task-types"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-taskJob",
@@ -186,7 +198,8 @@
           "features": [
             "task-types"
           ],
-          "newName": "Job"
+          "newName": "Job",
+          "direct": true
         },
         {
           "id": "td-task",
@@ -194,7 +207,8 @@
           "at": "task",
           "features": [
             "task-types"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "ws-documentResult",
@@ -218,7 +232,8 @@
           "at": "resolve",
           "features": [
             "resolve-operators"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-resolve",
@@ -226,7 +241,8 @@
           "at": "resolve",
           "features": [
             "resolve-operators"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-resolve",
@@ -234,7 +250,8 @@
           "at": "resolve",
           "features": [
             "resolve-operators"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-resolveUpdated",
@@ -274,7 +291,8 @@
           "at": "reject",
           "features": [
             "reject-operators"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-reject",
@@ -282,7 +300,8 @@
           "at": "reject",
           "features": [
             "reject-operators"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-reject",
@@ -290,7 +309,8 @@
           "at": "reject",
           "features": [
             "reject-operators"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-rejectUpdated",
@@ -324,7 +344,8 @@
           "at": "awaiter",
           "features": [
             "await-operators"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-awaiter",
@@ -332,7 +353,8 @@
           "at": "awaiter",
           "features": [
             "await-operators"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-awaiter",
@@ -340,7 +362,8 @@
           "at": "awaiter",
           "features": [
             "await-operators"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-awaiterUpdated",
@@ -374,7 +397,8 @@
           "at": "await",
           "features": [
             "await-expressions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-await",
@@ -382,7 +406,8 @@
           "at": "await",
           "features": [
             "await-expressions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-await",
@@ -390,7 +415,8 @@
           "at": "await",
           "features": [
             "await-expressions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-awaitUpdated",
@@ -456,7 +482,8 @@
           "at": "erruse",
           "features": [
             "typed-exceptions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "df-erruse",
@@ -464,7 +491,8 @@
           "at": "erruse",
           "features": [
             "typed-exceptions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rf-erruse",
@@ -472,7 +500,8 @@
           "at": "erruse",
           "features": [
             "typed-exceptions"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "rn-errusecaught",
@@ -481,7 +510,8 @@
           "features": [
             "typed-exceptions"
           ],
-          "newName": "caught"
+          "newName": "caught",
+          "direct": true
         },
         {
           "id": "co-erruseerror",
@@ -490,7 +520,8 @@
           "features": [
             "typed-exceptions"
           ],
-          "label": "error"
+          "label": "error",
+          "direct": true
         },
         {
           "method": "textDocument/definition",
@@ -515,7 +546,8 @@
           "at": "move",
           "features": [
             "move-semantics"
-          ]
+          ],
+          "direct": true
         },
         {
           "method": "textDocument/completion",
@@ -524,7 +556,8 @@
           "features": [
             "move-semantics"
           ],
-          "label": "move"
+          "label": "move",
+          "direct": true
         },
         {
           "method": "textDocument/typeDefinition",
@@ -532,7 +565,8 @@
           "at": "move",
           "features": [
             "move-semantics"
-          ]
+          ],
+          "direct": true
         },
         {
           "method": "inlayHints",
@@ -572,7 +606,23 @@
           "at": "hint-owner",
           "features": [
             "move-semantics"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "source-owner",
+          "method": "compiler",
+          "at": "bound-owner"
+        },
+        {
+          "id": "compiler-bound-async-functions",
+          "method": "compiler",
+          "at": "makeuse"
+        },
+        {
+          "id": "compiler-bound-typed-exceptions",
+          "method": "compiler",
+          "at": "erruse"
         }
       ],
       "lexical": [
@@ -704,53 +754,77 @@
     },
     {
       "file": "main.xe",
-      "text": "namespace Jobs;\nstruct Payload { public int Count; }\nstruct /*@task*/Result {\n    public static void operator /*@resolve*/resolve(Result& self, int value) {}\n    public static void operator /*@reject*/reject(Result& self, int error) {}\n    public static bool operator /*@awaiter*/await(readonly Result& self, int& outValue, function void() next) { outValue = 1; return true; }\n}\npublic /*@async*/async Result /*@make*/Make() { return 1; }\npublic async Result Work(unique<Payload> input) {\n    var /*@job*/job = /*@makeuse*/Make(/*@makearg*/);\n    var count = /*@await*/await /*@awaited*/job;\n    var owner = /*@move*/move /*@moved*/input;\n    /*@try*/try { if (count == 0) /*@throw*/throw count; }\n    /*@catch*/catch (readonly int& /*@err*/error) { count = /*@erruse*/error; }\n    /*@finally*/finally { count += 1; }\n    if (count < 0) throw count;\n    return count + /*@owner*/owner->Count;\n}\n",
+      "text": "namespace Jobs;\nstruct Payload { public int Count; }\nstruct /*@task*/Result {\n    public static void operator /*@resolve*/resolve(Result& self, int value) {}\n    public static void operator /*@reject*/reject(Result& self, int error) {}\n    public static bool operator /*@awaiter*//*@rejected-await-operators.start*/await/*@rejected-await-operators.end*/(readonly Result& self, int& outValue, function void() next) { outValue = 1; return true; }\n}\npublic /*@async*/async Result /*@make*/Make() { return 1; }\npublic async Result Work(unique<Payload> input) {\n    var /*@job*/job = /*@makeuse*/Make(/*@makearg*/);\n    var count = /*@await*/await /*@awaited*/job;\n    var owner = /*@move*/move /*@moved*/input;\n    /*@try*/try { if (count == 0) /*@throw*/throw count; }\n    /*@catch*/catch (readonly int& /*@err*/error) { count = /*@erruse*/error; }\n    /*@finally*/finally { count += 1; }\n    if (count < 0) throw count;\n    return count + /*@owner*/owner->Count;\n}\n",
       "queries": [
         {
           "id": "await-operators-invalid",
           "method": "diagnostics",
           "features": [
             "await-operators"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-await-operators",
+          "method": "compiler",
+          "at": "rejected-await-operators.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Jobs;\nstruct Payload { public int Count; }\nstruct /*@task*/Result {\n    public static void operator /*@resolve*/resolve(Result& self, int value) {}\n    public static void operator /*@reject*/reject(Result& self, int error) {}\n    public static bool operator /*@awaiter*/await(readonly Result& self, storage<int>& outValue, function void() next) { outValue = 1; return true; }\n}\npublic /*@async*/async Result /*@make*/Make() { return 1; }\npublic async Result Work(unique<Payload> input) {\n    var /*@job*/job = /*@makeuse*/Make(/*@makearg*/);\n    var count = /*@await*/await 1;\n    var owner = /*@move*/move /*@moved*/input;\n    /*@try*/try { if (count == 0) /*@throw*/throw count; }\n    /*@catch*/catch (readonly int& /*@err*/error) { count = /*@erruse*/error; }\n    /*@finally*/finally { count += 1; }\n    if (count < 0) throw count;\n    return count + /*@owner*/owner->Count;\n}\n",
+      "text": "namespace Jobs;\nstruct Payload { public int Count; }\nstruct /*@task*/Result {\n    public static void operator /*@resolve*/resolve(Result& self, int value) {}\n    public static void operator /*@reject*/reject(Result& self, int error) {}\n    public static bool operator /*@awaiter*/await(readonly Result& self, storage<int>& outValue, function void() next) { outValue = 1; return true; }\n}\npublic /*@async*/async Result /*@make*/Make() { return 1; }\npublic async Result Work(unique<Payload> input) {\n    var /*@job*/job = /*@makeuse*/Make(/*@makearg*/);\n    var count = /*@await*//*@rejected-await-expressions.start*/await/*@rejected-await-expressions.end*/ 1;\n    var owner = /*@move*/move /*@moved*/input;\n    /*@try*/try { if (count == 0) /*@throw*/throw count; }\n    /*@catch*/catch (readonly int& /*@err*/error) { count = /*@erruse*/error; }\n    /*@finally*/finally { count += 1; }\n    if (count < 0) throw count;\n    return count + /*@owner*/owner->Count;\n}\n",
       "queries": [
         {
           "id": "await-expressions-invalid",
           "method": "diagnostics",
           "features": [
             "await-expressions"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-await-expressions",
+          "method": "compiler",
+          "at": "rejected-await-expressions.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Jobs;\nstruct Payload { public int Count; }\nstruct /*@task*/Result {\n    public static void operator /*@resolve*/resolve(Result& self, int value) {}\n    public static void operator /*@reject*/reject(Result& self, int error) {}\n    public static bool operator /*@awaiter*/await(readonly Result& self, storage<int>& outValue, function void() next) { outValue = 1; return true; }\n}\npublic /*@async*/async Result /*@make*/Make() { return 1; }\npublic async Result Work(unique<Payload> input) {\n    var /*@job*/job = /*@makeuse*/Make(/*@makearg*/);\n    var count = /*@await*/await /*@awaited*/job;\n    var owner = /*@move*/move /*@moved*/input;\n    /*@try*/try { if (count == 0) /*@throw*/throw count; }\n    /*@catch*/catch (readonly int& /*@err*/error) { count = /*@erruse*/error; }\n    /*@finally*/finally { count += 1; }\n    if (count < 0) throw count;\n    return count + input->Count;\n}\n",
+      "text": "namespace Jobs;\nstruct Payload { public int Count; }\nstruct /*@task*/Result {\n    public static void operator /*@resolve*/resolve(Result& self, int value) {}\n    public static void operator /*@reject*/reject(Result& self, int error) {}\n    public static bool operator /*@awaiter*/await(readonly Result& self, storage<int>& outValue, function void() next) { outValue = 1; return true; }\n}\npublic /*@async*/async Result /*@make*/Make() { return 1; }\npublic async Result Work(unique<Payload> input) {\n    var /*@job*/job = /*@makeuse*/Make(/*@makearg*/);\n    var count = /*@await*/await /*@awaited*/job;\n    var owner = /*@move*/move /*@moved*/input;\n    /*@try*/try { if (count == 0) /*@throw*/throw count; }\n    /*@catch*/catch (readonly int& /*@err*/error) { count = /*@erruse*/error; }\n    /*@finally*/finally { count += 1; }\n    if (count < 0) throw count;\n    return count + /*@rejected-move-semantics.start*/input/*@rejected-move-semantics.end*/->Count;\n}\n",
       "queries": [
         {
           "id": "move-semantics-invalid",
           "method": "diagnostics",
           "features": [
             "move-semantics"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-move-semantics",
+          "method": "compiler",
+          "at": "rejected-move-semantics.start"
         }
       ]
     },
     {
       "file": "main.xe",
-      "text": "namespace Jobs;\nstruct Payload { public int Count; }\nstruct /*@task*/Result {\n    public static void operator /*@resolve*/resolve(Result& self, int value) {}\n    public static void operator /*@reject*/reject(Result& self, int error) {}\n    public static bool operator /*@awaiter*/await(readonly Result& self, storage<int>& outValue, function void() next) { outValue = 1; return true; }\n}\npublic /*@async*/async Result /*@make*/Make() { return 1; }\npublic async Result Work(unique<Payload> input) {\n    var /*@job*/job = /*@makeuse*/Make(/*@makearg*/);\n    var count = /*@await*/await /*@awaited*/job;\n    var owner = /*@move*/move /*@moved*/input;\n    /*@try*/try { if (count == 0) /*@throw*/throw count; }\n    /*@catch*/catch (int /*@err*/error) { count = /*@erruse*/error; }\n    /*@finally*/finally { count += 1; }\n    if (count < 0) throw count;\n    return count + /*@owner*/owner->Count;\n}\n",
+      "text": "namespace Jobs;\nstruct Payload { public int Count; }\nstruct /*@task*/Result {\n    public static void operator /*@resolve*/resolve(Result& self, int value) {}\n    public static void operator /*@reject*/reject(Result& self, int error) {}\n    public static bool operator /*@awaiter*/await(readonly Result& self, storage<int>& outValue, function void() next) { outValue = 1; return true; }\n}\npublic /*@async*/async Result /*@make*/Make() { return 1; }\npublic async Result Work(unique<Payload> input) {\n    var /*@job*/job = /*@makeuse*/Make(/*@makearg*/);\n    var count = /*@await*/await /*@awaited*/job;\n    var owner = /*@move*/move /*@moved*/input;\n    /*@try*/try { if (count == 0) /*@throw*/throw count; }\n    /*@catch*/catch (/*@rejected-typed-exceptions.start*/int/*@rejected-typed-exceptions.end*/ /*@err*/error) { count = /*@erruse*/error; }\n    /*@finally*/finally { count += 1; }\n    if (count < 0) throw count;\n    return count + /*@owner*/owner->Count;\n}\n",
       "queries": [
         {
           "id": "typed-exceptions-invalid",
           "method": "diagnostics",
           "features": [
             "typed-exceptions"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-typed-exceptions",
+          "method": "compiler",
+          "at": "rejected-typed-exceptions.start"
         }
       ]
     }

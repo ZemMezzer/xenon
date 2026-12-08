@@ -1,7 +1,7 @@
 {
   "entry": "Consumer.xeproj",
   "files": {
-    "main.xe": "/*@import*/using Resources;\nnamespace Consumer;\nItem Use(Item input) {\n    var first/*@hint-first*/ = /*@load*/Load(/*@arg*/input);\n    var second = Load(first);\n    return second;\n}\n",
+    "main.xe": "/*@import*/using Resources;\nnamespace Consumer;\nItem Use(Item input) {\n    var /*@bound*/first/*@hint-first*/ = /*@load*/Load(/*@arg*/input);\n    var second = /*@second*/Load(first);\n    return second;\n}\npublic struct /*@local*/Ticket { public int Code; }\npublic struct LocalReader : Reader { public Item /*@impl*/Read(Item input) { return input; } }\nTicket Apply(Reader source, Item input, Ticket ticket) { var value = source./*@slot*/Read(input); return /*@identity*/Identity<Ticket>(ticket); }\n",
     "Consumer.xeproj": "[project]\nname=\"Consumer\"\ntype=\"static-library\"\n[source]\nroot=\".\"\n[libraries]\nlibraries=[\"Resources.xelib\"]\n"
   },
   "steps": [
@@ -14,7 +14,9 @@
           "at": "load",
           "features": [
             "binary-libraries"
-          ]
+          ],
+          "callSite": true,
+          "compilerFacts": true
         },
         {
           "id": "resolved-hover",
@@ -22,7 +24,8 @@
           "at": "load",
           "features": [
             "binary-libraries"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "library-refs",
@@ -30,7 +33,8 @@
           "at": "load",
           "features": [
             "binary-libraries"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "immutable-library",
@@ -40,7 +44,8 @@
             "binary-libraries"
           ],
           "newName": "Other",
-          "errorCode": -32602
+          "errorCode": -32602,
+          "direct": true
         },
         {
           "id": "loaded-type",
@@ -52,7 +57,8 @@
           "at": "load",
           "features": [
             "binary-libraries"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "imported-call",
@@ -61,7 +67,8 @@
           "features": [
             "binary-libraries"
           ],
-          "label": "Load"
+          "label": "Load",
+          "direct": true
         },
         {
           "id": "call-signature",
@@ -69,7 +76,8 @@
           "at": "arg",
           "features": [
             "binary-libraries"
-          ]
+          ],
+          "direct": true
         },
         {
           "id": "no-source",
@@ -79,7 +87,8 @@
         {
           "id": "no-source-type",
           "method": "textDocument/typeDefinition",
-          "at": "load"
+          "at": "load",
+          "direct": true
         },
         {
           "method": "inlayHints",
@@ -87,7 +96,48 @@
           "at": "hint-first",
           "features": [
             "binary-libraries"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "source-import",
+          "at": "import",
+          "method": "compiler"
+        },
+        {
+          "id": "source-first",
+          "at": "bound",
+          "method": "compiler"
+        },
+        {
+          "id": "source-slot",
+          "at": "slot",
+          "method": "compiler"
+        },
+        {
+          "id": "client-implementation",
+          "method": "textDocument/implementation",
+          "at": "slot",
+          "direct": true
+        },
+        {
+          "id": "source-identity",
+          "at": "identity",
+          "method": "compiler"
+        },
+        {
+          "id": "specialized-type",
+          "method": "textDocument/typeDefinition",
+          "at": "identity",
+          "direct": true
+        },
+        {
+          "id": "immutable-source-implementation",
+          "method": "textDocument/rename",
+          "at": "impl",
+          "newName": "Changed",
+          "errorCode": -32602,
+          "direct": true
         }
       ],
       "lexical": [
@@ -104,19 +154,49 @@
     },
     {
       "file": "main.xe",
-      "text": "/*@import*/using Resources;\nnamespace Consumer;\nItem Use(Item input) {\n    var first = /*@load*/Load(true);\n    var second = Load(first);\n    return second;\n}\n",
+      "text": "/*@import*/using Resources;\nnamespace Consumer;\nItem Use(Item input) {\n    var first = /*@load*/Load(/*@fault.start*/true/*@fault.end*/);\n    var second = Load(first);\n    return second;\n}\n",
       "queries": [
         {
           "id": "incompatible-input",
           "method": "diagnostics",
           "features": [
             "binary-libraries"
-          ]
+          ],
+          "direct": true
+        },
+        {
+          "id": "source-invalid",
+          "at": "fault.start",
+          "method": "compiler"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "/*@import*/using Resources;\nnamespace Consumer;\nItem Use(Item input) {\n    var /*@bound*/first/*@hint-first*/ = /*@load*/Load(/*@arg*/input);\n    var second = /*@second*/Load(first);\n    return second;\n}\npublic struct /*@local*/Ticket { public int Code; }\npublic struct LocalReader : Reader { public Item /*@impl*/Read(Item input) { return input; } }\nTicket Apply(Reader source, Item input, Ticket ticket) { var value = source./*@slot*/Read(input); return /*@identity*/Identity<Ticket>(ticket); }\n/// <summary>Loads the resource identified by its input.</summary>\npublic Item /*@source-load*/Load(Item item) { return item; }\n",
+      "queries": [
+        {
+          "id": "source-shadow",
+          "method": "compiler",
+          "at": "load",
+          "compilerFacts": true
+        },
+        {
+          "id": "shadow-definition",
+          "method": "textDocument/definition",
+          "at": "load",
+          "direct": true
+        },
+        {
+          "id": "shadow-hover",
+          "method": "textDocument/hover",
+          "at": "load",
+          "direct": true
         }
       ]
     }
   ],
   "libraries": {
-    "Resources": "namespace Resources;\npublic struct Item { public int Count; }\n/// <summary>Loads the resource identified by its input.</summary>\npublic Item Load(Item item) { return item; }\n"
+    "Resources": "namespace Resources;\npublic struct Item { public int Count; }\n/// <summary>Loads the resource identified by its input.</summary>\npublic Item Load(Item item) { return item; }\npublic interface Reader { Item Read(Item input); }\npublic T Identity<T>(T item) { return move item; }\n"
   }
 }

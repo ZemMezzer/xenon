@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { expandLayerBindings } from "./coverage-layers.mjs";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { checkApplicability, evaluate } from "./feature-coverage.mjs";
@@ -9,17 +10,23 @@ function readJson(relativePath) {
 
 const destructorSearch = contract => contract.feature === "destructors" && contract.capability === "workspaceSymbols" && contract.layer === "session";
 
+function featuresInFixture(name) {
+  return readJson("./language-feature-registry.json").features
+    .filter(feature => feature.anchors.some(anchor => anchor.fixture === name))
+    .map(feature => ({ ...feature, anchors: feature.anchors.filter(a => a.fixture === name),
+      requiredAssertions: expandLayerBindings(feature.requiredAssertions ?? [], "required assertion").filter(c => c.fixture === name) }));
+}
+
 function allocatorExperiment() {
   const name = "allocator-lifecycle";
   const path = `../tests/Xenon.LanguageServer.Tests/Fixtures/${name}`;
   const fixture = readJson(path + ".fixture.json");
   const expected = readJson(path + ".snapshot.json");
-  const features = readJson("./language-feature-registry.json").features
-    .filter(feature => feature.anchors.some(anchor => anchor.fixture === name));
+  const features = featuresInFixture(name);
   // This experiment exercises the validator with simulated observations. It does
   // not change the saved fixture, overwrite a snapshot, or modify the server.
   const observed = structuredClone(expected);
-  const contracts = readJson("./language-service-contracts.json").filter(contract => contract.fixture === name);
+  const contracts = expandLayerBindings(readJson("./language-service-contracts.json")).filter(contract => contract.fixture === name);
   const check = () => evaluate(features, { [name]: { fixture, expected } }, { [name]: observed }, {}, contracts);
   return { fixture, expected, observed, check, features, contracts };
 }
@@ -108,7 +115,7 @@ test("a fixture selecting one completion cannot prove another item is absent", (
   const path = "../tests/Xenon.LanguageServer.Tests/Fixtures/" + name;
   const fixture = readJson(path + ".fixture.json");
   const expected = readJson(path + ".snapshot.json");
-  const features = readJson("./language-feature-registry.json").features.filter(f => f.id === "free-functions");
+  const features = featuresInFixture(name).filter(f => f.id === "free-functions");
   const query = "function-completion";
   const at = "fn.start";
   const contract = { feature: "free-functions", capability: "completion", layer: "session", fixture: name, query,
@@ -131,7 +138,7 @@ test("an ignored rename parameter does not distinguish two hover requests", () =
   const path = "../tests/Xenon.LanguageServer.Tests/Fixtures/" + name;
   const fixture = readJson(path + ".fixture.json");
   const actual = readJson(path + ".snapshot.json");
-  const features = readJson("./language-feature-registry.json").features.filter(f => f.id === "free-functions");
+  const features = featuresInFixture(name).filter(f => f.id === "free-functions");
   const step = fixture.steps.find(s => s.queries.some(q => q.id === "hover"));
   step.queries.push({ ...step.queries.find(q => q.id === "hover"), id: "again", newName: "ignored" });
   actual.again = actual.hover;

@@ -74,7 +74,9 @@ public sealed class AllocatorIntelligenceTests
         Assert.Equal(1, signature.GetProperty("activeParameter").GetInt32());
         Assert.Contains("Value(int first, int second)", signature.GetProperty("signatures")[0].GetProperty("label").GetString());
         JsonElement providerSignature = await fixture.At("textDocument/signatureHelp", Source.IndexOf("new(provider)", StringComparison.Ordinal) + 5);
-        Assert.Equal(JsonValueKind.Null, providerSignature.ValueKind);
+        Assert.Equal(0, providerSignature.GetProperty("activeParameter").GetInt32());
+        Assert.Equal("@Value(Heap* provider)", providerSignature.GetProperty("signatures")[
+            providerSignature.GetProperty("activeSignature").GetInt32()].GetProperty("label").GetString());
     }
 
     [Theory]

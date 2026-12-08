@@ -1,0 +1,112 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Controls;\ninterface Read<T> { T /*@method*/Get(); T /*@prop*/Current { get; } T /*@index*/this[int key] { get; } }\nstruct Numbers : Read<int> { public int /*@numMethod*/Get() { return 1; } public int /*@numProp*/Current { get { return 1; } } public int /*@numIndex*/this[int key] { get { return key; } } }\nstruct Flags : Read<bool> { public bool /*@boolMethod*/Get() { return true; } public bool /*@boolProp*/Current { get { return true; } } public bool /*@boolIndex*/this[int key] { get { return true; } } }\nint Use(Read<int>& v) { return v./*@useMethod*/Get() + v./*@useProp*/Current + v/*@useIndex.start*/[/*@useIndex.end*/0]; }\ntemplate /*@shape*/Shape { int /*@req*/Inspect(); }\nstruct /*@plain*/Plain { public int /*@plainMethod*/Inspect() { return 1; } }\nstruct /*@box*/Box<T> { public T Value; public T /*@boxMethod*/Inspect() { return move Value; } }\nstruct Other<T> { public T Value; public T Inspect() { return move Value; } }\nint Apply<T>(T value) where T : Shape { return value./*@reqUse*/Inspect(); }\nint Check(Box<int> good, Other<bool> bad, Plain plain) { return Apply<Box<int>>(good) + Apply<Plain>(plain); }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "c-method",
+          "method": "compiler",
+          "at": "method"
+        },
+        {
+          "id": "impl-method",
+          "method": "textDocument/implementation",
+          "at": "method",
+          "direct": true
+        },
+        {
+          "id": "c-prop",
+          "method": "compiler",
+          "at": "prop"
+        },
+        {
+          "id": "impl-prop",
+          "method": "textDocument/implementation",
+          "at": "prop",
+          "direct": true
+        },
+        {
+          "id": "c-index",
+          "method": "compiler",
+          "at": "index"
+        },
+        {
+          "id": "impl-index",
+          "method": "textDocument/implementation",
+          "at": "index",
+          "direct": true
+        },
+        {
+          "id": "c-useMethod",
+          "method": "compiler",
+          "at": "useMethod"
+        },
+        {
+          "id": "impl-useMethod",
+          "method": "textDocument/implementation",
+          "at": "useMethod",
+          "direct": true
+        },
+        {
+          "id": "c-useProp",
+          "method": "compiler",
+          "at": "useProp"
+        },
+        {
+          "id": "impl-useProp",
+          "method": "textDocument/implementation",
+          "at": "useProp",
+          "direct": true
+        },
+        {
+          "id": "c-useIndex.start",
+          "method": "compiler",
+          "at": "useIndex.start"
+        },
+        {
+          "id": "impl-useIndex.start",
+          "method": "textDocument/implementation",
+          "at": "useIndex.start",
+          "direct": true
+        },
+        {
+          "id": "c-shape",
+          "method": "compiler",
+          "at": "shape"
+        },
+        {
+          "id": "impl-shape",
+          "method": "textDocument/implementation",
+          "at": "shape",
+          "direct": true
+        },
+        {
+          "id": "c-req",
+          "method": "compiler",
+          "at": "req"
+        },
+        {
+          "id": "impl-req",
+          "method": "textDocument/implementation",
+          "at": "req",
+          "direct": true
+        },
+        {
+          "id": "c-reqUse",
+          "method": "compiler",
+          "at": "reqUse"
+        },
+        {
+          "id": "impl-reqUse",
+          "method": "textDocument/implementation",
+          "at": "reqUse",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}

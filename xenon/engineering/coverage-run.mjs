@@ -24,7 +24,7 @@ export function inputFingerprint(root, extension, layer, sdkVersion, filter) {
   const engineering = join(root, "engineering");
   const inputs = readdirSync(engineering).sort().filter(name => name.endsWith(".json") || name.endsWith(".mjs"))
     .map(name => ["engineering/" + name, join(engineering, name)]);
-  const dotnet = layer === "managed" || layer === "lsp";
+  const dotnet = layer === "managed" || layer === "lsp" || layer === "languageServices";
   if (dotnet) {
     for (const name of ["src", "tests/Xenon.LanguageServer.Tests", ...readdirSync(root).sort().filter(name =>
       /\.(props|targets|sln)$/i.test(name) || /^(global\.json|NuGet\.config|Directory\.Packages\.props)$/i.test(name))])

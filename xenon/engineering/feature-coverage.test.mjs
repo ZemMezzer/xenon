@@ -123,3 +123,13 @@ test("repeating a query on unchanged sources cannot assign one compiler site to 
   data.results.sample.again = structuredClone(data.results.sample.resolved);
   assert.throws(data.check, /Duplicate feature anchor/);
 });
+
+test("full-document token requests cannot reuse one classification through a different request marker", () => {
+  const { features, cases, results } = input();
+  const queries = [{ id: "first", at: "field" }, { id: "second", at: "inside" }];
+  const contracts = queries.map(({ id }) => ({ feature: "fields", layer: "lsp", fixture: "sample", query: id,
+    capability: "tokens", assertions: [{ id: "classification", at: "field", kind: "token", text: "Item", type: "field", modifiers: [] }] }));
+  features[0].requiredAssertions = contracts.map(({ feature, assertions, ...identity }) => ({ ...identity, ids: ["classification"] }));
+  cases.sample.fixture.steps[0].queries.push(...queries.map(q => ({ ...q, method: "textDocument/semanticTokens/full" })));
+  assert.throws(() => evaluate(features, cases, results, {}, contracts), /Duplicate assertion witness/);
+});

@@ -1,0 +1,155 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Indexed;\nstruct /*@result*/Result { public int /*@field*/N; }\nstruct Parent { public virtual Result /*@base*/this[int key] { get { return Result { key }; } } public bool /*@sibling*/this[bool key] { get { return key; } } }\nstruct Leaf : Parent { public override Result /*@decl*/this[int key] { get { return Result { key }; } } }\nResult Use(Leaf leaf, int slot) { var /*@inferred*/item/*@hint*/ = leaf/*@use.start*/[/*@use.end*//*@arg*/slot]; return item; }\nint ReadNumber(Leaf leaf, int slot) { return leaf/*@use2.start*/[/*@use2.end*/slot]./*@member*/N; }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-member",
+          "method": "compiler",
+          "at": "member"
+        },
+        {
+          "id": "compiler-use2.start",
+          "method": "compiler",
+          "at": "use2.start"
+        },
+        {
+          "id": "compiler-field",
+          "method": "compiler",
+          "at": "field"
+        },
+        {
+          "id": "compiler-result",
+          "method": "compiler",
+          "at": "result"
+        },
+        {
+          "id": "compiler-base",
+          "method": "compiler",
+          "at": "base"
+        },
+        {
+          "id": "compiler-sibling",
+          "method": "compiler",
+          "at": "sibling"
+        },
+        {
+          "id": "compiler-decl",
+          "method": "compiler",
+          "at": "decl"
+        },
+        {
+          "id": "compiler-inferred",
+          "method": "compiler",
+          "at": "inferred"
+        },
+        {
+          "id": "compiler-use.start",
+          "method": "compiler",
+          "at": "use.start",
+          "callSite": true
+        },
+        {
+          "id": "compiler-arg",
+          "method": "compiler",
+          "at": "arg"
+        },
+        {
+          "id": "hover",
+          "method": "textDocument/hover",
+          "at": "use.start",
+          "direct": true
+        },
+        {
+          "id": "definition",
+          "method": "textDocument/definition",
+          "at": "use.start",
+          "direct": true
+        },
+        {
+          "id": "type",
+          "method": "textDocument/typeDefinition",
+          "at": "use.start",
+          "direct": true
+        },
+        {
+          "id": "references",
+          "method": "textDocument/references",
+          "at": "use.start",
+          "direct": true
+        },
+        {
+          "id": "tokens",
+          "method": "textDocument/semanticTokens/full",
+          "at": "use.start",
+          "direct": true
+        },
+        {
+          "id": "outline",
+          "method": "textDocument/documentSymbol",
+          "direct": true
+        },
+        {
+          "id": "implementation",
+          "method": "textDocument/implementation",
+          "at": "base",
+          "direct": true
+        },
+        {
+          "id": "rename",
+          "method": "textDocument/rename",
+          "at": "use.start",
+          "direct": true,
+          "newName": "RenamedIndex",
+          "errorCode": -32602
+        },
+        {
+          "id": "workspace",
+          "method": "workspace/symbol",
+          "direct": true,
+          "search": "this"
+        },
+        {
+          "id": "signature",
+          "method": "textDocument/signatureHelp",
+          "at": "arg",
+          "direct": true
+        },
+        {
+          "id": "hints",
+          "method": "inlayHints",
+          "at": "hint",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        },
+        {
+          "id": "completion",
+          "method": "textDocument/completion",
+          "at": "member",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Indexed;\nstruct /*@result*/Result { public int /*@field*/N; }\nstruct Parent { public virtual Result /*@base*/this[int key] { get { return Result { key }; } } public bool /*@sibling*/this[bool key] { get { return key; } } }\nstruct Leaf : Parent { public override Result /*@decl*/this[int key] { get { return Result { key }; } } }\nResult Use(Leaf leaf, int slot) { var /*@inferred*/item/*@hint*/ = leaf/*@use.start*/[/*@use.end*//*@invalid*/Result { 2 }]; return item; }\nint ReadNumber(Leaf leaf, int slot) { return leaf/*@use2.start*/[/*@use2.end*/slot]./*@member*/N; }\n",
+      "queries": [
+        {
+          "id": "compiler-invalid",
+          "method": "compiler",
+          "at": "use.start"
+        },
+        {
+          "id": "diagnostics",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}
