@@ -119,6 +119,15 @@ internal sealed class SemanticInfoStore
         ]);
     }
 
+    public void RecordNamespaceQualifiers(ImmutableArray<SyntaxToken> parts, Symbol target)
+    {
+        for (int i = parts.Length - 2; i >= 0 && target.ContainingSymbol is NamespaceSymbol parent; i--)
+        {
+            ExplicitReferences.Add(new ResolvedSymbolReference(parent, parts[i].Location, ResolvedReferenceKind.Reference));
+            target = parent;
+        }
+    }
+
     public void RecordType(TypeSyntax syntax, TypeSymbol type)
     {
         Types[syntax] = new TypeInfo(type, type);
@@ -126,6 +135,8 @@ internal sealed class SemanticInfoStore
             Symbols[syntax] = SymbolInfo.FromSymbol(parameter);
         else if (syntax is NamedTypeSyntax && type is TemplateSelfTypeSymbol selfType)
             Symbols[syntax] = SymbolInfo.FromSymbol(selfType.Template);
+        if (syntax is NamedTypeSyntax { NameParts.Length: > 1 } named && type is DeclaredTypeSymbol)
+            RecordNamespaceQualifiers(named.NameParts, type);
         switch (syntax)
         {
             case PointerTypeSyntax pointer when type is PointerTypeSymbol pointerType:

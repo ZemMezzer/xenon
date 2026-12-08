@@ -186,7 +186,8 @@ internal static class LspCoreIntelligence
         EditorSymbolKind.Constant => 14,
         EditorSymbolKind.Parameter or EditorSymbolKind.LocalVariable => 13,
         EditorSymbolKind.TypeParameter => 26,
-        _ => 5,
+        EditorSymbolKind.Type => 5,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Symbol has no outline category."),
     };
     private static bool IsTriggerCharacter(JsonElement parameters, string character) =>
         parameters.TryGetProperty("context", out JsonElement context) &&

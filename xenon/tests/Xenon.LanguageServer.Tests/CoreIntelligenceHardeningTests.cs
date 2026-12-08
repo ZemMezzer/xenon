@@ -14,6 +14,59 @@ namespace Xenon.LanguageServer.Tests;
 public sealed class CoreIntelligenceHardeningTests
 {
     [Fact]
+    public async Task ReadonlyMemberTokensAndShiftOperatorsRespectBoundAndParsedContext()
+    {
+        const string source = """
+            namespace App;
+            readonly struct S { public int P { get { return 1; } } }
+            struct Box<T> { public T field; }
+            Box<Box<int>> Echo(Box<Box<int>> value) { return value; }
+            int F(S s) { return s.P >> 2; }
+            """;
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("generic.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        var result = Result(await session.HandleRequestAsync("textDocument/semanticTokens/full",
+            LspTestProtocol.Json(new { textDocument = new { uri } }), default));
+        var tokens = DecodeTokens(source, result.GetProperty("data"));
+        foreach (string name in new[] { "S", "P" })
+        {
+            var occurrences = tokens.Where(token => token.Text == name).ToArray();
+            Assert.Equal(2, occurrences.Length);
+            Assert.All(occurrences, token => Assert.True((token.Modifiers & (int)ClassificationModifiers.Readonly) != 0));
+        }
+        Assert.DoesNotContain(tokens, token => token.Text is "<" or ">");
+        var shift = Assert.Single(tokens, token => token.Text == ">>");
+        Assert.Equal("operator", LspCoreIntelligence.SemanticTokenTypes[shift.Type]);
+    }
+
+    [Fact]
+    public async Task SemanticTokensEncodeLiteralSpansAndWriteModifiersAfterEdits()
+    {
+        const string source = "namespace App;\r\nint F(int n) { /* 🌒 */ n += 42; var c = 'a'; return n; }";
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("tokens.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        async Task<IReadOnlyList<(string Text, int Type, int Modifiers)>> Read(string text)
+        {
+            var result = Result(await session.HandleRequestAsync("textDocument/semanticTokens/full",
+                LspTestProtocol.Json(new { textDocument = new { uri } }), default));
+            return DecodeTokens(text, result.GetProperty("data"));
+        }
+
+        var tokens = await Read(source);
+        int modification = 1 << Array.IndexOf(LspCoreIntelligence.SemanticTokenModifiers, "modification");
+        Assert.Contains(tokens, t => t.Text == "n" && (t.Modifiers & modification) != 0);
+        Assert.Contains(tokens, t => t.Text == "+=" && LspCoreIntelligence.SemanticTokenTypes[t.Type] == "operator");
+        Assert.Contains(tokens, t => t.Text == "42" && LspCoreIntelligence.SemanticTokenTypes[t.Type] == "number");
+        Assert.Contains(tokens, t => t.Text == "'a'" && LspCoreIntelligence.SemanticTokenTypes[t.Type] == "string");
+        string edited = source.Replace("n += 42;", "var previous = n;");
+        await ChangeAsync(session, uri, edited, 2);
+        var updated = await Read(edited);
+        Assert.DoesNotContain(updated, t => t.Text == "42" || (t.Modifiers & modification) != 0);
+    }
+
+    [Fact]
     public async Task HoverAdaptsTheSnapshotOccurrenceAfterANonBmpCharacter()
     {
         const string source = "namespace App;\r\n/* 🌒 */ int Echo(int n) { return n; }\r\nint Use() { return Echo(1); }";
@@ -384,8 +437,8 @@ public sealed class CoreIntelligenceHardeningTests
         var strings = DecodeTokens(source, response.GetProperty("data"))
             .Where(token => token.Text == "String").ToArray();
 
-        Assert.Equal(2, strings.Length);
-        Assert.All(strings, token => Assert.Equal(1, token.Type));
+        // The import names the namespace. The annotation and constructor name the type.
+        Assert.Equal(new[] { 0, 1, 1 }, strings.Select(token => token.Type));
     }
 
     [Fact]
@@ -885,7 +938,7 @@ public sealed class CoreIntelligenceHardeningTests
             LspTestProtocol.Json(new { textDocument = new { uri } }), default));
         var decoded = DecodeTokens(source, tokens.GetProperty("data"));
         Assert.Equal(1, decoded.Single(token => token.Text == "Native").Modifiers);
-        Assert.Equal(1, decoded.Single(token => token.Text == "InterfaceMethod").Modifiers);
+        Assert.Equal(17, decoded.Single(token => token.Text == "InterfaceMethod").Modifiers); // declaration + abstract
         Assert.Equal(3, decoded.Single(token => token.Text == "State").Modifiers);
         Assert.Equal(15, decoded.Single(token => token.Text == "Field").Modifiers);
         Assert.Equal(3, decoded.Single(token => token.Text == "Method").Modifiers);
@@ -995,7 +1048,8 @@ public sealed class CoreIntelligenceHardeningTests
         var arguments = tokens.Where(token => token.Text == name).ToArray();
         Assert.Equal(3, arguments.Length); // declaration and both generic arguments
         Assert.All(arguments, token => Assert.Equal(expectedType, token.Type));
-        Assert.All(arguments.Skip(1), token => Assert.Equal(0, token.Modifiers));
+        int modifiers = expectedType == 2 ? (int)ClassificationModifiers.Abstract : 0;
+        Assert.All(arguments.Skip(1), token => Assert.Equal(modifiers, token.Modifiers));
     }
 
     [Fact]

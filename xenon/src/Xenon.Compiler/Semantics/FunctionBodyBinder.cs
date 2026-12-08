@@ -2258,6 +2258,7 @@ internal sealed partial class FunctionBodyBinder
                     syntax.OperatorToken.Location,
                     $"operator '{syntax.OperatorToken.Text}' is not defined for types '{target.Type.ToDisplayString()}' and '{expression.Type.ToDisplayString()}'",
                     DiagnosticIds.InvalidOperatorOperands);
+                return new BoundErrorExpression { RecoveryArguments = [target, expression] };
             }
         }
 
@@ -3281,6 +3282,7 @@ internal sealed partial class FunctionBodyBinder
                 syntax.OperatorToken.Location,
                 $"operator '{syntax.OperatorToken.Text}' is not defined for types '{getter.ReturnType.ToDisplayString()}' and '{value.Type.ToDisplayString()}'",
                 DiagnosticIds.InvalidOperatorOperands);
+            return new BoundErrorExpression { RecoveryArguments = [receiver, .. arguments, value] };
         }
 
         return new BoundCompoundAccessorAssignmentExpression(

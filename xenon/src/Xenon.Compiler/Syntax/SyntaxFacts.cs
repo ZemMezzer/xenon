@@ -113,6 +113,9 @@ public static class SyntaxFacts
 
     public static bool IsKeyword(SyntaxKind kind) => KeywordKinds.Contains(kind);
 
+    public static bool IsContextualOperation(string name) =>
+        Array.IndexOf(ContextualEditorKeywords, name) >= 0;
+
     public static bool IsPrimitiveTypeKeyword(SyntaxKind kind) => kind is
         SyntaxKind.VoidKeyword or
         SyntaxKind.BoolKeyword or

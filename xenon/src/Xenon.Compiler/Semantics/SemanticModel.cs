@@ -532,7 +532,7 @@ public sealed class SemanticModel
         if (EditorSymbolClassifier.HasReservedName(symbol)) return false;
         Symbol sourceIdentity = symbol.GetOriginalDefinition();
         if (sourceIdentity.IsSourceDefined || sourceIdentity.Origin.Kind == SymbolOriginKind.Library) return true;
-        if (symbol is SyntheticMemberSymbol) return true;
+        if (symbol is SyntheticMemberSymbol or NamespaceSymbol) return true;
         if (symbol is not ParameterSymbol { Name: "value", ContainingSymbol: FunctionSymbol accessor })
             return false;
         return accessor.AccessorKind == AccessorKind.Setter;

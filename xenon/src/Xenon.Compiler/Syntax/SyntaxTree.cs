@@ -10,7 +10,8 @@ public sealed class SyntaxTree
         SourceText source,
         CompilationUnitSyntax root,
         ImmutableArray<SyntaxToken> tokens,
-        ImmutableArray<Diagnostic> diagnostics, ConditionalCompilationOptions conditionalOptions, bool targetDependent, bool hasDirectives)
+        ImmutableArray<Diagnostic> diagnostics, ConditionalCompilationOptions conditionalOptions, bool targetDependent,
+        ImmutableArray<TextSpan> directives)
     {
         Source = source;
         Root = root;
@@ -18,7 +19,7 @@ public sealed class SyntaxTree
         Diagnostics = diagnostics;
         ConditionalOptions = conditionalOptions;
         IsTargetDependent = targetDependent;
-        HasConditionalDirectives = hasDirectives;
+        ConditionalDirectives = directives;
     }
 
 
@@ -34,7 +35,8 @@ public sealed class SyntaxTree
 
     public ConditionalCompilationOptions ConditionalOptions { get; }
     public bool IsTargetDependent { get; }
-    public bool HasConditionalDirectives { get; }
+    public ImmutableArray<TextSpan> ConditionalDirectives { get; }
+    public bool HasConditionalDirectives => !ConditionalDirectives.IsEmpty;
 
     public static SyntaxTree Parse(SourceText source, CancellationToken cancellationToken = default,
         ConditionalCompilationOptions? conditionalOptions = null)
@@ -49,6 +51,7 @@ public sealed class SyntaxTree
         diagnostics.AddRange(lexed.Diagnostics);
         diagnostics.AddRange(parser.Diagnostics);
 
-        return new SyntaxTree(source, root, lexed.Tokens, diagnostics.ToImmutable(), conditionalOptions, lexed.IsTargetDependent, lexed.HasConditionalDirectives);
+        return new SyntaxTree(source, root, lexed.Tokens, diagnostics.ToImmutable(), conditionalOptions,
+            lexed.IsTargetDependent, lexed.ConditionalDirectives);
     }
 }

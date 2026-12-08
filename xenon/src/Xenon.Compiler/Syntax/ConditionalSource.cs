@@ -21,14 +21,14 @@ internal sealed class ConditionalSource
     private readonly Stack<Frame> _stack = new();
     private readonly DiagnosticBag _diagnostics = new();
     private bool _targetDependent;
-    private bool _hasDirectives;
+    private readonly List<TextSpan> _directives = [];
     private ConditionalSource(SourceText source, ConditionalCompilationOptions options)
     {
         _source = source;
         _options = options;
     }
 
-    public static (string Text, ImmutableArray<Diagnostic> Diagnostics, bool TargetDependent, bool HasDirectives) Filter(
+    public static (string Text, ImmutableArray<Diagnostic> Diagnostics, bool TargetDependent, ImmutableArray<TextSpan> Directives) Filter(
         SourceText source, ConditionalCompilationOptions options, CancellationToken cancellationToken)
     {
         var scanner = new ConditionalSource(source, options);
@@ -39,7 +39,7 @@ internal sealed class ConditionalSource
     private void Error(int start, int length, string message) => _diagnostics.Report(
         new TextLocation(_source, new TextSpan(start, length)), message, "XE1100");
 
-    private (string, ImmutableArray<Diagnostic>, bool, bool) Scan(CancellationToken cancellationToken)
+    private (string, ImmutableArray<Diagnostic>, bool, ImmutableArray<TextSpan>) Scan(CancellationToken cancellationToken)
     {
         string text = _source.Text;
         char[] result = text.ToCharArray();
@@ -56,7 +56,6 @@ internal sealed class ConditionalSource
             bool active = Active;
             if (directive)
             {
-                _hasDirectives = true;
                 ProcessDirective(first, end);
             }
             else
@@ -96,7 +95,7 @@ internal sealed class ConditionalSource
             if (start < text.Length && text[start] == '\n') start++;
         }
         foreach (Frame frame in _stack) Error(frame.Start, 3, "unterminated #if: expected #endif");
-        return (new string(result), [.. _diagnostics], _targetDependent, _hasDirectives);
+        return (new string(result), [.. _diagnostics], _targetDependent, [.. _directives]);
     }
 
     private void ProcessDirective(int start, int end)
@@ -105,6 +104,7 @@ internal sealed class ConditionalSource
         while (p < end && char.IsWhiteSpace(_source[p])) p++;
         int wordStart = p;
         while (p < end && (char.IsLetterOrDigit(_source[p]) || _source[p] == '_')) p++;
+        _directives.Add(TextSpan.FromBounds(start, p));
         string word = _source.Text[wordStart..p];
         string expression = _source.Text[p..end];
         int comment = expression.IndexOf("//", StringComparison.Ordinal);

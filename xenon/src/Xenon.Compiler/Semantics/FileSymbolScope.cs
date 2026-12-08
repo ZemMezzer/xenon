@@ -117,7 +117,7 @@ internal sealed class FileSymbolScope
                 {
                     _importedNamespaces.Add(namespaceTarget);
                 }
-
+                RecordUsingPath(directive, namespaceTarget);
                 continue;
             }
 
@@ -165,11 +165,15 @@ internal sealed class FileSymbolScope
             Symbol target = (Symbol?)typeTarget ?? namespaceTarget!;
             _aliasSymbols.Add(new AliasSymbol(alias, target, directive));
             SemanticInfo?.Declarations[directive] = _aliasSymbols[^1];
-            SemanticInfo?.ExplicitReferences.Add(new ResolvedSymbolReference(
-                target,
-                directive.NameParts[^1].Location,
-                typeTarget is not null ? ResolvedReferenceKind.Type : ResolvedReferenceKind.Reference));
+            RecordUsingPath(directive, target);
         }
+    }
+
+    private void RecordUsingPath(UsingDirectiveSyntax directive, Symbol target)
+    {
+        SemanticInfo?.ExplicitReferences.Add(new ResolvedSymbolReference(target, directive.NameParts[^1].Location,
+            target is TypeSymbol ? ResolvedReferenceKind.Type : ResolvedReferenceKind.Reference));
+        SemanticInfo?.RecordNamespaceQualifiers(directive.NameParts, target);
     }
 
     public TypeSymbol? ResolveType(string name, TextLocation location, DiagnosticBag diagnostics)

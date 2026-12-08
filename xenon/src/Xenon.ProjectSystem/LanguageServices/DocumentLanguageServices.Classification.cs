@@ -11,6 +11,8 @@ public sealed partial class DocumentLanguageServices
     {
         SemanticModel model = await GetModelAsync().ConfigureAwait(false);
         var tokens = new List<(TextSpan Span, ClassificationKind Type, ClassificationModifiers Modifiers, int Priority)>();
+        var writes = new HashSet<TextSpan>();
+        AddLanguageTokens(Document.SyntaxTree, tokens, writes);
         foreach (Symbol symbol in model.GetDeclaredSymbols(CancellationToken)
                      .Where(EditorSymbolClassifier.IsEditorVisible))
             foreach (TextLocation location in symbol.Locations.Where(location =>
@@ -18,7 +20,8 @@ public sealed partial class DocumentLanguageServices
             {
                 ClassificationKind? type = SemanticTokenType(symbol, declaration: true);
                 if (type.HasValue)
-                    tokens.Add((location.Span, type.Value, SemanticModifiers(symbol, declaration: true), 2));
+                    tokens.Add((location.Span, type.Value, SemanticModifiers(symbol, declaration: true),
+                        symbol is IndexerSymbol or InterfaceIndexerSymbol ? 4 : 2));
             }
         foreach (ResolvedSymbolReference reference in model.GetResolvedReferences(CancellationToken))
             if (EditorSymbolClassifier.IsEditorVisible(reference.Symbol) &&
@@ -27,12 +30,13 @@ public sealed partial class DocumentLanguageServices
                 ClassificationKind? type = reference.Kind == ResolvedReferenceKind.ExtensionCall
                     ? SemanticTokenType(EditorSymbolKind.Method)
                     : SemanticTokenType(reference.Symbol, declaration: false);
-                if (type.HasValue)
-                    tokens.Add((reference.Location.Span, type.Value,
-                        SemanticModifiers(reference.Symbol, declaration: false),
+                var span = reference.Location.Span;
+                if (type.HasValue && GetTokenAtPosition(span.Start)?.Location.Span == span)
+                    tokens.Add((span, type.Value,
+                        SemanticModifiers(reference.Symbol, declaration: false) |
+                        (writes.Contains(span) ? ClassificationModifiers.Modification : ClassificationModifiers.None),
                         reference.Symbol is FunctionSymbol { FunctionKind: FunctionKind.Constructor } ? 4 : 1));
             }
-        AddLanguageTokens(Document.SyntaxTree, tokens);
         return OrderClassifications(tokens);
     }
 
@@ -50,29 +54,83 @@ public sealed partial class DocumentLanguageServices
             .Select(item => new ClassifiedSpan(item.Span, item.Type, item.Modifiers)).ToArray();
 
     private void AddLanguageTokens(SyntaxTree tree,
-        List<(TextSpan Span, ClassificationKind Type, ClassificationModifiers Modifiers, int Priority)> tokens)
+        List<(TextSpan Span, ClassificationKind Type, ClassificationModifiers Modifiers, int Priority)> tokens,
+        HashSet<TextSpan>? writes = null)
     {
         // The declaration map stores the innermost namespace for this syntax
         // node. Every identifier in its qualified name is still a namespace.
         foreach (SyntaxToken part in tree.Root.Namespace.NameParts)
             tokens.Add((part.Location.Span, ClassificationKind.Namespace, ClassificationModifiers.Declaration, 3));
+        foreach (TextSpan directive in tree.ConditionalDirectives)
+            tokens.Add((directive, ClassificationKind.Macro, 0, 3));
+
+        var typeDelimiters = new HashSet<int>();
+        var contextualIdentifiers = new HashSet<int>();
+        foreach (SyntaxNode node in SyntaxNavigator.DescendantNodesAndSelf(tree.Root))
+        {
+            CancellationToken.ThrowIfCancellationRequested();
+            switch (node)
+            {
+                case TypeArgumentListSyntax arguments: AddDelimiters(arguments.LessToken, arguments.GreaterToken); break;
+                case GenericParameterListSyntax parameters: AddDelimiters(parameters.LessToken, parameters.GreaterToken); break;
+                case CastExpressionSyntax cast: AddDelimiters(cast.LessToken, cast.GreaterToken); break;
+            }
+            SyntaxToken? nameToken = node switch
+            {
+                NameExpressionSyntax identifier => identifier.IdentifierToken,
+                ParameterSyntax parameter => parameter.IdentifierToken,
+                _ => null,
+            };
+            if (nameToken is { Kind: SyntaxKind.IdentifierToken } && SyntaxFacts.IsKeyword(SyntaxFacts.GetKeywordKind(nameToken.Text)))
+                contextualIdentifiers.Add(nameToken.Location.Span.Start);
+            if (node is ParameterSyntax { ThisKeyword: { } modifier })
+                tokens.Add((modifier.Location.Span, ClassificationKind.Modifier, 0, 4));
+            else if (node is CallExpressionSyntax { TypeArguments: null, Target: NameExpressionSyntax name } &&
+                SyntaxFacts.IsContextualOperation(name.IdentifierToken.Text))
+                tokens.Add((name.IdentifierToken.Location.Span, ClassificationKind.LifetimeOperation, ClassificationModifiers.DefaultLibrary, 3));
+            if (writes is null) continue;
+            switch (node)
+            {
+                case AssignmentExpressionSyntax assignment: AddWrite(assignment.Target); break;
+                case CompareExchangeExpressionSyntax exchange: AddWrite(exchange.Target); break;
+                case SwapExpressionSyntax swap: AddWrite(swap.Left); AddWrite(swap.Right); break;
+                case UnaryExpressionSyntax { OperatorToken.Kind: SyntaxKind.PlusPlusToken or SyntaxKind.MinusMinusToken } prefix:
+                    AddWrite(prefix.Operand); break;
+                case PostfixUnaryExpressionSyntax postfix: AddWrite(postfix.Operand); break;
+            }
+        }
 
         foreach (SyntaxToken token in tree.Tokens)
         {
             CancellationToken.ThrowIfCancellationRequested();
-            ClassificationKind? type = LanguageTokenType(token.Kind);
-            if (type.HasValue)
-                tokens.Add((token.Location.Span, type.Value, 0, 3));
+            if (LanguageTokenType(token.Kind) is not { } type) continue;
+            TextSpan span = token.Location.Span;
+            if (contextualIdentifiers.Contains(span.Start)) continue;
+            int start = span.Start;
+            // The parser can split >>= into two delimiters and an assignment.
+            while (start < span.End && typeDelimiters.Contains(start)) start++;
+            if (start < span.End)
+                tokens.Add((TextSpan.FromBounds(start, span.End), type,
+                    SyntaxFacts.IsPrimitiveTypeKeyword(token.Kind) ? ClassificationModifiers.DefaultLibrary : 0, 3));
         }
 
-        foreach (SyntaxNode node in SyntaxNavigator.DescendantNodesAndSelf(tree.Root))
+        void AddDelimiters(SyntaxToken open, SyntaxToken close)
         {
-            CancellationToken.ThrowIfCancellationRequested();
-            if (node is ParameterSyntax { ThisKeyword: { } modifier })
-                tokens.Add((modifier.Location.Span, ClassificationKind.Modifier, 0, 4));
-            else if (node is CallExpressionSyntax { TypeArguments: null, Target: NameExpressionSyntax name } &&
-                name.IdentifierToken.Text is "malloc" or "calloc" or "delete" or "destruct" or "resolve" or "reject")
-                tokens.Add((name.IdentifierToken.Location.Span, ClassificationKind.LifetimeOperation, 0, 3));
+            if (!open.IsMissing) typeDelimiters.Add(open.Location.Span.Start);
+            if (!close.IsMissing) typeDelimiters.Add(close.Location.Span.Start);
+        }
+
+        void AddWrite(ExpressionSyntax target)
+        {
+            while (target is ParenthesizedExpressionSyntax grouped) target = grouped.Expression;
+            var token = target switch
+            {
+                NameExpressionSyntax name => name.IdentifierToken,
+                MemberAccessExpressionSyntax member => member.MemberToken,
+                IndexExpressionSyntax index => index.OpenBracketToken,
+                _ => null,
+            };
+            if (token is not null) writes!.Add(token.Location.Span);
         }
     }
 
@@ -92,6 +150,7 @@ public sealed partial class DocumentLanguageServices
         SyntaxKind.SwitchKeyword or SyntaxKind.CaseKeyword or SyntaxKind.DefaultKeyword or
             SyntaxKind.IfKeyword or SyntaxKind.ElseKeyword or SyntaxKind.WhileKeyword or SyntaxKind.DoKeyword or
             SyntaxKind.ForKeyword or SyntaxKind.BreakKeyword or SyntaxKind.ContinueKeyword or
+            SyntaxKind.TryKeyword or SyntaxKind.CatchKeyword or SyntaxKind.FinallyKeyword or SyntaxKind.ThrowKeyword or
             SyntaxKind.ReturnKeyword => ClassificationKind.ControlKeyword,
         SyntaxKind.UsingKeyword or SyntaxKind.NamespaceKeyword or SyntaxKind.StructKeyword or SyntaxKind.AllocatorKeyword or
             SyntaxKind.InterfaceKeyword or SyntaxKind.TemplateKeyword or SyntaxKind.WhereKeyword or
@@ -99,8 +158,13 @@ public sealed partial class DocumentLanguageServices
         SyntaxKind.GetKeyword or SyntaxKind.SetKeyword or SyntaxKind.BaseKeyword or
             SyntaxKind.ThisKeyword or SyntaxKind.SizeOfKeyword or SyntaxKind.AlignOfKeyword or
             SyntaxKind.OffsetOfKeyword or SyntaxKind.CastKeyword or SyntaxKind.BitCastKeyword => ClassificationKind.ExpressionKeyword,
-        SyntaxKind.TrueKeyword or SyntaxKind.FalseKeyword or SyntaxKind.NullKeyword or
-            SyntaxKind.CharacterLiteralToken => ClassificationKind.LiteralKeyword,
+        SyntaxKind.TrueKeyword or SyntaxKind.FalseKeyword or SyntaxKind.NullKeyword => ClassificationKind.LiteralKeyword,
+        SyntaxKind.IntegerLiteralToken or SyntaxKind.FloatingPointLiteralToken => ClassificationKind.Number,
+        SyntaxKind.StringLiteralToken or SyntaxKind.CharacterLiteralToken => ClassificationKind.String,
+        SyntaxKind.ArrowToken or SyntaxKind.FatArrowToken or SyntaxKind.CompareExchangeArrowToken or
+            SyntaxKind.SwapToken or SyntaxKind.AtToken => ClassificationKind.Operator,
+        _ when SyntaxFacts.GetUnaryOperatorPrecedence(kind) != 0 || SyntaxFacts.GetBinaryOperatorPrecedence(kind) != 0 ||
+            SyntaxFacts.IsAssignmentOperator(kind) => ClassificationKind.Operator,
         _ when SyntaxFacts.IsKeyword(kind) => ClassificationKind.Keyword,
         _ => null,
     };
@@ -124,13 +188,14 @@ public sealed partial class DocumentLanguageServices
         EditorSymbolKind.LocalVariable => ClassificationKind.Variable,
         EditorSymbolKind.Constant => ClassificationKind.Constant,
         EditorSymbolKind.TypeParameter => ClassificationKind.TypeParameter,
-        _ => null,
+        EditorSymbolKind.Unclassified => null,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown editor symbol kind."),
     };
 
     private static ClassificationKind? SemanticTokenType(Symbol symbol, bool declaration)
     {
         if (declaration && symbol is IndexerSymbol or InterfaceIndexerSymbol)
-            return ClassificationKind.Modifier;
+            return ClassificationKind.ExpressionKeyword;
         if (IsImplicitSetterValue(symbol))
             return ClassificationKind.Modifier;
         return SemanticTokenType(EditorSymbolClassifier.GetKind(symbol));
@@ -152,9 +217,19 @@ public sealed partial class DocumentLanguageServices
     {
         var value = declaration ? ClassificationModifiers.Declaration : ClassificationModifiers.None;
         if (declaration && symbol.IsDefinition) value |= ClassificationModifiers.Definition;
-        if (symbol is FieldSymbol { IsStatic: true } or FunctionSymbol { IsStatic: true }) value |= ClassificationModifiers.Static;
-        if (symbol is VariableSymbol { IsReadonly: true } or FieldSymbol { IsReadonly: true } or
-            FunctionSymbol { IsReadonly: true }) value |= ClassificationModifiers.Readonly;
+        if (symbol is FieldSymbol { IsStatic: true } or FunctionSymbol { IsStatic: true } or
+            StructTypeSymbol { IsStatic: true } or PropertySymbol { IsStatic: true } or
+            IndexerSymbol { IsStatic: true }) value |= ClassificationModifiers.Static;
+        if (symbol is ConstantSymbol or VariableSymbol { IsReadonly: true } or FieldSymbol { IsReadonly: true } or
+            FunctionSymbol { IsReadonly: true } or StructTypeSymbol { IsReadonly: true } or
+            PropertySymbol { IsReadonly: true } or InterfacePropertySymbol { IsReadonly: true } or
+            IndexerSymbol { IsReadonly: true } or InterfaceIndexerSymbol { IsReadonly: true })
+            value |= ClassificationModifiers.Readonly;
+        if (symbol is StructTypeSymbol { IsAbstract: true } or FunctionSymbol { IsAbstract: true } or
+            PropertySymbol { IsAbstract: true } or IndexerSymbol { IsAbstract: true } or InterfaceTypeSymbol or
+            InterfaceIndexerSymbol or InterfacePropertySymbol) value |= ClassificationModifiers.Abstract;
+        if (symbol is FunctionSymbol { IsAsync: true }) value |= ClassificationModifiers.Async;
+        if (symbol is SyntheticMemberSymbol) value |= ClassificationModifiers.DefaultLibrary;
         return value;
     }
 }
@@ -185,9 +260,17 @@ public enum ClassificationKind
     ExpressionKeyword,
     BaseTypeKeyword,
     LiteralKeyword,
+    Number,
+    String,
+    Operator,
+    Macro,
 }
 
 [Flags]
-public enum ClassificationModifiers { None = 0, Declaration = 1, Definition = 2, Static = 4, Readonly = 8 }
+public enum ClassificationModifiers
+{
+    None = 0, Declaration = 1, Definition = 2, Static = 4, Readonly = 8,
+    Abstract = 16, Async = 32, Modification = 64, DefaultLibrary = 128,
+}
 
 public readonly record struct ClassifiedSpan(TextSpan Span, ClassificationKind Kind, ClassificationModifiers Modifiers);

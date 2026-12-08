@@ -10,6 +10,59 @@ namespace Xenon.Compiler.Tests.ProjectSystem;
 public sealed class DocumentLanguageServicesTests
 {
     [Fact]
+    public async Task ClassificationUsesResolvedImportPathsAndMarksOnlyWrittenOccurrences()
+    {
+        const string source = """
+            using A.B;
+            using Counter = A.B.Box;
+            namespace App;
+            #if UNUSED_FEATURE
+            int Hidden() { return 12; }
+            #endif
+            A.B.Box Identity(A.B.Box x) { return x; }
+            readonly struct Meter { public int Reading { get { return 1; } } }
+            int Read(Meter m) { return m.Reading; }
+            int Alloc(int allocator) { return allocator; }
+            int F(int n) { var copy = n; copy += 0x2u; return copy; }
+            """;
+        using var directory = new WorkspaceTestDirectory();
+        directory.WriteProject("Lib", "static-library", sources: [("box.xe", "namespace A.B; public struct Box {}")]);
+        directory.WriteProject("App", "static-library", ["../Lib/Lib.xeproj"], ("main.xe", source));
+        using var workspace = directory.CreateWorkspace();
+        var snapshot = workspace.CurrentSnapshot;
+        var document = Assert.Single(snapshot.RootProject.Documents);
+        var services = new DocumentLanguageServices(snapshot, document.Id);
+        var tokens = await services.GetSemanticClassificationsAsync();
+        Assert.Contains(await services.GetDiagnosticsAsync(),
+            diagnostic => diagnostic.Id == Xenon.Compiler.Diagnostics.DiagnosticIds.InvalidOperatorOperands);
+        ClassifiedSpan At(int position) => Assert.Single(tokens, token => token.Span.Start == position);
+        Assert.Equal(ClassificationKind.Namespace, At(source.IndexOf("A.B", StringComparison.Ordinal)).Kind);
+        Assert.Equal(ClassificationKind.Namespace, At(source.IndexOf("B;", StringComparison.Ordinal)).Kind);
+        Assert.Equal(ClassificationKind.Type, At(source.IndexOf("Counter", StringComparison.Ordinal)).Kind);
+        int qualified = source.IndexOf("A.B.Box Identity", StringComparison.Ordinal);
+        Assert.Equal(ClassificationKind.Namespace, At(qualified).Kind);
+        Assert.Equal(ClassificationKind.Namespace, At(qualified + 2).Kind);
+        Assert.Equal(ClassificationKind.Parameter, At(source.IndexOf("allocator", StringComparison.Ordinal)).Kind);
+        Assert.Equal(ClassificationKind.Parameter, At(source.LastIndexOf("allocator", StringComparison.Ordinal)).Kind);
+        foreach (string name in new[] { "Meter", "Reading" })
+        {
+            Assert.True(At(source.IndexOf(name, StringComparison.Ordinal)).Modifiers.HasFlag(ClassificationModifiers.Readonly));
+            Assert.True(At(source.LastIndexOf(name, StringComparison.Ordinal)).Modifiers.HasFlag(ClassificationModifiers.Readonly));
+        }
+        Assert.Equal(ClassificationKind.Macro, At(source.IndexOf("#if", StringComparison.Ordinal)).Kind);
+        Assert.DoesNotContain(tokens, item => source.AsSpan(item.Span.Start, item.Span.Length).SequenceEqual("Hidden"));
+        var write = At(source.IndexOf("copy +=", StringComparison.Ordinal));
+        Assert.Equal(ClassificationKind.Variable, write.Kind);
+        Assert.True(write.Modifiers.HasFlag(ClassificationModifiers.Modification));
+        Assert.False(At(source.LastIndexOf("copy", StringComparison.Ordinal)).Modifiers.HasFlag(ClassificationModifiers.Modification));
+        Assert.Equal(ClassificationKind.Number, At(source.IndexOf("0x2u", StringComparison.Ordinal)).Kind);
+        Assert.Equal(ClassificationKind.Operator, At(source.IndexOf("+=", StringComparison.Ordinal)).Kind);
+        Assert.All(tokens.Zip(tokens.Skip(1)), pair => Assert.True(pair.First.Span.End <= pair.Second.Span.Start));
+        Assert.Equal(EditorSymbolKind.Unclassified,
+            EditorSymbolClassifier.GetKind(new Xenon.Compiler.Semantics.Symbols.ErrorSymbol()));
+    }
+
+    [Fact]
     public async Task DirectEditorQueriesShareTheBoundDeclarationAndSourceOffsets()
     {
         const string api = "namespace App; public int Echo(int x) { return x; }";

@@ -9,13 +9,13 @@ public sealed class LexedSource
     private LexedSource(
         SourceText source,
         ImmutableArray<SyntaxToken> tokens,
-        ImmutableArray<Diagnostic> diagnostics, bool targetDependent, bool hasDirectives)
+        ImmutableArray<Diagnostic> diagnostics, bool targetDependent, ImmutableArray<TextSpan> directives)
     {
         Source = source;
         Tokens = tokens;
         Diagnostics = diagnostics;
         IsTargetDependent = targetDependent;
-        HasConditionalDirectives = hasDirectives;
+        ConditionalDirectives = directives;
     }
 
     public SourceText Source { get; }
@@ -25,7 +25,8 @@ public sealed class LexedSource
     public ImmutableArray<Diagnostic> Diagnostics { get; }
 
     public bool IsTargetDependent { get; }
-    public bool HasConditionalDirectives { get; }
+    public ImmutableArray<TextSpan> ConditionalDirectives { get; }
+    public bool HasConditionalDirectives => !ConditionalDirectives.IsEmpty;
 
     public static LexedSource Lex(SourceText source, ConditionalCompilationOptions? options = null,
         CancellationToken cancellationToken = default)
@@ -42,6 +43,7 @@ public sealed class LexedSource
         }
         while (token.Kind != SyntaxKind.EndOfFileToken);
 
-        return new LexedSource(source, tokens.ToImmutable(), [.. filtered.Diagnostics, .. lexer.Diagnostics], filtered.TargetDependent, filtered.HasDirectives);
+        return new LexedSource(source, tokens.ToImmutable(), [.. filtered.Diagnostics, .. lexer.Diagnostics],
+            filtered.TargetDependent, filtered.Directives);
     }
 }

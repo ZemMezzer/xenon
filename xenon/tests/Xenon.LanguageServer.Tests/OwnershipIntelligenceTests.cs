@@ -114,7 +114,7 @@ public sealed class OwnershipIntelligenceTests
         Assert.Equal("expressionKeyword", tokenTypes[21]);
         Assert.Equal("baseTypeKeyword", tokenTypes[22]);
         Assert.Equal("literalKeyword", tokenTypes[23]);
-        Assert.Equal(24, tokenTypes.Length);
+        Assert.Equal(new[] { "number", "string", "operator", "macro" }, tokenTypes.Skip(24));
         await session.HandleNotificationAsync("initialized", LspTestProtocol.Json(new { }), default);
         await session.HandleNotificationAsync("textDocument/didOpen", LspTestProtocol.Json(new
         {

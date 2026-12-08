@@ -23,6 +23,7 @@ public enum EditorSymbolKind
     Type,
     Template,
     TypeParameter,
+    Unclassified,
 }
 
 public static class EditorSymbolClassifier
@@ -55,15 +56,19 @@ public static class EditorSymbolClassifier
             SyntheticMemberSymbol => EditorSymbolKind.Property,
             ParameterSymbol => EditorSymbolKind.Parameter,
             LocalVariableSymbol => EditorSymbolKind.LocalVariable,
-            DeclaredTypeSymbol => EditorSymbolKind.Type,
-            _ => EditorSymbolKind.Type,
+            AliasSymbol alias => GetKind(alias.Target),
+            CaptureVariableSymbol capture => capture.Kind == SymbolKind.Parameter
+                ? EditorSymbolKind.Parameter : EditorSymbolKind.LocalVariable,
+            ErrorSymbol or ErrorTypeSymbol => EditorSymbolKind.Unclassified,
+            TypeSymbol => EditorSymbolKind.Type,
+            _ => throw new NotSupportedException($"No editor category for {symbol.GetType().Name}."),
         };
     }
 
     public static bool IsEditorVisible(Symbol symbol)
     {
         ArgumentNullException.ThrowIfNull(symbol);
-        if (HasReservedName(symbol)) return false;
+        if (symbol is ErrorSymbol or ErrorTypeSymbol || HasReservedName(symbol)) return false;
         return symbol.IsUserVisible && (!symbol.IsCompilerGenerated || symbol is SyntheticMemberSymbol);
     }
 

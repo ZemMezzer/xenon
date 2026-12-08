@@ -28,7 +28,7 @@ internal static class LspCompletionItemKindAdapter
         EditorSymbolKind.Enum => 13,           // Enum
         EditorSymbolKind.EnumMember => 20,     // EnumMember
         EditorSymbolKind.Type => 22,           // Struct: built-in and other value-like types
-        _ => 1,                                // Text
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Symbol has no completion category."),
     };
 
     public static string XenonKindName(EditorSymbolKind kind) => kind switch
@@ -51,6 +51,6 @@ internal static class LspCompletionItemKindAdapter
         EditorSymbolKind.Enum => "enum",
         EditorSymbolKind.EnumMember => "enum member",
         EditorSymbolKind.Type => "type",
-        _ => "symbol",
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Symbol has no display category."),
     };
 }
