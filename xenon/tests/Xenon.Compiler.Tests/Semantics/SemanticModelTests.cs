@@ -11,6 +11,25 @@ namespace Xenon.Compiler.Tests.Semantics;
 public sealed class SemanticModelTests
 {
     [Fact]
+    public void AliasSpellingRetainsItsFileLocalIdentityAcrossDocuments()
+    {
+        const string consumer = "using Name = Lib.Item; namespace App; Name Identity(Name arg) { return arg; }";
+        Compilation compilation = Create("namespace Lib; struct Item {}", consumer,
+            "using Name = App.Other; namespace B; Name Identity(Name arg) { return arg; }",
+            "namespace App; struct Other {}");
+        var model = compilation.SemanticModel;
+        var first = compilation.GetSemanticModel(compilation.SyntaxTrees[1]).GetDeclaredSymbols().OfType<AliasSymbol>().Single();
+        var second = compilation.GetSemanticModel(compilation.SyntaxTrees[2]).GetDeclaredSymbols().OfType<AliasSymbol>().Single();
+        var references = model.GetResolvedReferences();
+        Assert.Equal(2, references.Count(reference => ReferenceEquals(reference.Symbol, first)));
+        Assert.Equal(2, references.Count(reference => ReferenceEquals(reference.Symbol, second)));
+        Assert.All(references.Where(reference => ReferenceEquals(reference.Symbol, first)),
+            reference => Assert.Same(compilation.SyntaxTrees[1].Source, reference.Location.Source));
+        Assert.DoesNotContain(references, reference => reference.Location.Source.GetText(reference.Location.Span) ==
+            "Name" && reference.Symbol is StructTypeSymbol);
+    }
+
+    [Fact]
     public void IndirectCallRetainsCallableTypeAndFactoryResolvesSeparately()
     {
         Compilation compilation = Create("""

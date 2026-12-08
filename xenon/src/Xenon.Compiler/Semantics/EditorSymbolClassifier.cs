@@ -83,7 +83,7 @@ public static class EditorSymbolClassifier
     {
         ArgumentNullException.ThrowIfNull(symbol);
         return IsEditorVisible(symbol) && symbol.HasUserEditableIdentifier && symbol.IsSourceDefined &&
-            symbol is not NamespaceSymbol and not AliasSymbol and not SyntheticMemberSymbol and not ErrorSymbol &&
+            symbol is not NamespaceSymbol and not AliasSymbol { Target: NamespaceSymbol } and not SyntheticMemberSymbol and not ErrorSymbol &&
             symbol is not FunctionSymbol { IsExtern: true };
     }
 }

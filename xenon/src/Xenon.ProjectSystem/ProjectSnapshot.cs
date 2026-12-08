@@ -175,6 +175,10 @@ public sealed class ProjectSnapshot
         return winner ?? created;
     }
 
+    internal ProjectSnapshot WithPreviewDocuments(ImmutableArray<DocumentSnapshot> documents,
+        ImmutableArray<ProjectSnapshot> references) => new(Id, Version, Configuration, documents, references,
+            _profileName, _sourceMap, Libraries, targetTriple: _targetTriple);
+
     internal Compilation? TryGetCachedCompilation() => Volatile.Read(ref _compilation);
     internal ProjectSymbolIndex? TryGetCachedSymbolIndex() => Volatile.Read(ref _symbolIndex);
     internal ProjectReferenceIndex? TryGetCachedReferenceIndex() => Volatile.Read(ref _referenceIndex);

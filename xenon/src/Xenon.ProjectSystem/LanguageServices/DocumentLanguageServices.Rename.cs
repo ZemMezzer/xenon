@@ -10,21 +10,15 @@ public sealed partial class DocumentLanguageServices
     public async Task<RenameTarget> PrepareRenameAsync(int position)
     {
         SemanticModel model = await GetModelAsync().ConfigureAwait(false);
-        var occurrence = GetOccurrence(model, position)
-            ?? throw new RenameException("No resolved symbol exists at the requested position.");
-        Symbol? symbol = GetRenameTarget(occurrence.Symbol);
-        EnsureRenameable(symbol);
-        return new RenameTarget(occurrence.Span, symbol!.Name);
+        var (target, span) = GetEditableOccurrence(model, position);
+        return new RenameTarget(span, target.Name);
     }
 
     public async Task<SourceReference[]> GetRenameLocationsAsync(int position, string newName)
     {
         if (!SyntaxFacts.IsUserIdentifier(newName)) throw new RenameException($"'{newName}' is not a valid Xenon identifier.");
         SemanticModel model = await GetModelAsync().ConfigureAwait(false);
-        Symbol? symbol = GetOccurrence(model, position)?.Symbol;
-        symbol = GetRenameTarget(symbol);
-        EnsureRenameable(symbol);
-        Symbol target = symbol!;
+        var (target, _) = GetEditableOccurrence(model, position);
         if (string.Equals(target.Name, newName, StringComparison.Ordinal))
             return [];
         if (!Snapshot.TryGetSymbolId(target, out WorkspaceSymbolId id))
@@ -64,7 +58,9 @@ public sealed partial class DocumentLanguageServices
                 !family.Contains(entry.Target) && !IsOwnedConstructor(entry.Target)))
             throw new RenameException("A shared physical reference has incompatible semantic targets across projects.");
 
-        var occurrences = familyReferences.Select(entry => entry.Source).ToList();
+        var occurrences = familyReferences.Select(entry => entry.Source)
+            .Where(source => Snapshot.GetDocument(source.DocumentId).EffectiveText.GetText(source.Span) == target.Name)
+            .ToList();
         foreach (WorkspaceSymbolId member in family)
         {
             SymbolIndexEntry? declaration = symbols.Entries.SingleOrDefault(entry => entry.Id == member);
@@ -98,6 +94,8 @@ public sealed partial class DocumentLanguageServices
                 if (ordered[positionIndex - 1].Span.End > ordered[positionIndex].Span.Start)
                     throw new RenameException("Rename would create conflicting overlapping physical edits.");
         }
+        await RenameVerification.VerifyAsync(Snapshot, normalized, target.Name, newName, CancellationToken)
+            .ConfigureAwait(false);
         return normalized;
 
         static (string Path, TextSpan Span) PhysicalKey(SourceReference source) =>
@@ -108,11 +106,22 @@ public sealed partial class DocumentLanguageServices
             { FunctionKind: FunctionKind.Constructor, ContainingSymbolId: { } owner } && family.Contains(owner);
     }
 
+    private (Symbol, TextSpan) GetEditableOccurrence(SemanticModel model, int position)
+    {
+        var occurrence = model.GetEditorSymbolAtPosition(Document.SyntaxTree, position, true, CancellationToken)
+            ?? throw new RenameException("No resolved symbol exists at the requested position.");
+        Symbol target = GetRenameTarget(occurrence.Symbol)!.GetOriginalDefinition();
+        EnsureRenameable(target);
+        if (Document.EffectiveText.GetText(occurrence.Span) != target.Name)
+            throw new RenameException("This occurrence does not spell an editable identifier.");
+        return (target, occurrence.Span);
+    }
+
     private static void EnsureRenameable(Symbol? symbol)
     {
         if (symbol is null) throw new RenameException("No resolved symbol exists at the requested position.");
-        if (symbol is AliasSymbol)
-            throw new RenameException("Using-alias rename is not supported because references bind to the target symbol.");
+        if (symbol is AliasSymbol { Target: NamespaceSymbol })
+            throw new RenameException("Namespace-alias rename requires a complete index of namespace qualifiers.");
         if (symbol is NamespaceSymbol)
             throw new RenameException("Namespace rename is not supported as one namespace may have multiple declarations.");
         if (!EditorSymbolClassifier.CanRename(symbol))
@@ -123,5 +132,5 @@ public sealed partial class DocumentLanguageServices
         { AllocationOperation: not AllocationOperation.None, ContainingType: not null } allocation
         ? allocation.ContainingType : symbol is FunctionSymbol
         { FunctionKind: FunctionKind.Constructor or FunctionKind.Destructor, ContainingType: not null } function
-        ? function.ContainingType : symbol;
+        ? function.ContainingType?.GetOriginalDefinition() : symbol?.GetOriginalDefinition();
 }

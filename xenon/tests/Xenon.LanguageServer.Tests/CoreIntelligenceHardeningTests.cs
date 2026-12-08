@@ -1323,6 +1323,113 @@ public sealed class CoreIntelligenceHardeningTests
             contentChanges = new[] { new { text = source } },
         }), default);
 
+    [Theory]
+    [InlineData("B")]
+    [InlineData("Box")]
+    public async Task AliasAndUnderlyingTypeHaveIndependentRenameEdits(string alias)
+    {
+        string Source(string spelling, string declaration) =>
+            $"using {spelling} = App.{declaration}; namespace App; struct {declaration} {{ public {declaration}(int x) {{}} }} " +
+            $"{spelling} Use() {{ return {spelling}(1); }} // Box";
+        string source = Source(alias, "Box");
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        int aliasUse = source.IndexOf("return ", StringComparison.Ordinal) + 7;
+        var renameAlias = await RequestAtAsync(session, "textDocument/rename", uri, source, aliasUse, newName: "Local");
+        Assert.Equal(Source("Local", "Box"), ApplyEdits(source, renameAlias.GetProperty("changes").GetProperty(uri)));
+        int typeDeclaration = source.IndexOf("struct ", StringComparison.Ordinal) + 7;
+        var renameType = await RequestAtAsync(session, "textDocument/rename", uri, source, typeDeclaration, newName: "Crate");
+        Assert.Equal(Source(alias, "Crate"), ApplyEdits(source, renameType.GetProperty("changes").GetProperty(uri)));
+        var references = await RequestAtAsync(session, "textDocument/references", uri, source, aliasUse,
+            new { includeDeclaration = true });
+        Assert.Equal(3, references.GetArrayLength());
+        var hover = await RequestAtAsync(session, "textDocument/hover", uri, source, source.IndexOf("1);", StringComparison.Ordinal));
+        Assert.Contains("int", hover.GetProperty("contents").GetProperty("value").GetString());
+    }
+
+    [Fact]
+    public async Task RenameRejectsCaptureOfParameterInsideNestedBlock()
+    {
+        const string source = "namespace App; int F(int outer) { { int inner = 1; return inner + outer; } }";
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        await Assert.ThrowsAsync<JsonRpcException>(() => RequestAtAsync(session, "textDocument/rename", uri, source,
+            source.IndexOf("outer", StringComparison.Ordinal), newName: "inner"));
+    }
+
+    [Fact]
+    public async Task TypeRenamePreservesDelegatingConstructorKeyword()
+    {
+        const string source = "namespace App; struct Box { public Box(int x) {} public Box() : this(1) {} }";
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        var change = await RequestAtAsync(session, "textDocument/rename", uri, source, source.IndexOf("Box",
+            StringComparison.Ordinal), newName: "Crate");
+        Assert.Equal(source.Replace("Box", "Crate", StringComparison.Ordinal),
+            ApplyEdits(source, change.GetProperty("changes").GetProperty(uri)));
+        await Assert.ThrowsAsync<JsonRpcException>(() => RequestAtAsync(session, "textDocument/prepareRename", uri,
+            source, source.IndexOf("this", StringComparison.Ordinal)));
+    }
+
+    [Theory]
+    [InlineData("struct Box { public int field; public int Test(int value) { return field + value; } }", "field", "value")]
+    [InlineData("int Helper() { return 1; } int Use(function int() Other) { return Helper(); }", "Helper", "Other")]
+    [InlineData("int Helper() { return 2; } struct S { public int method() { return 1; } public int Run() { return Helper(); } }",
+        "method", "Helper")]
+    public async Task RenameRejectsUnqualifiedMemberOrFunctionCapturedByLocal(string body, string oldName, string newName)
+    {
+        string source = "namespace App; " + body;
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        await Assert.ThrowsAsync<JsonRpcException>(() => RequestAtAsync(session, "textDocument/rename", uri, source,
+            source.IndexOf(oldName, StringComparison.Ordinal), newName: newName));
+    }
+
+    [Theory]
+    [InlineData("using B = App.Box; namespace App; struct Box {} B F<T>(B arg) { return arg; }", "B", "T")]
+    [InlineData("using B = App.Box; namespace App; struct Box {} struct Other {} Other F(Other arg) { return arg; }", "Other", "B")]
+    public async Task RenameRejectsCaptureInTypeAnnotation(string source, string oldName, string newName)
+    {
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        await Assert.ThrowsAsync<JsonRpcException>(() => RequestAtAsync(session, "textDocument/rename", uri, source,
+            source.IndexOf(oldName, StringComparison.Ordinal), newName: newName));
+    }
+
+    [Theory]
+    [InlineData("Read", "function int()", true)]
+    [InlineData("Core.Read", "function int()", false)]
+    [InlineData("Read", "int", false)]
+    public async Task DependencyRenameChecksConsumerLookup(string invocation, string parameterType, bool captured)
+    {
+        using var directory = new TestDirectory();
+        directory.Write("Core/Core.xeproj", Project("Core"));
+        const string core = "namespace Core; public int Read() { return 1; }";
+        string coreUri = DocumentUri.FromPath(directory.Write("Core/src/core.xe", core)).AbsoluteUri;
+        string manifest = directory.Write("Game/Game.xeproj", """
+            [project]
+            name = "Game"
+            type = "executable"
+            [source]
+            root = "src"
+            [references]
+            projects = ["../Core/Core.xeproj"]
+            """);
+        string game = $"using Core; namespace Game; int F({parameterType} other) {{ return {invocation}(); }}";
+        string gameUri = DocumentUri.FromPath(directory.Write("Game/src/game.xe", game)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(gameUri, manifest, game);
+        Task<JsonElement> Rename() => RequestAtAsync(session, "textDocument/rename", coreUri, core,
+            core.IndexOf("Read", StringComparison.Ordinal), newName: "other");
+        if (captured) await Assert.ThrowsAsync<JsonRpcException>(Rename);
+        else Assert.Equal(game.Replace("Read", "other", StringComparison.Ordinal),
+            ApplyEdits(game, (await Rename()).GetProperty("changes").GetProperty(gameUri)));
+    }
+
     private static string[] Labels(JsonElement completion) => completion.GetProperty("items")
         .EnumerateArray().Select(item => item.GetProperty("filterText").GetString()!).ToArray();
 

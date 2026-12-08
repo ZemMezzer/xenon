@@ -31,9 +31,9 @@ public sealed partial class DocumentLanguageServices
     public async Task<TextLocation[]> GetReferencesAsync(int position, bool includeDeclaration)
     {
         SemanticModel model = await GetModelAsync().ConfigureAwait(false);
-        Symbol? symbol = GetOccurrence(model, position)?.Symbol;
+        Symbol? symbol = model.GetEditorSymbolAtPosition(Document.SyntaxTree, position, true, CancellationToken)?.Symbol;
         if (symbol is null) return Array.Empty<TextLocation>();
-        symbol = UnwrapAlias(symbol).GetOriginalDefinition();
+        symbol = (symbol is AliasSymbol { Target: NamespaceSymbol ns } ? ns : symbol).GetOriginalDefinition();
         if (!Snapshot.TryGetSymbolId(symbol, out WorkspaceSymbolId id))
             return Array.Empty<TextLocation>();
         WorkspaceReferenceIndex index = await Snapshot.GetReferenceIndexAsync(CancellationToken)

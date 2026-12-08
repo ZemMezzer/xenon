@@ -11,12 +11,18 @@ public sealed partial class DocumentLanguageServices
     {
         SemanticModel model = await GetModelAsync().ConfigureAwait(false);
         var occurrence = GetOccurrence(model, position);
+        NamedTypeSyntax? annotation = occurrence is null || occurrence.Value.Symbol is DeclaredTypeSymbol or AliasSymbol
+            ? GetNodeAtPosition(position, node => node is NamedTypeSyntax named &&
+                named.NameToken.Location.Span.Start <= position && position < named.NameToken.Location.Span.End) as NamedTypeSyntax
+            : null;
+        TypeSymbol? annotatedType = annotation is null ? null : model.GetTypeInfo(annotation, CancellationToken).Type;
         if (occurrence is null)
         {
+            if (annotation is not null && annotatedType is not null and not ErrorTypeSymbol)
+                return new HoverInfo(annotatedType.ToDisplayString(), annotatedType.Documentation, annotation.NameToken.Location.Span);
             LiteralExpressionSyntax? literal = SyntaxNavigator.DescendantNodesAndSelf(Document.SyntaxTree.Root)
                 .OfType<LiteralExpressionSyntax>()
-                .Where(candidate => candidate.LiteralToken.Kind == SyntaxKind.CharacterLiteralToken &&
-                    position >= candidate.LiteralToken.Location.Span.Start &&
+                .Where(candidate => position >= candidate.LiteralToken.Location.Span.Start &&
                     position <= candidate.LiteralToken.Location.Span.End)
                 .OrderBy(candidate => candidate.LiteralToken.Location.Span.Length).FirstOrDefault();
             if (literal is not null)
@@ -36,7 +42,11 @@ public sealed partial class DocumentLanguageServices
             return new HoverInfo(type.ToDisplayString(), null, @lock.LockKeyword.Location.Span);
         }
         Symbol symbol = UnwrapAlias(occurrence.Value.Symbol);
-        return new HoverInfo(HoverDisplay(symbol), symbol.Documentation, occurrence.Value.Span);
+        string display = HoverDisplay(symbol);
+        if (symbol is DeclaredTypeSymbol && annotatedType is DeclaredTypeSymbol concrete &&
+            !ReferenceEquals(symbol, concrete) && ReferenceEquals(concrete.GetOriginalDefinition(), symbol))
+            display += "\n" + concrete.ToDisplayString();
+        return new HoverInfo(display, symbol.Documentation, occurrence.Value.Span);
     }
 
     public async Task<CompletionCandidate[]> GetCompletionsAsync(int position, string? triggerCharacter = null)

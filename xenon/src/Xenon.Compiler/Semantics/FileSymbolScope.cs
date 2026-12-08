@@ -64,6 +64,18 @@ internal sealed class FileSymbolScope
     internal NamespaceSymbol? ResolveNamespaceForTooling(IReadOnlyList<string> parts) =>
         ResolveNamespacePath(parts);
 
+    internal AliasSymbol? GetTypeAlias(SyntaxToken token, Symbol boundSymbol)
+    {
+        if (!_aliases.TryGetValue(token.Text, out var alias) || alias.Type is null) return null;
+        Symbol? definition = boundSymbol switch
+        {
+            DeclaredTypeSymbol type => type.GetOriginalDefinition(),
+            FunctionSymbol { FunctionKind: FunctionKind.Constructor, ContainingType: { } owner } => owner.GetOriginalDefinition(),
+            _ => null,
+        };
+        return ReferenceEquals(alias.Type.GetOriginalDefinition(), definition) ? alias.Symbol : null;
+    }
+
     internal IEnumerable<Symbol> GetUsingTargets(UsingDirectiveSyntax directive, int position)
     {
         int depth = directive.DotTokens.Count(token => token.Location.Span.End <= position);
@@ -184,9 +196,10 @@ internal sealed class FileSymbolScope
                 continue;
             }
 
-            _aliases.Add(alias, new UsingAliasTarget(namespaceTarget, typeTarget));
             Symbol target = (Symbol?)typeTarget ?? namespaceTarget!;
-            _aliasSymbols.Add(new AliasSymbol(alias, target, directive));
+            var aliasSymbol = new AliasSymbol(alias, target, directive);
+            _aliases.Add(alias, new UsingAliasTarget(namespaceTarget, typeTarget, aliasSymbol));
+            _aliasSymbols.Add(aliasSymbol);
             SemanticInfo?.Declarations[directive] = _aliasSymbols[^1];
             RecordUsingPath(directive, target);
         }
@@ -661,5 +674,5 @@ internal sealed class FileSymbolScope
             " and ",
             functions.Select(function => $"'{function.ToDisplayString(SymbolDisplayFormat.QualifiedName)}'"));
 
-    private sealed record UsingAliasTarget(NamespaceSymbol? Namespace, TypeSymbol? Type);
+    private sealed record UsingAliasTarget(NamespaceSymbol? Namespace, TypeSymbol? Type, AliasSymbol Symbol);
 }

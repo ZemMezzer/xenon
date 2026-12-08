@@ -322,6 +322,7 @@ public sealed class CoreIntelligenceTests
 
         JsonElement hover = await RequestAtAsync(session, "textDocument/hover", uri, source, aliasUse);
         Assert.Contains("Box<T>", hover.GetProperty("contents").GetProperty("value").GetString());
+        Assert.Contains("Box<int>", hover.GetProperty("contents").GetProperty("value").GetString());
     }
 
     [Fact]

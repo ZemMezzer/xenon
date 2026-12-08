@@ -113,17 +113,20 @@ public sealed class SemanticModel
 
     /// <summary>Returns the visible occurrence at the cursor, also accepting a cursor just after its spelling.</summary>
     public (Symbol Symbol, TextSpan Span)? GetEditorSymbolAtPosition(SyntaxTree tree, int position,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) => GetEditorSymbolAtPosition(tree, position, false, cancellationToken);
+
+    public (Symbol Symbol, TextSpan Span)? GetEditorSymbolAtPosition(SyntaxTree tree, int position,
+        bool useSpellingIdentity, CancellationToken cancellationToken = default)
     {
-        var match = GetLocatedSymbolInfo(tree, position, cancellationToken);
+        var match = GetLocatedSymbolInfo(tree, position, cancellationToken, useSpellingIdentity);
         if (match.Info.Symbol is null && position > 0)
-            match = GetLocatedSymbolInfo(tree, position - 1, cancellationToken);
+            match = GetLocatedSymbolInfo(tree, position - 1, cancellationToken, useSpellingIdentity);
         return match.Info.Symbol is { } symbol && EditorSymbolClassifier.IsEditorVisible(symbol)
             ? (symbol, match.Span) : null;
     }
 
     private (SymbolInfo Info, TextSpan Span) GetLocatedSymbolInfo(SyntaxTree tree, int position,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, bool useSpellingIdentity = false)
     {
         ArgumentNullException.ThrowIfNull(tree);
         EnsureTree(tree);
@@ -137,7 +140,9 @@ public sealed class SemanticModel
             .Where(item => item.Location is { } location &&
                 location.Source.FileId == tree.Source.FileId &&
                 IsPositionMatch(location.Span, position))
-            .Select(item => (Info: item.Pair.Value, Span: item.Location!.Value.Span))
+            .Select(item => (Info: useSpellingIdentity && item.Pair.Value.Symbol is { } bound
+                ? item.Pair.Value with { Symbol = GetSpellingSymbol(item.Pair.Key, bound) } : item.Pair.Value,
+                Span: item.Location!.Value.Span))
             .Concat(_semanticInfo.ExplicitReferences
                 .Where(reference => reference.Location.Source.FileId == tree.Source.FileId &&
                     IsPositionMatch(reference.Location.Span, position))
@@ -159,7 +164,8 @@ public sealed class SemanticModel
                 {
                     _ = TryGetDeclaredType(pair.Value.Type, out DeclaredTypeSymbol type);
                     _ = TryGetReferenceLocation(pair.Key, out TextLocation location);
-                    return (Info: SymbolInfo.FromSymbol(type!), Span: location.Span);
+                    return (Info: SymbolInfo.FromSymbol(useSpellingIdentity ? GetSpellingSymbol(pair.Key, type!) : type!),
+                        Span: location.Span);
                 }))
             .OrderBy(item => item.Span.Length)
             .ThenByDescending(item => item.Info.Symbol is not null)
@@ -527,7 +533,8 @@ public sealed class SemanticModel
                 !TryGetReferenceLocation(syntax, out TextLocation location) ||
                 _primaryTree is not null && !ReferenceEquals(location.Source, _primaryTree.Source))
                 continue;
-            AddReference(symbol, location, info.IsExtensionCall ? ResolvedReferenceKind.ExtensionCall : GetReferenceKind(syntax));
+            AddReference(GetSpellingSymbol(syntax, symbol), location,
+                info.IsExtensionCall ? ResolvedReferenceKind.ExtensionCall : GetReferenceKind(syntax));
         }
         foreach (ResolvedSymbolReference reference in _semanticInfo.ExplicitReferences)
         {
@@ -543,10 +550,9 @@ public sealed class SemanticModel
             if (syntax is not TypeSyntax || IsLifetimeOrOwnershipModifierSyntax(syntax) ||
                 !TryGetDeclaredType(info.Type, out DeclaredTypeSymbol symbol) ||
                 !TryGetReferenceLocation(syntax, out TextLocation location) ||
-                _primaryTree is not null && !ReferenceEquals(location.Source, _primaryTree.Source) ||
-                !seen.Add((symbol, location.Source.FileId, location.Span)))
+                _primaryTree is not null && !ReferenceEquals(location.Source, _primaryTree.Source))
                 continue;
-            result.Add(new ResolvedSymbolReference(symbol, location, ResolvedReferenceKind.Type));
+            AddReference(GetSpellingSymbol(syntax, symbol), location, ResolvedReferenceKind.Type);
         }
         return result.OrderBy(item => item.Location.Source.Path, StringComparer.Ordinal)
             .ThenBy(item => item.Location.Span.Start).ThenBy(item => item.Location.Span.Length)
@@ -561,6 +567,29 @@ public sealed class SemanticModel
                 seen.Add((constructedType, location.Source.FileId, location.Span)))
                 result.Add(new ResolvedSymbolReference(constructedType, location, ResolvedReferenceKind.Type));
         }
+    }
+
+    // A type alias has its own editable spelling. Its target still provides type
+    // information, constructor overload selection, hover and definition.
+    private Symbol GetSpellingSymbol(SyntaxNode syntax, Symbol boundSymbol)
+    {
+        SyntaxToken? token = syntax switch
+        {
+            NamedTypeSyntax { NameParts.Length: 1 } name => name.NameToken,
+            NameExpressionSyntax name => name.IdentifierToken,
+            _ => null,
+        };
+        if (token is not null && _semanticInfo.FileScopes.TryGetValue(token.Location.Source, out var scope))
+            return (Symbol?)scope.GetTypeAlias(token, boundSymbol) ?? boundSymbol;
+        return syntax switch
+        {
+            CallExpressionSyntax call => GetSpellingSymbol(call.Target, boundSymbol),
+            ParenthesizedExpressionSyntax group => GetSpellingSymbol(group.Expression, boundSymbol),
+            NewExpressionSyntax allocation => GetSpellingSymbol(allocation.Type, boundSymbol),
+            StructPositionalConstructionExpressionSyntax construction => GetSpellingSymbol(construction.Type, boundSymbol),
+            UnaryTypeSyntax wrapper => GetSpellingSymbol(wrapper.ElementType, boundSymbol),
+            _ => boundSymbol,
+        };
     }
 
     private static bool IsReferenceableSymbol(Symbol symbol)
@@ -612,10 +641,25 @@ public sealed class SemanticModel
         ArgumentNullException.ThrowIfNull(symbol);
         ArgumentException.ThrowIfNullOrWhiteSpace(newName);
         cancellationToken.ThrowIfCancellationRequested();
+        if (symbol is AliasSymbol alias && alias.Locations.FirstOrDefault().Source is { } source &&
+            _semanticInfo.FileScopes.TryGetValue(source, out var scope))
+            return scope.GetFileSymbols().Any(candidate => candidate.Name == newName && !ReferenceEquals(candidate, alias));
         if (symbol is ParameterSymbol parameter)
-            return ((FunctionSymbol)parameter.ContainingSymbol!).Parameters.Any(candidate =>
+        {
+            ImmutableArray<ParameterSymbol> parameters = parameter.ContainingSymbol switch
+            {
+                FunctionSymbol owner => owner.Parameters,
+                IndexerSymbol owner => owner.Parameters,
+                InterfaceIndexerSymbol owner => owner.Parameters,
+                TemplateMethodRequirementSymbol owner => owner.Parameters,
+                TemplateIndexerRequirementSymbol owner => owner.Parameters,
+                TemplateConstructorRequirementSymbol owner => owner.Parameters,
+                _ => [],
+            };
+            return parameters.Any(candidate =>
                 !ReferenceEquals(candidate, parameter) && candidate.Name == newName) ||
                 ScopeVariables(parameter).Any(candidate => candidate.Name == newName);
+        }
         if (symbol is LocalVariableSymbol local)
             return ScopeVariables(local).Any(candidate => candidate.Name == newName);
         if (symbol.ContainingSymbol is DeclaredTypeSymbol containingType)
