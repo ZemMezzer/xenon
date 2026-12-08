@@ -1,0 +1,19 @@
+[
+  {
+    "feature": "destructors",
+    "capability": "workspaceSymbols",
+    "layer": "lsp",
+    "fixture": "allocator-lifecycle",
+    "query": "ws-documentValue",
+    "assertions": [
+      {
+        "id": "value-destructor-declaration",
+        "kind": "workspaceSymbol",
+        "at": "dtor",
+        "name": "~Value",
+        "symbolKind": 12,
+        "container": "Allocation.Value"
+      }
+    ]
+  }
+]

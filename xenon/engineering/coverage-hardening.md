@@ -16,3 +16,9 @@ On 2026-12-08 the Windows x64 checkout used compiler `54aed2c` and extension `69
 The full baseline validator exercised 31 managed fixture cases and the extension's TextMate adapter across 30 fixtures. It reported 100 features, 1164 passing cells and 336 exceptions. The original seven Node unit tests passed. With the new reproductions, nine validator tests, ten compiler conversion tests and all 313 LSP tests passed. A green characterization test records reproducibility of the defect.
 
 Hosted records are available for the [compiler workflow](https://github.com/ZemMezzer/xenon/actions/runs/48040138695) and the [extension release](https://github.com/ZemMezzer/xenon.vscode/actions/runs/46130302892).
+
+## Stage 1 — Feature-specific assertions
+
+The validator now credits compiler anchors and separately authored operation contracts. Each assertion names its feature, operation, layer, fixture, query and ID through its owning contract. The first workspace-symbol contract requires the destructor at the marked declaration, including its name, container, protocol kind and location. Changing the approved symbol snapshot no longer satisfies that contract. Fixture feature tags supply no passing result.
+
+A fresh Windows run with the first contract yielded 101 passing cells (100 compiler cells and one workspace-symbol cell), 1063 missing and 336 existing exceptions. The coverage command returned 1 for those gaps. The Release compiler build succeeded and the full LSP suite passed 313 tests. Review exposed two ways to use the wrong observation. Negative completion assertions now require the complete unfiltered answer. Compiler anchors now require the same effective sources across the whole fixture, including dependencies. Both reproductions are in the 23 passing Node tests.

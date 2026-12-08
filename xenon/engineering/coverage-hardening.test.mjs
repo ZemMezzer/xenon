@@ -17,11 +17,12 @@ function allocatorExperiment() {
   // This experiment exercises the validator with simulated observations. It does
   // not change the saved fixture, overwrite a snapshot, or modify the server.
   const observed = structuredClone(expected);
-  const check = () => evaluate(features, { [name]: { fixture, expected } }, { [name]: observed }, {});
+  const contracts = readJson("./language-service-contracts.json").filter(contract => contract.fixture === name);
+  const check = () => evaluate(features, { [name]: { fixture, expected } }, { [name]: observed }, {}, contracts);
   return { fixture, expected, observed, check };
 }
 
-test("baseline: the struct completion item is credited to destructors", () => {
+test("an unrelated struct completion cannot establish destructor coverage", () => {
   const { fixture, observed, check } = allocatorExperiment();
   const id = "co-newvalueValue";
   const query = fixture.steps.flatMap(step => step.queries).find(query => query.id === id);
@@ -29,12 +30,10 @@ test("baseline: the struct completion item is credited to destructors", () => {
   assert.deepEqual(observed[id].map(item => [item.label, item.kind, item.detail]), [
     ["Value", 22, "Value · struct"],
   ]);
-  assert.deepEqual(check().destructors.completion.evidence, [
-    { check: `allocator-lifecycle#${id}`, state: "Passing" },
-  ]);
+  assert.equal(check().destructors.completion.state, "Missing coverage");
 });
 
-test("baseline: accepting a workspace symbol snapshot masks both missing destructors", () => {
+test("the destructor contract survives approval of an incomplete workspace symbol snapshot", () => {
   const { expected, observed, check } = allocatorExperiment();
   const id = "ws-documentValue";
   const before = check();
@@ -44,5 +43,25 @@ test("baseline: accepting a workspace symbol snapshot masks both missing destruc
   observed[id] = observed[id].filter(symbol => !isDestructor(symbol));
   assert.equal(check().destructors.workspaceSymbols.state, "Failing");
   expected[id] = structuredClone(observed[id]);
-  assert.deepEqual(check(), before);
+  assert.equal(check().destructors.workspaceSymbols.state, "Failing");
+});
+
+test("a fixture selecting one completion cannot prove another item is absent", () => {
+  const name = "public-api";
+  const path = "../tests/Xenon.LanguageServer.Tests/Fixtures/" + name;
+  const fixture = readJson(path + ".fixture.json");
+  const expected = readJson(path + ".snapshot.json");
+  const features = readJson("./language-feature-registry.json").features.filter(f => f.id === "free-functions");
+  const query = "function-completion";
+  const at = "fn.start";
+  const contract = { feature: "free-functions", capability: "completion", layer: "lsp", fixture: name, query,
+    assertions: [
+      { id: "callable", kind: "completion", at, label: "Twice", itemKind: 3, detail: "int Twice(int n) · function" },
+      { id: "invalid-keyword", kind: "forbiddenCompletion", at, label: "namespace" },
+    ] };
+  const evaluateCompletion = () => evaluate(features, { [name]: { fixture, expected } },
+    { [name]: expected }, {}, [contract])["free-functions"].completion;
+  assert.equal(evaluateCompletion().state, "Failing");
+  contract.assertions.pop();
+  assert.equal(evaluateCompletion().state, "Passing");
 });

@@ -11,10 +11,10 @@ test("deleting a registry row and all of its fixtures cannot erase a language re
 
 function input() {
   const features = [{ id: "fields", name: "Fields", notApplicable: { signatureHelp: "Field access does not invoke a callable." },
-    anchors: [{ fixture: "sample", query: "resolved", node: "FieldDeclaration", editorKind: "Field" }] }];
+    anchors: [{ fixture: "sample", query: "resolved", node: "FieldDeclaration", editorKind: "Field", symbol: "int Item" }] }];
   const query = { id: "resolved", method: "compiler", at: "field", features: ["fields"] };
   const expected = { resolved: { diagnostics: [], symbol: "int Item", editorKind: "Field", nodes: ["FieldDeclaration"],
-    tokenStart: 4, spelling: "Item" } };
+    tokenStart: 4, tokenKind: "IdentifierToken", spelling: "Item" } };
   const cases = { sample: { fixture: { files: { "main.xe": "int /*@field*//*@same*/It/*@inside*/em;" },
     steps: [{ file: "main.xe", queries: [query] }] }, expected } };
   const results = { sample: structuredClone(expected) };
@@ -56,13 +56,13 @@ test("unknown IDs, duplicate links and unjustified exceptions are rejected", () 
   assert.throws(data.check, /contradicts exception/);
 });
 
-test("only an expected InvalidParams rename rejection counts as a negative operation", () => {
+test("an error-code annotation alone cannot establish a negative rename contract", () => {
   const data = input();
   const query = { id: "rejected", method: "textDocument/rename", errorCode: -32602, features: ["fields"] };
   data.cases.sample.fixture.steps[0].queries.push(query);
   const response = { error: -32602, message: "Cannot rename a source-free symbol." };
   data.expected.rejected = data.results.sample.rejected = response;
-  assert.equal(data.check().rename.state, "Passing");
+  assert.equal(data.check().rename.state, "Missing coverage");
   query.method = "textDocument/hover";
   assert.equal(data.check().hover.state, "Missing coverage");
   query.method = "textDocument/rename";
