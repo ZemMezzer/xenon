@@ -21,6 +21,7 @@ public readonly record struct SymbolInfo(
 {
     public static SymbolInfo None { get; } = new(null, [], CandidateReason.NotFound);
     internal bool IsExtensionCall { get; init; }
+    public TypeSymbol? IndirectCallableType { get; internal init; }
 
     public static SymbolInfo FromSymbol(Symbol symbol) => new(symbol, [], CandidateReason.None);
 }

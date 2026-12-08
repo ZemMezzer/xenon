@@ -64,6 +64,29 @@ internal sealed class FileSymbolScope
     internal NamespaceSymbol? ResolveNamespaceForTooling(IReadOnlyList<string> parts) =>
         ResolveNamespacePath(parts);
 
+    internal IEnumerable<Symbol> GetUsingTargets(UsingDirectiveSyntax directive, int position)
+    {
+        int depth = directive.DotTokens.Count(token => token.Location.Span.End <= position);
+        string[] prefix = directive.NameParts.Take(depth).Select(part => part.Text).ToArray();
+        NamespaceSymbol? parent = depth == 0 ? GlobalNamespace : ResolveNamespacePath(prefix);
+        if (parent is null) return [];
+        IEnumerable<Symbol> namespaces = parent.Namespaces;
+        if (depth == 0)
+            namespaces = namespaces.Concat(_aliasSymbols.Where(alias => alias.Target is NamespaceSymbol));
+        if (!directive.HasAlias) return namespaces;
+        IEnumerable<DeclaredTypeSymbol> types = parent.Types;
+        if (depth == 0)
+            types = types.Concat(ContainingNamespace.Types).Concat(_importedNamespaces.SelectMany(ns => ns.Types));
+        return namespaces.Concat(types).Distinct().Where(symbol =>
+        {
+            string[] path = [..prefix, symbol.Name];
+            var typeCandidates = ResolveTypeDefinitionPath(path);
+            return symbol is DeclaredTypeSymbol
+                ? typeCandidates.Count == 1 && ReferenceEquals(typeCandidates[0], symbol) && ResolveNamespacePath(path) is null
+                : typeCandidates.Count == 0;
+        });
+    }
+
     internal TypeSymbol? ResolveTypeForTooling(IReadOnlyList<string> parts)
     {
         if (parts.Count != 1) return ResolveUniqueTypeDefinitionPath(parts);

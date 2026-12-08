@@ -11,6 +11,27 @@ namespace Xenon.Compiler.Tests.Semantics;
 public sealed class SemanticModelTests
 {
     [Fact]
+    public void IndirectCallRetainsCallableTypeAndFactoryResolvesSeparately()
+    {
+        Compilation compilation = Create("""
+            namespace App;
+            function int(int)* Get(function int(int)* f) { return f; }
+            int Use(function int(int)* f) { return Get(f)(1); }
+            """);
+        SyntaxTree tree = compilation.SyntaxTrees[0];
+        var model = compilation.GetSemanticModel(tree);
+        var outer = SyntaxNavigator.DescendantNodesAndSelf(tree.Root).OfType<CallExpressionSyntax>()
+            .Single(call => call.Target is CallExpressionSyntax);
+        SymbolInfo factory = model.GetSymbolInfo(outer.Target);
+        Assert.Equal("Get", Assert.IsType<FunctionSymbol>(factory.Symbol).Name);
+        Assert.Null(factory.IndirectCallableType);
+        SymbolInfo invocation = model.GetSymbolInfo(outer);
+        Assert.Null(invocation.Symbol);
+        Assert.Same(BuiltinTypes.Int, Assert.Single(
+            Assert.IsType<FunctionPointerTypeSymbol>(invocation.IndirectCallableType).ParameterTypes));
+    }
+
+    [Fact]
     public void GeneralCompletionIncludesRootNamespacesAndPreservesNamespaceTypeAmbiguity()
     {
         Compilation compilation = Create(

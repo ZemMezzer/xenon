@@ -104,6 +104,7 @@ public sealed record HoverInfo(string Display, SymbolDocumentation? Documentatio
 public sealed record RenameTarget(TextSpan Span, string Name);
 public sealed class RenameException(string message) : Exception(message);
 public sealed record CompletionCandidate(string Name, EditorSymbolKind? Kind, string Detail, SymbolDocumentation? Documentation);
-public sealed record SignatureCandidate(Symbol Symbol, ParameterSymbol[] Parameters);
+public sealed record SignatureParameter(string? Name, string Display, string? Documentation);
+public sealed record SignatureCandidate(Symbol Symbol, string Display, SignatureParameter[] Parameters);
 public sealed record SignatureResult(SignatureCandidate[] Candidates, int ActiveSignature, int ActiveParameter);
 public sealed record DocumentOutline(Symbol Symbol, TextSpan Span, TextSpan Selection, List<DocumentOutline> Children);

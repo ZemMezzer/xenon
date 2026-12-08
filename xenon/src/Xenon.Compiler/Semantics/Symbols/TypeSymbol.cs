@@ -10,7 +10,8 @@ public abstract class TypeSymbol : Symbol
     }
 
     public Copyability Copyability => TypeFacts.GetCopyability(this);
-    public virtual string ToDisplayString(TypeDisplayFormat format = TypeDisplayFormat.Short) => Name;
+    public virtual string ToDisplayString(TypeDisplayFormat format = TypeDisplayFormat.Short) => ToDisplayString(format, null);
+    internal virtual string ToDisplayString(TypeDisplayFormat format, GenericParameterSymbol? templateReceiver) => Name;
     public override string ToString() => ToDisplayString();
 }
 
@@ -47,7 +48,7 @@ public sealed class PrimitiveTypeSymbol : TypeSymbol
 public sealed class PointerTypeSymbol : TypeSymbol
 {
     public override string Name => ToDisplayString();
-    public override string ToDisplayString(TypeDisplayFormat format = TypeDisplayFormat.Short) => TypeDisplay.Pointer(this, format);
+    internal override string ToDisplayString(TypeDisplayFormat format, GenericParameterSymbol? templateReceiver) => TypeDisplay.Pointer(this, format, templateReceiver);
 
     internal PointerTypeSymbol(TypeSymbol elementType, bool isReadonly)
         : base(string.Empty)
@@ -74,8 +75,8 @@ public sealed class FunctionPointerTypeSymbol : TypeSymbol
     public TypeSymbol ReturnType { get; }
     public ImmutableArray<TypeSymbol> ParameterTypes { get; }
     public override string Name => ToDisplayString();
-    public override string ToDisplayString(TypeDisplayFormat format = TypeDisplayFormat.Short) =>
-        $"function {ReturnType.ToDisplayString(format)}({string.Join(", ", ParameterTypes.Select(type => type.ToDisplayString(format)))})*";
+    internal override string ToDisplayString(TypeDisplayFormat format, GenericParameterSymbol? templateReceiver) =>
+        $"function {ReturnType.ToDisplayString(format, templateReceiver)}({string.Join(", ", ParameterTypes.Select(type => type.ToDisplayString(format, templateReceiver)))})*";
 }
 
 /// <summary>A Xenon-owned callable consisting of an invoke identity and optional shared environment.</summary>
@@ -92,14 +93,14 @@ public sealed class FunctionValueTypeSymbol : TypeSymbol
     public ImmutableArray<TypeSymbol> ParameterTypes { get; }
     public FunctionSymbol? CompleteDestructor { get; internal set; }
     public override string Name => ToDisplayString();
-    public override string ToDisplayString(TypeDisplayFormat format = TypeDisplayFormat.Short) =>
-        $"function {ReturnType.ToDisplayString(format)}({string.Join(", ", ParameterTypes.Select(type => type.ToDisplayString(format)))})";
+    internal override string ToDisplayString(TypeDisplayFormat format, GenericParameterSymbol? templateReceiver) =>
+        $"function {ReturnType.ToDisplayString(format, templateReceiver)}({string.Join(", ", ParameterTypes.Select(type => type.ToDisplayString(format, templateReceiver)))})";
 }
 
 public sealed class ReferenceTypeSymbol : TypeSymbol
 {
     public override string Name => ToDisplayString();
-    public override string ToDisplayString(TypeDisplayFormat format = TypeDisplayFormat.Short) => TypeDisplay.Reference(this, format);
+    internal override string ToDisplayString(TypeDisplayFormat format, GenericParameterSymbol? templateReceiver) => TypeDisplay.Reference(this, format, templateReceiver);
 
     internal ReferenceTypeSymbol(TypeSymbol elementType, bool isReadonly)
         : base(string.Empty)
@@ -117,7 +118,7 @@ public sealed class ReferenceTypeSymbol : TypeSymbol
 public sealed class ArrayTypeSymbol : TypeSymbol
 {
     public override string Name => ToDisplayString();
-    public override string ToDisplayString(TypeDisplayFormat format = TypeDisplayFormat.Short) => TypeDisplay.Array(this, format);
+    internal override string ToDisplayString(TypeDisplayFormat format, GenericParameterSymbol? templateReceiver) => TypeDisplay.Array(this, format, templateReceiver);
 
     internal ArrayTypeSymbol(TypeSymbol elementType, int rank)
         : base(string.Empty)
@@ -142,8 +143,8 @@ public sealed class AtomicTypeSymbol : TypeSymbol
 
     public TypeSymbol ElementType { get; }
     public override string Name => ToDisplayString();
-    public override string ToDisplayString(TypeDisplayFormat format = TypeDisplayFormat.Short) =>
-        $"atomic<{ElementType.ToDisplayString(format)}>";
+    internal override string ToDisplayString(TypeDisplayFormat format, GenericParameterSymbol? templateReceiver) =>
+        $"atomic<{ElementType.ToDisplayString(format, templateReceiver)}>";
 }
 
 /// <summary>
@@ -168,8 +169,8 @@ public abstract class OwnershipTypeSymbol : TypeSymbol
     public TypeSymbol StorageType { get; }
     public FunctionSymbol? CompleteDestructor { get; internal set; }
 
-    public override string ToDisplayString(TypeDisplayFormat format = TypeDisplayFormat.Short) =>
-        $"{OwnershipKind}<{ElementType.ToDisplayString(format)}>";
+    internal override string ToDisplayString(TypeDisplayFormat format, GenericParameterSymbol? templateReceiver) =>
+        $"{OwnershipKind}<{ElementType.ToDisplayString(format, templateReceiver)}>";
 }
 
 public sealed class UniqueTypeSymbol : OwnershipTypeSymbol
@@ -202,8 +203,8 @@ public abstract class LifetimeModifierTypeSymbol : TypeSymbol
     public string ModifierKind { get; }
     public TypeSymbol ElementType { get; }
     public override string Name => ToDisplayString();
-    public override string ToDisplayString(TypeDisplayFormat format = TypeDisplayFormat.Short) =>
-        $"{ModifierKind}<{ElementType.ToDisplayString(format)}>";
+    internal override string ToDisplayString(TypeDisplayFormat format, GenericParameterSymbol? templateReceiver) =>
+        $"{ModifierKind}<{ElementType.ToDisplayString(format, templateReceiver)}>";
 }
 
 /// <summary>Correctly aligned storage for T plus persistent runtime lifetime state.</summary>

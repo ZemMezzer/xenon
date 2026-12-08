@@ -236,9 +236,14 @@ public sealed class SemanticModel
             foreach (GenericParameterSymbol parameter in function.TypeParameters)
                 if (names.Add(parameter.Name)) result.Add(parameter);
         DeclaredTypeSymbol? lexicalType = function?.ContainingType ?? GetContainingTypeAtPosition(position);
-        if (lexicalType is StructTypeSymbol genericType)
-            foreach (GenericParameterSymbol parameter in genericType.TypeParameters)
-                if (names.Add(parameter.Name)) result.Add(parameter);
+        ImmutableArray<GenericParameterSymbol> typeParameters = lexicalType switch
+        {
+            StructTypeSymbol structure => structure.TypeParameters,
+            InterfaceTypeSymbol contract => contract.TypeParameters,
+            _ => [],
+        };
+        foreach (GenericParameterSymbol parameter in typeParameters)
+            if (names.Add(parameter.Name)) result.Add(parameter);
         if (function?.ContainingType is DeclaredTypeSymbol containingType)
             foreach (IGrouping<string, Symbol> group in WithoutHiddenMethodOverloads(AllMembers(containingType))
                 .Where(member => IsUnqualifiedCompletionMember(member, function))
@@ -267,6 +272,38 @@ public sealed class SemanticModel
             }
         }
         return result.Where(symbol => !EditorSymbolClassifier.HasReservedName(symbol)).ToImmutableArray();
+    }
+
+    public ImmutableArray<Symbol> GetUsingCompletionSymbols(SyntaxTree tree, UsingDirectiveSyntax directive,
+        int position, CancellationToken cancellationToken = default)
+    {
+        EnsureTree(tree);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!_semanticInfo.FileScopes.TryGetValue(tree.Source, out var scope)) return [];
+        // A directive may refer only to imports and aliases bound earlier in this file.
+        var preceding = tree.Root.Usings.TakeWhile(item => !ReferenceEquals(item, directive)).ToImmutableArray();
+        var importScope = new FileSymbolScope(scope.GlobalNamespace, scope.ContainingNamespace, scope.TypeFactory);
+        importScope.BindUsings(preceding, new DiagnosticBag());
+        return importScope.GetUsingTargets(directive, position).ToImmutableArray();
+    }
+
+    public bool IsAccessibleAt(Symbol member, SyntaxTree tree, int position, TypeSymbol? receiverType = null)
+    {
+        EnsureTree(tree);
+        Symbol context = (Symbol?)GetScopes(tree.Source, position).FirstOrDefault()?.Function ??
+            (Symbol?)GetContainingTypeAtPosition(position) ??
+            _semanticInfo.FileScopes.GetValueOrDefault(tree.Source)?.ContainingNamespace ?? GlobalNamespace;
+        return AccessibilityRules.IsAccessible(member, context, receiverType as DeclaredTypeSymbol);
+    }
+
+    public ImmutableArray<Symbol> GetQualifiedTypeCompletions(SyntaxTree tree, IReadOnlyList<string> prefix,
+        CancellationToken cancellationToken = default)
+    {
+        EnsureTree(tree);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!_semanticInfo.FileScopes.TryGetValue(tree.Source, out var scope) ||
+            scope.ResolveNamespaceForTooling(prefix) is not { } parent) return [];
+        return [..scope.GetNamespaceSymbolsForTooling(parent).Where(symbol => symbol is TypeSymbol or NamespaceSymbol)];
     }
 
     public CompletionReceiverInfo GetCompletionReceiver(ExpressionSyntax receiver,
@@ -308,6 +345,8 @@ public sealed class SemanticModel
     {
         ArgumentNullException.ThrowIfNull(access);
         CompletionReceiverInfo receiver = GetCompletionReceiver(access.Receiver, cancellationToken);
+        if (access.OperatorToken.Kind == SyntaxKind.ArrowToken && receiver.Kind != CompletionReceiverKind.Value)
+            return [];
         if (receiver.Kind == CompletionReceiverKind.Namespace && receiver.Namespace is not null)
         {
             SourceText? source = SyntaxNavigator.GetTokens(access).FirstOrDefault()?.Location.Source;
@@ -331,12 +370,9 @@ public sealed class SemanticModel
             bool isArrow = access.OperatorToken.Kind == SyntaxKind.ArrowToken;
             bool hasInstanceMembers = (receiverSyntax is ThisExpressionSyntax || isArrow == requiresArrow) &&
                 !(isArrow && value.Type is WeakTypeSymbol);
-            // Completion is an API-discovery surface. Keep accessible members visible even
-            // when a subsequent use may be rejected for mutating a readonly receiver; the
-            // expression binder remains the authority for that diagnostic.
             ImmutableArray<Symbol> members = hasInstanceMembers
                 ? LookupMembers(value.Type, position, new MemberLookupOptions(MemberAccessKind.Instance,
-                    IncludeInaccessible: false, IsReadonlyReceiver: false), cancellationToken)
+                    IncludeInaccessible: false, IsReadonlyReceiver: value.IsReadonly), cancellationToken)
                 : [];
             var source = access.OperatorToken.Location.Source;
             if (isArrow || value.Expression is null || !_semanticInfo.FileScopes.TryGetValue(source, out var scope))

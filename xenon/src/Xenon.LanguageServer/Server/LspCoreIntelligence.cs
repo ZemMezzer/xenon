@@ -60,10 +60,10 @@ internal static class LspCoreIntelligence
                 case "textDocument/signatureHelp":
                     var help = await services.GetSignatureHelpAsync(position);
                     return help is null ? null : new LspSignatureHelp(help.Candidates.Select(candidate =>
-                        new LspSignatureInformation(candidate.Symbol.ToDisplayString(SymbolDisplayFormat.Signature),
+                        new LspSignatureInformation(candidate.Display,
                             candidate.Parameters.Select(parameter => new LspParameterInformation(
-                                parameter.ToDisplayString(SymbolDisplayFormat.Signature),
-                                ParameterDocumentation(candidate.Symbol, parameter))).ToArray(),
+                                parameter.Display, string.IsNullOrWhiteSpace(parameter.Documentation) ? null :
+                                    new LspMarkupContent("markdown", parameter.Documentation))).ToArray(),
                             Markup(candidate.Symbol.Documentation))).ToArray(), help.ActiveSignature, help.ActiveParameter);
                 case "textDocument/semanticTokens/full":
                     return Encode(source, await services.GetSemanticClassificationsAsync());
@@ -145,13 +145,6 @@ internal static class LspCoreIntelligence
             previousLine = range.Start.Line; previousCharacter = range.Start.Character;
         }
         return new LspSemanticTokens(data.ToArray());
-    }
-
-    private static LspMarkupContent? ParameterDocumentation(Symbol owner, ParameterSymbol parameter)
-    {
-        string? text = owner.Documentation.Parameters.GetValueOrDefault(parameter.Name) ??
-            parameter.Documentation.Summary;
-        return string.IsNullOrWhiteSpace(text) ? null : new LspMarkupContent("markdown", text);
     }
 
     private static LspMarkupContent? Markup(SymbolDocumentation documentation)

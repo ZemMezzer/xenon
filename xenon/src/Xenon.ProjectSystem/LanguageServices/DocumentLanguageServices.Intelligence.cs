@@ -52,10 +52,33 @@ public sealed partial class DocumentLanguageServices
             .Where(candidate => candidate.OperatorToken.Location.Span.End <= position &&
                 position <= Math.Max(candidate.MemberToken.Location.Span.End, candidate.OperatorToken.Location.Span.End + 1))
             .OrderByDescending(candidate => candidate.OperatorToken.Location.Span.Start).FirstOrDefault();
-        IEnumerable<Symbol> symbols = access is null
-            ? model.GetCompletionSymbols(Document.SyntaxTree, position, CancellationToken)
+        UsingDirectiveSyntax? import = Document.SyntaxTree.Root.Usings.FirstOrDefault(item =>
+            (item.EqualsToken ?? item.UsingKeyword).Location.Span.End <= position &&
+            position <= item.SemicolonToken.Location.Span.Start);
+        NewExpressionSyntax? allocation = access is null ? SyntaxNavigator.DescendantNodesAndSelf(Document.SyntaxTree.Root)
+            .OfType<NewExpressionSyntax>().FirstOrDefault(node =>
+                (node.Allocator is null ? node.NewKeyword.Location.Span.End : SyntaxNavigator.GetSpan(node.Allocator).End + 1) <= position &&
+                position <= Math.Min(SyntaxNavigator.GetSpan(node.Type).End, node.OpenDelimiterToken.Location.Span.Start)) : null;
+        var name = allocation is null ? null : SyntaxNavigator.DescendantNodesAndSelf(allocation.Type)
+            .OfType<NamedTypeSyntax>().Where(type => position <= type.NameToken.Location.Span.End &&
+                (ReferenceEquals(type, allocation.Type) || position >= type.NameParts[0].Location.Span.Start))
+            .OrderBy(type => SyntaxNavigator.GetSpan(type).Length).FirstOrDefault();
+        int depth = name?.DotTokens.Count(dot => dot.Location.Span.End <= position) ?? 0;
+        IEnumerable<Symbol> symbols = import is not null
+            ? model.GetUsingCompletionSymbols(Document.SyntaxTree, import, position, CancellationToken)
+            : depth > 0 ? model.GetQualifiedTypeCompletions(Document.SyntaxTree,
+                name!.NameParts.Take(depth).Select(part => part.Text).ToArray(), CancellationToken)
+            : access is null ? model.GetCompletionSymbols(Document.SyntaxTree, position, CancellationToken)
             : model.GetCompletionSymbols(access, position, CancellationToken);
-        bool instanceCompletion = access is not null && model.GetCompletionReceiver(access.Receiver, CancellationToken).Kind == CompletionReceiverKind.Value;
+        bool scalarAllocation = allocation is { IsArrayAllocation: false, OpenDelimiterToken.IsMissing: false } &&
+            ReferenceEquals(name, allocation.Type);
+        if (allocation is not null)
+            symbols = symbols.Where(symbol => UnwrapAlias(symbol) is NamespaceSymbol ||
+                UnwrapAlias(symbol) is TypeSymbol type && model.IsAccessibleAt(type, Document.SyntaxTree, position) &&
+                type is not StructTypeSymbol { IsStatic: true } &&
+                (!scalarAllocation || type is GenericParameterSymbol or StructTypeSymbol { IsAbstract: false }));
+        var receiver = access is null ? default : model.GetCompletionReceiver(access.Receiver, CancellationToken);
+        bool instanceCompletion = receiver.Kind == CompletionReceiverKind.Value;
         var items = symbols.Where(EditorSymbolClassifier.IsEditorVisible).Where(symbol => symbol.Kind != SymbolKind.Error)
             .Where(symbol => symbol is not FunctionSymbol { AllocationOperation: not AllocationOperation.None })
             .DistinctBy(symbol => (symbol.Name, EditorSymbolClassifier.GetKind(symbol),
@@ -63,9 +86,11 @@ public sealed partial class DocumentLanguageServices
             .Select(symbol => new CompletionCandidate(symbol.Name,
                 instanceCompletion && symbol is FunctionSymbol { IsExtension: true }
                     ? EditorSymbolKind.Method : EditorSymbolClassifier.GetKind(symbol),
-                symbol.ToDisplayString(SymbolDisplayFormat.Signature), symbol.Documentation)).ToList();
-        if (access is null)
-            items.AddRange(SyntaxFacts.GetEditorKeywordTexts().Select(keyword =>
+                SymbolDisplay.CallSignature(symbol, instanceCompletion, receiver.Type as GenericParameterSymbol), symbol.Documentation)).ToList();
+        if (access is null && import is null && depth == 0)
+            items.AddRange(SyntaxFacts.GetEditorKeywordTexts().Where(keyword => allocation is null ||
+                keyword != "void" && (SyntaxFacts.IsPrimitiveTypeKeyword(SyntaxFacts.GetKeywordKind(keyword)) ||
+                keyword == "storage" || !scalarAllocation && SyntaxFacts.IsTypeName(SyntaxFacts.GetKeywordKind(keyword)))).Select(keyword =>
                 new CompletionCandidate(keyword, null, KeywordCompletionDetail(keyword), null)));
         return items.ToArray();
     }
@@ -81,6 +106,8 @@ public sealed partial class DocumentLanguageServices
             .OrderBy(node => SyntaxNavigator.GetSpan(node).Length).FirstOrDefault();
         if (call is null) return null;
         SymbolInfo info;
+        bool memberCall = false;
+        TypeSymbol? receiverType = null;
         IEnumerable<Symbol?> available;
         if (call is ConstructorDeclarationSyntax initializer)
         {
@@ -92,22 +119,66 @@ public sealed partial class DocumentLanguageServices
         else
         {
             info = model.GetSymbolInfo(call, CancellationToken);
-            available = new[] { info.Symbol }.Concat(info.CandidateSymbols);
+            if (call is CallExpressionSyntax invocation)
+            {
+                SymbolInfo target = model.GetSymbolInfo(invocation.Target, CancellationToken);
+                if (info.IndirectCallableType is null && info.Symbol is null && info.CandidateSymbols.IsEmpty &&
+                    invocation.Target is MemberAccessExpressionSyntax or NameExpressionSyntax) info = target;
+                if (invocation.Target is MemberAccessExpressionSyntax access)
+                {
+                    var receiver = model.GetCompletionReceiver(access.Receiver, CancellationToken);
+                    receiverType = receiver.Type;
+                    memberCall = receiver.Kind == CompletionReceiverKind.Value;
+                }
+            }
+            else if (call is IndexExpressionSyntax index) receiverType = model.GetCompletionReceiver(index.Receiver, CancellationToken).Type;
+            else if (call is NewExpressionSyntax creation) receiverType = model.GetTypeInfo(creation.Type, CancellationToken).Type;
+            if (info.CandidateReason == CandidateReason.Inaccessible) return null;
+            available = info.IndirectCallableType is null ? new[] { info.Symbol }.Concat(info.CandidateSymbols) : [];
         }
         var seenCandidates = new HashSet<Symbol>(ReferenceEqualityComparer.Instance);
         Symbol[] candidates = available.OfType<Symbol>()
             .Where(EditorSymbolClassifier.IsEditorVisible)
+            .Where(symbol => model.IsAccessibleAt(symbol, Document.SyntaxTree, position, receiverType))
             .Where(symbol => symbol is FunctionSymbol or IndexerSymbol or InterfaceIndexerSymbol or
+                TemplateMethodRequirementSymbol or TemplateConstructorRequirementSymbol or TemplateIndexerRequirementSymbol or
                 SyntheticMemberSymbol { MemberKind: SyntheticMemberKind.Method })
             .Where(seenCandidates.Add).ToArray();
-        if (candidates.Length == 0) return null;
         int activeParameter = Commas(call).Count(token => token.Location.Span.Start < position);
+        if (candidates.Length == 0)
+        {
+            if (call is not CallExpressionSyntax indirect) return null;
+            TypeSymbol type = info.IndirectCallableType ?? model.GetTypeInfo(indirect.Target, CancellationToken).Type;
+            if (type is ErrorTypeSymbol && model.GetSymbolInfo(indirect.Target, CancellationToken).Symbol is { } target)
+                type = SemanticModel.GetAssociatedType(target) ?? type;
+            var parameterTypes = type switch
+            {
+                FunctionValueTypeSymbol value => value.ParameterTypes,
+                FunctionPointerTypeSymbol pointer => pointer.ParameterTypes,
+                _ => default,
+            };
+            if (parameterTypes.IsDefault) return null;
+            var parameters = parameterTypes.Select(item => new SignatureParameter(null, item.ToDisplayString(), null)).ToArray();
+            return new SignatureResult([new SignatureCandidate(type, type.ToDisplayString(), parameters)], 0,
+                Math.Clamp(activeParameter, 0, Math.Max(0, parameters.Length - 1)));
+        }
         var signatures = candidates.Select(candidate =>
-            new SignatureCandidate(candidate, Parameters(candidate).ToArray())).ToArray();
-        int maxParameter = signatures.Max(signature => signature.Parameters.Length);
+        {
+            bool receiverSupplied = memberCall && candidate is FunctionSymbol { IsExtension: true };
+            var parameters = Parameters(candidate).Skip(receiverSupplied ? 1 : 0).Select(parameter => new SignatureParameter(
+                parameter.Name, SymbolDisplay.ParameterDisplay(parameter, receiverType as GenericParameterSymbol),
+                candidate.Documentation.Parameters.GetValueOrDefault(parameter.Name) ?? parameter.Documentation.Summary)).ToArray();
+            return new SignatureCandidate(candidate, SymbolDisplay.CallSignature(candidate, receiverSupplied,
+                receiverType as GenericParameterSymbol), parameters);
+        }).ToArray();
         int activeSignature = info.Symbol is null ? 0 : Array.FindIndex(candidates,
             candidate => ReferenceEquals(candidate, info.Symbol));
-        if (activeSignature < 0) activeSignature = 0;
+        if (info.Symbol is null || activeSignature < 0)
+        {
+            activeSignature = Array.FindIndex(signatures, signature => signature.Parameters.Length > activeParameter);
+            if (activeSignature < 0) activeSignature = 0;
+        }
+        int maxParameter = signatures[activeSignature].Parameters.Length;
         return new SignatureResult(signatures, activeSignature,
             maxParameter == 0 ? 0 : Math.Min(activeParameter, maxParameter - 1));
     }
@@ -155,6 +226,9 @@ public sealed partial class DocumentLanguageServices
         IndexerSymbol indexer => indexer.Parameters,
         InterfaceIndexerSymbol indexer => indexer.Parameters,
         SyntheticMemberSymbol member => member.Parameters,
+        TemplateMethodRequirementSymbol method => method.Parameters,
+        TemplateConstructorRequirementSymbol constructor => constructor.Parameters,
+        TemplateIndexerRequirementSymbol requirement => requirement.Parameters,
         _ => [],
     };
 

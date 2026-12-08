@@ -111,6 +111,7 @@ internal sealed class TemplateSelfTypeSymbol : TypeSymbol
     }
 
     public TemplateSymbol Template { get; }
+    internal override string ToDisplayString(TypeDisplayFormat format, GenericParameterSymbol? templateReceiver) => templateReceiver?.Name ?? Name;
 }
 
 public abstract class TemplateMemberRequirementSymbol : Symbol

@@ -1419,11 +1419,13 @@ internal sealed partial class FunctionBodyBinder
             {
                 if (!_semanticInfo.Symbols.ContainsKey(call.Target))
                     SetSelectedSymbolPreservingCandidates(call.Target, referenced);
-                if (_semanticInfo.Symbols.TryGetValue(call.Target, out SymbolInfo targetInfo))
+                if (_semanticInfo.Symbols.GetValueOrDefault(syntax).IndirectCallableType is null &&
+                    _semanticInfo.Symbols.TryGetValue(call.Target, out SymbolInfo targetInfo))
                     _semanticInfo.Symbols[syntax] = targetInfo;
             }
         }
         else if (syntax is CallExpressionSyntax failedCall &&
+                 _semanticInfo.Symbols.GetValueOrDefault(syntax).IndirectCallableType is null &&
                  _semanticInfo.Symbols.TryGetValue(failedCall.Target, out SymbolInfo failedTargetInfo))
             _semanticInfo.Symbols[syntax] = failedTargetInfo;
         else if (syntax is MissingExpressionSyntax || expression is BoundErrorExpression)
@@ -3508,6 +3510,17 @@ internal sealed partial class FunctionBodyBinder
         bool incomplete = syntax.CloseParenthesisToken.IsMissing;
         int completedArgumentCount = GetCompletedArgumentCount(syntax.Arguments, incomplete);
 
+        BoundExpression InvokeCallable(BoundExpression target, TextLocation location)
+        {
+            var targetInfo = syntax.Target is NameExpressionSyntax or MemberAccessExpressionSyntax
+                ? _semanticInfo.Symbols.GetValueOrDefault(syntax.Target, SymbolInfo.None) : SymbolInfo.None;
+            _semanticInfo.Symbols[syntax] = targetInfo with { IndirectCallableType = target.Type };
+            return target.Type is FunctionPointerTypeSymbol pointer
+                ? BindIndirectCall(target, pointer, arguments, syntax.Arguments, location, incomplete, completedArgumentCount)
+                : BindFunctionValueCall(target, (FunctionValueTypeSymbol)target.Type, arguments, syntax.Arguments,
+                    location, incomplete, completedArgumentCount);
+        }
+
         if (syntax.Target is MemberAccessExpressionSyntax memberTarget)
         {
             if (extensions is null && TryBindStaticMethodCall(memberTarget, arguments, syntax.Arguments, syntax) is BoundExpression staticCall)
@@ -3521,11 +3534,7 @@ internal sealed partial class FunctionBodyBinder
             if (extensions is null && IsStaticFunctionMemberTarget(memberTarget))
             {
                 BoundExpression member = BindExpression(memberTarget);
-                if (member.Type is FunctionPointerTypeSymbol memberPointer)
-                    return BindIndirectCall(member, memberPointer, arguments, syntax.Arguments,
-                        memberTarget.MemberToken.Location, incomplete, completedArgumentCount);
-                return BindFunctionValueCall(member, (FunctionValueTypeSymbol)member.Type, arguments,
-                    syntax.Arguments, memberTarget.MemberToken.Location, incomplete, completedArgumentCount);
+                return InvokeCallable(member, memberTarget.MemberToken.Location);
             }
             BoundExpression receiver = extensionReceiver is null ? BindFieldReceiver(memberTarget.Receiver)
                 : ExposeLifetimeValue(extensionReceiver, memberTarget.Receiver);
@@ -3533,11 +3542,7 @@ internal sealed partial class FunctionBodyBinder
             if (syntax.TypeArguments is null && IsFunctionMemberTarget(receiver, memberTarget))
             {
                 BoundExpression member = BindMemberAccessExpression(memberTarget, receiver);
-                if (member.Type is FunctionPointerTypeSymbol memberPointer)
-                    return BindIndirectCall(member, memberPointer, arguments, syntax.Arguments,
-                        memberTarget.MemberToken.Location, incomplete, completedArgumentCount);
-                return BindFunctionValueCall(member, (FunctionValueTypeSymbol)member.Type, arguments,
-                    syntax.Arguments, memberTarget.MemberToken.Location, incomplete, completedArgumentCount);
+                return InvokeCallable(member, memberTarget.MemberToken.Location);
             }
             if (extensions is not null && syntax.TypeArguments is not null)
                 return BindExtensionCall(extensions, originalArguments, memberTarget);
@@ -3550,22 +3555,14 @@ internal sealed partial class FunctionBodyBinder
              _function.ContainingType?.FindInstanceField(variableName.IdentifierToken.Text)?.Type is FunctionPointerTypeSymbol or FunctionValueTypeSymbol))
         {
             BoundExpression target = BindNameExpression(variableName);
-            return target.Type is FunctionPointerTypeSymbol pointer
-                ? BindIndirectCall(target, pointer, arguments, syntax.Arguments,
-                    variableName.IdentifierToken.Location, incomplete, completedArgumentCount)
-                : BindFunctionValueCall(target, (FunctionValueTypeSymbol)target.Type, arguments,
-                    syntax.Arguments, variableName.IdentifierToken.Location, incomplete, completedArgumentCount);
+            return InvokeCallable(target, variableName.IdentifierToken.Location);
         }
 
         if (syntax.Target is not NameExpressionSyntax name)
         {
             BoundExpression target = expressionTarget!;
-            if (target.Type is FunctionPointerTypeSymbol pointer)
-                return BindIndirectCall(target, pointer, arguments, syntax.Arguments,
-                    GetLocation(syntax.Target), incomplete, completedArgumentCount);
-            if (target.Type is FunctionValueTypeSymbol functionValueType)
-                return BindFunctionValueCall(target, functionValueType, arguments, syntax.Arguments,
-                    GetLocation(syntax.Target), incomplete, completedArgumentCount);
+            if (target.Type is FunctionPointerTypeSymbol or FunctionValueTypeSymbol)
+                return InvokeCallable(target, GetLocation(syntax.Target));
             if (target is BoundErrorExpression)
             {
                 RollbackUnmaterializedContextualArguments(arguments);
