@@ -29,6 +29,15 @@ internal static class LspCoreIntelligence
         int position;
         try
         {
+            if (method == "textDocument/inlayHint")
+            {
+                var span = LspTextCoordinates.ToTextSpan(source, ReadRange(RequireObject(parameters, "range")));
+                if (span.Length == 0) return Array.Empty<LspInlayHint>();
+                var hints = await services.GetInlayHintsAsync(span);
+                return hints.Where(hint => hint.Position < span.End)
+                    .Select(hint => new LspInlayHint(LspTextCoordinates.ToPosition(source, hint.Position),
+                    ": " + hint.Type, Kind: 1)).ToArray();
+            }
             position = method is "textDocument/documentSymbol" or "textDocument/semanticTokens/full"
                 ? 0 : LspTextCoordinates.ToOffset(source, ReadPosition(RequireObject(parameters, "position")));
         }

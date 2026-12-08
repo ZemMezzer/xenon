@@ -7,6 +7,7 @@ const symbolKind = value => enumValue(value, 26);
 const strings = value => Array.isArray(value) && value.every(text);
 const sameSite = (a, b) => a != null && b != null && a.uri === b.uri && a.range === b.range;
 const any = (items, predicate) => Array.isArray(items) && items.some(predicate);
+const exactlyOne = (items, predicate) => Array.isArray(items) && items.length === 1 && predicate(items[0]);
 const identity = ["feature", "capability", "layer", "fixture", "query"];
 const describes = (signature, symbol) => text(symbol) && (signature === symbol || signature.endsWith(" " + symbol));
 
@@ -113,8 +114,18 @@ const rules = {
   inferredLocalHint: {
     capability: "inlayHints", fields: { type: text },
     matches: (a, value, site, anchor) => anchor.editorKind === "LocalVariable" &&
-      anchor.symbol === a.type + " " + anchor.spelling && integer(site.offset) && any(value,
+      anchor.symbol === a.type + " " + anchor.spelling && integer(site.offset) && exactlyOne(value,
         item => item?.position === site.offset + anchor.spelling.length && item.type === a.type),
+  },
+  inferredProtocolHint: {
+    capability: "inlayHints", fields: { type: text },
+    matches(a, value, site, anchor, context) {
+      const endpoint = site.range.split("..")[1];
+      const start = context.queryAt && context.site(context.queryAt);
+      return start?.uri === site.uri && start.range.split("..")[0] === endpoint &&
+        anchor.editorKind === "LocalVariable" && anchor.symbol === a.type + " " + anchor.spelling &&
+        exactlyOne(value, item => item?.position === endpoint && item.kind === 1 && item.label === ": " + a.type);
+    },
   },
 };
 

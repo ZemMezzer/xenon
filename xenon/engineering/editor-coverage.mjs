@@ -58,14 +58,20 @@ export function collectEditorCoverage(args) {
       const entry = fixtureSites(record.fixture).get(query);
       if (record.fixture.entry !== entry.file || entry.step !== 0 ||
           Object.keys(record.fixture.files).length !== 1 || record.fixture.steps[0].text != null ||
-          record.fixture.libraries || entry.query.method !== "textDocument/documentSymbol")
+          record.fixture.libraries || !["textDocument/documentSymbol", "inlayHints"].includes(entry.query.method))
         throw new Error("Unsupported editor fixture or request: " + fixture + "#" + query);
       const source = fixtureSource(record.fixture.files[entry.file], entry.file);
       const file = join(workspace, fixture, entry.file);
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, source);
-      plans.push({ fixture, query, method: entry.query.method, file: entry.file, sourceHash: digest(source),
-        fixtureHash: record.hash });
+      const plan = { fixture, query, method: entry.query.method, file: entry.file, sourceHash: digest(source),
+        fixtureHash: record.hash };
+      if (entry.query.method === "inlayHints") {
+        plan.method = "textDocument/inlayHint";
+        plan.start = entry.site(entry.query.at).offset;
+        plan.end = Math.min(source.length, plan.start + 1);
+      }
+      plans.push(plan);
     }
     writeFileSync(journal, JSON.stringify({ ...current, plans, workspace, output }));
     const run = spawnSync(process.execPath, [join(extension, "test/feature-coverage/run.cjs"), journal], {

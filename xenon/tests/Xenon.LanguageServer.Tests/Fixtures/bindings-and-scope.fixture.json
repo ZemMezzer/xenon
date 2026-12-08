@@ -356,6 +356,7 @@
         {
           "method": "inlayHints",
           "id": "check-n-hint-result-type-inference",
+          "wireMethod": "textDocument/inlayHint",
           "at": "hint-result",
           "features": [
             "type-inference"

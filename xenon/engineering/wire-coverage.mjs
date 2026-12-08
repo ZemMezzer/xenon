@@ -4,7 +4,12 @@ import { join } from "node:path";
 import { acceptFixtureResults, collectLayer, inputFingerprint } from "./coverage-run.mjs";
 
 const filter = "FullyQualifiedName~StdioFixtureTests";
-const methods = new Set(["textDocument/documentSymbol", "workspace/symbol", "textDocument/definition", "textDocument/implementation"]);
+const methods = new Set(["textDocument/documentSymbol", "workspace/symbol", "textDocument/definition", "textDocument/implementation", "textDocument/inlayHint"]);
+function wireMethod(query) {
+  if (query.wireMethod === undefined) return query.method;
+  if (query.method === "inlayHints" && query.wireMethod === "textDocument/inlayHint" && query.at) return query.wireMethod;
+  throw new Error("Invalid stdio method binding: " + query.id);
+}
 const supported = query => methods.has(query.method);
 
 export function wireFingerprint(root, extension, sdkVersion) {
@@ -13,8 +18,8 @@ export function wireFingerprint(root, extension, sdkVersion) {
 
 export function acceptWire(envelopes, cases, current) {
   const selected = Object.fromEntries(Object.entries(cases).filter(([, scenario]) =>
-    scenario.fixture.steps.some(step => step.queries.some(supported))));
-  return acceptFixtureResults(envelopes, selected, current, "lsp", supported).results;
+    scenario.fixture.steps.some(step => step.queries.some(query => methods.has(wireMethod(query))))));
+  return acceptFixtureResults(envelopes, selected, current, "lsp", supported, wireMethod).results;
 }
 
 export function collectWireCoverage({ root, extension, execution, cases, temp, sdkVersion }) {

@@ -49,6 +49,7 @@ public sealed class LanguageServerSession : IAsyncDisposable
     private long _reloadSequence;
     private bool _pendingSourceReconciliation;
     private bool _hierarchicalDocumentSymbols;
+    private bool _inlayHints;
     private bool _pendingConfigurationReconciliation;
     private Dictionary<string, XelibFileStamp> _referencedXelibStamps =
         new(DocumentUri.PathComparer);
@@ -133,6 +134,8 @@ public sealed class LanguageServerSession : IAsyncDisposable
                 throw new JsonRpcException(LspErrorCodes.InvalidRequest,
                     "The language server is shutting down."),
             "workspace/symbol" => ExecuteWorkspaceSymbolRequestAsync(RequireParams(parameters), cancellationToken),
+            "textDocument/inlayHint" when _inlayHints =>
+                ExecuteCoreDocumentRequestAsync(method, RequireParams(parameters), cancellationToken),
             "textDocument/hover" or "textDocument/definition" or "textDocument/typeDefinition" or
             "textDocument/references" or "textDocument/implementation" or
             "textDocument/documentSymbol" or "textDocument/completion" or
@@ -316,11 +319,19 @@ public sealed class LanguageServerSession : IAsyncDisposable
         if (State != LanguageServerLifecycleState.Uninitialized)
             throw new JsonRpcException(LspErrorCodes.InvalidRequest, "Initialize may only be requested once.");
         JsonElement value = RequireParams(parameters);
-        _hierarchicalDocumentSymbols = value.TryGetProperty("capabilities", out var capabilities) &&
-            capabilities.ValueKind == JsonValueKind.Object && capabilities.TryGetProperty("textDocument", out var textDocument) &&
-            textDocument.ValueKind == JsonValueKind.Object && textDocument.TryGetProperty("documentSymbol", out var documentSymbol) &&
-            documentSymbol.ValueKind == JsonValueKind.Object && documentSymbol.TryGetProperty("hierarchicalDocumentSymbolSupport", out var support) &&
-            support.ValueKind == JsonValueKind.True;
+        if (value.TryGetProperty("capabilities", out var capabilities) && capabilities.ValueKind == JsonValueKind.Object &&
+            capabilities.TryGetProperty("textDocument", out var textDocument) && textDocument.ValueKind == JsonValueKind.Object)
+        {
+            _hierarchicalDocumentSymbols = textDocument.TryGetProperty("documentSymbol", out var documentSymbol) &&
+                documentSymbol.ValueKind == JsonValueKind.Object && documentSymbol.TryGetProperty("hierarchicalDocumentSymbolSupport", out var support) &&
+                support.ValueKind == JsonValueKind.True;
+            _inlayHints = textDocument.TryGetProperty("inlayHint", out var inlayHint) && inlayHint.ValueKind == JsonValueKind.Object;
+        }
+        else
+        {
+            _hierarchicalDocumentSymbols = false;
+            _inlayHints = false;
+        }
         string? rootUri = GetOptionalString(value, "rootUri");
         string? rootPath = GetOptionalString(value, "rootPath");
         if (string.IsNullOrWhiteSpace(rootUri))
@@ -376,7 +387,7 @@ public sealed class LanguageServerSession : IAsyncDisposable
             }
         }
         State = LanguageServerLifecycleState.InitializeResponded;
-        return new LspInitializeResult(ServerCapabilities.CreateTyped(),
+        return new LspInitializeResult(ServerCapabilities.CreateTyped(_inlayHints),
             new LspServerInfo("Xenon Language Server", XenonBuildInfo.Version));
     }
 
@@ -959,13 +970,6 @@ public sealed class LanguageServerSession : IAsyncDisposable
             current = current.WithText(text);
         }
         return current.Text;
-    }
-
-    private static LspRange ReadRange(JsonElement value)
-    {
-        if (value.ValueKind != JsonValueKind.Object) throw InvalidParams("range must be an object.");
-        return new LspRange(ReadPosition(RequireObject(value, "start")),
-            ReadPosition(RequireObject(value, "end")));
     }
 
     private static void ValidateVersion(

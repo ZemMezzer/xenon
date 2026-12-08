@@ -42,10 +42,10 @@ export function inputFingerprint(root, extension, layer, sdkVersion, filter) {
     platform: process.platform, architecture: process.arch });
 }
 
-function declaredQueries(fixture, layer, name) {
+function declaredQueries(fixture, layer, name, methodFor = query => query.method) {
   return fixture.steps.flatMap((step, index) =>
     (layer === "lexical" ? step.lexical ?? [] : step.queries).map(query => layer !== "lexical"
-      ? { id: query.id, method: query.method, file: step.file, step: index }
+      ? { id: query.id, method: methodFor(query), file: step.file, step: index }
       : { fixture: name, id: query.id, method: "textmate", file: step.file, step: index }));
 }
 
@@ -65,13 +65,13 @@ export function acceptManaged(envelopes, cases, run) {
   return acceptFixtureResults(envelopes, cases, run, "managed", () => true);
 }
 
-export function acceptFixtureResults(envelopes, cases, run, layer, include) {
+export function acceptFixtureResults(envelopes, cases, run, layer, include, methodFor) {
   if (!isDeepStrictEqual(Object.keys(envelopes).sort(), Object.keys(cases).sort())) throw new Error("Fixture inventory changed: " + layer);
   const observations = {}, results = {};
   for (const [name, { fixture, hash }] of Object.entries(cases)) {
     const envelope = envelopes[name];
     if (envelope?.fixture !== name || envelope.fixtureHash !== hash) throw new Error(`Fixture identity mismatch for ${layer}/${name}`);
-    results[name] = checkEnvelope(envelope, run, layer, declaredQueries(fixture, layer, name).filter(include), name);
+    results[name] = checkEnvelope(envelope, run, layer, declaredQueries(fixture, layer, name, methodFor).filter(include), name);
     observations[name] = envelope.observation;
   }
   return { results, observations };

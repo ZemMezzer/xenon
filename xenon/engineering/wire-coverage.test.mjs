@@ -19,3 +19,16 @@ test("wire evidence requires an actual stdio report with the current fixture, qu
     assert.throws(() => acceptWire({ program: { ...envelope, ...change } }, cases, run));
   assert.throws(() => acceptWire({}, cases, run));
 });
+
+test("the inferred type fixture requires a negotiated LSP request in its wire ledger", () => {
+  const run = { id: "current", inputHash: "inputs" };
+  const query = { id: "hint", method: "inlayHints", at: "end-of-name", wireMethod: "textDocument/inlayHint" };
+  const cases = { bindings: { hash: "hash", fixture: { steps: [{ file: "main.xe", queries: [query] }] } } };
+  const observation = { hint: [{ position: "5:14", label: ": Data", kind: 1 }] };
+  const entry = { id: query.id, method: query.wireMethod, step: 0, file: "main.xe" };
+  const envelope = { layer: "lsp", fixture: "bindings", fixtureHash: "hash", runId: run.id, inputHash: run.inputHash,
+    queries: [entry], observation: JSON.stringify(observation) };
+  assert.deepEqual(acceptWire({ bindings: envelope }, cases, run), { bindings: observation });
+  envelope.queries = [{ ...entry, method: "inlayHints" }];
+  assert.throws(() => acceptWire({ bindings: envelope }, cases, run), /query ledger/);
+});

@@ -10,6 +10,38 @@ namespace Xenon.Compiler.Tests.ProjectSystem;
 public sealed class DocumentLanguageServicesTests
 {
     [Fact]
+    public async Task InlayHintsDistinguishShadowedLocalsAndResolveTypesFromAnotherDocument()
+    {
+        const string api = "namespace App; public struct Value {} public Value Make() { return Value(); }";
+        const string source = """
+            namespace App;
+            void Read(function Value()* callback) {
+                var copy = Make();
+                { var copy = 42; }
+                var pointer = callback;
+                var pending = ;
+            }
+            """;
+        using var directory = new WorkspaceTestDirectory();
+        directory.WriteProject("App", "static-library", sources: [("api.xe", api), ("read.xe", source)]);
+        using var workspace = directory.CreateWorkspace();
+        var snapshot = workspace.CurrentSnapshot;
+        var document = snapshot.Documents.Single(doc => doc.EffectiveText.Text == source);
+        var service = new DocumentLanguageServices(snapshot, document.Id);
+        var hints = await service.GetInlayHintsAsync(new TextSpan(0, source.Length));
+        Assert.Equal(3, hints.Length);
+        foreach (var (declaration, type) in new[] { ("copy = Make", "Value"), ("copy = 42", "int"),
+                     ("pointer = callback", "function Value()*") })
+        {
+            int start = source.IndexOf(declaration, StringComparison.Ordinal);
+            var symbol = (await service.GetSymbolAtPositionAsync(start))!.Value.Symbol;
+            var local = Assert.IsType<Xenon.Compiler.Semantics.Symbols.LocalVariableSymbol>(symbol);
+            Assert.Equal(type, local.Type.ToDisplayString());
+            Assert.Contains(new InlayHint(start + local.Name.Length, type), hints);
+        }
+    }
+
+    [Fact]
     public async Task ClassificationUsesResolvedImportPathsAndMarksOnlyWrittenOccurrences()
     {
         const string source = """

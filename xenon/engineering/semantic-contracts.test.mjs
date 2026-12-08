@@ -45,11 +45,50 @@ test("outline declarations retain their owner and mandatory child signatures", (
   assert.equal(data.check().state, "FAIL");
 });
 
+test("a protocol type hint has the compiler's type, kind and UTF-16 endpoint of the inferred variable", () => {
+  const expected = { position: "1:10", label: ": Data", kind: 1 };
+  const data = experiment("inlayHints", { kind: "inferredProtocolHint", type: "Data" }, [expected]);
+  data.context.site = marker => marker === "end-of-name" ? { ...declaration, range: "1:10..1:10" } : sites[marker];
+  data.context.queryAt = "end-of-name";
+  const local = { ...anchor, editorKind: "LocalVariable", symbol: "Data Value" };
+  data.context.anchors = [local];
+  assert.equal(data.check().state, "PASS");
+  for (const change of [{ kind: 2 }, { kind: undefined }, { label: ": int" }, { position: "1:9" }, { position: "2:10" }]) {
+    data.context.actual = [{ ...expected, ...change }];
+    assert.equal(data.check().state, "FAIL");
+  }
+  data.context.actual = [expected];
+  data.context.queryAt = "use";
+  assert.equal(data.check().state, "FAIL");
+  data.context.queryAt = "end-of-name";
+  data.context.anchors = [{ ...local, symbol: "int Value" }];
+  assert.equal(data.check().state, "FAIL");
+});
+
 test("a second marker at the same source span cannot duplicate a required symbol witness", () => {
   const data = experiment("workspaceSymbols", workspace, [destructor]);
   data.context.site = name => name === "alias" ? declaration : sites[name];
   data.contract.assertions.push({ ...data.contract.assertions[0], id: "child", at: "alias" });
   assert.throws(data.check, /Duplicate assertion predicate/);
+});
+
+test("point and single-code-unit hint requests reject extra results even when the correct hint is present", () => {
+  const direct = { position: declaration.offset + 5, type: "Data" };
+  const protocol = { position: "1:10", label: ": Data", kind: 1 };
+  for (const [kind, expected, changes] of [
+    ["inferredLocalHint", direct, [{ position: direct.position + 1 }, { type: "int" }, {}]],
+    ["inferredProtocolHint", protocol, [{ position: "1:11" }, { label: ": int" }, { kind: 2 }, {}]],
+  ]) {
+    const data = experiment("inlayHints", { kind, type: "Data" }, [expected]);
+    data.context.anchors = [{ ...anchor, editorKind: "LocalVariable", symbol: "Data Value" }];
+    data.context.queryAt = "end-of-name";
+    data.context.site = marker => marker === "end-of-name" ? { ...declaration, range: "1:10..1:10" } : sites[marker];
+    assert.equal(data.check().state, "PASS");
+    for (const change of changes) {
+      data.context.actual = [expected, { ...expected, ...change }];
+      assert.equal(data.check().state, "FAIL");
+    }
+  }
 });
 
 test("contract identity is checked on every axis before evaluating the result", () => {

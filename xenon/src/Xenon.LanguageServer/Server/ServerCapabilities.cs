@@ -5,9 +5,9 @@ namespace Xenon.LanguageServer;
 /// <summary>The single capability construction path extended by later LSP epics.</summary>
 public static class ServerCapabilities
 {
-    public static object Create() => CreateTyped();
+    public static object Create() => CreateTyped(inlayHints: false);
 
-    internal static LspServerCapabilities CreateTyped() => new(
+    internal static LspServerCapabilities CreateTyped(bool inlayHints) => new(
         "utf-16",
         new LspTextDocumentSyncOptions(true, 2, new LspSaveOptions(false)),
         HoverProvider: true,
@@ -17,6 +17,7 @@ public static class ServerCapabilities
         ImplementationProvider: true,
         DocumentSymbolProvider: true,
         WorkspaceSymbolProvider: true,
+        InlayHintProvider: inlayHints ? new LspInlayHintOptions(ResolveProvider: false) : null,
         new LspCompletionOptions([".", ">"], ResolveProvider: false),
         new LspSignatureHelpOptions(["(", ",", "["], [","]),
         new LspSemanticTokensOptions(

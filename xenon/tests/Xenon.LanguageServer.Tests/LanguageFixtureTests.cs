@@ -388,7 +388,8 @@ public sealed partial class LanguageFixtureTests
     private sealed record Fixture(string Entry, Dictionary<string, string> Files, Step[] Steps,
         Dictionary<string, string>? Libraries = null);
     private sealed record Step(string File, string? Text, Query[] Queries);
-    private sealed record Query(string Id, string Method, string? At, string? Selection, string? NewName, string? Search, string? Label, int? ErrorCode);
+    private sealed record Query(string Id, string Method, string? At, string? Selection, string? NewName, string? Search, string? Label, int? ErrorCode,
+        string? WireMethod);
 
     private sealed record MarkedText(SourceText Source, Dictionary<string, int> Offsets)
     {

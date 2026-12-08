@@ -33,4 +33,11 @@ internal static class LspParameters
 
     internal static LspPosition ReadPosition(JsonElement value) =>
         new(RequireInt32(value, "line"), RequireInt32(value, "character"));
+
+    internal static LspRange ReadRange(JsonElement value)
+    {
+        if (value.ValueKind != JsonValueKind.Object) throw InvalidParams("range must be an object.");
+        return new LspRange(ReadPosition(RequireObject(value, "start")),
+            ReadPosition(RequireObject(value, "end")));
+    }
 }

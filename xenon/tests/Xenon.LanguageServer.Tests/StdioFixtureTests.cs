@@ -79,6 +79,21 @@ public sealed class StdioFixtureTests
             JsonSerializer.SerializeToElement(new { workspaceSymbolProvider = false }), directory.Path);
         Assert.Equal("Missing workspaceSymbolProvider", observation!["wireError"]!.GetValue<string>());
     }
+
+    [Fact]
+    public void AnInlayHintRequiresItsAdvertisedProviderAndRetainsTheProtocolPayload()
+    {
+        var response = JsonSerializer.SerializeToElement(new { jsonrpc = "2.0",
+            result = new[] { new { position = new { line = 5, character = 14 }, kind = 1, label = ": Data" } } });
+        var omitted = LanguageFixtureTests.WireObservation("textDocument/inlayHint", response, LspTestProtocol.Json(new { }), ".");
+        Assert.Equal("Missing inlayHintProvider", (string?)omitted!["wireError"]);
+        var configured = LspTestProtocol.Json(new { inlayHintProvider = new { resolveProvider = false } });
+        var hints = LanguageFixtureTests.WireObservation("textDocument/inlayHint", response, configured, ".");
+        var hint = Assert.Single(hints!.AsArray());
+        Assert.Equal("5:14", (string?)hint!["position"]);
+        Assert.Equal(": Data", (string?)hint["label"]);
+        Assert.Equal(1, (int?)hint["kind"]);
+    }
 }
 
 public sealed partial class LanguageFixtureTests
@@ -89,10 +104,18 @@ public sealed partial class LanguageFixtureTests
         ["workspace/symbol"] = "workspaceSymbolProvider",
         ["textDocument/definition"] = "definitionProvider",
         ["textDocument/implementation"] = "implementationProvider",
+        ["textDocument/inlayHint"] = "inlayHintProvider",
+    };
+
+    private static string WireMethod(Query query) => query.WireMethod switch
+    {
+        null => query.Method,
+        "textDocument/inlayHint" when query.Method == "inlayHints" && query.At is not null => query.WireMethod,
+        _ => throw new InvalidDataException($"Invalid stdio method binding for {query.Id}"),
     };
 
     internal static IEnumerable<object[]> WireCases() => Cases().Where(row =>
-        ReadFixture((string)row[0], out _).Steps.SelectMany(s => s.Queries).Any(q => WireProviders.ContainsKey(q.Method)));
+        ReadFixture((string)row[0], out _).Steps.SelectMany(s => s.Queries).Any(q => WireProviders.ContainsKey(WireMethod(q))));
 
     internal static async Task RunWireFixture(string name)
     {
@@ -108,7 +131,11 @@ public sealed partial class LanguageFixtureTests
         var clientCaps = new
         {
             general = new { positionEncodings = new[] { "utf-16" } },
-            textDocument = LspTestProtocol.HierarchicalDocumentSymbols,
+            textDocument = new
+            {
+                documentSymbol = new { hierarchicalDocumentSymbolSupport = true },
+                inlayHint = new { dynamicRegistration = false },
+            },
         };
         object init = Path.GetExtension(entry) == ".xe"
             ? new { capabilities = clientCaps, rootUri = DocumentUri.FromPath(entry).AbsoluteUri }
@@ -122,6 +149,9 @@ public sealed partial class LanguageFixtureTests
         var versions = new Dictionary<string, int>();
         var executed = new List<ExecutedQuery>();
         var actual = new JsonObject();
+        var expected = run is null
+            ? JsonNode.Parse(File.ReadAllText(Path.Combine(Fixtures, name + ".snapshot.json")))!.AsObject()
+            : null;
         for (int index = 0; index < fixture.Steps.Length; index++)
         {
             var step = fixture.Steps[index];
@@ -140,18 +170,35 @@ public sealed partial class LanguageFixtureTests
                 return parameters.GetProperty("uri").GetString() == uri &&
                     parameters.TryGetProperty("version", out var v) && v.ValueKind == JsonValueKind.Number && v.GetInt32() == version;
             });
-            foreach (var query in step.Queries.Where(q => WireProviders.ContainsKey(q.Method)))
+            foreach (var query in step.Queries.Where(q => WireProviders.ContainsKey(WireMethod(q))))
             {
                 var document = new { uri };
-                object parameters = query.Method switch
+                string method = WireMethod(query);
+                object parameters = method switch
                 {
                     "workspace/symbol" => new { query = query.Search ?? "" },
                     "textDocument/documentSymbol" => new { textDocument = document },
+                    "textDocument/inlayHint" => new { textDocument = document,
+                        range = new LspRange(marked.Position(query.At!),
+                            LspTextCoordinates.ToPosition(marked.Source, marked.Offsets[query.At!] + 1)) },
                     _ => new { textDocument = document, position = marked.Position(query.At!) },
                 };
-                var response = await client.RequestAsync(query.Method, parameters);
-                actual.Add(query.Id, WireObservation(query.Method, response, capabilities, directory.Path));
-                executed.Add(new ExecutedQuery(query.Id, query.Method, step.File, index));
+                var response = await client.RequestAsync(method, parameters);
+                var observation = WireObservation(method, response, capabilities, directory.Path);
+                actual.Add(query.Id, observation);
+                executed.Add(new ExecutedQuery(query.Id, method, step.File, index));
+                if (expected is not null)
+                {
+                    Assert.True(expected.ContainsKey(query.Id), $"{name}#{query.Id}: missing reviewed response");
+                    var reviewed = expected[query.Id];
+                    if (query.Method == "inlayHints")
+                        reviewed = JsonSerializer.SerializeToNode(reviewed!.AsArray().Select(h =>
+                        {
+                            var point = LspTextCoordinates.ToPosition(marked.Source, (int)h!["position"]!);
+                            return new { position = $"{point.Line}:{point.Character}", label = ": " + (string?)h["type"], kind = 1 };
+                        }));
+                    Assert.True(JsonNode.DeepEquals(reviewed, observation), $"{name}#{query.Id}: expected {reviewed}, received {observation}");
+                }
             }
         }
         Assert.Equal((0, string.Empty), await client.ShutdownAsync());
@@ -160,12 +207,7 @@ public sealed partial class LanguageFixtureTests
         {
             string report = run.Report(name, bytes, executed, actual.ToJsonString(Json), "lsp");
             File.WriteAllText(Path.Combine(output!, name + ".json"), report);
-            return;
         }
-        var expected = JsonNode.Parse(File.ReadAllText(Path.Combine(Fixtures, name + ".snapshot.json")))!.AsObject();
-        foreach (var (id, value) in actual)
-            Assert.True(expected.ContainsKey(id) && JsonNode.DeepEquals(expected[id], value),
-                $"{name}#{id}: expected {expected[id]}, received {value}");
     }
 
     internal static JsonNode? WireObservation(string method, JsonElement response, JsonElement capabilities, string root)
@@ -176,6 +218,17 @@ public sealed partial class LanguageFixtureTests
             return new JsonObject { ["wireError"] = "Missing " + WireProviders[method] };
         if (response.TryGetProperty("error", out var error))
             return new JsonObject { ["wireError"] = Normalize(error, root) };
-        return NormalizeResult(method, response.GetProperty("result"), root);
+        var result = response.GetProperty("result");
+        if (method == "textDocument/inlayHint" && result.ValueKind == JsonValueKind.Array)
+            return new JsonArray(result.EnumerateArray().Select(h => (JsonNode)new JsonObject
+            {
+                ["position"] = HintPosition(h.GetProperty("position")),
+                ["label"] = JsonNode.Parse(h.GetProperty("label").GetRawText()),
+                ["kind"] = h.TryGetProperty("kind", out var kind) ? JsonNode.Parse(kind.GetRawText()) : null,
+            }).ToArray());
+        return NormalizeResult(method, result, root);
     }
+
+    private static string HintPosition(JsonElement position) =>
+        $"{position.GetProperty("line").GetInt32()}:{position.GetProperty("character").GetInt32()}";
 }

@@ -37,11 +37,13 @@ public sealed class ProcessProtocolParityTests
     }
 
     [Fact]
-    public async Task AuditBaseline_InferredLocalTypeExistsOnlyOnTypedSurface()
+    public async Task InlayHintsMatchTypedServiceInUtf16RangesAndFollowTheOverlay()
     {
-        const string source = "int Main() { var answer = 42; return answer; }";
+        const string disk = "int Main() { int answer = 42; return answer; }";
+        const string line = "    /*🌒*/ var answer = 42; int known = 1; return answer;";
+        const string source = "int Main() {\r\n" + line + "\r\n}";
         using var directory = new TestDirectory();
-        string path = directory.Write("main.xe", source);
+        string path = directory.Write("main.xe", disk);
         string uri = DocumentUri.FromPath(path).AbsoluteUri;
         using var workspace = Workspace.CreateOpenLooseDocument(path, source, new DocumentVersion(1));
         var snapshot = workspace.CurrentSnapshot;
@@ -54,14 +56,50 @@ public sealed class ProcessProtocolParityTests
         {
             rootUri = uri, capabilities = new { textDocument = new { inlayHint = new { dynamicRegistration = false } } },
         });
-        Assert.False(initialized.GetProperty("result").GetProperty("capabilities").TryGetProperty("inlayHintProvider", out _));
+        Assert.False(initialized.GetProperty("result").GetProperty("capabilities")
+            .GetProperty("inlayHintProvider").GetProperty("resolveProvider").GetBoolean());
         await client.NotifyAsync("initialized", new { });
         await client.NotifyAsync("textDocument/didOpen", new { textDocument = new { uri, version = 1, text = source } });
-        var response = await client.RequestAsync("textDocument/inlayHint", new
-        {
-            textDocument = new { uri },
-            range = new { start = new { line = 0, character = 0 }, end = new { line = 0, character = source.Length } },
-        });
+        Task<JsonElement> Hints(int row, int start, int end) => client.RequestAsync("textDocument/inlayHint",
+            new { textDocument = new { uri }, range = new LspRange(new(row, start), new(row, end)) });
+        var wire = Assert.Single((await Hints(1, 0, line.Length)).GetProperty("result").EnumerateArray());
+        var position = LspTextCoordinates.ToPosition(services.Document.EffectiveText, hint.Position);
+        Assert.Equal(position, wire.GetProperty("position").Deserialize<LspPosition>());
+        Assert.Equal(": " + hint.Type, wire.GetProperty("label").GetString());
+        Assert.Equal(1, wire.GetProperty("kind").GetInt32());
+        Assert.Empty((await Hints(1, 0, position.Character)).GetProperty("result").EnumerateArray());
+        Assert.Empty((await Hints(1, position.Character, position.Character)).GetProperty("result").EnumerateArray());
+        var atStart = Assert.Single((await Hints(1, position.Character, position.Character + 1)).GetProperty("result").EnumerateArray());
+        Assert.Equal(wire.GetRawText(), atStart.GetRawText());
+        Assert.Empty((await Hints(1, position.Character + 1, line.Length)).GetProperty("result").EnumerateArray());
+        Assert.Equal(LspErrorCodes.InvalidParams, (await Hints(1, 7, 2)).GetProperty("error").GetProperty("code").GetInt32());
+        Assert.Equal(LspErrorCodes.InvalidParams, (await Hints(1, 0, line.Length + 1)).GetProperty("error").GetProperty("code").GetInt32());
+        Assert.Equal(LspErrorCodes.MethodNotFound, (await client.RequestAsync("inlayHint/resolve", wire))
+            .GetProperty("error").GetProperty("code").GetInt32());
+
+        const string edited = "void Main() { var changed = true; }";
+        await client.NotifyAsync("textDocument/didChange", new { textDocument = new { uri, version = 2 },
+            contentChanges = new[] { new { text = edited } } });
+        var changed = Assert.Single((await Hints(0, 0, edited.Length)).GetProperty("result").EnumerateArray());
+        Assert.Equal(": bool", changed.GetProperty("label").GetString());
+        Assert.Equal(new LspPosition(0, edited.IndexOf("changed", StringComparison.Ordinal) + "changed".Length),
+            changed.GetProperty("position").Deserialize<LspPosition>());
+        await client.NotifyAsync("textDocument/didClose", new { textDocument = new { uri } });
+        Assert.Empty((await Hints(0, 0, disk.Length)).GetProperty("result").EnumerateArray());
+        Assert.Equal((0, string.Empty), await client.ShutdownAsync());
+    }
+
+    [Fact]
+    public async Task InlayHintsAreUnavailableWhenClientOmitsSupport()
+    {
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", "void Run() { var x = 1; }")).AbsoluteUri;
+        await using var client = new LspProcessClient(Path.Combine(AppContext.BaseDirectory, "xenon.dll"));
+        var init = await client.RequestAsync("initialize", new { rootUri = uri, capabilities = new { textDocument = new { } } });
+        Assert.False(init.GetProperty("result").GetProperty("capabilities").TryGetProperty("inlayHintProvider", out _));
+        await client.NotifyAsync("initialized", new { });
+        var response = await client.RequestAsync("textDocument/inlayHint", new { textDocument = new { uri },
+            range = new LspRange(new(0, 0), new(0, 24)) });
         Assert.Equal(LspErrorCodes.MethodNotFound, response.GetProperty("error").GetProperty("code").GetInt32());
         Assert.Equal((0, string.Empty), await client.ShutdownAsync());
     }

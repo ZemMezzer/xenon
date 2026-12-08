@@ -221,6 +221,24 @@
       "requiredAssertions": [
         {
           "capability": "inlayHints",
+          "layer": "lsp",
+          "fixture": "bindings-and-scope",
+          "query": "check-n-hint-result-type-inference",
+          "ids": [
+            "inferred-data-after-result"
+          ]
+        },
+        {
+          "capability": "inlayHints",
+          "layer": "editor",
+          "fixture": "bindings-and-scope",
+          "query": "check-n-hint-result-type-inference",
+          "ids": [
+            "inferred-data-after-result"
+          ]
+        },
+        {
+          "capability": "inlayHints",
           "layer": "languageServices",
           "fixture": "bindings-and-scope",
           "query": "check-n-hint-result-type-inference",
