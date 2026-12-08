@@ -61,6 +61,7 @@ public sealed class FunctionSymbol : Symbol
         IsReadonly = declaration.IsReadonly;
         IsAsync = declaration.IsAsync;
         SetTypeParameters(typeParameters.IsDefault ? [] : typeParameters);
+        IsExtension = declaration.IsExtension;
         IsExtern = declaration.IsExtern;
         IsExport = declaration.IsExport;
         IsDefinition = declaration.Body is not null;
@@ -492,6 +493,7 @@ public sealed class FunctionSymbol : Symbol
 
     public bool HasImplicitThis => ContainingType is not null && ContainingInterface is null && !IsStatic;
 
+    public bool IsExtension { get; internal set; }
     public bool IsStatic { get; }
     public bool IsVirtual { get; }
     private readonly bool _isOverride;

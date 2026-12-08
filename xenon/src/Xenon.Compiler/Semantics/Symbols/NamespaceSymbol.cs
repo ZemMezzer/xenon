@@ -6,6 +6,7 @@ namespace Xenon.Compiler.Semantics.Symbols;
 public sealed class NamespaceSymbol : Symbol
 {
     private readonly Dictionary<string, NamespaceSymbol> _namespaces = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, List<FunctionSymbol>> _extensions = new(StringComparer.Ordinal);
     private readonly Dictionary<string, List<FunctionSymbol>> _functions = new(StringComparer.Ordinal);
     private readonly Dictionary<string, List<DeclaredTypeSymbol>> _types = new(StringComparer.Ordinal);
     private readonly Dictionary<string, List<ConstantSymbol>> _constants = new(StringComparer.Ordinal);
@@ -67,7 +68,7 @@ public sealed class NamespaceSymbol : Symbol
             AddCandidate(_types, type.Name, type);
         foreach (FunctionSymbol function in source.Functions.Where(item => item.IsPublic)
             .OrderBy(item => item.Name, StringComparer.Ordinal))
-            AddCandidate(_functions, function.Name, function);
+            AddFunction(function);
         foreach (ConstantSymbol constant in source.Constants.Where(item => item.IsPublic)
                      .OrderBy(item => item.Name, StringComparer.Ordinal))
             AddCandidate(_constants, constant.Name, constant);
@@ -78,15 +79,22 @@ public sealed class NamespaceSymbol : Symbol
 
     internal bool TryDeclareFunction(FunctionSymbol function)
     {
-        if (!_functions.TryGetValue(function.Name, out List<FunctionSymbol>? candidates))
-        {
-            _functions.Add(function.Name, [function]);
-            return true;
-        }
-        if (candidates.Any(function.HasSameOverloadSignature)) return false;
-        candidates.Add(function);
+        if (_functions.TryGetValue(function.Name, out var candidates) &&
+            candidates.Any(function.HasSameOverloadSignature)) return false;
+        AddFunction(function);
         return true;
     }
+
+    private void AddFunction(FunctionSymbol function)
+    {
+        AddCandidate(_functions, function.Name, function);
+        if (function.IsExtension) AddCandidate(_extensions, function.Name, function);
+    }
+
+    internal IReadOnlyList<FunctionSymbol> FindExtensions(string name) =>
+        _extensions.GetValueOrDefault(name) ?? [];
+
+    internal IEnumerable<FunctionSymbol> Extensions => _extensions.Values.SelectMany(overloads => overloads);
 
     internal FunctionSymbol? FindFunction(string name) =>
         FindSingle(_functions, name);

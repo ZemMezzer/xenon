@@ -2675,14 +2675,17 @@ internal sealed class SemanticAnalyzer
                         DiagnosticIds.DuplicateDeclaration);
                 }
 
+                var typeParameters = CreateGenericParameters(methodSyntax.TypeParameters, type);
+                var methodScope = typeParameters.IsEmpty ? scope : scope.WithTypeParameters(typeParameters);
+                BindGenericConstraints(methodSyntax.WhereClauses, typeParameters, methodScope);
                 TypeSymbol returnType = TypeResolver.ResolveReturnType(
                     methodSyntax.ReturnType,
-                    scope,
+                    methodScope,
                     _diagnostics);
                 ValidateStaticStructValueType(returnType, methodSyntax.ReturnType.NameToken.Location, "return");
                 ImmutableArray<ParameterSymbol> parameters = BindParameters(
                     methodSyntax.Parameters,
-                    scope);
+                    methodScope);
 
                 var method = new FunctionSymbol(
                     methodSyntax.IsOperator ? "operator " + methodSyntax.IdentifierToken.Text : methodSyntax.IdentifierToken.Text,
@@ -2690,6 +2693,7 @@ internal sealed class SemanticAnalyzer
                     returnType,
                     parameters,
                     methodSyntax);
+                method.SetTypeParameters(typeParameters);
 
                 ValidateAllocationOperation(method, methodSyntax);
                 if (method.IsOperator)
@@ -2710,7 +2714,7 @@ internal sealed class SemanticAnalyzer
                 methods.Add(method);
                 if (methodSyntax.Body is not null)
                 {
-                    _functionBodies.Add((method, methodSyntax.Body, scope));
+                    _functionBodies.Add((method, methodSyntax.Body, methodScope));
                 }
             }
 

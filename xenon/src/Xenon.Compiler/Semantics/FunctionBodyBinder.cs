@@ -1442,7 +1442,7 @@ internal sealed partial class FunctionBodyBinder
             IsStatic: false,
             IsReadonly: result.Type is PointerTypeSymbol { IsReadonly: true } or ReferenceTypeSymbol { IsReadonly: true } ||
                 IsAddressable(result) && !IsWritable(result),
-            IsWritable: IsWritable(result));
+            IsWritable: IsWritable(result)) { Expression = result };
         if (CanThrowDuringEvaluation(expression)) RecordExceptionalReferenceBinding();
         return result;
     }
@@ -3446,8 +3446,10 @@ internal sealed partial class FunctionBodyBinder
         BoundExpression? expressionTarget = syntax.TypeArguments is null &&
             syntax.Target is not (NameExpressionSyntax or MemberAccessExpressionSyntax)
                 ? BindExpression(syntax.Target) : null;
+        ExtensionLookup? extensions = LookupExtensions(syntax);
+        CallExpressionSyntax argumentCall = extensions?.DirectCall ?? syntax;
         ImmutableArray<BoundExpression> arguments = BindTransferredArguments(
-            syntax.Arguments,
+            argumentCall.Arguments,
             (argument, index) =>
             {
                 if (isLifetimeOperation && index == 0)
@@ -3458,17 +3460,27 @@ internal sealed partial class FunctionBodyBinder
                     return BindDeferredLambdaExpression(lambda, argument);
                 if (TryGetNamedFunctionExpression(argument, out ExpressionSyntax function))
                     return new BoundUnboundFunctionExpression(function);
+                ExpressionSyntax operand = argument;
+                while (operand is ParenthesizedExpressionSyntax grouped) operand = grouped.Expression;
+                if (operand is UnaryExpressionSyntax { OperatorToken.Kind: SyntaxKind.AmpersandToken } address &&
+                    GetNamedFunctionCandidates(address.Operand).Length > 1)
+                    return new BoundUnboundFunctionExpression(address);
+                // Callable arguments above stay deferred until a tier chooses a candidate.
+                // An imported extension must never supply context to an instance or local call.
+                int originalIndex = extensions is null ? index : index - 1;
                 TypeSymbol? expectedType = (expressionTarget?.Type switch
                 {
                     FunctionPointerTypeSymbol expressionPointer when index < expressionPointer.ParameterTypes.Length => expressionPointer.ParameterTypes[index],
                     FunctionValueTypeSymbol expressionValue when index < expressionValue.ParameterTypes.Length => expressionValue.ParameterTypes[index],
                     _ => null,
-                }) ?? GetCallArgumentExpectedType(syntax, index);
+                }) ?? (originalIndex >= 0 ? GetCallArgumentExpectedType(syntax, originalIndex) : null);
                 if (expectedType is not null)
                     return BindExpressionWithExpectedType(argument, expectedType);
                 return BindExpression(argument);
             });
         ImmutableArray<BoundExpression> originalArguments = arguments;
+        BoundExpression? extensionReceiver = extensions is null ? null : arguments[0];
+        if (extensions is not null) arguments = arguments.RemoveAt(0);
         BoundExpression? recoveryReceiver = expressionTarget;
         BoundExpression result = BindCore();
         if (result is not BoundErrorExpression && !HasRejectedDeferredContextualArguments(originalArguments) &&
@@ -3489,22 +3501,22 @@ internal sealed partial class FunctionBodyBinder
         if (coreOperation is "resolve" or "reject")
             return BindCompletionOperator(coreOperation == "resolve" ? OperatorKind.Resolve : OperatorKind.Reject,
                 arguments, syntax.Arguments, syntax, GetLocation(syntax));
-        if (syntax.TypeArguments is { } typeArguments)
+        if (extensions is null && syntax.TypeArguments is { } typeArguments)
             return BindExplicitGenericCall(syntax, typeArguments, arguments);
         bool incomplete = syntax.CloseParenthesisToken.IsMissing;
         int completedArgumentCount = GetCompletedArgumentCount(syntax.Arguments, incomplete);
 
         if (syntax.Target is MemberAccessExpressionSyntax memberTarget)
         {
-            if (TryBindStaticMethodCall(memberTarget, arguments, syntax.Arguments, syntax) is BoundExpression staticCall)
+            if (extensions is null && TryBindStaticMethodCall(memberTarget, arguments, syntax.Arguments, syntax) is BoundExpression staticCall)
                 return staticCall;
-            BoundExpression? qualifiedCall = TryBindQualifiedCallExpression(
+            BoundExpression? qualifiedCall = extensions is not null ? null : TryBindQualifiedCallExpression(
                 memberTarget,
                 arguments,
                 syntax.Arguments,
                 syntax);
             if (qualifiedCall is not null) return qualifiedCall;
-            if (IsStaticFunctionMemberTarget(memberTarget))
+            if (extensions is null && IsStaticFunctionMemberTarget(memberTarget))
             {
                 BoundExpression member = BindExpression(memberTarget);
                 if (member.Type is FunctionPointerTypeSymbol memberPointer)
@@ -3513,9 +3525,10 @@ internal sealed partial class FunctionBodyBinder
                 return BindFunctionValueCall(member, (FunctionValueTypeSymbol)member.Type, arguments,
                     syntax.Arguments, memberTarget.MemberToken.Location, incomplete, completedArgumentCount);
             }
-            BoundExpression receiver = BindFieldReceiver(memberTarget.Receiver);
-            recoveryReceiver = receiver;
-            if (IsFunctionMemberTarget(receiver, memberTarget))
+            BoundExpression receiver = extensionReceiver is null ? BindFieldReceiver(memberTarget.Receiver)
+                : ExposeLifetimeValue(extensionReceiver, memberTarget.Receiver);
+            if (extensions is null) recoveryReceiver = receiver;
+            if (syntax.TypeArguments is null && IsFunctionMemberTarget(receiver, memberTarget))
             {
                 BoundExpression member = BindMemberAccessExpression(memberTarget, receiver);
                 if (member.Type is FunctionPointerTypeSymbol memberPointer)
@@ -3524,7 +3537,10 @@ internal sealed partial class FunctionBodyBinder
                 return BindFunctionValueCall(member, (FunctionValueTypeSymbol)member.Type, arguments,
                     syntax.Arguments, memberTarget.MemberToken.Location, incomplete, completedArgumentCount);
             }
-            return BindMethodCallExpression(memberTarget, arguments, syntax.Arguments, syntax, receiver);
+            if (extensions is not null && syntax.TypeArguments is not null)
+                return BindExtensionCall(extensions, originalArguments, memberTarget);
+            return BindMethodCallExpression(memberTarget, arguments, syntax.Arguments, syntax, receiver,
+                extensions is null ? null : () => BindExtensionCall(extensions, originalArguments, memberTarget));
         }
 
         if (syntax.Target is NameExpressionSyntax variableName &&
@@ -3675,6 +3691,7 @@ internal sealed partial class FunctionBodyBinder
                         RollbackUnmaterializedContextualArguments(arguments);
                         return new BoundErrorExpression();
                     }
+                    if (!method.TypeParameters.IsEmpty) return BindSelectedFunction(syntax, method, arguments, name.IdentifierToken.Location);
                     arguments = ValidateFunctionArguments(method, arguments, syntax.Arguments,
                         name.IdentifierToken.Location,
                         incomplete ? completedArgumentCount : null);
@@ -3726,34 +3743,45 @@ internal sealed partial class FunctionBodyBinder
             return new BoundErrorExpression();
         }
 
+        return BindSelectedFunction(syntax, function, arguments, name.IdentifierToken.Location);
+        }
+    }
+
+    private BoundExpression BindSelectedFunction(CallExpressionSyntax syntax, FunctionSymbol function,
+        ImmutableArray<BoundExpression> arguments, TextLocation location, ImmutableArray<TypeSymbol> explicitTypes = default)
+    {
+        bool incomplete = syntax.CloseParenthesisToken.IsMissing;
+        int completedArgumentCount = GetCompletedArgumentCount(syntax.Arguments, incomplete);
         if (function.IsGenericDefinition)
         {
-            bool inferenceSucceeded = TryInferGenericTypeArguments(function, arguments,
-                out ImmutableArray<TypeSymbol> inferredArguments);
+            ImmutableArray<TypeSymbol> inferredArguments = explicitTypes;
+            bool inferenceSucceeded = !explicitTypes.IsDefault ||
+                TryInferGenericTypeArguments(function, arguments, out inferredArguments);
             if (inferenceSucceeded &&
                 inferredArguments.Any(ContainsGenericParameter))
                 return BindOpenGenericCall(syntax, function, inferredArguments, arguments,
-                    name.IdentifierToken.Location);
+                    location);
             GenericFunctionSpecializer? callSpecializer =
                 GetTransactionalGenericSpecializer(arguments, out _);
             FunctionSymbol? specialized = callSpecializer is null || !inferenceSucceeded
                 ? null
                 : callSpecializer.GetOrCreate(function, inferredArguments,
-                    name.IdentifierToken.Location);
+                    location);
             if (specialized is null)
             {
                 if (!inferenceSucceeded)
-                    _diagnostics.Report(name.IdentifierToken.Location,
+                    _diagnostics.Report(location,
                         $"type arguments for generic function '{function.Name}' could not be inferred",
                         DiagnosticIds.GenericSpecializationNotImplemented);
                 RollbackUnmaterializedContextualArguments(arguments);
                 return new BoundErrorExpression();
             }
-            RecordCandidates(syntax.Target, specialized, [function], CandidateReason.None);
+            if (explicitTypes.IsDefault) RecordCandidates(syntax.Target, specialized, [function], CandidateReason.None);
+            else SetSelectedSymbolPreservingCandidates(syntax.Target, specialized);
             RecordTransactionalGeneratedSymbolRollback(arguments, syntax.Target);
             ImmutableArray<BoundExpression> deferredArguments = arguments;
             arguments = ValidateFunctionArguments(specialized, arguments, syntax.Arguments,
-                name.IdentifierToken.Location, incomplete ? completedArgumentCount : null);
+                location, incomplete ? completedArgumentCount : null);
             if (HasRejectedDeferredContextualArguments(deferredArguments) ||
                 HasFailedDeferredMaterialization(deferredArguments, arguments))
             {
@@ -3765,10 +3793,9 @@ internal sealed partial class FunctionBodyBinder
 
         CandidateReason functionReason = GetCallCandidateReason(function, arguments, incomplete, completedArgumentCount);
         RecordCandidates(syntax.Target, function, [function], functionReason);
-        arguments = ValidateFunctionArguments(function, arguments, syntax.Arguments, name.IdentifierToken.Location,
+        arguments = ValidateFunctionArguments(function, arguments, syntax.Arguments, location,
             incomplete ? completedArgumentCount : null);
         return new BoundCallExpression(function, arguments);
-        }
     }
 
     private ImmutableArray<BoundExpression> BindTransferredArguments(
@@ -4194,7 +4221,18 @@ internal sealed partial class FunctionBodyBinder
                 typeArguments.Arguments.Length, location, new DiagnosticBag());
             if (possibleType is StructTypeSymbol { IsGenericDefinition: true })
                 return BindExplicitGenericStructConstruction(syntax, name, typeArguments, arguments);
-            candidates = _fileScope.ResolveFunctions(name.IdentifierToken.Text).ToArray();
+            candidates = _function.ContainingStruct is { IsStatic: true } owner
+                ? GetMethodOverloads(owner, name.IdentifierToken.Text, isStatic: true)
+                    .Where(method => !method.TypeParameters.IsEmpty).ToArray() : [];
+            if (candidates.Length == 0) candidates = _fileScope.ResolveFunctions(name.IdentifierToken.Text).ToArray();
+        }
+        else if (syntax.Target is MemberAccessExpressionSyntax staticMember &&
+                 TryResolveStaticTypeReceiver(staticMember, out var staticType) &&
+                 staticType is StructTypeSymbol { IsStatic: true } container)
+        {
+            location = staticMember.MemberToken.Location;
+            candidates = GetMethodOverloads(container, staticMember.MemberToken.Text, isStatic: true);
+            RecordStaticReceiver(staticMember.Receiver, container);
         }
         else if (syntax.Target is MemberAccessExpressionSyntax member &&
                  TryGetDottedName(member, out ImmutableArray<SyntaxToken> parts))
@@ -4229,28 +4267,7 @@ internal sealed partial class FunctionBodyBinder
             RollbackUnmaterializedContextualArguments(arguments);
             return new BoundErrorExpression();
         }
-        if (resolvedArguments.Any(ContainsGenericParameter))
-            return BindOpenGenericCall(syntax, definition, resolvedArguments, arguments, location);
-        GenericFunctionSpecializer? callSpecializer =
-            GetTransactionalGenericSpecializer(arguments, out _);
-        FunctionSymbol? specialized = callSpecializer?.GetOrCreate(definition, resolvedArguments, location);
-        if (specialized is null)
-        {
-            RollbackUnmaterializedContextualArguments(arguments);
-            return new BoundErrorExpression();
-        }
-        SetSelectedSymbolPreservingCandidates(syntax.Target, specialized);
-        RecordTransactionalGeneratedSymbolRollback(arguments, syntax.Target);
-        ImmutableArray<BoundExpression> deferredArguments = arguments;
-        arguments = ValidateFunctionArguments(specialized, arguments, syntax.Arguments, location,
-            syntax.CloseParenthesisToken.IsMissing ? GetCompletedArgumentCount(syntax.Arguments, true) : null);
-        if (HasRejectedDeferredContextualArguments(deferredArguments) ||
-            HasFailedDeferredMaterialization(deferredArguments, arguments))
-        {
-            _semanticInfo.RollbackSyntax(syntax.Target);
-            return new BoundErrorExpression();
-        }
-        return new BoundCallExpression(specialized, arguments);
+        return BindSelectedFunction(syntax, definition, arguments, location, resolvedArguments);
     }
 
     private BoundExpression BindExplicitGenericStructConstruction(CallExpressionSyntax syntax,
@@ -4397,6 +4414,7 @@ internal sealed partial class FunctionBodyBinder
             RollbackUnmaterializedContextualArguments(arguments);
             return new BoundErrorExpression();
         }
+        if (!method.TypeParameters.IsEmpty) return BindSelectedFunction(callSyntax, method, arguments, target.MemberToken.Location);
         arguments = ValidateFunctionArguments(method, arguments, argumentSyntax, target.MemberToken.Location,
             incomplete ? completedArgumentCount : null);
         return new BoundCallExpression(method, arguments);
@@ -4654,18 +4672,8 @@ internal sealed partial class FunctionBodyBinder
         MemberAccessExpressionSyntax target,
         ImmutableArray<BoundExpression> arguments,
         ImmutableArray<ExpressionSyntax> argumentSyntax,
-        CallExpressionSyntax callSyntax)
-    {
-        BoundExpression receiver = ExposeLifetimeValue(BindExpression(target.Receiver), target.Receiver);
-        return BindMethodCallExpression(target, arguments, argumentSyntax, callSyntax, receiver);
-    }
-
-    private BoundExpression BindMethodCallExpression(
-        MemberAccessExpressionSyntax target,
-        ImmutableArray<BoundExpression> arguments,
-        ImmutableArray<ExpressionSyntax> argumentSyntax,
         CallExpressionSyntax callSyntax,
-        BoundExpression receiver)
+        BoundExpression receiver, Func<BoundExpression>? fallback)
     {
         bool incomplete = callSyntax.CloseParenthesisToken.IsMissing;
         int completedArgumentCount = GetCompletedArgumentCount(argumentSyntax, incomplete);
@@ -4687,12 +4695,14 @@ internal sealed partial class FunctionBodyBinder
             if ((!incomplete && arguments.Length != 1) || completedArgumentCount > 1 ||
                 completedArgumentCount == 1 && !TypeIdentity.AreSame(arguments[0].Type, BuiltinTypes.Int))
             {
+                if (fallback is not null) return fallback();
                 _diagnostics.Report(target.MemberToken.Location, "GetLength requires one int dimension argument",
                     DiagnosticIds.InvalidGetLengthArguments);
                 RollbackUnmaterializedContextualArguments(arguments);
                 return new BoundErrorExpression();
             }
-            if (completedArgumentCount == 1 && _constants.TryFold(arguments[0], out object? dimension) &&
+            if (completedArgumentCount == 0) return new BoundErrorExpression();
+            if (_constants.TryFold(arguments[0], out object? dimension) &&
                 (SemanticAnalyzer.ToInteger(dimension) < 0 || SemanticAnalyzer.ToInteger(dimension) >= array.Rank))
                 _diagnostics.Report(target.MemberToken.Location, $"GetLength dimension must be between 0 and {array.Rank - 1}",
                     DiagnosticIds.GetLengthDimensionOutOfRange);
@@ -4701,6 +4711,7 @@ internal sealed partial class FunctionBodyBinder
         bool pointerAccess = target.OperatorToken.Kind == SyntaxKind.ArrowToken || receiver is BoundThisExpression;
         if (receiver.Type is WeakTypeSymbol)
         {
+            if (fallback is not null) return fallback();
             _diagnostics.Report(target.MemberToken.Location,
                 $"cannot access a value through '{receiver.Type.ToDisplayString()}' directly; use 'lock value' and check the returned shared owner first",
                 DiagnosticIds.WeakDirectAccess);
@@ -4709,7 +4720,7 @@ internal sealed partial class FunctionBodyBinder
         }
         if (GetGenericReceiver(receiver.Type, pointerAccess) is GenericParameterSymbol genericParameter)
             return BindGenericMethodCall(target, receiver, genericParameter, arguments, argumentSyntax,
-                pointerAccess, incomplete, completedArgumentCount);
+                pointerAccess, incomplete, completedArgumentCount, fallback);
         InterfaceTypeSymbol? interfaceType = pointerAccess
             ? (receiver.Type as PointerTypeSymbol)?.ElementType as InterfaceTypeSymbol
             : receiver.Type as InterfaceTypeSymbol;
@@ -4717,9 +4728,10 @@ internal sealed partial class FunctionBodyBinder
         {
             FunctionSymbol? interfaceMethod = ResolveInterfaceMethod(interfaceType, target.MemberToken.Text, arguments,
                 IsReadonlyReceiver(receiver, pointerAccess), target.MemberToken.Location, target,
-                incomplete ? completedArgumentCount : null);
+                incomplete ? completedArgumentCount : null, fallback is not null, out var interfaceReason);
             if (interfaceMethod is null)
             {
+                if (fallback is not null && CanTryNextScope(interfaceReason)) return fallback();
                 RollbackUnmaterializedContextualArguments(arguments);
                 return new BoundErrorExpression();
             }
@@ -4746,12 +4758,15 @@ internal sealed partial class FunctionBodyBinder
 
         if (structType is null)
         {
+            if (fallback is not null) return fallback();
             if (!TypeIdentity.AreSame(receiver.Type, BuiltinTypes.Error))
             {
                 string expected = pointerAccess ? "pointer to struct" : "struct";
                 _diagnostics.Report(
                     target.OperatorToken.Location,
-                    $"operator '{target.OperatorToken.Text}' requires a {expected}, but has type '{receiver.Type.ToDisplayString()}'",
+                    target.OperatorToken.Kind == SyntaxKind.DotToken
+                        ? $"type '{receiver.Type.ToDisplayString()}' has no applicable method or visible extension '{target.MemberToken.Text}'"
+                        : $"operator '{target.OperatorToken.Text}' requires a {expected}, but has type '{receiver.Type.ToDisplayString()}'",
                     DiagnosticIds.InvalidMemberReceiver);
             }
 
@@ -4766,13 +4781,19 @@ internal sealed partial class FunctionBodyBinder
         FunctionSymbol[] methodCandidates = GetMethodOverloads(structType, target.MemberToken.Text,
             isStatic: false);
         bool filterMutableCandidates = hasReadonlyReceiver && methodCandidates.Any(candidate => candidate.IsReadonly);
+        CandidateReason methodReason = CandidateReason.NotFound;
         FunctionSymbol? method = methodCandidates.Length == 0 ? null : ResolveCallableOverload(
             methodCandidates, arguments, target.MemberToken.Location,
-            $"method '{structType.Name}.{target.MemberToken.Text}'", target, out _, filterMutableCandidates,
+            $"method '{structType.Name}.{target.MemberToken.Text}'", target, out methodReason, filterMutableCandidates,
             incomplete ? completedArgumentCount : null,
-            preferReadonly: _function.IsReadonly && !hasReadonlyReceiver);
+            preferReadonly: _function.IsReadonly && !hasReadonlyReceiver, allowNoMatch: fallback is not null);
+        if (method is null && fallback is not null && filterMutableCandidates && CanTryNextScope(methodReason))
+            method = ResolveCallableOverload(methodCandidates.Where(candidate => !candidate.IsReadonly), arguments,
+                target.MemberToken.Location, $"method '{structType.Name}.{target.MemberToken.Text}'", target,
+                out methodReason, completedArgumentCount: incomplete ? completedArgumentCount : null, allowNoMatch: true);
         if (method is null)
         {
+            if (fallback is not null && CanTryNextScope(methodReason)) return fallback();
             if (hasReadonlyReceiver && methodCandidates.Length != 0 &&
                 methodCandidates.All(candidate => !candidate.IsReadonly))
             {
@@ -5446,14 +5467,16 @@ internal sealed partial class FunctionBodyBinder
         out CandidateReason reason,
         bool? receiverIsReadonly = null,
         int? completedArgumentCount = null,
-        bool preferReadonly = false)
+        bool preferReadonly = false,
+        bool allowNoMatch = false,
+        ImmutableArray<TypeSymbol> explicitTypes = default)
     {
         FunctionSymbol[] candidates = source.Distinct().ToArray();
         int suppliedCount = completedArgumentCount ?? arguments.Length;
         bool incomplete = completedArgumentCount.HasValue;
         // Preserve detailed arity/conversion diagnostics when there is no overload
         // decision to make. Validation after selection owns those messages.
-        if (candidates.Length == 1 && candidates[0].TypeParameters.IsEmpty)
+        if (!allowNoMatch && candidates.Length == 1 && candidates[0].TypeParameters.IsEmpty)
         {
             FunctionSymbol single = candidates[0];
             reason = receiverIsReadonly == true && !single.IsReadonly
@@ -5496,9 +5519,10 @@ internal sealed partial class FunctionBodyBinder
 
             ImmutableArray<TypeSymbol> parameterTypes = candidate.Parameters.Select(parameter => parameter.Type)
                 .ToImmutableArray();
+            if (!explicitTypes.IsDefault && candidate.TypeParameters.Length != explicitTypes.Length) continue;
             if (candidate.TypeParameters.Length != 0)
             {
-                if (incomplete)
+                if (incomplete && explicitTypes.IsDefault)
                 {
                     // Keep generic signatures available to tooling while the argument list is incomplete.
                     // Concrete non-generic parameter positions can still disqualify the candidate.
@@ -5511,7 +5535,8 @@ internal sealed partial class FunctionBodyBinder
                     continue;
                 }
 
-                if (!TryInferGenericTypeArguments(candidate, arguments, out ImmutableArray<TypeSymbol> inferred))
+                ImmutableArray<TypeSymbol> inferred = explicitTypes;
+                if (inferred.IsDefault && !TryInferGenericTypeArguments(candidate, arguments, out inferred))
                     continue;
                 var substitutions = candidate.TypeParameters.Zip(inferred)
                     .ToDictionary(pair => pair.First, pair => pair.Second);
@@ -5538,8 +5563,13 @@ internal sealed partial class FunctionBodyBinder
                     .ToImmutableArray();
             }
 
+            // A lone non-generic declaration ordinarily goes directly to argument validation,
+            // which also accepts fresh ownership adoption and weakening a shared owner.
+            bool singleDeclaration = candidates.Length == 1 && candidate.TypeParameters.IsEmpty;
             int?[] classified = parameterTypes.Take(suppliedCount).Zip(arguments.Take(suppliedCount))
-                .Select(pair => GetArgumentConversionCost(pair.First, pair.Second)).ToArray();
+                .Select(pair => GetArgumentConversionCost(pair.First, pair.Second) ??
+                    (singleDeclaration && HasContextualOwnershipConversion(pair.First, pair.Second) ? 1 : (int?)null))
+                .ToArray();
             if (classified.All(cost => cost.HasValue))
                 matches.Add((candidate,classified.Select(cost => cost!.Value).ToArray()));
         }
@@ -5552,6 +5582,7 @@ internal sealed partial class FunctionBodyBinder
                     : candidate.Parameters.Length != suppliedCount)
                     ? CandidateReason.WrongArity
                     : CandidateReason.NotInvocable;
+            if (allowNoMatch) return null;
             RecordCandidates(syntax, null, candidates, reason);
             if (!incomplete && candidates.Length != 0)
                 _diagnostics.Report(location,
@@ -5593,7 +5624,9 @@ internal sealed partial class FunctionBodyBinder
             bool duplicateIdentity = best.Select(item => item.Function).All(candidate =>
                 candidate.HasSameOverloadSignature(best[0].Function));
             _diagnostics.Report(location,
-                duplicateIdentity
+                allowNoMatch && best.All(entry => entry.Function.IsExtension)
+                    ? $"call to {description} is ambiguous between: {FormatExtensionCandidates(best.Select(item => item.Function))}"
+                    : duplicateIdentity
                     ? $"function name '{best[0].Function.Name}' is ambiguous between {string.Join(" and ", best.Select(item => $"'{item.Function.FullName}'"))}"
                     : $"call to {description} is ambiguous between: {FormatCallableCandidates(best.Select(item => item.Function))}",
                 duplicateIdentity ? DiagnosticIds.AmbiguousName : DiagnosticIds.AmbiguousCall);
@@ -5614,7 +5647,7 @@ internal sealed partial class FunctionBodyBinder
         SyntaxNode syntax,
         int? completedArgumentCount)
     {
-        FunctionSymbol[] named = source.Where(candidate => candidate.ContainingType is null).ToArray();
+        FunctionSymbol[] named = source.ToArray();
         FunctionSymbol[] candidates = named.Where(candidate =>
             candidate.TypeParameters.Length == typeArguments.Length && candidate.TypeParameters.Length != 0).ToArray();
         if (candidates.Length == 0)
@@ -5798,7 +5831,14 @@ internal sealed partial class FunctionBodyBinder
         }
         else if (argument is BoundUnboundFunctionExpression function)
         {
-            SyntaxToken token = GetNamedFunctionToken(function.Syntax);
+            SyntaxToken token = GetNamedFunctionToken(function.NameSyntax);
+            if (function.IsAddress)
+            {
+                _diagnostics.Report(token.Location,
+                    $"no unique overload of '&{token.Text}' matches '{expectedType.ToDisplayString()}'",
+                    DiagnosticIds.NoMatchingCandidate);
+                return;
+            }
             _diagnostics.Report(token.Location,
                 expectedType is FunctionPointerTypeSymbol
                     ? $"function '{token.Text}' requires explicit address-of '&{token.Text}' in a raw function-pointer context"
@@ -5809,19 +5849,25 @@ internal sealed partial class FunctionBodyBinder
 
     private FunctionSymbol? ResolveInterfaceMethod(InterfaceTypeSymbol type, string name,
         ImmutableArray<BoundExpression> arguments, bool readonlyReceiver, TextLocation location, SyntaxNode syntax,
-        int? completedArgumentCount = null)
+        int? completedArgumentCount, bool allowNoMatch, out CandidateReason reason)
     {
         FunctionSymbol[] candidates = type.FindMethods(name).ToArray();
         if (candidates.Length == 0)
         {
+            reason = CandidateReason.NotFound;
+            if (allowNoMatch) return null;
             RecordCandidates(syntax, null, [], CandidateReason.NotFound);
             _diagnostics.Report(location, $"interface '{type.Name}' does not contain method '{name}'",
                 DiagnosticIds.MissingInterfaceMethod);
             return null;
         }
-        return ResolveCallableOverload(candidates, arguments, location,
-            $"interface method '{type.Name}.{name}'", syntax, out _, readonlyReceiver,
-            completedArgumentCount);
+        string description = $"interface method '{type.Name}.{name}'";
+        FunctionSymbol? method = ResolveCallableOverload(candidates, arguments, location,
+            description, syntax, out reason, readonlyReceiver, completedArgumentCount, allowNoMatch: allowNoMatch);
+        if (allowNoMatch && method is null && readonlyReceiver && CanTryNextScope(reason))
+            method = ResolveCallableOverload(candidates.Where(candidate => !candidate.IsReadonly), arguments, location,
+                description, syntax, out reason, completedArgumentCount: completedArgumentCount, allowNoMatch: true);
+        return method;
     }
 
     private FunctionSymbol? ResolveConstructor(
@@ -6022,7 +6068,13 @@ internal sealed partial class FunctionBodyBinder
         if (argument is BoundUnboundLambdaExpression lambda)
             return GetLambdaArgumentConversionCost(parameterType, lambda.Syntax);
         if (argument is BoundUnboundFunctionExpression function)
-            return GetNamedFunctionArgumentConversionCost(parameterType, function.Syntax);
+        {
+            if (function.IsAddress)
+                return parameterType is FunctionPointerTypeSymbol pointer &&
+                    GetNamedFunctionMatches(function.NameSyntax, pointer.ReturnType, pointer.ParameterTypes).Length == 1
+                    ? 0 : null;
+            return GetNamedFunctionArgumentConversionCost(parameterType, function.NameSyntax);
+        }
         int? standard = GetStandardArgumentConversionCost(parameterType, argument);
         if (standard is not null || _userConversionDepth != 0) return standard;
         return FindUserConversions(argument, parameterType, explicitContext: false).Length != 0 ? int.MaxValue - 1 : null;
@@ -6051,6 +6103,21 @@ internal sealed partial class FunctionBodyBinder
             : null;
     }
 
+    private static bool HasContextualOwnershipConversion(TypeSymbol target, BoundExpression argument) => target switch
+    {
+        UniqueTypeSymbol or SharedTypeSymbol => IsFreshAllocationFor(argument, (OwnershipTypeSymbol)target),
+        WeakTypeSymbol weak => CanWeaken(argument, weak),
+        _ => false,
+    };
+
+    private static bool CanWeaken(BoundExpression argument, WeakTypeSymbol weak) =>
+        argument is not BoundMoveExpression && argument.Type is SharedTypeSymbol shared &&
+        TypeIdentity.AreSame(shared.ElementType, weak.ElementType);
+
+    private static bool IsFreshAllocationFor(BoundExpression argument, OwnershipTypeSymbol owner) =>
+        argument is (BoundNewExpression or BoundArrayCreationExpression { Storage: ArrayStorageKind.Heap }) &&
+        TypeIdentity.AreSame(argument.Type, owner.StorageType);
+
     private static BoundExpression ContextualizeNull(BoundExpression expression, TypeSymbol targetType)
     {
         if (expression is BoundLiteralExpression { Value: null } &&
@@ -6078,14 +6145,7 @@ internal sealed partial class FunctionBodyBinder
             if (TypeIdentity.AreSame(expression.Type, uniqueType))
                 return ApplyCopySemantics(expression, copyLocation);
 
-            bool compatibleFreshAllocation = expression switch
-            {
-                BoundNewExpression @new => TypeIdentity.AreSame(@new.Type, uniqueType.StorageType),
-                BoundArrayCreationExpression { Storage: ArrayStorageKind.Heap } array =>
-                    TypeIdentity.AreSame(array.Type, uniqueType.StorageType),
-                _ => false,
-            };
-            if (compatibleFreshAllocation)
+            if (IsFreshAllocationFor(expression, uniqueType))
                 return new BoundUniqueAdoptionExpression(expression, uniqueType);
 
             if (TypeIdentity.AreSame(expression.Type, uniqueType.StorageType) &&
@@ -6104,14 +6164,7 @@ internal sealed partial class FunctionBodyBinder
             if (TypeIdentity.AreSame(expression.Type, sharedType))
                 return ApplyCopySemantics(expression, copyLocation);
 
-            bool compatibleFreshAllocation = expression switch
-            {
-                BoundNewExpression @new => TypeIdentity.AreSame(@new.Type, sharedType.StorageType),
-                BoundArrayCreationExpression { Storage: ArrayStorageKind.Heap } array =>
-                    TypeIdentity.AreSame(array.Type, sharedType.StorageType),
-                _ => false,
-            };
-            if (compatibleFreshAllocation)
+            if (IsFreshAllocationFor(expression, sharedType))
                 return new BoundSharedAdoptionExpression(expression, sharedType);
 
             if (TypeIdentity.AreSame(expression.Type, sharedType.StorageType) &&
@@ -6127,9 +6180,7 @@ internal sealed partial class FunctionBodyBinder
             expression = ReadAtomicValue(expression);
             if (TypeIdentity.AreSame(expression.Type, weakType))
                 return ApplyCopySemantics(expression, copyLocation);
-            if (expression.Type is SharedTypeSymbol shared &&
-                TypeIdentity.AreSame(shared.ElementType, weakType.ElementType) &&
-                expression is not BoundMoveExpression)
+            if (CanWeaken(expression, weakType))
                 return new BoundWeakConversionExpression(expression, weakType);
             if (!TypeIdentity.AreSame(expression.Type, BuiltinTypes.Error))
                 _diagnostics.Report(copyLocation,
@@ -6301,7 +6352,7 @@ internal sealed partial class FunctionBodyBinder
                 IsReadonly: receiver.Type is PointerTypeSymbol { IsReadonly: true } or
                     ReferenceTypeSymbol { IsReadonly: true } ||
                     IsReadonlyValueStorage(receiver),
-                IsWritable: IsWritable(receiver));
+                IsWritable: IsWritable(receiver)) { Expression = receiver };
             return receiver;
         }
         finally { _fieldReceiverSyntax = previous; }
@@ -7050,7 +7101,7 @@ internal sealed partial class FunctionBodyBinder
     private BoundExpression BindGenericMethodCall(MemberAccessExpressionSyntax target, BoundExpression receiver,
         GenericParameterSymbol parameter, ImmutableArray<BoundExpression> arguments,
         ImmutableArray<ExpressionSyntax> argumentSyntax, bool pointerAccess, bool incomplete,
-        int completedArgumentCount)
+        int completedArgumentCount, Func<BoundExpression>? fallback)
     {
         GenericMethodMember[] candidates = GenericConstraintMemberLookup
             .GetMethods(parameter, target.MemberToken.Text, _fileScope.TypeFactory,
@@ -7058,12 +7109,14 @@ internal sealed partial class FunctionBodyBinder
             .Where(method => !method.IsStatic)
             .DistinctBy(method => $"{method.ReturnType.ToDisplayString(TypeDisplayFormat.FullyQualified)}({string.Join(",", method.ParameterTypes.Select(type => type.ToDisplayString(TypeDisplayFormat.FullyQualified)))})/{method.IsReadonly}")
             .ToArray();
+        bool noMatch = false;
         GenericMethodMember? method = ResolveGenericCandidate(candidates, candidate => candidate.Symbol,
             candidate => candidate.ParameterTypes, arguments, target.MemberToken.Location,
             $"method '{target.MemberToken.Text}' on '{parameter.Name}'", target,
-            incomplete ? completedArgumentCount : null);
+            incomplete ? completedArgumentCount : null, onNoMatch: fallback is null ? null : () => noMatch = true);
         if (method is null)
         {
+            if (noMatch) return fallback!();
             if (candidates.Length == 0)
                 _diagnostics.Report(target.MemberToken.Location,
                     $"constraints for '{parameter.Name}' do not guarantee method '{target.MemberToken.Text}'",
@@ -7183,7 +7236,7 @@ internal sealed partial class FunctionBodyBinder
     private T? ResolveGenericCandidate<T>(IEnumerable<T> source, Func<T, Symbol> getSymbol,
         Func<T, ImmutableArray<TypeSymbol>> getParameterTypes, ImmutableArray<BoundExpression> arguments,
         TextLocation location, string description, SyntaxNode syntax, int? completedArgumentCount = null,
-        Func<T, bool>? getIsReadonly = null, bool? receiverIsReadonly = null)
+        Func<T, bool>? getIsReadonly = null, bool? receiverIsReadonly = null, Action? onNoMatch = null)
         where T : class
     {
         T[] candidates = source.ToArray();
@@ -7224,6 +7277,11 @@ internal sealed partial class FunctionBodyBinder
             RecordCandidates(syntax, getSymbol(bestMatches[0]), candidates.Select(getSymbol),
                 incomplete ? CandidateReason.Incomplete : CandidateReason.None);
             return bestMatches[0];
+        }
+        if (bestMatches.Length == 0 && onNoMatch is not null)
+        {
+            onNoMatch();
+            return null;
         }
         bool readonlyBlocked = receiverIsReadonly == true && candidates.Length != 0 &&
             getIsReadonly is not null && candidates.All(candidate => !getIsReadonly(candidate));
@@ -7369,7 +7427,7 @@ internal sealed partial class FunctionBodyBinder
                     BoundUnboundLambdaExpression lambda =>
                         TryInferLambdaGenericTypes(pattern, lambda.Syntax, candidateInference),
                     BoundUnboundFunctionExpression function =>
-                        TryInferNamedFunctionGenericTypes(pattern, function.Syntax, candidateInference),
+                        TryInferNamedFunctionGenericTypes(pattern, function.NameSyntax, candidateInference),
                     _ => false,
                 };
                 if (!succeeded) continue;
@@ -7394,10 +7452,15 @@ internal sealed partial class FunctionBodyBinder
 
     private bool TryInferGenericType(TypeSymbol pattern, TypeSymbol actual,
         IDictionary<GenericParameterSymbol, TypeSymbol> inferred)
+        => TryInferGenericType(_fileScope.TypeFactory, pattern, actual, inferred);
+
+    private static bool TryInferGenericType(TypeFactory factory, TypeSymbol pattern, TypeSymbol actual,
+        IDictionary<GenericParameterSymbol, TypeSymbol> inferred)
     {
+        bool Match(TypeSymbol left, TypeSymbol right) => TryInferGenericType(factory, left, right, inferred);
         if (pattern is GenericParameterSymbol parameter)
         {
-            actual = _fileScope.TypeFactory.Intern(actual);
+            actual = factory.Intern(actual);
             if (!inferred.TryGetValue(parameter, out TypeSymbol? previous))
             {
                 inferred.Add(parameter, actual);
@@ -7408,47 +7471,47 @@ internal sealed partial class FunctionBodyBinder
         return (pattern,actual) switch
         {
             (PointerTypeSymbol left, PointerTypeSymbol right) when left.IsReadonly == right.IsReadonly =>
-                TryInferGenericType(left.ElementType, right.ElementType, inferred),
+                Match(left.ElementType, right.ElementType),
             (FunctionPointerTypeSymbol left, FunctionPointerTypeSymbol right)
                 when left.ParameterTypes.Length == right.ParameterTypes.Length =>
-                TryInferGenericType(left.ReturnType, right.ReturnType, inferred) &&
+                Match(left.ReturnType, right.ReturnType) &&
                 left.ParameterTypes.Zip(right.ParameterTypes).All(pair =>
-                    TryInferGenericType(pair.First, pair.Second, inferred)),
+                    Match(pair.First, pair.Second)),
             (FunctionValueTypeSymbol left, FunctionValueTypeSymbol right)
                 when left.ParameterTypes.Length == right.ParameterTypes.Length =>
-                TryInferGenericType(left.ReturnType, right.ReturnType, inferred) &&
+                Match(left.ReturnType, right.ReturnType) &&
                 left.ParameterTypes.Zip(right.ParameterTypes).All(pair =>
-                    TryInferGenericType(pair.First, pair.Second, inferred)),
+                    Match(pair.First, pair.Second)),
             (ReferenceTypeSymbol left, ReferenceTypeSymbol right) when left.IsReadonly == right.IsReadonly =>
-                TryInferGenericType(left.ElementType, right.ElementType, inferred),
+                Match(left.ElementType, right.ElementType),
             (ReferenceTypeSymbol left, _) =>
-                TryInferGenericType(left.ElementType, actual, inferred),
+                Match(left.ElementType, actual),
             (ArrayTypeSymbol left, ArrayTypeSymbol right) when left.Rank == right.Rank =>
-                TryInferGenericType(left.ElementType, right.ElementType, inferred),
+                Match(left.ElementType, right.ElementType),
             (AtomicTypeSymbol left, AtomicTypeSymbol right) =>
-                TryInferGenericType(left.ElementType, right.ElementType, inferred),
+                Match(left.ElementType, right.ElementType),
             (UniqueTypeSymbol left, UniqueTypeSymbol right) =>
-                TryInferGenericType(left.ElementType, right.ElementType, inferred),
+                Match(left.ElementType, right.ElementType),
             (SharedTypeSymbol left, SharedTypeSymbol right) =>
-                TryInferGenericType(left.ElementType, right.ElementType, inferred),
+                Match(left.ElementType, right.ElementType),
             (WeakTypeSymbol left, WeakTypeSymbol right) =>
-                TryInferGenericType(left.ElementType, right.ElementType, inferred),
+                Match(left.ElementType, right.ElementType),
             (StorageTypeSymbol left, StorageTypeSymbol right) =>
-                TryInferGenericType(left.ElementType, right.ElementType, inferred),
+                Match(left.ElementType, right.ElementType),
             (PinTypeSymbol left, PinTypeSymbol right) =>
-                TryInferGenericType(left.ElementType, right.ElementType, inferred),
+                Match(left.ElementType, right.ElementType),
             (StructTypeSymbol { GenericDefinition: not null } left,
                 StructTypeSymbol { GenericDefinition: not null } right)
                 when ReferenceEquals(left.GenericDefinition, right.GenericDefinition) &&
                      left.TypeArguments.Length == right.TypeArguments.Length =>
                 left.TypeArguments.Zip(right.TypeArguments).All(pair =>
-                    TryInferGenericType(pair.First, pair.Second, inferred)),
+                    Match(pair.First, pair.Second)),
             (InterfaceTypeSymbol { GenericDefinition: not null } left,
                 InterfaceTypeSymbol { GenericDefinition: not null } right)
                 when ReferenceEquals(left.GenericDefinition, right.GenericDefinition) &&
                      left.TypeArguments.Length == right.TypeArguments.Length =>
                 left.TypeArguments.Zip(right.TypeArguments).All(pair =>
-                    TryInferGenericType(pair.First, pair.Second, inferred)),
+                    Match(pair.First, pair.Second)),
             _ => TypeIdentity.AreSame(pattern, actual),
         };
     }

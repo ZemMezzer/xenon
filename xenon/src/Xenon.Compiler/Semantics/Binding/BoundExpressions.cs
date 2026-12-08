@@ -493,6 +493,8 @@ internal sealed record BoundUnboundLambdaExpression(
 internal sealed record BoundUnboundFunctionExpression(
     ExpressionSyntax Syntax) : BoundExpression(BuiltinTypes.Error)
 {
+    public bool IsAddress => Syntax is UnaryExpressionSyntax { OperatorToken.Kind: SyntaxKind.AmpersandToken };
+    public ExpressionSyntax NameSyntax => Syntax is UnaryExpressionSyntax address ? address.Operand : Syntax;
     public override BoundKind Kind => BoundKind.ErrorExpression;
 }
 

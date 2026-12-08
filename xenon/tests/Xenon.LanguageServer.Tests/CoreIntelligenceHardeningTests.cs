@@ -12,6 +12,115 @@ namespace Xenon.LanguageServer.Tests;
 
 public sealed class CoreIntelligenceHardeningTests
 {
+    [Fact]
+    public async Task DotAfterAnInferredPointerOffersImportedExtensions()
+    {
+        const string source = """
+            using Core;
+            using Extensions;
+            namespace Program;
+            int Main() {
+                var str = new String("Hello world");
+                str.
+                return 0;
+            }
+            """;
+        using var directory = new TestDirectory();
+        string project = directory.Write("App.xeproj", Project("App"));
+        directory.Write("src/String.xe", """
+            namespace Core;
+            public struct String {
+                public readonly byte* Str;
+                public String(readonly byte* chars) { Str = chars; }
+            }
+            """);
+        directory.Write("src/Extensions.xe", """
+            using Core;
+            namespace Extensions;
+            extern void puts(readonly byte* str);
+            public void Log(this String* source) { puts(source->Str); }
+            public void Trace<T>(this T* source, int level) {}
+            public void IntOnly(this int value) {}
+            public void Plain(String* value) {}
+            private void Hidden(this String* value) {}
+            """);
+        string uri = DocumentUri.FromPath(directory.Write("src/main.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, project, source);
+        async Task<JsonElement> Complete(string text, string marker, string trigger) =>
+            Result(await session.HandleRequestAsync("textDocument/completion", LspTestProtocol.Json(new {
+                textDocument = new { uri },
+                position = LspTextCoordinates.ToPosition(SourceText.From(text), text.IndexOf(marker, StringComparison.Ordinal) + marker.Length),
+                context = new { triggerKind = 2, triggerCharacter = trigger }
+            }), default));
+
+        var completion = await Complete(source, "str.", ".");
+        AssertCompletionItem(completion, "Log", LspCompletionItemKindAdapter.ToCompletionItemKind(EditorSymbolKind.Method), "method");
+        Assert.Contains("Trace", Labels(completion));
+        Assert.DoesNotContain(Labels(completion), name => name is "IntOnly" or "Plain" or "Hidden" or "Str");
+
+        string arrow = source.Replace("str.", "str->");
+        await ChangeAsync(session, uri, arrow, 2);
+        var fields = Labels(await Complete(arrow, "str->", ">"));
+        Assert.Contains("Str", fields);
+        Assert.DoesNotContain("Log", fields);
+
+        string withoutImport = source.Replace("using Extensions;", "");
+        await ChangeAsync(session, uri, withoutImport, 3);
+        Assert.DoesNotContain("Log", Labels(await Complete(withoutImport, "str.", ".")));
+    }
+
+    [Fact]
+    public async Task ExtensionNamesAndReceiverModifiersHaveSemanticTokens()
+    {
+        const string source = """
+            namespace Example;
+            int Twice(this int n) { return n + n; }
+            T Echo<T>(this T x) { return move x; }
+            struct Counter { public int n; public int Read() { return this.n; } }
+            int Run(int n) { return n.Echo().Twice() + n.Echo<int>() + Example.Echo(n) + Twice(n); }
+            """;
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("extensions.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        var response = Result(await session.HandleRequestAsync("textDocument/semanticTokens/full",
+            LspTestProtocol.Json(new { textDocument = new { uri } }), default));
+        var tokens = DecodeTokens(source, response.GetProperty("data"));
+        string[] Types(string name) => tokens.Where(token => token.Text == name)
+            .Select(token => LspCoreIntelligence.SemanticTokenTypes[token.Type]).ToArray();
+        Assert.Equal(new[] { "function", "method", "method", "function" }, Types("Echo"));
+        Assert.Equal(new[] { "function", "method", "function" }, Types("Twice"));
+        Assert.Equal(new[] { "modifier", "modifier", "expressionKeyword" }, Types("this"));
+    }
+
+    [Fact]
+    public async Task ImportedExtensionIsHighlightedOnlyWhereItResolves()
+    {
+        const string source = """
+            using Lib;
+            namespace App;
+            int Run(int n) { return n.Read() + Lib.Read<int>(n); }
+            """;
+        using var directory = new TestDirectory();
+        var library = Compilation.Create(SourceText.From("namespace Lib; public int Read<T>(this T x) { return 1; }"));
+        File.WriteAllBytes(directory.PathOf("Lib.xelib"), XelibWriter.Write(library, new XelibWriteOptions("Lib")));
+        string project = directory.Write("App.xeproj", Project("App") + "\n[libraries]\nlibraries = [\"Lib.xelib\"]");
+        string uri = DocumentUri.FromPath(directory.Write("src/main.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, project, source);
+
+        async Task<string[]> ReadTokens(string text)
+        {
+            var response = Result(await session.HandleRequestAsync("textDocument/semanticTokens/full",
+                LspTestProtocol.Json(new { textDocument = new { uri } }), default));
+            return DecodeTokens(text, response.GetProperty("data")).Where(token => token.Text == "Read")
+                .Select(token => LspCoreIntelligence.SemanticTokenTypes[token.Type]).ToArray();
+        }
+
+        Assert.Equal(new[] { "method", "function" }, await ReadTokens(source));
+        string withoutImport = source.Replace("using Lib;", "");
+        await ChangeAsync(session, uri, withoutImport, 2);
+        Assert.Equal(new[] { "function" }, await ReadTokens(withoutImport));
+    }
+
     [Theory]
     [InlineData("Doom.Core")]
     [InlineData("Doom.Core.Images")]

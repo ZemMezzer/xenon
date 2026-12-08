@@ -70,7 +70,8 @@ internal sealed class GenericFunctionSpecializer
         TextLocation location)
     {
         _cancellationToken.ThrowIfCancellationRequested();
-        if (!definition.IsGenericDefinition || definition.ContainingType is not null)
+        if (definition.TypeParameters.IsEmpty || definition.ContainingType is not null &&
+            !(definition.IsStatic && definition.ContainingStruct is { IsStatic: true }))
             return null;
         if (!_implementations.TryGetFunction(definition, out IGenericFunctionImplementation? implementation))
         {
@@ -122,7 +123,8 @@ internal sealed class GenericFunctionSpecializer
             new ParameterSymbol(parameter.Name, Substitute(parameter.Type, substitutions, location), parameter.Ordinal,
                 parameter.IsReadonly)).ToImmutableArray();
         string name = $"{definition.Name}<{string.Join(",", typeArguments.Select(type => type.ToDisplayString(TypeDisplayFormat.FullyQualified)))}>";
-        var specialized = new FunctionSymbol(name, _resolveNamespace(definition.ContainingNamespace), FunctionKind.Ordinary,
+        Symbol owner = (Symbol?)definition.ContainingType ?? _resolveNamespace(definition.ContainingNamespace);
+        var specialized = new FunctionSymbol(name, owner, definition.FunctionKind,
             returnType, parameters, definition.Accessibility, isStatic: definition.IsStatic,
             isReadonly: definition.IsReadonly, isVirtual: definition.IsVirtual,
             isOverride: definition.IsOverride, isAbstract: definition.IsAbstract,

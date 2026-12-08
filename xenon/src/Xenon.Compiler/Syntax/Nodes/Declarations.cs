@@ -41,6 +41,7 @@ public sealed record ParameterSyntax(
     TypeSyntax Type,
     SyntaxToken IdentifierToken) : SyntaxNode
 {
+    public SyntaxToken? ThisKeyword { get; init; }
     public override SyntaxKind Kind => SyntaxKind.Parameter;
 }
 
@@ -219,6 +220,8 @@ public sealed record MethodDeclarationSyntax(
 {
     public SyntaxToken? AsyncKeyword { get; init; }
     public bool IsAsync => AsyncKeyword is not null;
+    public GenericParameterListSyntax? TypeParameters { get; init; }
+    public ImmutableArray<WhereClauseSyntax> WhereClauses { get; init; } = [];
     public SyntaxToken? AllocationOperatorToken { get; init; }
     public SyntaxToken? AllocationContextToken { get; init; }
     public SyntaxToken? OperatorKeyword { get; init; }
@@ -440,6 +443,7 @@ public sealed record FunctionDeclarationSyntax(
     public SyntaxToken? AsyncKeyword { get; init; }
     public bool IsAsync => AsyncKeyword is not null;
     public override SyntaxKind Kind => SyntaxKind.FunctionDeclaration;
+    public bool IsExtension { get; init; }
 
     public SyntaxToken? ReadonlyKeyword { get; init; }
 

@@ -102,6 +102,7 @@ public enum XelibSymbolFlags : uint
     CapturingLambda = 1 << 19,
     Allocator = 1 << 20,
     AllocatorField = 1 << 21,
+    Extension = 1 << 22,
 }
 
 public enum XelibFunctionKind : ushort

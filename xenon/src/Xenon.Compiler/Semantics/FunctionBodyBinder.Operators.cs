@@ -45,6 +45,9 @@ internal sealed partial class FunctionBodyBinder
     }
 
     private IEnumerable<FunctionSymbol> DiscoverOperators(IEnumerable<TypeSymbol> types, OperatorKind kind)
+        => DiscoverOperators(types, kind, LexicalAccessContext);
+
+    private static IEnumerable<FunctionSymbol> DiscoverOperators(IEnumerable<TypeSymbol> types, OperatorKind kind, Symbol context)
     {
         var discovered = new HashSet<FunctionSymbol>();
         foreach (StructTypeSymbol type in types.Select(OperatorFacts.ValueType).OfType<StructTypeSymbol>().Distinct())
@@ -54,7 +57,7 @@ internal sealed partial class FunctionBodyBinder
             foreach (FunctionSymbol method in current.Methods)
             {
                 // Apply accessibility before inherited signature hiding as well as before ranking.
-                if (!method.IsStatic || method.OperatorKind != kind || !IsAccessible(method) ||
+                if (!method.IsStatic || method.OperatorKind != kind || !AccessibilityRules.IsAccessible(method, context) ||
                     visible.Any(candidate => candidate.HasSameSignature(method))) continue;
                 visible.Add(method);
                 if (discovered.Add(method)) yield return method;
@@ -84,31 +87,30 @@ internal sealed partial class FunctionBodyBinder
 
     private (FunctionSymbol Function, int[] Costs)[] FindUserConversions(BoundExpression source,
         TypeSymbol destination, bool explicitContext)
+        => _userConversionDepth != 0 ? [] : FindUserConversions(source, destination, explicitContext, LexicalAccessContext);
+
+    private static (FunctionSymbol Function, int[] Costs)[] FindUserConversions(BoundExpression source,
+        TypeSymbol destination, bool explicitContext, Symbol context)
     {
-        if (_userConversionDepth != 0 || destination is ReferenceTypeSymbol { IsReadonly: false }) return [];
+        if (destination is ReferenceTypeSymbol { IsReadonly: false }) return [];
         TypeSymbol valueDestination = OperatorFacts.ValueType(destination);
         if (TypeIdentity.AreSame(source.Type, BuiltinTypes.Error) ||
             TypeIdentity.AreSame(valueDestination, BuiltinTypes.Error)) return [];
-        _userConversionDepth++;
-        try
+        TypeSymbol[] types = [source.Type, valueDestination];
+        IEnumerable<FunctionSymbol> candidates = DiscoverOperators(types, OperatorKind.ImplicitConversion, context);
+        if (explicitContext) candidates = candidates.Concat(DiscoverOperators(types, OperatorKind.ExplicitConversion, context));
+        var matches = new List<(FunctionSymbol Function, int[] Costs)>();
+        foreach (FunctionSymbol candidate in candidates.Distinct())
         {
-            TypeSymbol[] types = [source.Type, valueDestination];
-            IEnumerable<FunctionSymbol> candidates = DiscoverOperators(types, OperatorKind.ImplicitConversion);
-            if (explicitContext) candidates = candidates.Concat(DiscoverOperators(types, OperatorKind.ExplicitConversion));
-            var matches = new List<(FunctionSymbol Function, int[] Costs)>();
-            foreach (FunctionSymbol candidate in candidates.Distinct())
-            {
-                if (candidate.Parameters.Length != 1 || candidate.ReturnType is ReferenceTypeSymbol) continue;
-                int? input = GetStandardArgumentConversionCost(candidate.Parameters[0].Type, source);
-                int? output = TypeFacts.GetImplicitConversionCost(valueDestination, candidate.ReturnType);
-                if (input is not null && output is not null)
-                    matches.Add((candidate, [input.Value, output.Value]));
-            }
-            return matches.Where(candidate => !matches.Any(other =>
-                !ReferenceEquals(other.Function, candidate.Function) &&
-                IsBetterConversionSequence(other.Costs, candidate.Costs))).ToArray();
+            if (candidate.Parameters.Length != 1 || candidate.ReturnType is ReferenceTypeSymbol) continue;
+            int? input = GetStandardArgumentConversionCost(candidate.Parameters[0].Type, source);
+            int? output = TypeFacts.GetImplicitConversionCost(valueDestination, candidate.ReturnType);
+            if (input is not null && output is not null)
+                matches.Add((candidate, [input.Value, output.Value]));
         }
-        finally { _userConversionDepth--; }
+        return matches.Where(candidate => !matches.Any(other =>
+            !ReferenceEquals(other.Function, candidate.Function) &&
+            IsBetterConversionSequence(other.Costs, candidate.Costs))).ToArray();
     }
 
     private bool TryBindUserConversion(BoundExpression source, TypeSymbol destination, TextLocation location,

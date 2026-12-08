@@ -1014,6 +1014,7 @@ internal sealed class XelibIrBuilder
                 if (value.IsVirtual) result |= XelibSymbolFlags.Virtual;
                 if (value.IsOverride) result |= XelibSymbolFlags.Override;
                 if (value.IsAbstract) result |= XelibSymbolFlags.Abstract;
+                if (value.IsExtension) result |= XelibSymbolFlags.Extension;
                 if (value.IsExtern) result |= XelibSymbolFlags.Extern;
                 if (value.IsExport) result |= XelibSymbolFlags.Export;
                 if (value.DelegatesToThisConstructor) result |= XelibSymbolFlags.DelegatesToThisConstructor;

@@ -1762,6 +1762,34 @@ public sealed class XelibContainerTests
         }
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void LegacyStaticExtensionImportsAsAnOrdinaryMethod(bool metadataOnly)
+    {
+        var library = Compilation.Create(SourceText.From(
+            "namespace Lib; public static struct Ops { public static int Legacy(int v) { return v; } } " +
+            "public int Current(this int v) { return v; }"));
+        byte[] image = XelibWriter.Write(library, new XelibWriteOptions("Lib"));
+        var symbols = XelibJson.Deserialize<ImmutableArray<XelibSymbolRecord>>(
+            XelibContainer.Read(image).GetRequiredSection(XelibSectionKind.Symbols).AsSpan(), null);
+        var legacy = Assert.Single(symbols, s => s.Kind == XelibSymbolKind.Function && s.Name == "Legacy");
+        var updated = symbols.Replace(legacy, legacy with { Flags = legacy.Flags | XelibSymbolFlags.Extension });
+        var reference = XelibReader.Read(RewriteSection(image, XelibSectionKind.Symbols, XelibJson.Serialize(updated)),
+            metadataOnly: metadataOnly);
+        var ns = Assert.Single(reference.GlobalNamespace.Namespaces);
+        Assert.False(Assert.Single(Assert.Single(ns.Structs).Methods).IsExtension);
+        Assert.Empty(ns.FindExtensions("Legacy"));
+        Assert.Single(ns.FindExtensions("Current"));
+        Compilation Consumer(string expression) => Compilation.Create(new CompilationOptions(), [reference],
+            SourceText.From($"using Lib; namespace App; int Run(int x) {{ return {expression}; }}"));
+        var direct = Consumer("Lib.Ops.Legacy(x) + x.Current()");
+        Assert.False(direct.HasErrors, string.Join(Environment.NewLine, direct.Diagnostics));
+        Assert.Empty(direct.SemanticModel.GlobalNamespace.Namespaces.Single(n => n.Name == "Lib").FindExtensions("Legacy"));
+        var dotted = Consumer("x.Legacy()");
+        Assert.Contains(dotted.Diagnostics, d => d.Id == DiagnosticIds.InvalidMemberReceiver);
+    }
+
     private static byte[] RewriteSection(byte[] original, XelibSectionKind replacementKind,
         byte[] replacement)
     {

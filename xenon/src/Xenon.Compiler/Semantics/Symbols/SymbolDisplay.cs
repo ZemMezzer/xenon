@@ -94,7 +94,8 @@ public static class SymbolDisplay
     {
         if (!function.TypeParameters.IsEmpty)
             name += $"<{string.Join(", ", function.TypeParameters.Select(parameter => parameter.Name))}>";
-        string signature = $"{name}({Parameters(function.Parameters, format, !diagnostic)})";
+        string receiverModifier = function.IsExtension && !diagnostic ? "this " : "";
+        string signature = $"{name}({receiverModifier}{Parameters(function.Parameters, format, !diagnostic)})";
         if (diagnostic) return signature;
         if (function.FunctionKind is FunctionKind.Constructor or FunctionKind.Destructor ||
             function.AllocationOperation != AllocationOperation.None)
