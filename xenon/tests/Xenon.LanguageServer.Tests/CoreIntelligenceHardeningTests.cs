@@ -7,11 +7,32 @@ using Xenon.Compiler.Syntax;
 using Xenon.Compiler.Text;
 using Xenon.LanguageServer.Protocol;
 using Xenon.LanguageServer.Text;
+using Xenon.ProjectSystem.LanguageServices;
 
 namespace Xenon.LanguageServer.Tests;
 
 public sealed class CoreIntelligenceHardeningTests
 {
+    [Fact]
+    public async Task HoverAdaptsTheSnapshotOccurrenceAfterANonBmpCharacter()
+    {
+        const string source = "namespace App;\r\n/* 🌒 */ int Echo(int n) { return n; }\r\nint Use() { return Echo(1); }";
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("hover.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        var snapshot = Assert.Single(session.Workspaces).CurrentSnapshot;
+        var document = Assert.Single(snapshot.Documents);
+        var services = new DocumentLanguageServices(snapshot, document.Id);
+        int offset = source.IndexOf("Echo", StringComparison.Ordinal);
+        var occurrence = Assert.IsType<HoverInfo>(await services.GetHoverAsync(offset));
+        Assert.Equal(new TextSpan(offset, 4), occurrence.Span);
+        var reply = await RequestAtAsync(session, "textDocument/hover", uri, source, offset);
+        Assert.Contains(occurrence.Display, reply.GetProperty("contents").GetProperty("value").GetString());
+        var start = reply.GetProperty("range").GetProperty("start");
+        Assert.Equal(1, start.GetProperty("line").GetInt32());
+        Assert.Equal("/* 🌒 */ int ".Length, start.GetProperty("character").GetInt32());
+    }
+
     [Fact]
     public async Task DotAfterAnInferredPointerOffersImportedExtensions()
     {
