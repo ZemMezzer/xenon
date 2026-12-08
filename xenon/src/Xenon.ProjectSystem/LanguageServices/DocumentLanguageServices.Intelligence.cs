@@ -225,24 +225,12 @@ public sealed partial class DocumentLanguageServices
         };
     }
 
-    private static SignatureCandidate[] IntrinsicSignatures(IntrinsicCallInfo intrinsic)
-    {
-        string operand = intrinsic.OperandType is null or ErrorTypeSymbol ? "T" : intrinsic.OperandType.ToDisplayString();
-        return intrinsic.Name switch
+    private static SignatureCandidate[] IntrinsicSignatures(IntrinsicCallInfo intrinsic) =>
+        intrinsic.GetSignatures().Select(form =>
         {
-            "malloc" => [Signature("void*", ("nuint", "size")), Signature("void*", ("nuint", "size"), ("nuint", "alignment"))],
-            "calloc" => [Signature("void*", ("nuint", "count"), ("nuint", "size"))],
-            "delete" or "free" => [Signature("void", (operand, "pointer"))],
-            "destruct" => [Signature("void", (operand, "value"))],
-            _ => throw new ArgumentOutOfRangeException(nameof(intrinsic)),
-        };
-
-        SignatureCandidate Signature(string result, params (string Type, string Name)[] args)
-        {
-            var parameters = args.Select(arg => new SignatureParameter(arg.Name, $"{arg.Type} {arg.Name}", null)).ToArray();
-            return new(null, $"{result} {intrinsic.Name}({string.Join(", ", parameters.Select(p => p.Display))})", parameters);
-        }
-    }
+            var parameters = form.Parameters.Select(arg => new SignatureParameter(arg.Name, $"{arg.TypeDisplay} {arg.Name}", null)).ToArray();
+            return new SignatureCandidate(null, $"{form.ReturnType} {intrinsic.Name}({string.Join(", ", parameters.Select(p => p.Display))})", parameters);
+        }).ToArray();
     private static string HoverDisplay(Symbol symbol)
     {
         string display = symbol.ToDisplayString(SymbolDisplayFormat.Declaration);

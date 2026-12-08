@@ -596,7 +596,7 @@ public sealed class Workspace : IDisposable
                     !ReferenceEquals(reference, project.ProjectReferences[index])).Any()));
         var snapshot = new WorkspaceSnapshot(current.Id,
             new WorkspaceGeneration(current.Generation.Value + 1),
-            current.RootProjectId, projects, metrics,
+            current.RootProjectId, projects, metrics, sourceMap,
             workspaceSymbolsUnchanged ? current.TryGetCachedSymbolIndex() : null,
             workspaceReferencesUnchanged ? current.TryGetCachedReferenceIndex() : null);
         return snapshot;
@@ -627,7 +627,7 @@ public sealed class Workspace : IDisposable
         int documentCount = projects.Sum(project => project.Documents.Length);
         return new WorkspaceSnapshot(workspaceId, WorkspaceGeneration.Initial,
             idsByIdentity[graph.Root.Identity],
-            projects, IncrementalAnalysisMetrics.Initial(documentCount, projects.Length));
+            projects, IncrementalAnalysisMetrics.Initial(documentCount, projects.Length), sourceMap);
     }
 
     private WorkspaceSnapshot CommitSave(WorkspaceSnapshot candidate, string physicalPath,

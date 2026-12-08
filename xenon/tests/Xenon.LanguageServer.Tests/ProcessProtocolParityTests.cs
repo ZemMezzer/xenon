@@ -10,6 +10,47 @@ namespace Xenon.LanguageServer.Tests;
 public sealed class ProcessProtocolParityTests
 {
     [Fact]
+    public async Task IntrinsicHoverAndSignatureHelpOnlyOfferBindableOperandForms()
+    {
+        const string source = """
+            namespace Calls;
+            void Bad() { free(1); delete(1); destruct(1); }
+            void Raw(int* p) { free(p); }
+            void Drop(int* p) { delete(p); }
+            void RawArray(int[] a) { free(a); }
+            void DropArray(int[] a) { delete(a); }
+            void BadVoid(void* p) { delete(p); }
+            """;
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var client = new LspProcessClient(Path.Combine(AppContext.BaseDirectory, "xenon.dll"));
+        await client.RequestAsync("initialize", new { rootUri = uri });
+        await client.NotifyAsync("initialized", new { });
+        await client.NotifyAsync("textDocument/didOpen", new { textDocument = new { uri, version = 1, text = source } });
+        var lines = source.Split('\n');
+        await Check(1, "free", "T* pointer", "T[] pointer");
+        await Check(1, "delete", "T* pointer", "T[] pointer");
+        await Check(1, "destruct", "T value");
+        await Check(2, "free", "int* pointer");
+        await Check(3, "delete", "int* pointer");
+        await Check(4, "free", "int[] pointer");
+        await Check(5, "delete", "int[] pointer");
+        await Check(6, "delete", "T* pointer", "T[] pointer");
+        Assert.Equal((0, string.Empty), await client.ShutdownAsync());
+
+        async Task Check(int line, string operation, params string[] operands)
+        {
+            int column = lines[line].IndexOf(operation + "(", StringComparison.Ordinal);
+            object At(int character) => new { textDocument = new { uri }, position = new { line, character } };
+            var expected = operands.Select(operand => $"void {operation}({operand})").ToArray();
+            var help = (await client.RequestAsync("textDocument/signatureHelp", At(column + operation.Length + 1))).GetProperty("result");
+            Assert.Equal(expected, help.GetProperty("signatures").EnumerateArray().Select(item => item.GetProperty("label").GetString()));
+            var hover = (await client.RequestAsync("textDocument/hover", At(column))).GetProperty("result");
+            Assert.Equal("```xenon\n" + string.Join("\n", expected) + "\n```", hover.GetProperty("contents").GetProperty("value").GetString());
+        }
+    }
+
+    [Fact]
     public async Task LooseFileWithoutNamespaceProducesUsableDocumentAndWorkspaceSymbols()
     {
         const string source = "int Main() { return 42; }";

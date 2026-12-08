@@ -27,9 +27,6 @@ public readonly record struct SymbolInfo(
     public static SymbolInfo FromSymbol(Symbol symbol) => new(symbol, [], CandidateReason.None);
 }
 
-/// <summary>A compiler operation selected after resolving ordinary callable values.</summary>
-public sealed record IntrinsicCallInfo(string Name, TypeSymbol? OperandType);
-
 public readonly record struct TypeInfo(TypeSymbol Type, TypeSymbol ConvertedType)
 {
     public bool IsError => Type is ErrorTypeSymbol || ConvertedType is ErrorTypeSymbol;

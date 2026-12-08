@@ -7,6 +7,25 @@ namespace Xenon.Compiler.Tests.ProjectSystem;
 
 public sealed class WorkspaceInvalidationTests
 {
+    [Fact]
+    public void SplitNamespaceSelectsTheFirstDeclarationOwnedByThisWorkspace()
+    {
+        using var directory = new WorkspaceTestDirectory();
+        directory.WriteProject("App");
+        using var workspace = directory.CreateWorkspace();
+        var snapshot = workspace.CurrentSnapshot;
+        var document = Assert.Single(snapshot.Documents);
+        var external = SourceText.From("namespace App; int Other() { return 0; }", "0-external.xe");
+        var shared = Compilation.Create(external, document.EffectiveText).SemanticModel.GlobalNamespace.Namespaces.Single();
+        Assert.Equal(2, shared.DeclaringSyntaxReferences.Length);
+        Assert.Equal(document.Id, snapshot.GetDeclaration(shared)!.Value.DocumentId);
+        Assert.True(snapshot.TryGetSymbolId(shared, out var id));
+        Assert.Equal(document.Id, id.DocumentId);
+        var outside = Compilation.Create(external).SemanticModel.GlobalNamespace.Namespaces.Single();
+        Assert.Null(snapshot.GetDeclaration(outside));
+        Assert.False(snapshot.TryGetSymbolId(outside, out _));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

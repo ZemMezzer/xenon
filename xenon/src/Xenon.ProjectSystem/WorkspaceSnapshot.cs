@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Xenon.Compiler.Semantics.Symbols;
+using Xenon.Compiler.Text;
 
 namespace Xenon.ProjectSystem;
 
@@ -8,6 +9,7 @@ public sealed class WorkspaceSnapshot
 {
     private readonly ImmutableDictionary<ProjectId, ProjectSnapshot> _projectsById;
     private readonly ImmutableDictionary<DocumentId, DocumentSnapshot> _documentsById;
+    private readonly ImmutableDictionary<SourceFileId, (ProjectId ProjectId, DocumentId DocumentId)> _sourceMap;
     private WorkspaceSymbolIndex? _symbolIndex;
     private WorkspaceReferenceIndex? _referenceIndex;
     private WorkspaceTypeRelationshipIndex? _typeRelationshipIndex;
@@ -15,6 +17,7 @@ public sealed class WorkspaceSnapshot
 
     internal WorkspaceSnapshot(WorkspaceId id, WorkspaceGeneration generation, ProjectId rootProjectId,
         ImmutableArray<ProjectSnapshot> projects, IncrementalAnalysisMetrics metrics,
+        ImmutableDictionary<SourceFileId, (ProjectId ProjectId, DocumentId DocumentId)> sourceMap,
         WorkspaceSymbolIndex? reusableSymbolIndex = null,
         WorkspaceReferenceIndex? reusableReferenceIndex = null)
     {
@@ -23,6 +26,7 @@ public sealed class WorkspaceSnapshot
         RootProjectId = rootProjectId;
         Projects = projects;
         Metrics = metrics;
+        _sourceMap = sourceMap;
         _projectsById = projects.ToImmutableDictionary(project => project.Id);
         _documentsById = projects.SelectMany(project => project.Documents)
             .ToImmutableDictionary(document => document.Id);
@@ -86,18 +90,13 @@ public sealed class WorkspaceSnapshot
     public bool TryGetSymbolId(Xenon.Compiler.Semantics.Symbols.Symbol symbol, out WorkspaceSymbolId id)
     {
         ArgumentNullException.ThrowIfNull(symbol);
-        var sourceMap = Documents.ToDictionary(document => document.SourceFileId,
-            document => (document.ProjectId, document.Id));
-        return WorkspaceIndexBuilder.TryCreateSymbolId(symbol, sourceMap, out id);
+        return WorkspaceIndexBuilder.TryCreateSymbolId(symbol, _sourceMap, out id);
     }
 
     public SourceReference? GetDeclaration(Xenon.Compiler.Semantics.Symbols.Symbol symbol)
     {
         ArgumentNullException.ThrowIfNull(symbol);
-        var sourceMap = Documents.ToDictionary(document => document.SourceFileId,
-            document => (document.ProjectId, document.Id));
-        return symbol.DeclaringSyntaxReferences.Any(reference => sourceMap.ContainsKey(reference.Source.FileId))
-            ? WorkspaceIndexBuilder.CreateDeclarationReference(symbol, sourceMap) : null;
+        return WorkspaceIndexBuilder.FindDeclaration(symbol, _sourceMap);
     }
 
     public async Task<WorkspaceTypeRelationshipIndex> GetTypeRelationshipIndexAsync(

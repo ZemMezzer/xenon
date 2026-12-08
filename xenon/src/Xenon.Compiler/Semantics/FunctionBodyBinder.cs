@@ -1411,6 +1411,8 @@ internal sealed partial class FunctionBodyBinder
             ValidateAllocationConstruction(created, null, GetLocation(syntax));
         }
         _semanticInfo.Types[syntax] = new TypeInfo(expression.Type, expression.Type);
+        if (syntax is FreeExpressionSyntax)
+            _semanticInfo.Symbols[syntax] = SymbolInfo.None with { Intrinsic = new("free", (expression as BoundFreeExpression)?.Pointer.Type) };
         if (GetReferencedSymbol(expression) is { } referenced)
         {
             if (!_semanticInfo.Symbols.ContainsKey(syntax))
@@ -3475,7 +3477,8 @@ internal sealed partial class FunctionBodyBinder
             (_scope.Lookup(namedTarget.IdentifierToken.Text)?.Type is FunctionPointerTypeSymbol or FunctionValueTypeSymbol ||
              _function.ContainingType?.FindInstanceField(namedTarget.IdentifierToken.Text)?.Type is FunctionPointerTypeSymbol or FunctionValueTypeSymbol);
         bool isLifetimeOperation = !indirectName && coreOperation is "destruct" or "delete";
-        bool isRawAllocation = !indirectName && coreOperation is "malloc" or "calloc";
+        var allocationForms = !indirectName && coreOperation is not null ? IntrinsicCallInfo.RawAllocationForms(coreOperation) : [];
+        bool isRawAllocation = !allocationForms.IsEmpty;
         BoundExpression? expressionTarget = syntax.TypeArguments is null &&
             syntax.Target is not (NameExpressionSyntax or MemberAccessExpressionSyntax)
                 ? BindExpression(syntax.Target) : null;
@@ -3488,7 +3491,7 @@ internal sealed partial class FunctionBodyBinder
                 if (isLifetimeOperation && index == 0)
                     return BindLifetimeInvalidationOperand(argument);
                 if (isRawAllocation)
-                    return BindExpressionWithExpectedType(argument, BuiltinTypes.NUInt);
+                    return BindExpressionWithExpectedType(argument, IntrinsicCallInfo.AllocationSizeType);
                 if (TryGetLambdaExpression(argument, out LambdaExpressionSyntax lambda))
                     return BindDeferredLambdaExpression(lambda, argument);
                 if (TryGetNamedFunctionExpression(argument, out ExpressionSyntax function))
@@ -3604,16 +3607,24 @@ internal sealed partial class FunctionBodyBinder
         }
 
         if (isLifetimeOperation || isRawAllocation)
+        {
+            BoundExpression operation = name.IdentifierToken.Text switch
+            {
+                "destruct" => BindLifetimeOperation(syntax, name, arguments),
+                "delete" => BindDeleteExpression(syntax, name, arguments),
+                _ => BindRawAllocationExpression(syntax, name, arguments, allocationForms),
+            };
             _semanticInfo.Symbols[name] = SymbolInfo.None with
             {
-                Intrinsic = new(name.IdentifierToken.Text, arguments.FirstOrDefault()?.Type),
+                Intrinsic = new(name.IdentifierToken.Text, operation switch
+                {
+                    BoundDeleteExpression deletion => deletion.Pointer.Type,
+                    BoundExplicitDestructExpression destruction => destruction.Target.Type,
+                    _ => null,
+                }),
             };
-        if (name.IdentifierToken.Text == "destruct")
-            return BindLifetimeOperation(syntax, name, arguments);
-        if (name.IdentifierToken.Text == "delete")
-            return BindDeleteExpression(syntax, name, arguments);
-        if (name.IdentifierToken.Text is "malloc" or "calloc")
-            return BindRawAllocationExpression(syntax, name, arguments);
+            return operation;
+        }
 
         TypeSymbol? callTargetType = ResolveUnqualifiedTypeForExpression(
             name.IdentifierToken.Text,
@@ -5222,7 +5233,6 @@ internal sealed partial class FunctionBodyBinder
     private BoundExpression BindFreeExpression(FreeExpressionSyntax syntax)
     {
         BoundExpression pointer = BindExpression(syntax.Pointer);
-        _semanticInfo.Symbols[syntax] = SymbolInfo.None with { Intrinsic = new("free", pointer.Type) };
         if (pointer is BoundNewExpression { Allocator: not null } or BoundArrayCreationExpression { Allocator: not null })
             _diagnostics.Report(syntax.FreeKeyword.Location, "custom allocator allocations require delete to restore the allocator", DiagnosticIds.InvalidFreeOperand);
         if (TypeIdentity.AreSame(pointer.Type, BuiltinTypes.Null))
@@ -5306,11 +5316,12 @@ internal sealed partial class FunctionBodyBinder
     private BoundExpression BindRawAllocationExpression(
         CallExpressionSyntax syntax,
         NameExpressionSyntax name,
-        ImmutableArray<BoundExpression> arguments)
+        ImmutableArray<BoundExpression> arguments,
+        ImmutableArray<IntrinsicSignature> forms)
     {
         string operation = name.IdentifierToken.Text;
-        bool validArity = operation == "malloc" ? arguments.Length is 1 or 2 : arguments.Length == 2;
-        if (!validArity)
+        var form = forms.FirstOrDefault(candidate => candidate.Parameters.Length == arguments.Length);
+        if (form?.AllocationKind is not { } kind)
         {
             string expected = operation == "malloc" ? "one or two arguments" : "exactly two arguments";
             _diagnostics.Report(name.IdentifierToken.Location,
@@ -5320,22 +5331,19 @@ internal sealed partial class FunctionBodyBinder
         var converted = arguments.ToBuilder();
         for (int index = 0; index < arguments.Length; index++)
         {
-            if (TypeFacts.CanAssign(BuiltinTypes.NUInt, arguments[index].Type)) continue;
+            if (TypeFacts.CanAssign(IntrinsicCallInfo.AllocationSizeType, arguments[index].Type)) continue;
             if (TypeFacts.IsInteger(arguments[index].Type) &&
                 _constants.TryFold(arguments[index], out object? constant) &&
                 SemanticAnalyzer.ToInteger(constant) is { Sign: >= 0 } integer &&
                 integer <= uint.MaxValue)
             {
-                converted[index] = new BoundCastExpression(arguments[index], BuiltinTypes.NUInt);
+                converted[index] = new BoundCastExpression(arguments[index], IntrinsicCallInfo.AllocationSizeType);
                 continue;
             }
-            ReportCannotConvert(GetLocation(syntax.Arguments[index]), arguments[index].Type, BuiltinTypes.NUInt);
+            ReportCannotConvert(GetLocation(syntax.Arguments[index]), arguments[index].Type, IntrinsicCallInfo.AllocationSizeType);
             return new BoundErrorExpression();
         }
 
-        RawAllocationKind kind = operation == "calloc"
-            ? RawAllocationKind.Calloc
-            : arguments.Length == 2 ? RawAllocationKind.AlignedMalloc : RawAllocationKind.Malloc;
         return new BoundRawAllocationExpression(kind, converted.ToImmutable(),
             _fileScope.TypeFactory.PointerTo(BuiltinTypes.Void));
     }

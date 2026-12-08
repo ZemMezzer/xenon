@@ -362,25 +362,24 @@ internal static class WorkspaceIndexBuilder
         out WorkspaceSymbolId id)
     {
         symbol = symbol.GetOriginalDefinition();
-        foreach (var syntaxReference in symbol.DeclaringSyntaxReferences
-            .OrderBy(reference => reference.Path, StringComparer.Ordinal)
-            .ThenBy(reference => reference.Span.Start))
+        if (FindDeclaration(symbol, sourceMap) is { } declaration)
         {
-            if (!sourceMap.TryGetValue(syntaxReference.Source.FileId, out var owner)) continue;
-            id = CreateSymbolId(symbol, owner);
+            id = CreateSymbolId(symbol, (declaration.ProjectId, declaration.DocumentId));
             return true;
         }
         id = default;
         return false;
     }
 
-    internal static SourceReference CreateDeclarationReference(Symbol symbol,
+    internal static SourceReference? FindDeclaration(Symbol symbol,
         IReadOnlyDictionary<SourceFileId, (ProjectId ProjectId, DocumentId DocumentId)> sourceMap)
     {
-        SyntaxReference declaration = symbol.DeclaringSyntaxReferences
-            .OrderBy(reference => reference.Path, StringComparer.Ordinal)
-            .ThenBy(reference => reference.Span.Start).First();
-        return CreateSourceReference(sourceMap[declaration.Source.FileId], declaration.Location);
+        foreach (var declaration in symbol.DeclaringSyntaxReferences
+                     .OrderBy(reference => reference.Path, StringComparer.Ordinal)
+                     .ThenBy(reference => reference.Span.Start))
+            if (sourceMap.TryGetValue(declaration.Source.FileId, out var owner))
+                return CreateSourceReference(owner, declaration.Location);
+        return null;
     }
 
     private static WorkspaceSymbolId CreateSymbolId(Symbol symbol,
