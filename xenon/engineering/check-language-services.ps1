@@ -18,7 +18,7 @@ try {
     Invoke-Check dotnet @('test', 'tests/Xenon.LanguageServer.Tests', '-c', 'Release', '-m:1')
     Invoke-Check dotnet @('run', '--project', 'engineering/Xenon.EditorVocabulary', '-c', 'Release', '--',
         '--check', (Join-Path $extensionPath 'scripts/editor-vocabulary.json'))
-    Invoke-Check node @('--test', 'engineering/feature-coverage.test.mjs')
+    Invoke-Check node @('--test', 'engineering/feature-coverage.test.mjs', 'engineering/coverage-hardening.test.mjs')
     Invoke-Check node @('engineering/feature-coverage.mjs', $extensionPath, $report)
     $cliProject = 'src/Xenon.Cli/Xenon.Cli.csproj'
     $target = & dotnet msbuild $cliProject '-getProperty:TargetPath' '-p:Configuration=Release'

@@ -10,6 +10,63 @@ namespace Xenon.LanguageServer.Tests;
 public sealed class ProcessProtocolParityTests
 {
     [Fact]
+    public async Task AuditBaseline_ReturnOperandOffersNamespaceDeclarationOnBothSurfaces()
+    {
+        const string source = "int Main() { var answer = 42; return answer; }";
+        int offset = source.LastIndexOf("answer", StringComparison.Ordinal);
+        using var directory = new TestDirectory();
+        string path = directory.Write("main.xe", source);
+        string uri = DocumentUri.FromPath(path).AbsoluteUri;
+        using var workspace = Workspace.CreateOpenLooseDocument(path, source, new DocumentVersion(1));
+        var snapshot = workspace.CurrentSnapshot;
+        var services = new DocumentLanguageServices(snapshot, snapshot.Documents.Single().Id);
+        var candidates = await services.GetCompletionsAsync(offset);
+        Assert.Contains(candidates, item => item.Name == "answer" && item.Kind == Xenon.Compiler.Semantics.EditorSymbolKind.LocalVariable);
+        Assert.Contains(candidates, item => item.Name == "namespace" && item.Kind is null);
+
+        await using var client = new LspProcessClient(Path.Combine(AppContext.BaseDirectory, "xenon.dll"));
+        await client.RequestAsync("initialize", new { rootUri = uri });
+        await client.NotifyAsync("initialized", new { });
+        await client.NotifyAsync("textDocument/didOpen", new { textDocument = new { uri, version = 1, text = source } });
+        var completion = await client.RequestAsync("textDocument/completion",
+            new { textDocument = new { uri }, position = new { line = 0, character = offset } });
+        var items = completion.GetProperty("result").GetProperty("items").EnumerateArray().ToArray();
+        Assert.Contains(items, item => item.GetProperty("label").GetString() == "answer" && item.GetProperty("kind").GetInt32() == 6);
+        Assert.Contains(items, item => item.GetProperty("label").GetString() == "namespace" && item.GetProperty("kind").GetInt32() == 14);
+        Assert.Equal((0, string.Empty), await client.ShutdownAsync());
+    }
+
+    [Fact]
+    public async Task AuditBaseline_InferredLocalTypeExistsOnlyOnTypedSurface()
+    {
+        const string source = "int Main() { var answer = 42; return answer; }";
+        using var directory = new TestDirectory();
+        string path = directory.Write("main.xe", source);
+        string uri = DocumentUri.FromPath(path).AbsoluteUri;
+        using var workspace = Workspace.CreateOpenLooseDocument(path, source, new DocumentVersion(1));
+        var snapshot = workspace.CurrentSnapshot;
+        var services = new DocumentLanguageServices(snapshot, snapshot.Documents.Single().Id);
+        var hint = Assert.Single(await services.GetInlayHintsAsync(new TextSpan(0, source.Length)));
+        Assert.Equal(new InlayHint(source.IndexOf("answer", StringComparison.Ordinal) + "answer".Length, "int"), hint);
+
+        await using var client = new LspProcessClient(Path.Combine(AppContext.BaseDirectory, "xenon.dll"));
+        var initialized = await client.RequestAsync("initialize", new
+        {
+            rootUri = uri, capabilities = new { textDocument = new { inlayHint = new { dynamicRegistration = false } } },
+        });
+        Assert.False(initialized.GetProperty("result").GetProperty("capabilities").TryGetProperty("inlayHintProvider", out _));
+        await client.NotifyAsync("initialized", new { });
+        await client.NotifyAsync("textDocument/didOpen", new { textDocument = new { uri, version = 1, text = source } });
+        var response = await client.RequestAsync("textDocument/inlayHint", new
+        {
+            textDocument = new { uri },
+            range = new { start = new { line = 0, character = 0 }, end = new { line = 0, character = source.Length } },
+        });
+        Assert.Equal(LspErrorCodes.MethodNotFound, response.GetProperty("error").GetProperty("code").GetInt32());
+        Assert.Equal((0, string.Empty), await client.ShutdownAsync());
+    }
+
+    [Fact]
     public async Task IntrinsicHoverAndSignatureHelpOnlyOfferBindableOperandForms()
     {
         const string source = """

@@ -1,0 +1,18 @@
+# Language services coverage hardening
+
+## Stage 0 — External review baseline
+
+On 2026-12-08 the Windows x64 checkout used compiler `54aed2c` and extension `6944325`. An audited SDK 10.0.404 was selected by the working tree. The pre-existing local SDK configuration and two extension-host test edits are outside this stage's commit.
+
+| Finding | Reproduction and consequence | Required change |
+| --- | --- | --- |
+| Completion evidence | `allocator-lifecycle#co-newvalueValue` returned only `Value`, kind 22, detail `Value · struct`. The validator credited destructors because it found a labelled item and a destructor compiler anchor elsewhere in the fixture. | Bind each cell to an independently reviewed assertion about its operation and source site. |
+| Snapshot acceptance | Starting with fresh fixture observations, removing `~Value` and `~ChildValue` from `ws-documentValue` dropped the passing count from 1164 to 1161. Approving that truncated array restored all 1164. This in-memory validator experiment kept the server binary intact. The permanent Node reproduction uses simulated observations. | Require destructor identity and declaration location in the live workspace-symbol result, independently of snapshot approval. |
+| Inlay hints | For `var answer = 42` the typed API returned `int` immediately after `answer`. A real stdio client advertising hint support received no provider during initialization and error `-32601` on `textDocument/inlayHint`. | Wire the existing operation through capability negotiation, request dispatch and the editor client. |
+| Keyword completion | At the start of the operand in `return answer;`, both typed completion and stdio completion offered the local `answer` and the declaration keyword `namespace`. The default completion branch appended the editor keyword inventory. | Apply frontend context to keyword selection and retain both positive and negative protocol assertions. |
+| Semantic evolution | Commit `ec8ed77` changed binder behavior for dereferencing pointers using existing `BoundUnaryExpression` and `StarToken`. Reflection over concrete AST and symbol types, token legends and diagnostic families observes the same categories for that rule. `checkInventory` compares two declared feature lists. Neither takes changes to binder rules as input. This is a structural limitation demonstrated by a historical source change, with no evidence that this particular fix introduced an editor defect. | Check reviewable compiler change impact alongside structural exhaustiveness. |
+| Hosted verification | GitHub reported zero workflow runs for both local HEADs. The published compiler `cc8a0aa` passed native Windows x64, Windows Arm64 and macOS Arm64 builds, plus Windows x64 and macOS managed/E2E jobs. The extension's published `73818e1` passed a tag release. Both `main` branch responses had `protected: false`. The protection details endpoint returned HTTP 401. | Report results by exact revision and platform. Verify editor and compiler together. |
+
+The full baseline validator exercised 31 managed fixture cases and the extension's TextMate adapter across 30 fixtures. It reported 100 features, 1164 passing cells and 336 exceptions. The original seven Node unit tests passed. With the new reproductions, nine validator tests, ten compiler conversion tests and all 313 LSP tests passed. A green characterization test records reproducibility of the defect.
+
+Hosted records are available for the [compiler workflow](https://github.com/ZemMezzer/xenon/actions/runs/48040138695) and the [extension release](https://github.com/ZemMezzer/xenon.vscode/actions/runs/46130302892).
