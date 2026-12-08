@@ -1417,7 +1417,7 @@ internal sealed class Parser
         SyntaxToken openBrace = MatchToken(SyntaxKind.OpenBraceToken);
         var statements = ImmutableArray.CreateBuilder<StatementSyntax>();
 
-        while (Current.Kind is not SyntaxKind.CloseBraceToken and not SyntaxKind.EndOfFileToken)
+        while (!AtEndOfStatementBlock())
         {
             int start = _position;
             statements.Add(ParseStatement());
@@ -1430,6 +1430,49 @@ internal sealed class Parser
 
         SyntaxToken closeBrace = MatchToken(SyntaxKind.CloseBraceToken);
         return new BlockStatementSyntax(openBrace, statements.ToImmutable(), closeBrace);
+    }
+
+    private bool AtEndOfStatementBlock() =>
+        Current.Kind is SyntaxKind.CloseBraceToken or SyntaxKind.EndOfFileToken || StartsEnclosingDeclaration();
+
+    // These forms cannot start a local statement. Leave the tokens for the enclosing
+    // declaration parser; MatchToken records the missing brace at the actual boundary.
+    private bool StartsEnclosingDeclaration()
+    {
+        if (IsAccessibilityModifier(Current.Kind) || Current.Kind is SyntaxKind.ExternKeyword or SyntaxKind.ExportKeyword or
+            SyntaxKind.StructKeyword or SyntaxKind.EnumKeyword or SyntaxKind.InterfaceKeyword or SyntaxKind.TemplateKeyword)
+            return true;
+        int offset = Current.Kind is SyntaxKind.ConstKeyword or SyntaxKind.ReadonlyKeyword or SyntaxKind.AsyncKeyword ? 1 : 0;
+        if (!TryScanDeclarationType(ref offset, out bool continuedAfterDot) || continuedAfterDot) return false;
+        offset = FunctionParameterListOffset(offset + 1);
+        if (offset < 0) return false;
+
+        // A pointer return type and a product such as a * f() have the same
+        // prefix. Require a declaration continuation before leaving the block.
+        int depth = 0;
+        do
+        {
+            SyntaxKind kind = Peek(offset++).Kind;
+            if (kind == SyntaxKind.OpenParenthesisToken) depth++;
+            else if (kind == SyntaxKind.CloseParenthesisToken) depth--;
+            else if (kind is SyntaxKind.EndOfFileToken or SyntaxKind.SemicolonToken or
+                SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken) return false;
+        } while (depth > 0);
+        return Peek(offset).Kind is SyntaxKind.OpenBraceToken or SyntaxKind.WhereKeyword;
+    }
+
+    private int FunctionParameterListOffset(int offset)
+    {
+        if (Peek(offset).Kind == SyntaxKind.LessToken)
+        {
+            do
+            {
+                offset++;
+                if (Peek(offset++).Kind != SyntaxKind.IdentifierToken) return -1;
+            } while (Peek(offset).Kind == SyntaxKind.CommaToken);
+            if (Peek(offset++).Kind != SyntaxKind.GreaterToken) return -1;
+        }
+        return Peek(offset).Kind == SyntaxKind.OpenParenthesisToken ? offset : -1;
     }
 
     private void ReportMisplacedAllocatorModifier() => Diagnostics.Report(NextToken().Location,
@@ -1563,14 +1606,14 @@ internal sealed class Parser
         MatchToken(SyntaxKind.CloseParenthesisToken);
         SyntaxToken openBrace = MatchToken(SyntaxKind.OpenBraceToken);
         var sections = ImmutableArray.CreateBuilder<SwitchSectionSyntax>();
-        while (Current.Kind is not SyntaxKind.CloseBraceToken and not SyntaxKind.EndOfFileToken)
+        while (!AtEndOfStatementBlock())
         {
             int start = _position;
             SyntaxToken label = Current.Kind == SyntaxKind.DefaultKeyword ? NextToken() : MatchToken(SyntaxKind.CaseKeyword);
             ExpressionSyntax? value = label.Kind == SyntaxKind.DefaultKeyword ? null : ParseExpression(allowTrailingColon: true);
             MatchToken(SyntaxKind.ColonToken);
             var statements = ImmutableArray.CreateBuilder<StatementSyntax>();
-            while (Current.Kind is not SyntaxKind.CaseKeyword and not SyntaxKind.DefaultKeyword and not SyntaxKind.CloseBraceToken and not SyntaxKind.EndOfFileToken)
+            while (Current.Kind is not SyntaxKind.CaseKeyword and not SyntaxKind.DefaultKeyword && !AtEndOfStatementBlock())
             {
                 int statementStart = _position;
                 statements.Add(ParseStatement());
@@ -1908,7 +1951,7 @@ internal sealed class Parser
             {
                 TypeArgumentListSyntax typeArguments = ParseTypeArgumentList();
                 SyntaxToken operatorToken = NextToken();
-                SyntaxToken memberToken = MatchToken(SyntaxKind.IdentifierToken);
+                SyntaxToken memberToken = ParseMemberName();
                 expression = new MemberAccessExpressionSyntax(expression, operatorToken, memberToken)
                 {
                     ReceiverTypeArguments = typeArguments,
@@ -1929,7 +1972,7 @@ internal sealed class Parser
             if (Current.Kind is SyntaxKind.DotToken or SyntaxKind.ArrowToken)
             {
                 SyntaxToken operatorToken = NextToken();
-                SyntaxToken memberToken = MatchToken(SyntaxKind.IdentifierToken);
+                SyntaxToken memberToken = ParseMemberName();
                 expression = new MemberAccessExpressionSyntax(expression, operatorToken, memberToken);
                 continue;
             }
@@ -2058,14 +2101,9 @@ internal sealed class Parser
 
         if (Current.Kind is SyntaxKind.EndOfFileToken or SyntaxKind.SemicolonToken or
             SyntaxKind.CloseParenthesisToken or SyntaxKind.CloseBracketToken or SyntaxKind.CloseBraceToken or
-            SyntaxKind.CommaToken)
+            SyntaxKind.CommaToken || StartsEnclosingDeclaration())
         {
-            Diagnostics.ReportUnexpectedToken(Current.Location, Current.Kind, SyntaxKind.IdentifierToken);
-            return new MissingExpressionSyntax(new SyntaxToken(
-                SyntaxKind.IdentifierToken,
-                new TextLocation(Current.Location.Source, new TextSpan(Current.Location.Span.Start, 0)),
-                string.Empty,
-                IsMissing: true));
+            return new MissingExpressionSyntax(MissingToken(SyntaxKind.IdentifierToken));
         }
 
         if (Current.Kind == SyntaxKind.CastKeyword)
@@ -2106,7 +2144,9 @@ internal sealed class Parser
                 allocator = ParseExpression();
                 MatchToken(SyntaxKind.CloseParenthesisToken);
             }
-            TypeSyntax type = ParseType(allowArraySuffix: false);
+            TypeSyntax type = StartsEnclosingDeclaration()
+                ? new NamedTypeSyntax([MissingToken(SyntaxKind.IdentifierToken)], [])
+                : ParseType(allowArraySuffix: false);
 
             if (Current.Kind == SyntaxKind.OpenBracketToken)
             {
@@ -2285,9 +2325,18 @@ internal sealed class Parser
 
     private bool IsVariableDeclaration()
     {
-        int offset = Current.Kind is SyntaxKind.ConstKeyword or SyntaxKind.ReadonlyKeyword ? 1 : 0;
+        int offset = 0;
+        if (Current.Kind is SyntaxKind.ConstKeyword or SyntaxKind.ReadonlyKeyword) offset++;
+        if (Peek(offset).Kind == SyntaxKind.VarKeyword) return true;
+        return TryScanDeclarationType(ref offset, out _) && FunctionParameterListOffset(offset + 1) < 0;
+    }
+
+    // On success offset points to the declarator name. Both local declaration
+    // lookahead and block recovery use the same qualified, generic and pointer forms.
+    private bool TryScanDeclarationType(ref int offset, out bool continuedAfterDot)
+    {
+        continuedAfterDot = false;
         SyntaxKind firstKind = Peek(offset).Kind;
-        if (firstKind == SyntaxKind.VarKeyword) return true;
         if (!SyntaxFacts.IsTypeName(firstKind))
         {
             return false;
@@ -2324,6 +2373,9 @@ internal sealed class Parser
             while (Peek(offset).Kind == SyntaxKind.DotToken &&
                    Peek(offset + 1).Kind == SyntaxKind.IdentifierToken)
             {
+                SyntaxToken dot = Peek(offset);
+                SyntaxToken part = Peek(offset + 1);
+                continuedAfterDot |= HasInterveningLineBreak(dot, part);
                 offset += 2;
             }
         }
@@ -2398,13 +2450,20 @@ internal sealed class Parser
         return Peek(offset).Kind == kind;
     }
 
-    private SyntaxToken MatchToken(SyntaxKind kind)
-    {
-        if (Current.Kind == kind)
-        {
-            return NextToken();
-        }
+    private static bool HasInterveningLineBreak(SyntaxToken left, SyntaxToken right) =>
+        left.Location.Span.End < right.Location.Span.Start &&
+        left.Location.Source.GetLinePosition(left.Location.Span.End).Line !=
+        right.Location.Source.GetLinePosition(right.Location.Span.Start).Line;
 
+    private SyntaxToken ParseMemberName() => Current.Kind == SyntaxKind.IdentifierToken &&
+        HasInterveningLineBreak(Peek(-1), Current) && StartsEnclosingDeclaration()
+        ? MissingToken(SyntaxKind.IdentifierToken) : MatchToken(SyntaxKind.IdentifierToken);
+
+    private SyntaxToken MatchToken(SyntaxKind kind) =>
+        Current.Kind == kind ? NextToken() : MissingToken(kind);
+
+    private SyntaxToken MissingToken(SyntaxKind kind)
+    {
         Diagnostics.ReportUnexpectedToken(Current.Location, Current.Kind, kind);
         return new SyntaxToken(
             kind,

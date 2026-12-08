@@ -1052,6 +1052,30 @@ public sealed class CoreIntelligenceHardeningTests
     }
 
     [Fact]
+    public async Task IncompleteMemberAccessKeepsCompletionTokensAndTheFollowingFunction()
+    {
+        const string source = """
+            namespace App;
+            struct Item { public int Field; }
+            void Broken(Item item) { item.
+            T Next<T>(T count) { return count; }
+            """;
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        int cursor = source.IndexOf("item.", StringComparison.Ordinal) + "item.".Length;
+        JsonElement completion = await RequestAtAsync(session, "textDocument/completion", uri, source, cursor);
+        Assert.Contains("Field", Labels(completion));
+        JsonElement hover = await RequestAtAsync(session, "textDocument/hover", uri, source,
+            source.IndexOf("Next", StringComparison.Ordinal));
+        Assert.Contains("Next<T>(T count)", hover.GetProperty("contents").GetProperty("value").GetString());
+        JsonElement tokens = Result(await session.HandleRequestAsync("textDocument/semanticTokens/full",
+            LspTestProtocol.Json(new { textDocument = new { uri } }), default));
+        Assert.Contains(DecodeTokens(source, tokens.GetProperty("data")),
+            token => token.Text == "Next" && LspCoreIntelligence.SemanticTokenTypes[token.Type] == "function");
+    }
+
+    [Fact]
     public async Task HoverAndPrepareRenameUseTheResolvedOccurrenceAtTheClosingIdentifierBoundary()
     {
         const string source = "namespace App; int Calc() { return 1; } int Use() { return Calc(); }";

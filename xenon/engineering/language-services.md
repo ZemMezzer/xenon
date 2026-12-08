@@ -64,6 +64,8 @@ All three initial test runs inside the sandbox timed out during VSTest's connect
 
 The compiler syntax, semantics and project-system suites passed 1,978/1,978 with no skips (`--filter "FullyQualifiedName~.Syntax.|FullyQualifiedName~.Semantics.|FullyQualifiedName~.ProjectSystem."`). A separate, unfiltered Debug solution run was started on the same baseline binaries. Its TRX files are written under `build/ide-audit/verified`. Later changes use Release binaries so they cannot replace the Debug assemblies under test.
 
+The unfiltered Debug compiler project completed with 4,898 passes, zero failures and zero skips in 20 min 39 s.
+
 An independent probe with the same Oniguruma and TextMate libraries used by the extension returned only the root `source.xenon` scope on the character literal in `char c = 'a';`, the numeric literal in `ulong n = 42ul;`, and the namespace name in `namespace Мир;`.
 
 Against the freshly built `xenon lsp` process, open the following document and request `textDocument/signatureHelp` just inside the opening parenthesis of each call in a function body. Both replies at baseline have `result: null`. This reproduces the structural-template and indirect-call gaps in otherwise complete source.
@@ -86,3 +88,9 @@ Post-review Release verification passed with zero build warnings/errors, 1,978 c
 The compiler now returns a resolved symbol together with its occurrence span. Hover and prepare-rename use that span even when the cursor touches the next token. Definition and reference indexes follow the same original definition through a generic specialization; type definition obtains the substituted type first. Constructor initializer candidates use compiler accessibility rules, including on incomplete calls. The lexer, parser, conditional names and rename share identifier and primitive-type facts.
 
 Independent review approved the changes, including a real stdio request on a derived generic type with an inaccessible base constructor. Regression tests check the selected identifier range at the declaration and use, generic interface property definition, references and substituted type, plus inaccessible constructor overloads. Post-review Release build had zero warnings/errors. All 1,978 compiler syntax/semantics/workspace tests and all 225 LSP tests passed.
+
+## Stage 2 · Error recovery
+
+The parser synthesizes missing expressions, member names and delimiters without consuming a following declaration. Blocks and switch sections share recovery boundaries. A non-consuming scan distinguishes function headers from calls, including a product such as `a * F();`. The independent reviewer found generic, pointer and qualified return types missing on the first pass and approved the corrected parser after repeating the stdio queries. A remaining diagnostic wording issue can report an expected identifier on the following identifier when a missing member is inserted there.
+
+Compiler cases cover incomplete allocation and allocator selection, ownership types, member access, using initializers, imports and namespace names. They assert compiler rejection, the recovered declaration and its bound parameter, or the explicit error type. Editor tests verify sibling hover and semantic tokens while completion still finds members of the incomplete receiver. Post-review Release build had zero warnings/errors. All 2,015 selected compiler tests and 226 LSP tests passed.
