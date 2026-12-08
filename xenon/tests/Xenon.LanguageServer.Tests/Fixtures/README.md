@@ -1,0 +1,9 @@
+# Language service fixtures
+
+Add a named `*.fixture.json` beside its reviewed `*.snapshot.json`. The runner opens `entry` as a standalone source, project or workspace. The `files` object holds the relative paths and contents of the project manifests and source files. A step opens its file on first use. Subsequent steps send an unsaved change. Supply `text` to replace the contents and set new markers.
+
+Each query has a unique result ID and a protocol method. Use `diagnostics` to snapshot the publication for the edited version. Use a named marker such as `/*@call*/` and `"at": "call"` for a cursor. For a hover or prepare-rename range, put `/*@word.start*/` and `/*@word.end*/` around the spelling and supply `"selection": "word"`. Markers are removed before the compiler sees the text. Positions count UTF-16 code units. The public-api example covers cross-project definitions, references, rename edits, signature help and a change that introduces and clears a diagnostic.
+
+Run `dotnet test xenon/tests/Xenon.LanguageServer.Tests --filter FullyQualifiedName~LanguageFixtureTests` from the compiler repository. A mismatch writes a sibling `*.actual.json` in the **test binary's Fixtures directory**. Review each difference against the source and expected semantics before editing a checked-in snapshot. The runner only reads the checked-in expectations. Array order is preserved for ranked results, signatures and edits. Locations use fixture-relative paths. Semantic tokens show source spelling, UTF-16 line and columns, classification and modifiers.
+
+TextMate snapshots run in the extension repository through `npm test`. Pair a source in `test/fixtures/snapshots` with a `.xe.scopes.json` file. The test carries the TextMate rule stack across lines and displays changed scopes with their source text and ranges.

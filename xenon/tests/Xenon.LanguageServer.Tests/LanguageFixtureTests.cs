@@ -1,0 +1,176 @@
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using System.Threading.Channels;
+using Xenon.Compiler.Text;
+using Xenon.LanguageServer.Protocol;
+using Xenon.LanguageServer.Text;
+
+namespace Xenon.LanguageServer.Tests;
+
+public sealed class LanguageFixtureTests
+{
+    private static readonly string Fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures");
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        WriteIndented = true,
+        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+    public static IEnumerable<object[]> Cases() => Directory.GetFiles(Fixtures, "*.fixture.json")
+        .Order(StringComparer.Ordinal).Select(path => new object[] { Path.GetFileName(path)[..^".fixture.json".Length] });
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public async Task MatchesReviewedSnapshot(string name)
+    {
+        var fixture = JsonSerializer.Deserialize<Fixture>(File.ReadAllText(Path.Combine(Fixtures, name + ".fixture.json")), Json)!;
+        using var directory = new TestDirectory();
+        var sources = fixture.Files.ToDictionary(pair => pair.Key, pair => MarkedText.Parse(pair.Value));
+        Assert.Contains(fixture.Entry, sources.Keys);
+        foreach (var (file, marked) in sources)
+        {
+            Assert.False(Path.IsPathRooted(file) || file.Split('/', '\\').Contains(".."), file);
+            directory.Write(file, marked.Source.Text);
+        }
+        var publications = Channel.CreateUnbounded<JsonElement>();
+        await using var session = new LanguageServerSession((method, payload) =>
+        {
+            if (method == "textDocument/publishDiagnostics")
+                publications.Writer.TryWrite(JsonSerializer.SerializeToElement(payload, Json));
+            return Task.CompletedTask;
+        }, diagnosticDebounce: TimeSpan.Zero);
+
+        var entry = directory.PathOf(fixture.Entry);
+        var initParams = Path.GetExtension(entry) == ".xe"
+            ? LspTestProtocol.Json(new { rootUri = DocumentUri.FromPath(entry).AbsoluteUri })
+            : LspTestProtocol.Json(new { initializationOptions = new { workspacePath = entry } });
+        var init = await session.HandleRequestAsync("initialize", initParams, default);
+        var legend = JsonSerializer.SerializeToElement(init, Json).GetProperty("capabilities")
+            .GetProperty("semanticTokensProvider").GetProperty("legend");
+        await session.HandleNotificationAsync("initialized", LspTestProtocol.Json(new { }), default);
+        var actual = new JsonObject();
+        var versions = new Dictionary<string, int>();
+        foreach (var step in fixture.Steps)
+        {
+            Assert.Contains(step.File, sources.Keys);
+            string uri = DocumentUri.FromPath(directory.PathOf(step.File)).AbsoluteUri;
+            var marked = step.Text is null ? sources[step.File] : MarkedText.Parse(step.Text);
+            sources[step.File] = marked;
+            int version = versions.GetValueOrDefault(step.File) + 1;
+            versions[step.File] = version;
+            if (version == 1)
+                await session.HandleNotificationAsync("textDocument/didOpen", LspTestProtocol.Json(new
+                    { textDocument = new { uri, version, text = marked.Source.Text } }), default);
+            else
+                await session.HandleNotificationAsync("textDocument/didChange", LspTestProtocol.Json(new
+                    { textDocument = new { uri, version }, contentChanges = new[] { new { text = marked.Source.Text } } }), default);
+
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            JsonElement publication;
+            do { publication = await publications.Reader.ReadAsync(timeout.Token); }
+            while (publication.GetProperty("uri").GetString() != uri || publication.GetProperty("version").GetInt32() != version);
+            foreach (var query in step.Queries)
+            {
+                var position = query.At is null ? default : marked.Position(query.At);
+                var parameters = LspTestProtocol.Json(new { textDocument = new { uri }, position,
+                    newName = query.NewName, query = query.Search ?? "", context = new { includeDeclaration = true } });
+                var result = query.Method == "diagnostics" ? publication.GetProperty("diagnostics") :
+                    JsonSerializer.SerializeToElement(await session.HandleRequestAsync(query.Method, parameters, default), Json);
+                if (query.Selection is not null)
+                {
+                    var selection = result.GetProperty("range").Deserialize<LspRange>(Json);
+                    Assert.Equal(new LspRange(marked.Position(query.Selection + ".start"), marked.Position(query.Selection + ".end")), selection);
+                }
+                var snapshot = query.Method == "textDocument/semanticTokens/full" ? DecodeTokens(result, marked.Source, legend) :
+                    Normalize(result, directory.Path);
+                if (snapshot is JsonArray array && query.Method is "diagnostics" or "textDocument/references" or
+                    "textDocument/definition" or "textDocument/typeDefinition" or "textDocument/implementation")
+                    snapshot = new JsonArray(array.OrderBy(node => node?.ToJsonString(), StringComparer.Ordinal)
+                        .Select(node => node?.DeepClone()).ToArray());
+                actual.Add(query.Id, snapshot);
+            }
+        }
+
+        Assert.NotEmpty(actual);
+        string expectedPath = Path.Combine(Fixtures, name + ".snapshot.json");
+        string resultText = actual.ToJsonString(Json).ReplaceLineEndings("\n");
+        string expected = File.Exists(expectedPath) ? File.ReadAllText(expectedPath).ReplaceLineEndings("\n").TrimEnd() : "";
+        if (expected != resultText)
+            File.WriteAllText(Path.Combine(Fixtures, name + ".actual.json"), resultText + "\n");
+        Assert.Equal(expected, resultText);
+    }
+
+    private static JsonArray DecodeTokens(JsonElement result, SourceText source, JsonElement legend)
+    {
+        string[] types = legend.GetProperty("tokenTypes").Deserialize<string[]>()!;
+        string[] modifiers = legend.GetProperty("tokenModifiers").Deserialize<string[]>()!;
+        int[] data = result.GetProperty("data").Deserialize<int[]>()!;
+        Assert.Equal(0, data.Length % 5);
+        var tokens = new JsonArray();
+        int line = 0, character = 0;
+        for (int i = 0; i < data.Length; i += 5)
+        {
+            line += data[i];
+            character = (data[i] == 0 ? character : 0) + data[i + 1];
+            int length = data[i + 2], bits = data[i + 4];
+            Assert.InRange(character + length, character + 1, source.GetLineLength(line));
+            Assert.Equal(0, bits >> modifiers.Length);
+            string text = source.Text.Substring(source.GetLineStart(line) + character, length);
+            var flags = modifiers.Where((_, bit) => (bits & (1 << bit)) != 0);
+            tokens.Add($"{line}:{character}-{character + length} {text} | {string.Join(" ", flags.Prepend(types[data[i + 3]]))}");
+        }
+        return tokens;
+    }
+
+    private static JsonNode? Normalize(JsonElement value, string root)
+    {
+        if (value.ValueKind == JsonValueKind.String)
+            return JsonValue.Create(RelativeUri(value.GetString()!, root));
+        if (value.ValueKind == JsonValueKind.Array)
+            return new JsonArray(value.EnumerateArray().Select(item => Normalize(item, root)).ToArray());
+        if (value.ValueKind != JsonValueKind.Object) return JsonNode.Parse(value.GetRawText());
+        if (value.TryGetProperty("start", out var start) && start.ValueKind == JsonValueKind.Object &&
+            value.TryGetProperty("end", out var end) && end.ValueKind == JsonValueKind.Object)
+            return JsonValue.Create($"{Coordinate(start)}..{Coordinate(end)}");
+        var obj = new JsonObject();
+        foreach (var property in value.EnumerateObject().OrderBy(p => RelativeUri(p.Name, root), StringComparer.Ordinal))
+            obj.Add(RelativeUri(property.Name, root), Normalize(property.Value, root));
+        return obj;
+    }
+
+    private static string Coordinate(JsonElement pos) => $"{pos.GetProperty("line")}:{pos.GetProperty("character")}";
+
+    private static string RelativeUri(string value, string root)
+    {
+        if (!value.StartsWith("file:", StringComparison.OrdinalIgnoreCase)) return value;
+        string relative = Path.GetRelativePath(root, new Uri(value).LocalPath).Replace('\\', '/');
+        Assert.False(relative.StartsWith("../", StringComparison.Ordinal) || Path.IsPathRooted(relative), value);
+        return relative;
+    }
+
+    private sealed record Fixture(string Entry, Dictionary<string, string> Files, Step[] Steps);
+    private sealed record Step(string File, string? Text, Query[] Queries);
+    private sealed record Query(string Id, string Method, string? At, string? Selection, string? NewName, string? Search);
+
+    private sealed record MarkedText(SourceText Source, Dictionary<string, int> Offsets)
+    {
+        public LspPosition Position(string name) => LspTextCoordinates.ToPosition(Source, Offsets[name]);
+
+        public static MarkedText Parse(string input)
+        {
+            var clean = new StringBuilder();
+            var offsets = new Dictionary<string, int>(StringComparer.Ordinal);
+            int previous = 0;
+            foreach (Match marker in Regex.Matches(input, @"/\*@([\w.-]+)\*/"))
+            {
+                clean.Append(input, previous, marker.Index - previous);
+                offsets.Add(marker.Groups[1].Value, clean.Length);
+                previous = marker.Index + marker.Length;
+            }
+            clean.Append(input, previous, input.Length - previous);
+            return new(SourceText.From(clean.ToString()), offsets);
+        }
+    }
+}

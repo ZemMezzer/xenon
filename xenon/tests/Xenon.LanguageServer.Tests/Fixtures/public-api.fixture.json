@@ -1,0 +1,96 @@
+{
+  "entry": "App/App.xeproj",
+  "files": {
+    "Core/Core.xeproj": "[project]\nname=\"Core\"\ntype=\"static-library\"\n[source]\nroot=\"src\"\n",
+    "Core/src/lib.xe": "namespace Core;\npublic struct Box { public int Size; }\npublic int Twice(int n) { return n+n; }\n",
+    "App/App.xeproj": "[project]\nname=\"App\"\ntype=\"executable\"\n[source]\nroot=\"src\"\n[references]\nprojects=[\"../Core/Core.xeproj\"]\n",
+    "App/src/main.xe": "using Core;\nnamespace App;\nint Read(Box item) {\n    /* 🌒 */ return /*@fn.start*/Twice/*@fn.end*/(/*@arg*/item./*@field*/Size);\n}\n"
+  },
+  "steps": [
+    {
+      "file": "App/src/main.xe",
+      "queries": [
+        {
+          "id": "valid",
+          "method": "diagnostics"
+        },
+        {
+          "id": "tokens",
+          "method": "textDocument/semanticTokens/full"
+        },
+        {
+          "id": "field-completion",
+          "method": "textDocument/completion",
+          "at": "field"
+        },
+        {
+          "id": "hover",
+          "method": "textDocument/hover",
+          "at": "fn.start",
+          "selection": "fn"
+        },
+        {
+          "id": "signature",
+          "method": "textDocument/signatureHelp",
+          "at": "arg"
+        },
+        {
+          "id": "definition",
+          "method": "textDocument/definition",
+          "at": "fn.start"
+        },
+        {
+          "id": "type-definition",
+          "method": "textDocument/typeDefinition",
+          "at": "arg"
+        },
+        {
+          "id": "references",
+          "method": "textDocument/references",
+          "at": "fn.start"
+        },
+        {
+          "id": "rename",
+          "method": "textDocument/rename",
+          "at": "fn.start",
+          "newName": "DoubleValue"
+        },
+        {
+          "id": "prepare",
+          "method": "textDocument/prepareRename",
+          "at": "fn.start",
+          "selection": "fn"
+        },
+        {
+          "id": "outline",
+          "method": "textDocument/documentSymbol"
+        },
+        {
+          "id": "workspace",
+          "method": "workspace/symbol",
+          "search": "Twice"
+        }
+      ]
+    },
+    {
+      "file": "App/src/main.xe",
+      "text": "using Core;\nnamespace App;\nint Read(Box item) {\n    /* 🌒 */ return /*@fn.start*/Twice/*@fn.end*/(/*@arg*/item./*@field*/Length);\n}\n",
+      "queries": [
+        {
+          "id": "changed-diagnostics",
+          "method": "diagnostics"
+        }
+      ]
+    },
+    {
+      "file": "App/src/main.xe",
+      "text": "using Core;\nnamespace App;\nint Read(Box item) {\n    /* 🌒 */ return /*@fn.start*/Twice/*@fn.end*/(/*@arg*/item./*@field*/Size);\n}\n",
+      "queries": [
+        {
+          "id": "restored",
+          "method": "diagnostics"
+        }
+      ]
+    }
+  ]
+}
