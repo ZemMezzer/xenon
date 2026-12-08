@@ -1,10 +1,11 @@
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { checkContract } from "./semantic-contracts.mjs";
 import { fixtureSites } from "./fixture-sites.mjs";
+import { inventoryErrors, readSnapshot, updateSnapshot, verifySnapshots } from "./fixture-snapshots.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const testProject = resolve(here, "../tests/Xenon.LanguageServer.Tests");
@@ -44,7 +45,7 @@ function combinedState(evidence) {
   return "Passing";
 }
 
-function compilerAnchor(feature, anchor, cases, sites, results, owners) {
+function compilerAnchor(feature, anchor, sites, results, owners) {
   const { fixture, query } = anchor;
   const key = fixture + "#" + query;
   const entry = sites.get(fixture)?.get(query);
@@ -52,10 +53,8 @@ function compilerAnchor(feature, anchor, cases, sites, results, owners) {
     throw new Error(`Invalid compiler anchor: ${feature}/${key}`);
   const matches = value => value?.nodes?.includes(anchor.node) &&
     ["editorKind", "tokenKind", "spelling", "symbol"].every(k => anchor[k] === undefined || value[k] === anchor[k]);
-  const baseline = cases[fixture].expected[query];
-  if (baseline && !matches(baseline)) throw new Error(`Snapshot contradicts feature anchor: ${feature}/${key}`);
   const observation = results[fixture]?.[query];
-  const location = baseline ? entry.tokenSite(baseline) : entry.site(entry.query.at);
+  const location = observation === undefined ? entry.site(entry.query.at) : entry.tokenSite(observation);
   const identity = JSON.stringify([fixture, entry.step, location.uri, location.offset]);
   if (owners.has(identity)) throw new Error(`Duplicate feature anchor: ${feature} and ${owners.get(identity)}`);
   owners.set(identity, feature);
@@ -64,7 +63,7 @@ function compilerAnchor(feature, anchor, cases, sites, results, owners) {
   if (observation !== undefined) {
     state = "Failing";
     if (matches(observation)) {
-      observedSite = entry.tokenSite(observation);
+      observedSite = location;
       state = "Passing";
     }
   }
@@ -88,7 +87,7 @@ export function evaluate(features, cases, results, lexical, contracts = []) {
     }
     rows.set(feature.id, cells);
     if (!Array.isArray(feature.anchors) || !feature.anchors.length) throw new Error(`Missing compiler anchor for ${feature.id}`);
-    const checked = feature.anchors.map(anchor => compilerAnchor(feature.id, anchor, cases, sites, results, owners));
+    const checked = feature.anchors.map(anchor => compilerAnchor(feature.id, anchor, sites, results, owners));
     cells.compiler.evidence.push(...checked.map(c => c.evidence));
     anchors.set(feature.id, checked);
   }
@@ -110,8 +109,6 @@ export function evaluate(features, cases, results, lexical, contracts = []) {
         if (rows.get(id)[operation].requirement === "Not applicable") throw new Error(`Evidence contradicts exception: ${id}/${operation}`);
       }
     }
-    for (const id of Object.keys(cases[name].expected))
-      if (!entries.has(id) || entries.get(id).query.method === "textmate") throw new Error(`Stale snapshot: ${name}#${id}`);
   }
 
   const identities = new Set();
@@ -143,40 +140,107 @@ export function evaluate(features, cases, results, lexical, contracts = []) {
 }
 
 function run(command, args, env) {
-  const child = spawnSync(command, args, { stdio: "inherit", env, windowsHide: true });
+  const child = spawnSync(command, args, { cwd: resolve(here, ".."), stdio: "inherit", env, windowsHide: true });
   if (child.error) throw child.error;
   return child.status === 0;
 }
 
+const usage = "Usage: node feature-coverage.mjs [--snapshots | --contracts | --coverage | --update-snapshot <fixture>] <extension-checkout> [report.json]";
+
+export function parseMode(args) {
+  const inputs = [...args];
+  const mode = inputs[0]?.startsWith("--") ? inputs.shift() : "combined";
+  if (!["combined", "--snapshots", "--contracts", "--coverage", "--update-snapshot"].includes(mode)) throw new Error(usage);
+  const fixture = mode === "--update-snapshot" ? inputs.shift() : undefined;
+  if (mode === "--update-snapshot" && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(fixture ?? "")) throw new Error(usage);
+  const [extension, outputFile] = inputs;
+  if (!extension || inputs.some(input => input.startsWith("--")) || inputs.length > 2 ||
+      (outputFile && !["combined", "--coverage"].includes(mode))) throw new Error(usage);
+  return { mode, fixture, extension: resolve(extension), outputFile };
+}
+
 function main() {
-  const [extensionArg, outputFile] = process.argv.slice(2);
-  if (!extensionArg) throw new Error("Usage: node feature-coverage.mjs <extension checkout> [report.json]");
-  const extension = resolve(extensionArg);
-  const features = read(join(here, "language-feature-registry.json")).features;
-  checkInventory(read(join(here, "language-entities.json")).featureFamilies, features);
+  const args = process.argv.slice(2);
+  if (args.length === 1 && args[0] === "--help") {
+    console.log(usage);
+    return true;
+  }
+  const { mode, fixture, extension, outputFile } = parseMode(args);
+  const names = readdirSync(fixtures).filter(file => file.endsWith(".fixture.json"))
+    .map(file => basename(file, ".fixture.json")).sort();
+  if (!names.length) throw new Error("No language fixtures found");
+  if (fixture && !names.includes(fixture)) throw new Error(`Unknown fixture: ${fixture}`);
+  if (fixture && process.env.CI === "true") throw new Error("Snapshot approval is a local review operation");
+  // A report destination must not overwrite the source files used as evidence.
+  if (outputFile && [here, fixtures].some(dir => {
+    const path = relative(dir, resolve(outputFile));
+    return !isAbsolute(path) && path !== ".." && !path.startsWith(".." + sep);
+  })) throw new Error("Choose a report destination outside the registry and fixture source directories");
+  const compare = mode === "--snapshots" || mode === "combined";
+  const snapshotInventory = compare || fixture ? inventoryErrors(fixtures, names, "SNAPSHOT", fixture) : [];
+  if (fixture && snapshotInventory.length) throw new Error(snapshotInventory.join("\n"));
+  const baseline = Object.fromEntries((compare ? names : fixture ? [fixture] : [])
+    .map(name => [name, readSnapshot(join(fixtures, name + ".snapshot.json"))]));
   const temp = mkdtempSync(join(tmpdir(), "xenon-feature-"));
   try {
-    const cases = {};
-    for (const file of readdirSync(fixtures).filter(f => f.endsWith(".fixture.json"))) {
-      const name = basename(file, ".fixture.json");
-      const expected = join(fixtures, name + ".snapshot.json");
-      cases[name] = { fixture: read(join(fixtures, file)), expected: existsSync(expected) ? read(expected) : {} };
-    }
-    const env = { ...process.env, XENON_FEATURE_RESULTS: temp };
+    const env = { ...process.env, XENON_FEATURE_RESULTS: temp, XENON_FEATURE_COLLECT_ONLY: "1" };
     const managedOk = run("dotnet", ["test", testProject, "-c", "Release", "-m:1", "--filter",
       "FullyQualifiedName~LanguageFixtureTests", "--nologo"], env);
+    const collectionErrors = inventoryErrors(temp, names, "COLLECTION");
+    for (const message of collectionErrors) console.error(message);
+    const cases = Object.fromEntries(names.map(name => [name, { fixture: read(join(fixtures, name + ".fixture.json")), expected: {} }]));
+    const observations = Object.fromEntries(names.map(name => [name, readSnapshot(join(temp, name + ".json"))]));
+    const results = {};
+    let complete = managedOk && collectionErrors.length === 0;
+    for (const name of names) {
+      const observation = observations[name];
+      if (observation !== undefined) results[name] = JSON.parse(observation);
+      const expectedIDs = cases[name].fixture.steps.flatMap(step => step.queries.map(query => query.id));
+      if (!results[name] || expectedIDs.length === 0 || new Set(expectedIDs).size !== expectedIDs.length ||
+          expectedIDs.length !== Object.keys(results[name]).length ||
+          expectedIDs.some(id => !Object.hasOwn(results[name], id))) {
+        console.error(`COLLECTION NOT_RUN: missing or unexpected query observations for ${name}`);
+        complete = false;
+      }
+    }
+    const snapshotErrors = compare ? [...snapshotInventory, ...verifySnapshots(names, baseline, observations)] : [];
+    for (const message of snapshotErrors) console.error(message);
+    if (compare && !snapshotErrors.length && complete) console.log(`SNAPSHOTS PASS: ${names.length} fixtures`);
+    if (mode === "--snapshots") return complete && snapshotErrors.length === 0;
+
+    const features = read(join(here, "language-feature-registry.json")).features;
+    checkInventory(read(join(here, "language-entities.json")).featureFamilies, features);
     const scopeFile = join(temp, "scope-results.json");
     const lexicalOk = run(process.execPath, [join(extension, "scripts/check-feature-scopes.mjs"), fixtures, scopeFile], env);
-    const results = Object.fromEntries(Object.keys(cases).filter(name => existsSync(join(temp, name + ".json")))
-      .map(name => [name, read(join(temp, name + ".json"))]));
+    const contracts = read(join(here, "language-service-contracts.json"));
+    if (!Array.isArray(contracts) || !contracts.length) throw new Error("No reviewed semantic contracts");
     const report = evaluate(features, cases,
-      results, existsSync(scopeFile) ? read(scopeFile) : {}, read(join(here, "language-service-contracts.json")));
+      results, existsSync(scopeFile) ? read(scopeFile) : {}, contracts);
+    let contractsOk = complete && lexicalOk && existsSync(scopeFile);
+    for (const [feature, cells] of Object.entries(report)) {
+      for (const [operation, cell] of Object.entries(cells)) {
+        for (const evidence of cell.evidence) {
+          if (evidence.state === "Passing") continue;
+          contractsOk = false;
+          const detail = evidence.assertions?.filter(a => a.state !== "PASS").map(a => a.message).join("; ");
+          console.error(`CONTRACT ${evidence.state}: ${feature}/${operation} ${evidence.check} ${detail ?? ""}`);
+        }
+      }
+    }
+    if (contractsOk) console.log(`CONTRACTS PASS: ${contracts.length} registered contracts and their compiler anchors`);
+    if (mode === "--contracts") return contractsOk;
+    if (fixture) {
+      if (!contractsOk) return false;
+      updateSnapshot(join(fixtures, fixture + ".snapshot.json"), observations[fixture], baseline[fixture]);
+      console.log(`Updated ${fixture}.snapshot.json from this run; review the diff before committing.`);
+      return true;
+    }
     const marks = { "Passing": "PASS", "Failing": "FAIL", "Missing coverage": "MISSING", "Not applicable": "N/A" };
     console.log(["Feature", ...operations].join("\t"));
     for (const [id, cells] of Object.entries(report))
       console.log([id, ...operations.map(op => marks[cells[op].state])].join("\t"));
     if (outputFile) writeFileSync(outputFile, JSON.stringify(report, null, 2) + "\n");
-    return managedOk && lexicalOk && Object.values(report).every(cells =>
+    return contractsOk && snapshotErrors.length === 0 && Object.values(report).every(cells =>
       Object.values(cells).every(cell => cell.state === "Passing" || cell.state === "Not applicable"));
   } finally {
     rmSync(temp, { recursive: true, force: true });

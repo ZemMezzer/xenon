@@ -22,3 +22,16 @@ Hosted records are available for the [compiler workflow](https://github.com/ZemM
 The validator now credits compiler anchors and separately authored operation contracts. Each assertion names its feature, operation, layer, fixture, query and ID through its owning contract. The first workspace-symbol contract requires the destructor at the marked declaration, including its name, container, protocol kind and location. Changing the approved symbol snapshot no longer satisfies that contract. Fixture feature tags supply no passing result.
 
 A fresh Windows run with the first contract yielded 101 passing cells (100 compiler cells and one workspace-symbol cell), 1063 missing and 336 existing exceptions. The coverage command returned 1 for those gaps. The Release compiler build succeeded and the full LSP suite passed 313 tests. Review exposed two ways to use the wrong observation. Negative completion assertions now require the complete unfiltered answer. Compiler anchors now require the same effective sources across the whole fixture, including dependencies. Both reproductions are in the 23 passing Node tests.
+
+## Stage 2 — Independent snapshots and semantic contracts
+
+From the managed solution directory `xenon/`, each command starts a fresh fixture run. The normal .NET suite also checks the reviewed snapshots. Semantic evaluation reads the current results, marked sources and reviewed contracts. Changing an approved snapshot can change presentation expectations, including ordering and ranges, without rewriting the semantic assertions.
+
+| Command | Scope |
+| --- | --- |
+| `node engineering/feature-coverage.mjs --snapshots ../../xenon.vscode` | Compare fixture results against reviewed snapshots. |
+| `node engineering/feature-coverage.mjs --contracts ../../xenon.vscode` | Execute the registered semantic assertions. |
+| `node engineering/feature-coverage.mjs --coverage ../../xenon.vscode ../build/language-feature-coverage.json` | Report the matrix and require all applicable cells. |
+| `node engineering/feature-coverage.mjs --update-snapshot allocator-lifecycle ../../xenon.vscode` | Refresh one named fixture snapshot locally after checking its behavior. Review the resulting Git diff. |
+
+All 30 fixture snapshots matched. The independent contract command passed. Strict coverage returned exit 1 for the outstanding cells and wrote its report. The full LSP run passed 318 tests, the compiler conversion suite passed ten, and the Node suite passed 28. Following review, CI collects snapshot and contract diagnostics together before the ordinary LSP suite. The updater rejects orphaned snapshots, unexpected output files and missing snapshots belonging to another fixture.

@@ -14,12 +14,14 @@ function Invoke-Check([string]$Command, [string[]]$Arguments) {
 
 Push-Location (Join-Path $compilerPath 'xenon')
 try {
+    # Collect both diagnostics before a failing snapshot in the full suite can stop the job.
+    & node engineering/feature-coverage.mjs $extensionPath $report
+    $coverageExit = $LASTEXITCODE
     Invoke-Check dotnet @('test', 'engineering/Xenon.EditorFrontend.Tests', '-c', 'Release', '-m:1')
     Invoke-Check dotnet @('test', 'tests/Xenon.LanguageServer.Tests', '-c', 'Release', '-m:1')
     Invoke-Check dotnet @('run', '--project', 'engineering/Xenon.EditorVocabulary', '-c', 'Release', '--',
         '--check', (Join-Path $extensionPath 'scripts/editor-vocabulary.json'))
     Invoke-Check node @('--test', 'engineering/*.test.mjs')
-    Invoke-Check node @('engineering/feature-coverage.mjs', $extensionPath, $report)
     $cliProject = 'src/Xenon.Cli/Xenon.Cli.csproj'
     $target = & dotnet msbuild $cliProject '-getProperty:TargetPath' '-p:Configuration=Release'
     if ($LASTEXITCODE -ne 0) { throw 'Could not locate the built CLI' }
@@ -40,3 +42,4 @@ try {
     $env:XENON_TEST_EXECUTABLE = $previousExecutable
     Pop-Location
 }
+if ($coverageExit -ne 0) { throw "Language feature coverage exited with code $coverageExit" }

@@ -196,14 +196,61 @@ public sealed class LanguageFixtureTests
         }
 
         Assert.NotEmpty(actual);
-        string expectedPath = Path.Combine(Fixtures, name + ".snapshot.json");
         string resultText = actual.ToJsonString(Json).ReplaceLineEndings("\n");
-        if (Environment.GetEnvironmentVariable("XENON_FEATURE_RESULTS") is { Length: > 0 } output)
+        CheckOrCollectResult(Fixtures, name, resultText, Environment.GetEnvironmentVariable("XENON_FEATURE_RESULTS"),
+            Environment.GetEnvironmentVariable("XENON_FEATURE_COLLECT_ONLY"));
+    }
+
+    private static void CheckOrCollectResult(string fixtures, string name, string resultText, string? output, string? mode)
+    {
+        if (mode == "1" && (string.IsNullOrWhiteSpace(output) || !Directory.Exists(output)))
+            throw new InvalidOperationException("XENON_FEATURE_COLLECT_ONLY=1 requires an existing XENON_FEATURE_RESULTS directory.");
+        if (!string.IsNullOrEmpty(output))
             File.WriteAllText(Path.Combine(output, name + ".json"), resultText);
+        if (mode == "1") return;
+        string expectedPath = Path.Combine(fixtures, name + ".snapshot.json");
         string expected = File.Exists(expectedPath) ? File.ReadAllText(expectedPath).ReplaceLineEndings("\n").TrimEnd() : "";
         if (expected != resultText)
-            File.WriteAllText(Path.Combine(Fixtures, name + ".actual.json"), resultText + "\n");
+            File.WriteAllText(Path.Combine(fixtures, name + ".actual.json"), resultText + "\n");
         Assert.Equal(expected, resultText);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("0")]
+    [InlineData("true")]
+    [InlineData("1")]
+    public void CollectionSkipsSnapshotComparisonOnlyWhenExplicitlyRequested(string? mode)
+    {
+        using var directory = new TestDirectory();
+        string snapshot = directory.Write("sample.snapshot.json", """{"symbol":"before"}""");
+        string output = Directory.CreateDirectory(directory.PathOf("results")).FullName;
+        const string observed = """{"symbol":"after"}""";
+        void Run() => CheckOrCollectResult(directory.Path, "sample", observed, output, mode);
+        if (mode == "1")
+        {
+            Run();
+            Assert.False(File.Exists(directory.PathOf("sample.actual.json")));
+        }
+        else
+        {
+            Assert.Throws<Xunit.Sdk.EqualException>(Run);
+            Assert.Equal(observed + "\n", File.ReadAllText(directory.PathOf("sample.actual.json")));
+        }
+        Assert.Equal(observed, File.ReadAllText(Path.Combine(output, "sample.json")));
+        Assert.Equal("""{"symbol":"before"}""", File.ReadAllText(snapshot));
+    }
+
+    [Fact]
+    public void CollectOnlyRequiresAnExistingOutputDirectory()
+    {
+        using var directory = new TestDirectory();
+        foreach (string? output in new[] { null, " ", directory.PathOf("missing") })
+        {
+            var error = Assert.Throws<InvalidOperationException>(
+                () => CheckOrCollectResult(directory.Path, "sample", "{}", output, "1"));
+            Assert.Contains("XENON_FEATURE_RESULTS", error.Message);
+        }
     }
 
     private static JsonArray DecodeTokens(JsonElement result, SourceText source, JsonElement legend, LspPosition? position)

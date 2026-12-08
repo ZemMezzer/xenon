@@ -32,14 +32,14 @@ test("a required cell derives its outcome from observed results", () => {
   assert.equal(data.check().signatureHelp.state, "Not applicable");
 });
 
-test("empty snapshots and skipped or absent observations cannot establish coverage", () => {
+test("a snapshot entry cannot supply the result of a missing contract or query", () => {
   const data = input();
   const queries = data.cases.sample.fixture.steps[0].queries;
   queries.push({ id: "matches", method: "textDocument/references", features: ["fields"] });
   data.results.sample.matches = data.expected.matches = [];
   assert.equal(data.check().references.state, "Missing coverage");
   queries.pop();
-  assert.throws(data.check, /Stale snapshot/);
+  assert.equal(data.check().references.state, "Missing coverage");
 });
 
 test("unknown IDs, duplicate links and unjustified exceptions are rejected", () => {
@@ -91,11 +91,23 @@ test("relabeling a field fixture cannot establish indexer coverage", () => {
   data.cases.sample.fixture.steps[0].queries.push({ ...data.query, id: "alias", at: "same" });
   impostor.anchors[0].query = "alias";
   data.expected.alias = structuredClone(data.expected.resolved);
+  data.results.sample.alias = structuredClone(data.results.sample.resolved);
   assert.throws(data.check, /Duplicate feature anchor/);
   data.cases.sample.fixture.steps[0].queries[1].at = "inside";
   assert.throws(data.check, /Duplicate feature anchor/);
   data.features.shift();
   impostor.anchors[0].query = "resolved";
   impostor.anchors[0].node = "IndexerDeclaration";
-  assert.throws(data.check, /contradicts feature anchor/);
+  for (const q of data.cases.sample.fixture.steps[0].queries) q.features = ["indexers"];
+  assert.equal(evaluate(data.features, data.cases, data.results, {}).indexers.compiler.state, "Failing");
+});
+
+test("compiler contracts consume the current response even when the snapshot is absent or stale", () => {
+  const data = input();
+  data.expected.resolved = { nodes: ["WrongKind"], spelling: "Different" };
+  assert.equal(data.check().compiler.state, "Passing");
+  delete data.expected.resolved;
+  assert.equal(data.check().compiler.state, "Passing");
+  data.results.sample.resolved.editorKind = "LocalVariable";
+  assert.equal(data.check().compiler.state, "Failing");
 });
