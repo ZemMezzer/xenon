@@ -1,0 +1,20 @@
+{
+  "features": [
+    {
+      "id": "free-functions",
+      "name": "Free functions",
+      "notApplicable": {
+        "implementation": "A concrete namespace function has no implementation relationship or dispatch slot."
+      },
+      "anchors": [
+        {
+          "fixture": "public-api",
+          "query": "compiler-function",
+          "node": "CallExpression",
+          "editorKind": "Function",
+          "spelling": "Twice"
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "entry": "App/App.xeproj",
   "files": {
     "Core/Core.xeproj": "[project]\nname=\"Core\"\ntype=\"static-library\"\n[source]\nroot=\"src\"\n",
-    "Core/src/lib.xe": "namespace Core;\npublic struct Box { public int Size; }\npublic int Twice(int n) { return n+n; }\n",
+    "Core/src/lib.xe": "namespace Core;\npublic struct Box { public int Size; }\npublic int /*@decl*/Twice(int n) { return n+n; }\npublic Box /*@identity*/Identity(Box value) { return value; }\n",
     "App/App.xeproj": "[project]\nname=\"App\"\ntype=\"executable\"\n[source]\nroot=\"src\"\n[references]\nprojects=[\"../Core/Core.xeproj\"]\n",
     "App/src/main.xe": "using Core;\nnamespace App;\nint Read(Box item) {\n    /* 🌒 */ return /*@fn.start*/Twice/*@fn.end*/(/*@arg*/item./*@field*/Size);\n}\n"
   },
@@ -16,7 +16,10 @@
         },
         {
           "id": "tokens",
-          "method": "textDocument/semanticTokens/full"
+          "method": "textDocument/semanticTokens/full",
+          "features": [
+            "free-functions"
+          ]
         },
         {
           "id": "field-completion",
@@ -27,17 +30,26 @@
           "id": "hover",
           "method": "textDocument/hover",
           "at": "fn.start",
-          "selection": "fn"
+          "selection": "fn",
+          "features": [
+            "free-functions"
+          ]
         },
         {
           "id": "signature",
           "method": "textDocument/signatureHelp",
-          "at": "arg"
+          "at": "arg",
+          "features": [
+            "free-functions"
+          ]
         },
         {
           "id": "definition",
           "method": "textDocument/definition",
-          "at": "fn.start"
+          "at": "fn.start",
+          "features": [
+            "free-functions"
+          ]
         },
         {
           "id": "type-definition",
@@ -47,13 +59,19 @@
         {
           "id": "references",
           "method": "textDocument/references",
-          "at": "fn.start"
+          "at": "fn.start",
+          "features": [
+            "free-functions"
+          ]
         },
         {
           "id": "rename",
           "method": "textDocument/rename",
           "at": "fn.start",
-          "newName": "DoubleValue"
+          "newName": "DoubleValue",
+          "features": [
+            "free-functions"
+          ]
         },
         {
           "id": "prepare",
@@ -68,7 +86,27 @@
         {
           "id": "workspace",
           "method": "workspace/symbol",
-          "search": "Twice"
+          "search": "Twice",
+          "features": [
+            "free-functions"
+          ]
+        },
+        {
+          "id": "compiler-function",
+          "method": "compiler",
+          "at": "fn.start",
+          "features": [
+            "free-functions"
+          ]
+        },
+        {
+          "id": "function-completion",
+          "method": "textDocument/completion",
+          "at": "fn.start",
+          "label": "Twice",
+          "features": [
+            "free-functions"
+          ]
         }
       ]
     },
@@ -89,6 +127,63 @@
         {
           "id": "restored",
           "method": "diagnostics"
+        }
+      ]
+    },
+    {
+      "file": "Core/src/lib.xe",
+      "queries": [
+        {
+          "id": "core-outline",
+          "method": "textDocument/documentSymbol",
+          "features": [
+            "free-functions"
+          ]
+        },
+        {
+          "id": "function-result-type",
+          "method": "textDocument/typeDefinition",
+          "at": "identity",
+          "features": [
+            "free-functions"
+          ]
+        }
+      ],
+      "lexical": [
+        {
+          "id": "function-name",
+          "at": "decl",
+          "text": "Twice",
+          "scope": "entity.name.function.xenon",
+          "features": [
+            "free-functions"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "App/src/main.xe",
+      "text": "using Core;\nnamespace App;\nint Read(Box item) {\n    /* 🌒 */ return /*@fn.start*/Absent/*@fn.end*/(/*@arg*/item./*@field*/Size);\n}\n",
+      "queries": [
+        {
+          "id": "unresolved-function",
+          "method": "diagnostics",
+          "features": [
+            "free-functions"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "App/src/main.xe",
+      "text": "using Core; namespace App; int Read() { var value = Twice(2); return value; }",
+      "queries": [
+        {
+          "id": "inferred-call-result",
+          "method": "inlayHints",
+          "features": [
+            "free-functions"
+          ]
         }
       ]
     }

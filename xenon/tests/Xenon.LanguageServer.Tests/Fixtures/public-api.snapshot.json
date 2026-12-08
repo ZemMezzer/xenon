@@ -119,6 +119,32 @@
       "name": "Twice"
     }
   ],
+  "compiler-function": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Twice",
+    "symbol": "int Twice(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 68
+  },
+  "function-completion": [
+    {
+      "detail": "int Twice(int n) · function",
+      "filterText": "Twice",
+      "insertText": "Twice",
+      "kind": 3,
+      "label": "Twice",
+      "sortText": "0_Twice"
+    }
+  ],
   "changed-diagnostics": [
     {
       "code": "XE2064",
@@ -128,5 +154,67 @@
       "source": "xenon"
     }
   ],
-  "restored": []
+  "restored": [],
+  "core-outline": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Size",
+              "kind": 8,
+              "name": "Size",
+              "range": "1:20..1:36",
+              "selectionRange": "1:31..1:35"
+            }
+          ],
+          "detail": "Box",
+          "kind": 23,
+          "name": "Box",
+          "range": "1:0..1:38",
+          "selectionRange": "1:14..1:17"
+        },
+        {
+          "detail": "int Twice(int n)",
+          "kind": 12,
+          "name": "Twice",
+          "range": "2:0..2:39",
+          "selectionRange": "2:11..2:16"
+        },
+        {
+          "detail": "Box Identity(Box value)",
+          "kind": 12,
+          "name": "Identity",
+          "range": "3:0..3:48",
+          "selectionRange": "3:11..3:19"
+        }
+      ],
+      "detail": "Core",
+      "kind": 3,
+      "name": "Core",
+      "range": "0:0..4:0",
+      "selectionRange": "0:10..0:14"
+    }
+  ],
+  "function-result-type": [
+    {
+      "range": "1:14..1:17",
+      "uri": "Core/src/lib.xe"
+    }
+  ],
+  "unresolved-function": [
+    {
+      "code": "XE2060",
+      "message": "unknown function 'Absent'",
+      "range": "3:20..3:26",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "inferred-call-result": [
+    {
+      "position": 49,
+      "type": "int"
+    }
+  ]
 }

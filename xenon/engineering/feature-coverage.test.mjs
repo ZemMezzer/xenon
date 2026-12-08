@@ -1,0 +1,70 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { evaluate } from "./feature-coverage.mjs";
+
+function input() {
+  const features = [{ id: "fields", name: "Fields", notApplicable: { signatureHelp: "Field access does not invoke a callable." },
+    anchors: [{ fixture: "sample", query: "resolved", node: "FieldDeclaration", editorKind: "Field" }] }];
+  const query = { id: "resolved", method: "compiler", at: "field", features: ["fields"] };
+  const expected = { resolved: { diagnostics: [], symbol: "int Item", editorKind: "Field", nodes: ["FieldDeclaration"],
+    tokenStart: 4, spelling: "Item" } };
+  const cases = { sample: { fixture: { files: { "main.xe": "int /*@field*//*@same*/It/*@inside*/em;" },
+    steps: [{ file: "main.xe", queries: [query] }] }, expected } };
+  const results = { sample: structuredClone(expected) };
+  return { features, cases, results, query, expected, check: () => evaluate(features, cases, results, {}).fields };
+}
+
+test("a required cell derives its outcome from observed results", () => {
+  const data = input();
+  assert.equal(data.check().compiler.state, "Passing");
+  data.results.sample.resolved.symbol = "bool Item";
+  assert.equal(data.check().compiler.state, "Failing");
+  delete data.results.sample.resolved;
+  assert.equal(data.check().compiler.state, "Missing coverage");
+  assert.equal(data.check().hover.state, "Missing coverage");
+  assert.equal(data.check().signatureHelp.state, "Not applicable");
+});
+
+test("empty snapshots and skipped or absent observations cannot establish coverage", () => {
+  const data = input();
+  const queries = data.cases.sample.fixture.steps[0].queries;
+  queries.push({ id: "matches", method: "textDocument/references", features: ["fields"] });
+  data.results.sample.matches = data.expected.matches = [];
+  assert.equal(data.check().references.state, "Missing coverage");
+  queries.pop();
+  assert.throws(data.check, /Stale snapshot/);
+});
+
+test("unknown IDs, duplicate links and unjustified exceptions are rejected", () => {
+  const data = input();
+  data.query.features = ["unknown"];
+  assert.throws(data.check, /Unknown feature/);
+  data.query.features = ["fields", "fields"];
+  assert.throws(data.check, /Invalid feature links/);
+  data.query.features = ["fields"];
+  data.features[0].notApplicable.hover = "";
+  assert.throws(data.check, /Invalid not-applicable exception/);
+  data.features[0].notApplicable.hover = "A test is linked to this excluded capability.";
+  data.cases.sample.fixture.steps[0].queries.push({ id: "info", method: "textDocument/hover", features: ["fields"] });
+  assert.throws(data.check, /contradicts exception/);
+});
+
+test("relabeling a field fixture cannot establish indexer coverage", () => {
+  const data = input();
+  const impostor = structuredClone(data.features[0]);
+  impostor.id = "indexers";
+  impostor.anchors[0].tokenKind = "IdentifierToken";
+  data.features.push(impostor);
+  data.query.features.push("indexers");
+  assert.throws(data.check, /Duplicate feature anchor/);
+  data.cases.sample.fixture.steps[0].queries.push({ ...data.query, id: "alias", at: "same" });
+  impostor.anchors[0].query = "alias";
+  data.expected.alias = structuredClone(data.expected.resolved);
+  assert.throws(data.check, /Duplicate feature anchor/);
+  data.cases.sample.fixture.steps[0].queries[1].at = "inside";
+  assert.throws(data.check, /Duplicate feature anchor/);
+  data.features.shift();
+  impostor.anchors[0].query = "resolved";
+  impostor.anchors[0].node = "IndexerDeclaration";
+  assert.throws(data.check, /contradicts feature anchor/);
+});

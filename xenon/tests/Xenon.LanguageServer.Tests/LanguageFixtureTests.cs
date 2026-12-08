@@ -6,6 +6,10 @@ using System.Threading.Channels;
 using Xenon.Compiler.Text;
 using Xenon.LanguageServer.Protocol;
 using Xenon.LanguageServer.Text;
+using Xenon.Compiler.Semantics.Symbols;
+using Xenon.Compiler.Semantics;
+using Xenon.Compiler.Syntax;
+using Xenon.ProjectSystem.LanguageServices;
 
 namespace Xenon.LanguageServer.Tests;
 
@@ -76,8 +80,51 @@ public sealed class LanguageFixtureTests
                 var position = query.At is null ? default : marked.Position(query.At);
                 var parameters = LspTestProtocol.Json(new { textDocument = new { uri }, position,
                     newName = query.NewName, query = query.Search ?? "", context = new { includeDeclaration = true } });
-                var result = query.Method == "diagnostics" ? publication.GetProperty("diagnostics") :
-                    JsonSerializer.SerializeToElement(await session.HandleRequestAsync(query.Method, parameters, default), Json);
+                JsonElement result;
+                if (query.Method is "compiler" or "inlayHints")
+                {
+                    var path = Path.GetFullPath(directory.PathOf(step.File));
+                    var workspace = session.Workspaces.Select(workspace => workspace.CurrentSnapshot)
+                        .First(snapshot => snapshot.Documents.Any(doc => doc.PhysicalPath == path));
+                    var doc = workspace.Documents.First(doc => doc.PhysicalPath == path);
+                    var project = workspace.GetProject(doc.ProjectId);
+                    if (query.Method == "compiler")
+                    {
+                        var compilation = await project.GetCompilationAsync();
+                        var model = await project.GetSemanticModelAsync(doc.Id);
+                        var occurrence = query.At is null ? null :
+                            model.GetEditorSymbolAtPosition(doc.SyntaxTree, marked.Offsets[query.At]);
+                        int offset = query.At is null ? -1 : marked.Offsets[query.At];
+                        var token = doc.SyntaxTree.Tokens.FirstOrDefault(t => t.Location.Span.Start <= offset && offset < t.Location.Span.End);
+                        var nodes = SyntaxNavigator.DescendantNodesAndSelf(doc.SyntaxTree.Root)
+                            .Where(node => SyntaxNavigator.GetSpan(node) is var span && span.Start <= offset && offset < span.End)
+                            .Select(node => node.Kind.ToString()).Distinct().ToArray();
+                        result = JsonSerializer.SerializeToElement(new
+                        {
+                            symbol = occurrence?.Symbol.ToDisplayString(SymbolDisplayFormat.Signature),
+                            editorKind = occurrence is { } match ? EditorSymbolClassifier.GetKind(match.Symbol).ToString() : null,
+                            tokenKind = token?.Kind.ToString(), spelling = token?.Text, tokenStart = token?.Location.Span.Start, nodes,
+                            diagnostics = compilation.Diagnostics.Select(d => d.Id).Order(StringComparer.Ordinal).ToArray(),
+                        }, Json);
+                    }
+                    else
+                    {
+                        var services = new DocumentLanguageServices(workspace, doc.Id);
+                        var hints = await services.GetInlayHintsAsync(new TextSpan(0, doc.EffectiveText.Length));
+                        result = JsonSerializer.SerializeToElement(hints, Json);
+                    }
+                }
+                else
+                    result = query.Method == "diagnostics" ? publication.GetProperty("diagnostics") :
+                        JsonSerializer.SerializeToElement(await session.HandleRequestAsync(query.Method, parameters, default), Json);
+                if (query.Label is not null)
+                {
+                    Assert.Equal("textDocument/completion", query.Method);
+                    var matches = result.GetProperty("items").EnumerateArray()
+                        .Where(item => item.GetProperty("label").GetString() == query.Label).ToArray();
+                    Assert.NotEmpty(matches);
+                    result = JsonSerializer.SerializeToElement(matches, Json);
+                }
                 if (query.Selection is not null)
                 {
                     var selection = result.GetProperty("range").Deserialize<LspRange>(Json);
@@ -96,6 +143,8 @@ public sealed class LanguageFixtureTests
         Assert.NotEmpty(actual);
         string expectedPath = Path.Combine(Fixtures, name + ".snapshot.json");
         string resultText = actual.ToJsonString(Json).ReplaceLineEndings("\n");
+        if (Environment.GetEnvironmentVariable("XENON_FEATURE_RESULTS") is { Length: > 0 } output)
+            File.WriteAllText(Path.Combine(output, name + ".json"), resultText);
         string expected = File.Exists(expectedPath) ? File.ReadAllText(expectedPath).ReplaceLineEndings("\n").TrimEnd() : "";
         if (expected != resultText)
             File.WriteAllText(Path.Combine(Fixtures, name + ".actual.json"), resultText + "\n");
@@ -152,7 +201,7 @@ public sealed class LanguageFixtureTests
 
     private sealed record Fixture(string Entry, Dictionary<string, string> Files, Step[] Steps);
     private sealed record Step(string File, string? Text, Query[] Queries);
-    private sealed record Query(string Id, string Method, string? At, string? Selection, string? NewName, string? Search);
+    private sealed record Query(string Id, string Method, string? At, string? Selection, string? NewName, string? Search, string? Label);
 
     private sealed record MarkedText(SourceText Source, Dictionary<string, int> Offsets)
     {
