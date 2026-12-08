@@ -1261,6 +1261,32 @@
       "type": "int"
     }
   ],
+  "compiler-default-constructor": {
+    "diagnostics": [],
+    "editorKind": "Constructor",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "ConstructorDeclaration"
+    ],
+    "spelling": "Value",
+    "symbol": "Value()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 515
+  },
+  "compiler-child-destructor": {
+    "diagnostics": [],
+    "editorKind": "Destructor",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "DestructorDeclaration"
+    ],
+    "spelling": "ChildValue",
+    "symbol": "~ChildValue()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 633
+  },
   "allocator-types-invalid": [
     {
       "code": "XE2062",

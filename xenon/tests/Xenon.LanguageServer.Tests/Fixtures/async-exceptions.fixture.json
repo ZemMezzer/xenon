@@ -116,10 +116,6 @@
           "id": "co-makeuseMake",
           "method": "textDocument/completion",
           "at": "makeuse",
-          "features": [
-            "async-functions",
-            "task-types"
-          ],
           "label": "Make"
         },
         {
@@ -140,30 +136,12 @@
         },
         {
           "id": "ds-document",
-          "method": "textDocument/documentSymbol",
-          "features": [
-            "async-functions",
-            "task-types",
-            "resolve-operators",
-            "reject-operators",
-            "await-operators"
-          ],
-          "outlineItems": {
-            "async-functions": "Make",
-            "task-types": "Result",
-            "resolve-operators": "operator resolve",
-            "reject-operators": "operator reject",
-            "await-operators": "operator await"
-          }
+          "method": "textDocument/documentSymbol"
         },
         {
           "id": "sg-makearg",
           "method": "textDocument/signatureHelp",
-          "at": "makearg",
-          "features": [
-            "async-functions",
-            "task-types"
-          ]
+          "at": "makearg"
         },
         {
           "id": "ih-document",
@@ -272,12 +250,6 @@
           "id": "co-awaitedjob",
           "method": "textDocument/completion",
           "at": "awaited",
-          "features": [
-            "resolve-operators",
-            "reject-operators",
-            "await-operators",
-            "await-expressions"
-          ],
           "label": "job"
         },
         {

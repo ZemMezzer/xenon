@@ -123,25 +123,7 @@
         },
         {
           "id": "ds-document",
-          "method": "textDocument/documentSymbol",
-          "features": [
-            "structs",
-            "interfaces",
-            "inheritance",
-            "virtual-dispatch",
-            "properties",
-            "static-members",
-            "indexers"
-          ],
-          "outlineItems": {
-            "structs": "Item",
-            "interfaces": "IRead",
-            "inheritance": "Base",
-            "virtual-dispatch": "Get",
-            "properties": "Current",
-            "static-members": "Default",
-            "indexers": "this"
-          }
+          "method": "textDocument/documentSymbol"
         },
         {
           "id": "ws-documentItem",
@@ -166,11 +148,7 @@
         {
           "id": "im-parent",
           "method": "textDocument/implementation",
-          "at": "parent",
-          "features": [
-            "structs",
-            "inheritance"
-          ]
+          "at": "parent"
         },
         {
           "id": "st-contract",
@@ -323,11 +301,7 @@
         {
           "id": "sg-callArg",
           "method": "textDocument/signatureHelp",
-          "at": "callArg",
-          "features": [
-            "inheritance",
-            "virtual-dispatch"
-          ]
+          "at": "callArg"
         },
         {
           "id": "st-called",

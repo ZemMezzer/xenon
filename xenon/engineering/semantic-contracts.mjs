@@ -10,8 +10,8 @@ const any = (items, predicate) => Array.isArray(items) && items.some(predicate);
 const identity = ["feature", "capability", "layer", "fixture", "query"];
 const describes = (signature, symbol) => text(symbol) && (signature === symbol || signature.endsWith(" " + symbol));
 
-function containsDocumentSymbol(items, predicate) {
-  return any(items, item => predicate(item) || containsDocumentSymbol(item?.children, predicate));
+function containsDocumentSymbol(items, predicate, parent) {
+  return any(items, item => predicate(item, parent) || containsDocumentSymbol(item?.children, predicate, item));
 }
 
 const rules = {
@@ -61,7 +61,9 @@ const rules = {
   },
   location: {
     capability: ["definition", "typeDefinition", "implementation", "references"], fields: { target: text },
+    optional: { onlyTarget: value => value === true },
     matches: (a, value, site, anchor, context) => any(value, item => sameSite(item, context.site(a.target))) &&
+      (!a.onlyTarget || value.length === 1) &&
       (context.queryAt === a.at || sameSite(site, context.site(a.target))),
   },
   rename: {
@@ -93,8 +95,11 @@ const rules = {
   },
   documentSymbol: {
     capability: "documentSymbols", fields: { name: text, symbolKind, detail: text },
-    matches: (a, value, site) => containsDocumentSymbol(value, item => item?.name === a.name &&
-      item.kind === a.symbolKind && item.detail === a.detail && item.selectionRange === site.range),
+    optional: { parent: text, childDetails: value => strings(value) && value.length > 0 && new Set(value).size === value.length },
+    matches: (a, value, site) => containsDocumentSymbol(value, (item, parent) => item?.name === a.name &&
+      item.kind === a.symbolKind && item.detail === a.detail && item.selectionRange === site.range &&
+      (a.parent === undefined || parent?.name === a.parent) &&
+      (a.childDetails ?? []).every(detail => any(item.children, child => child.detail === detail))),
   },
   workspaceSymbol: {
     capability: "workspaceSymbols", fields: { name: text, symbolKind, container: value => typeof value === "string" },
@@ -146,6 +151,7 @@ export function checkContract(contract, context) {
       fieldsAtSite.target = [target.uri, target.range];
     }
     if (assertion.modifiers) fieldsAtSite.modifiers = [...assertion.modifiers].sort();
+    if (assertion.childDetails) fieldsAtSite.childDetails = [...assertion.childDetails].sort();
     const predicate = JSON.stringify(Object.entries(fieldsAtSite).sort(([a], [b]) => a.localeCompare(b, "en")));
     if (predicates.has(predicate)) throw new Error(`Duplicate assertion predicate ${label}/${id}`);
     predicates.add(predicate);

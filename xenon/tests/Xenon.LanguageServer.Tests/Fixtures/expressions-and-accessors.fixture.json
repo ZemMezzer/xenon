@@ -139,15 +139,7 @@
         },
         {
           "id": "ds-document",
-          "method": "textDocument/documentSymbol",
-          "features": [
-            "instance-fields",
-            "property-accessors"
-          ],
-          "outlineItems": {
-            "instance-fields": "Value",
-            "property-accessors": "Current"
-          }
+          "method": "textDocument/documentSymbol"
         },
         {
           "id": "ih-document",

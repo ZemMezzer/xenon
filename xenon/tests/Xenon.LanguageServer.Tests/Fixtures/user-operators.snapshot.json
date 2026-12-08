@@ -284,6 +284,45 @@
       "type": "Number"
     }
   ],
+  "compiler-operator-plus-declaration": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "+",
+    "symbol": "Number operator +(readonly Number& left, readonly Number& right)",
+    "tokenKind": "PlusToken",
+    "tokenStart": 249
+  },
+  "compiler-operator-implicit-declaration": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "implicit",
+    "symbol": "Number operator implicit(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 94
+  },
+  "compiler-operator-explicit-declaration": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "explicit",
+    "symbol": "int operator explicit(readonly Number& n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 166
+  },
   "operator-overloads-invalid": [
     {
       "code": "XE2050",

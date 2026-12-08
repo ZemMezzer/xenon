@@ -108,11 +108,7 @@
         {
           "id": "td-choice",
           "method": "textDocument/typeDefinition",
-          "at": "choice",
-          "features": [
-            "overloads",
-            "function-pointers"
-          ]
+          "at": "choice"
         },
         {
           "id": "ws-documentPick",
@@ -124,21 +120,7 @@
         },
         {
           "id": "ds-document",
-          "method": "textDocument/documentSymbol",
-          "features": [
-            "overloads",
-            "extensions",
-            "generic-types",
-            "templates",
-            "generic-functions"
-          ],
-          "outlineItems": {
-            "overloads": "Pick",
-            "extensions": "First",
-            "generic-types": "Box<T>",
-            "templates": "CanRead",
-            "generic-functions": "Invoke"
-          }
+          "method": "textDocument/documentSymbol"
         },
         {
           "id": "ih-document",
@@ -221,11 +203,7 @@
         {
           "id": "sg-extarg",
           "method": "textDocument/signatureHelp",
-          "at": "extarg",
-          "features": [
-            "extensions",
-            "generic-types"
-          ]
+          "at": "extarg"
         },
         {
           "id": "st-closed",

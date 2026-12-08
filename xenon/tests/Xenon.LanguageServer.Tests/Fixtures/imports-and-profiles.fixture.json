@@ -110,102 +110,54 @@
         },
         {
           "id": "ds-document",
-          "method": "textDocument/documentSymbol",
-          "features": [
-            "namespaces",
-            "imports",
-            "aliases",
-            "conditional-source"
-          ],
-          "outlineItems": {
-            "namespaces": "Canvas",
-            "imports": "Q",
-            "aliases": "P",
-            "conditional-source": "Build"
-          }
+          "method": "textDocument/documentSymbol"
         },
         {
           "id": "st-mixed",
           "method": "textDocument/semanticTokens/full",
-          "at": "mixed",
-          "features": [
-            "imports",
-            "documentation"
-          ]
+          "at": "mixed"
         },
         {
           "id": "ho-mixed",
           "method": "textDocument/hover",
-          "at": "mixed",
-          "features": [
-            "imports",
-            "documentation"
-          ]
+          "at": "mixed"
         },
         {
           "id": "df-mixed",
           "method": "textDocument/definition",
-          "at": "mixed",
-          "features": [
-            "imports",
-            "documentation"
-          ]
+          "at": "mixed"
         },
         {
           "id": "rf-mixed",
           "method": "textDocument/references",
-          "at": "mixed",
-          "features": [
-            "imports",
-            "documentation"
-          ]
+          "at": "mixed"
         },
         {
           "id": "rn-mixedRenamedMix",
           "method": "textDocument/rename",
           "at": "mixed",
-          "features": [
-            "imports",
-            "documentation"
-          ],
           "newName": "RenamedMix"
         },
         {
           "id": "co-mixedMix",
           "method": "textDocument/completion",
           "at": "mixed",
-          "features": [
-            "imports",
-            "documentation"
-          ],
           "label": "Mix"
         },
         {
           "id": "td-mixed",
           "method": "textDocument/typeDefinition",
-          "at": "mixed",
-          "features": [
-            "imports",
-            "documentation"
-          ]
+          "at": "mixed"
         },
         {
           "id": "ws-documentMix",
           "method": "workspace/symbol",
-          "features": [
-            "imports",
-            "documentation"
-          ],
           "search": "Mix"
         },
         {
           "id": "sg-mixarg",
           "method": "textDocument/signatureHelp",
-          "at": "mixarg",
-          "features": [
-            "imports",
-            "documentation"
-          ]
+          "at": "mixarg"
         },
         {
           "id": "ih-document",

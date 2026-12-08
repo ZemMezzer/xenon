@@ -18,6 +18,20 @@ function experiment(capability, assertion, actual) {
 const workspace = { kind: "workspaceSymbol", name: "~Value", symbolKind: 12, container: "App.Value" };
 const destructor = { name: "~Value", kind: 12, containerName: "App.Value", location: declaration };
 
+test("outline declarations retain their owner and mandatory child signatures", () => {
+  const node = { name: "Result", kind: 23, detail: "Result", selectionRange: declaration.range,
+    children: [{ detail: "int Value" }] };
+  const owner = { name: "Jobs", children: [node] };
+  const data = experiment("documentSymbols", { kind: "documentSymbol", name: "Result", symbolKind: 23,
+    detail: "Result", parent: "Jobs", childDetails: ["int Value"] }, [owner]);
+  assert.equal(data.check().state, "PASS");
+  owner.name = "Other";
+  assert.equal(data.check().state, "FAIL");
+  owner.name = "Jobs";
+  node.children[0].detail = "string Value";
+  assert.equal(data.check().state, "FAIL");
+});
+
 test("a second marker at the same source span cannot duplicate a required symbol witness", () => {
   const data = experiment("workspaceSymbols", workspace, [destructor]);
   data.context.site = name => name === "alias" ? declaration : sites[name];

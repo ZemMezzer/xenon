@@ -335,15 +335,7 @@
         },
         {
           "id": "declared-constants",
-          "method": "textDocument/documentSymbol",
-          "features": [
-            "constants",
-            "parameters"
-          ],
-          "outlineItems": {
-            "constants": "Limit",
-            "parameters": "int Read(Data seed)"
-          }
+          "method": "textDocument/documentSymbol"
         },
         {
           "id": "find-constant",

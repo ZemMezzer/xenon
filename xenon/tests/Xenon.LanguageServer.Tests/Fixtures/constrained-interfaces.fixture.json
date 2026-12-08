@@ -115,29 +115,12 @@
         },
         {
           "id": "ds-document",
-          "method": "textDocument/documentSymbol",
-          "features": [
-            "generic-interfaces",
-            "interface-inheritance",
-            "generic-constraints",
-            "interface-extensions"
-          ],
-          "outlineItems": {
-            "generic-interfaces": "Reader<T>",
-            "interface-inheritance": "Sequence<T>",
-            "generic-constraints": "Take",
-            "interface-extensions": "Score"
-          }
+          "method": "textDocument/documentSymbol"
         },
         {
           "id": "sg-memberArg",
           "method": "textDocument/signatureHelp",
-          "at": "memberArg",
-          "features": [
-            "generic-interfaces",
-            "interface-inheritance",
-            "generic-constraints"
-          ]
+          "at": "memberArg"
         },
         {
           "id": "ih-document",
@@ -212,10 +195,6 @@
         {
           "id": "ws-documentReader",
           "method": "workspace/symbol",
-          "features": [
-            "interface-inheritance",
-            "generic-constraints"
-          ],
           "search": "Reader"
         },
         {

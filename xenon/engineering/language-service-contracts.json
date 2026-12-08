@@ -1,5 +1,263 @@
 [
   {
+    "feature": "allocator-types",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "allocator-lifecycle",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "heap-declaration",
+        "kind": "documentSymbol",
+        "at": "heap",
+        "name": "Heap",
+        "symbolKind": 23,
+        "detail": "Heap",
+        "parent": "Allocation",
+        "childDetails": [
+          "+Heap(nuint size, nuint alignment)",
+          "-Heap(void* block)"
+        ]
+      }
+    ]
+  },
+  {
+    "feature": "allocator-types",
+    "capability": "workspaceSymbols",
+    "layer": "lsp",
+    "fixture": "allocator-lifecycle",
+    "query": "ws-documentHeap",
+    "assertions": [
+      {
+        "id": "heap-declaration",
+        "kind": "workspaceSymbol",
+        "at": "heap",
+        "name": "Heap",
+        "symbolKind": 23,
+        "container": "Allocation"
+      }
+    ]
+  },
+  {
+    "feature": "allocator-allocation",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "allocator-lifecycle",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "heap-allocate",
+        "kind": "documentSymbol",
+        "at": "plus",
+        "name": "+Heap",
+        "symbolKind": 6,
+        "detail": "+Heap(nuint size, nuint alignment)",
+        "parent": "Heap"
+      }
+    ]
+  },
+  {
+    "feature": "allocator-allocation",
+    "capability": "workspaceSymbols",
+    "layer": "lsp",
+    "fixture": "allocator-lifecycle",
+    "query": "ws-document+Heap",
+    "assertions": [
+      {
+        "id": "heap-allocate",
+        "kind": "workspaceSymbol",
+        "at": "plus",
+        "name": "+Heap",
+        "symbolKind": 6,
+        "container": "Allocation.Heap"
+      }
+    ]
+  },
+  {
+    "feature": "allocator-deallocation",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "allocator-lifecycle",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "heap-deallocate",
+        "kind": "documentSymbol",
+        "at": "minus",
+        "name": "-Heap",
+        "symbolKind": 6,
+        "detail": "-Heap(void* block)",
+        "parent": "Heap"
+      }
+    ]
+  },
+  {
+    "feature": "allocator-deallocation",
+    "capability": "workspaceSymbols",
+    "layer": "lsp",
+    "fixture": "allocator-lifecycle",
+    "query": "ws-document-Heap",
+    "assertions": [
+      {
+        "id": "heap-deallocate",
+        "kind": "workspaceSymbol",
+        "at": "minus",
+        "name": "-Heap",
+        "symbolKind": 6,
+        "container": "Allocation.Heap"
+      }
+    ]
+  },
+  {
+    "feature": "context-constructors",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "allocator-lifecycle",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "provider-constructor",
+        "kind": "documentSymbol",
+        "at": "ctx",
+        "name": "@Value",
+        "symbolKind": 9,
+        "detail": "@Value(Heap* provider)",
+        "parent": "Value"
+      }
+    ]
+  },
+  {
+    "feature": "context-constructors",
+    "capability": "workspaceSymbols",
+    "layer": "lsp",
+    "fixture": "allocator-lifecycle",
+    "query": "ws-document@Value",
+    "assertions": [
+      {
+        "id": "provider-constructor",
+        "kind": "workspaceSymbol",
+        "at": "ctx",
+        "name": "@Value",
+        "symbolKind": 9,
+        "container": "Allocation.Value"
+      }
+    ]
+  },
+  {
+    "feature": "allocator-fields",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "allocator-lifecycle",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "context-field",
+        "kind": "documentSymbol",
+        "at": "field",
+        "name": "context",
+        "symbolKind": 8,
+        "detail": "Heap* context",
+        "parent": "Value"
+      }
+    ]
+  },
+  {
+    "feature": "allocator-fields",
+    "capability": "workspaceSymbols",
+    "layer": "lsp",
+    "fixture": "allocator-lifecycle",
+    "query": "ws-documentcontext",
+    "assertions": [
+      {
+        "id": "context-field",
+        "kind": "workspaceSymbol",
+        "at": "field",
+        "name": "context",
+        "symbolKind": 8,
+        "container": "Allocation.Value"
+      }
+    ]
+  },
+  {
+    "feature": "constructors",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "allocator-lifecycle",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "value-integer-constructor",
+        "kind": "documentSymbol",
+        "at": "ctor",
+        "name": "Value",
+        "symbolKind": 9,
+        "detail": "Value(int n)",
+        "parent": "Value"
+      },
+      {
+        "id": "value-default-constructor",
+        "kind": "documentSymbol",
+        "at": "default-ctor",
+        "name": "Value",
+        "symbolKind": 9,
+        "detail": "Value()",
+        "parent": "Value"
+      }
+    ]
+  },
+  {
+    "feature": "constructors",
+    "capability": "workspaceSymbols",
+    "layer": "lsp",
+    "fixture": "allocator-lifecycle",
+    "query": "ws-documentValue",
+    "assertions": [
+      {
+        "id": "value-integer-constructor",
+        "kind": "workspaceSymbol",
+        "at": "ctor",
+        "name": "Value",
+        "symbolKind": 9,
+        "container": "Allocation.Value"
+      },
+      {
+        "id": "value-default-constructor",
+        "kind": "workspaceSymbol",
+        "at": "default-ctor",
+        "name": "Value",
+        "symbolKind": 9,
+        "container": "Allocation.Value"
+      }
+    ]
+  },
+  {
+    "feature": "destructors",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "allocator-lifecycle",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "value-destructor-declaration",
+        "kind": "documentSymbol",
+        "at": "dtor",
+        "name": "~Value",
+        "symbolKind": 12,
+        "detail": "~Value()",
+        "parent": "Value"
+      },
+      {
+        "id": "child-destructor-override",
+        "kind": "documentSymbol",
+        "at": "child-dtor",
+        "name": "~ChildValue",
+        "symbolKind": 12,
+        "detail": "~ChildValue()",
+        "parent": "ChildValue"
+      }
+    ]
+  },
+  {
     "feature": "destructors",
     "capability": "workspaceSymbols",
     "layer": "lsp",
@@ -13,6 +271,492 @@
         "name": "~Value",
         "symbolKind": 12,
         "container": "Allocation.Value"
+      },
+      {
+        "id": "child-destructor-override",
+        "kind": "workspaceSymbol",
+        "at": "child-dtor",
+        "name": "~ChildValue",
+        "symbolKind": 12,
+        "container": "Allocation.ChildValue"
+      }
+    ]
+  },
+  {
+    "feature": "operator-overloads",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "user-operators",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "number-addition",
+        "kind": "documentSymbol",
+        "at": "plus-symbol.start",
+        "name": "operator +",
+        "symbolKind": 6,
+        "detail": "Number operator +(readonly Number& left, readonly Number& right)",
+        "parent": "Number"
+      }
+    ]
+  },
+  {
+    "feature": "operator-overloads",
+    "capability": "workspaceSymbols",
+    "layer": "lsp",
+    "fixture": "user-operators",
+    "query": "ws-documentoperator +",
+    "assertions": [
+      {
+        "id": "number-addition",
+        "kind": "workspaceSymbol",
+        "at": "plus-symbol.start",
+        "name": "operator +",
+        "symbolKind": 6,
+        "container": "Arithmetic.Number"
+      }
+    ]
+  },
+  {
+    "feature": "implicit-conversions",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "user-operators",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "from-integer",
+        "kind": "documentSymbol",
+        "at": "implicit",
+        "name": "operator implicit",
+        "symbolKind": 6,
+        "detail": "Number operator implicit(int n)",
+        "parent": "Number"
+      }
+    ]
+  },
+  {
+    "feature": "implicit-conversions",
+    "capability": "workspaceSymbols",
+    "layer": "lsp",
+    "fixture": "user-operators",
+    "query": "ws-documentoperator implicit",
+    "assertions": [
+      {
+        "id": "from-integer",
+        "kind": "workspaceSymbol",
+        "at": "implicit",
+        "name": "operator implicit",
+        "symbolKind": 6,
+        "container": "Arithmetic.Number"
+      }
+    ]
+  },
+  {
+    "feature": "explicit-conversions",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "user-operators",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "to-integer",
+        "kind": "documentSymbol",
+        "at": "explicit",
+        "name": "operator explicit",
+        "symbolKind": 6,
+        "detail": "int operator explicit(readonly Number& n)",
+        "parent": "Number"
+      }
+    ]
+  },
+  {
+    "feature": "explicit-conversions",
+    "capability": "workspaceSymbols",
+    "layer": "lsp",
+    "fixture": "user-operators",
+    "query": "ws-documentoperator explicit",
+    "assertions": [
+      {
+        "id": "to-integer",
+        "kind": "workspaceSymbol",
+        "at": "explicit",
+        "name": "operator explicit",
+        "symbolKind": 6,
+        "container": "Arithmetic.Number"
+      }
+    ]
+  },
+  {
+    "feature": "constructor-delegation",
+    "capability": "definition",
+    "layer": "lsp",
+    "fixture": "allocator-lifecycle",
+    "query": "df-delegate",
+    "assertions": [
+      {
+        "id": "delegation-selects-integer-overload",
+        "kind": "location",
+        "at": "delegate",
+        "target": "ctor",
+        "onlyTarget": true
+      }
+    ]
+  },
+  {
+    "feature": "destructors",
+    "capability": "implementation",
+    "layer": "lsp",
+    "fixture": "allocator-lifecycle",
+    "query": "im-dtor",
+    "assertions": [
+      {
+        "id": "derived-destructor",
+        "kind": "location",
+        "at": "dtor",
+        "target": "child-dtor",
+        "onlyTarget": true
+      }
+    ]
+  },
+  {
+    "feature": "operator-overloads",
+    "capability": "definition",
+    "layer": "lsp",
+    "fixture": "user-operators",
+    "query": "df-op",
+    "assertions": [
+      {
+        "id": "selected-operator-declaration",
+        "kind": "location",
+        "at": "plus-symbol.start",
+        "target": "plus-symbol.start",
+        "onlyTarget": true
+      }
+    ]
+  },
+  {
+    "feature": "implicit-conversions",
+    "capability": "definition",
+    "layer": "lsp",
+    "fixture": "user-operators",
+    "query": "df-input",
+    "assertions": [
+      {
+        "id": "selected-operator-declaration",
+        "kind": "location",
+        "at": "implicit",
+        "target": "implicit",
+        "onlyTarget": true
+      }
+    ]
+  },
+  {
+    "feature": "explicit-conversions",
+    "capability": "definition",
+    "layer": "lsp",
+    "fixture": "user-operators",
+    "query": "df-cast",
+    "assertions": [
+      {
+        "id": "selected-operator-declaration",
+        "kind": "location",
+        "at": "explicit",
+        "target": "explicit",
+        "onlyTarget": true
+      }
+    ]
+  },
+  {
+    "feature": "task-types",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "async-exceptions",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "task-outline",
+        "kind": "documentSymbol",
+        "at": "task",
+        "name": "Result",
+        "symbolKind": 23,
+        "detail": "Result",
+        "parent": "Jobs",
+        "childDetails": [
+          "void operator resolve(Result& self, int value)",
+          "void operator reject(Result& self, int error)",
+          "bool operator await(readonly Result& self, storage<int>& outValue, function void() next)"
+        ]
+      }
+    ]
+  },
+  {
+    "feature": "resolve-operators",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "async-exceptions",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "resolve-outline",
+        "kind": "documentSymbol",
+        "at": "resolve",
+        "name": "operator resolve",
+        "symbolKind": 6,
+        "detail": "void operator resolve(Result& self, int value)",
+        "parent": "Result"
+      }
+    ]
+  },
+  {
+    "feature": "reject-operators",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "async-exceptions",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "reject-outline",
+        "kind": "documentSymbol",
+        "at": "reject",
+        "name": "operator reject",
+        "symbolKind": 6,
+        "detail": "void operator reject(Result& self, int error)",
+        "parent": "Result"
+      }
+    ]
+  },
+  {
+    "feature": "await-operators",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "async-exceptions",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "awaiter-outline",
+        "kind": "documentSymbol",
+        "at": "awaiter",
+        "name": "operator await",
+        "symbolKind": 6,
+        "detail": "bool operator await(readonly Result& self, storage<int>& outValue, function void() next)",
+        "parent": "Result"
+      }
+    ]
+  },
+  {
+    "feature": "constants",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "bindings-and-scope",
+    "query": "declared-constants",
+    "assertions": [
+      {
+        "id": "const-decl-outline",
+        "kind": "documentSymbol",
+        "at": "const-decl",
+        "name": "Limit",
+        "symbolKind": 14,
+        "detail": "const int Limit",
+        "parent": "Values"
+      }
+    ]
+  },
+  {
+    "feature": "generic-interfaces",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "constrained-interfaces",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "reader-outline",
+        "kind": "documentSymbol",
+        "at": "reader",
+        "name": "Reader<T>",
+        "symbolKind": 11,
+        "detail": "Reader<T>",
+        "parent": "Constraints",
+        "childDetails": [
+          "T First()",
+          "T"
+        ]
+      }
+    ]
+  },
+  {
+    "feature": "enums",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "declarations-and-control-flow",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "enum-outline",
+        "kind": "documentSymbol",
+        "at": "enum",
+        "name": "State",
+        "symbolKind": 10,
+        "detail": "State",
+        "parent": "Platform",
+        "childDetails": [
+          "const State Idle",
+          "const State Ready"
+        ]
+      }
+    ]
+  },
+  {
+    "feature": "enum-members",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "declarations-and-control-flow",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "enumMember-outline",
+        "kind": "documentSymbol",
+        "at": "enumMember",
+        "name": "Ready",
+        "symbolKind": 22,
+        "detail": "const State Ready",
+        "parent": "State"
+      }
+    ]
+  },
+  {
+    "feature": "instance-fields",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "expressions-and-accessors",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "field-outline",
+        "kind": "documentSymbol",
+        "at": "field",
+        "name": "Value",
+        "symbolKind": 8,
+        "detail": "int Value",
+        "parent": "Measure"
+      }
+    ]
+  },
+  {
+    "feature": "generic-types",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "generic-callables",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "generic-outline",
+        "kind": "documentSymbol",
+        "at": "generic",
+        "name": "T",
+        "symbolKind": 26,
+        "detail": "T",
+        "parent": "Box<T>"
+      }
+    ]
+  },
+  {
+    "feature": "structs",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "hierarchy-members",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "item-outline",
+        "kind": "documentSymbol",
+        "at": "item",
+        "name": "Item",
+        "symbolKind": 23,
+        "detail": "Item",
+        "parent": "Shapes",
+        "childDetails": [
+          "int Number",
+          "Item(int number)"
+        ]
+      }
+    ]
+  },
+  {
+    "feature": "interfaces",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "hierarchy-members",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "iface-outline",
+        "kind": "documentSymbol",
+        "at": "iface",
+        "name": "IRead",
+        "symbolKind": 11,
+        "detail": "IRead",
+        "parent": "Shapes",
+        "childDetails": [
+          "Item Fetch(int key)"
+        ]
+      }
+    ]
+  },
+  {
+    "feature": "properties",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "hierarchy-members",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "prop-outline",
+        "kind": "documentSymbol",
+        "at": "prop",
+        "name": "Current",
+        "symbolKind": 7,
+        "detail": "Item Current",
+        "parent": "Leaf"
+      }
+    ]
+  },
+  {
+    "feature": "indexers",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "hierarchy-members",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "index-outline",
+        "kind": "documentSymbol",
+        "at": "index",
+        "name": "this",
+        "symbolKind": 7,
+        "detail": "Item this[int key]",
+        "parent": "Leaf"
+      }
+    ]
+  },
+  {
+    "feature": "namespaces",
+    "capability": "documentSymbols",
+    "layer": "lsp",
+    "fixture": "imports-and-profiles",
+    "query": "ds-document",
+    "assertions": [
+      {
+        "id": "namespace-outline",
+        "kind": "documentSymbol",
+        "at": "namespace",
+        "name": "Canvas",
+        "symbolKind": 3,
+        "detail": "Canvas",
+        "childDetails": [
+          "Paint Build(Tag tag)",
+          "Tag"
+        ]
       }
     ]
   }

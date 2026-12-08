@@ -7,6 +7,8 @@ function readJson(relativePath) {
   return JSON.parse(readFileSync(new URL(relativePath, import.meta.url), "utf8"));
 }
 
+const destructorSearch = contract => contract.feature === "destructors" && contract.capability === "workspaceSymbols";
+
 function allocatorExperiment() {
   const name = "allocator-lifecycle";
   const path = `../tests/Xenon.LanguageServer.Tests/Fixtures/${name}`;
@@ -37,7 +39,7 @@ test("registered but unexecuted workspace assertions and absent definitions are 
   const { check, observed, contracts } = allocatorExperiment();
   delete observed["ws-documentValue"];
   assert.equal(check().destructors.workspaceSymbols.state, "NOT_RUN");
-  contracts.pop();
+  contracts.splice(contracts.findIndex(destructorSearch), 1);
   const missing = check().destructors.workspaceSymbols;
   assert.equal(missing.state, "MISSING");
   assert.equal(missing.evidence[0].assertions[0].id, "value-destructor-declaration");
@@ -45,14 +47,15 @@ test("registered but unexecuted workspace assertions and absent definitions are 
 
 test("relabelled and duplicate contracts cannot satisfy a reviewed obligation", () => {
   const { check, contracts } = allocatorExperiment();
-  const contract = contracts[0];
+  const index = contracts.findIndex(destructorSearch);
+  const contract = contracts[index];
   contracts.push(structuredClone(contract));
   assert.throws(check, /Duplicate contract/);
   contracts.pop();
   for (const edit of [{ feature: "constructors" }, { capability: "hover" }, { fixture: "absent" },
     { query: "absent" }, { feature: "unknown" }, { capability: "unknown" }]) {
-    contracts[0] = { ...contract, ...edit };
-    assert.throws(check, /Invalid contract binding|Unregistered assertion/);
+    contracts[index] = { ...contract, ...edit };
+    assert.throws(check, /Invalid contract binding|Unregistered assertion|Duplicate contract/);
   }
 });
 
@@ -73,7 +76,7 @@ test("a required capability cannot be waived by introducing a plausible-looking 
 
 test("duplicating a workspace request under a new ID cannot provide a second independent witness", () => {
   const { fixture, features, contracts, observed, check } = allocatorExperiment();
-  const original = contracts[0];
+  const original = contracts.find(destructorSearch);
   const id = "search-again";
   const step = fixture.steps.find(s => s.queries.some(q => q.id === original.query));
   step.queries.push({ ...step.queries.find(q => q.id === original.query), id });

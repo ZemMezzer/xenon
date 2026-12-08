@@ -217,15 +217,7 @@
         },
         {
           "id": "ds-document",
-          "method": "textDocument/documentSymbol",
-          "features": [
-            "borrow-checking",
-            "lifetime-analysis"
-          ],
-          "outlineItems": {
-            "borrow-checking": "Borrow",
-            "lifetime-analysis": "Pass"
-          }
+          "method": "textDocument/documentSymbol"
         },
         {
           "id": "sg-borrowArg",

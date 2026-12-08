@@ -276,6 +276,17 @@
           "spelling": "Limit",
           "tokenKind": "IdentifierToken"
         }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "bindings-and-scope",
+          "query": "declared-constants",
+          "ids": [
+            "const-decl-outline"
+          ]
+        }
       ]
     },
     {
@@ -461,6 +472,17 @@
           "spelling": "this",
           "tokenKind": "ThisKeyword"
         }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "hierarchy-members",
+          "query": "ds-document",
+          "ids": [
+            "item-outline"
+          ]
+        }
       ]
     },
     {
@@ -473,6 +495,17 @@
           "query": "compiler-interfaces",
           "node": "InterfaceDeclaration",
           "editorKind": "Interface"
+        }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "hierarchy-members",
+          "query": "ds-document",
+          "ids": [
+            "iface-outline"
+          ]
         }
       ]
     },
@@ -536,6 +569,17 @@
           "spelling": "Current",
           "tokenKind": "IdentifierToken"
         }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "hierarchy-members",
+          "query": "ds-document",
+          "ids": [
+            "prop-outline"
+          ]
+        }
       ]
     },
     {
@@ -577,6 +621,17 @@
           "node": "IndexerDeclaration",
           "spelling": "this",
           "tokenKind": "ThisKeyword"
+        }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "hierarchy-members",
+          "query": "ds-document",
+          "ids": [
+            "index-outline"
+          ]
         }
       ]
     },
@@ -633,6 +688,17 @@
           "node": "StructDeclaration",
           "spelling": "Parent",
           "tokenKind": "IdentifierToken"
+        }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "generic-callables",
+          "query": "ds-document",
+          "ids": [
+            "generic-outline"
+          ]
         }
       ]
     },
@@ -702,6 +768,26 @@
           "spelling": "Heap",
           "tokenKind": "IdentifierToken"
         }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "allocator-lifecycle",
+          "query": "ds-document",
+          "ids": [
+            "heap-declaration"
+          ]
+        },
+        {
+          "capability": "workspaceSymbols",
+          "layer": "lsp",
+          "fixture": "allocator-lifecycle",
+          "query": "ws-documentHeap",
+          "ids": [
+            "heap-declaration"
+          ]
+        }
       ]
     },
     {
@@ -719,6 +805,26 @@
           "spelling": "Heap",
           "tokenKind": "IdentifierToken"
         }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "allocator-lifecycle",
+          "query": "ds-document",
+          "ids": [
+            "heap-allocate"
+          ]
+        },
+        {
+          "capability": "workspaceSymbols",
+          "layer": "lsp",
+          "fixture": "allocator-lifecycle",
+          "query": "ws-document+Heap",
+          "ids": [
+            "heap-allocate"
+          ]
+        }
       ]
     },
     {
@@ -735,6 +841,26 @@
           "node": "MethodDeclaration",
           "spelling": "Heap",
           "tokenKind": "IdentifierToken"
+        }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "allocator-lifecycle",
+          "query": "ds-document",
+          "ids": [
+            "heap-deallocate"
+          ]
+        },
+        {
+          "capability": "workspaceSymbols",
+          "layer": "lsp",
+          "fixture": "allocator-lifecycle",
+          "query": "ws-document-Heap",
+          "ids": [
+            "heap-deallocate"
+          ]
         }
       ]
     },
@@ -754,6 +880,26 @@
           "spelling": "Value",
           "tokenKind": "IdentifierToken"
         }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "allocator-lifecycle",
+          "query": "ds-document",
+          "ids": [
+            "provider-constructor"
+          ]
+        },
+        {
+          "capability": "workspaceSymbols",
+          "layer": "lsp",
+          "fixture": "allocator-lifecycle",
+          "query": "ws-document@Value",
+          "ids": [
+            "provider-constructor"
+          ]
+        }
       ]
     },
     {
@@ -771,6 +917,26 @@
           "spelling": "context",
           "tokenKind": "IdentifierToken"
         }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "allocator-lifecycle",
+          "query": "ds-document",
+          "ids": [
+            "context-field"
+          ]
+        },
+        {
+          "capability": "workspaceSymbols",
+          "layer": "lsp",
+          "fixture": "allocator-lifecycle",
+          "query": "ws-documentcontext",
+          "ids": [
+            "context-field"
+          ]
+        }
       ]
     },
     {
@@ -786,6 +952,36 @@
           "node": "ConstructorDeclaration",
           "spelling": "Value",
           "tokenKind": "IdentifierToken"
+        },
+        {
+          "fixture": "allocator-lifecycle",
+          "query": "compiler-default-constructor",
+          "node": "ConstructorDeclaration",
+          "editorKind": "Constructor",
+          "spelling": "Value",
+          "symbol": "Value()"
+        }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "allocator-lifecycle",
+          "query": "ds-document",
+          "ids": [
+            "value-integer-constructor",
+            "value-default-constructor"
+          ]
+        },
+        {
+          "capability": "workspaceSymbols",
+          "layer": "lsp",
+          "fixture": "allocator-lifecycle",
+          "query": "ws-documentValue",
+          "ids": [
+            "value-integer-constructor",
+            "value-default-constructor"
+          ]
         }
       ]
     },
@@ -804,12 +1000,51 @@
           "spelling": "this",
           "tokenKind": "ThisKeyword"
         }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "definition",
+          "layer": "lsp",
+          "fixture": "allocator-lifecycle",
+          "query": "df-delegate",
+          "ids": [
+            "delegation-selects-integer-overload"
+          ]
+        }
       ]
     },
     {
       "id": "destructors",
       "requiredAssertions": [
-        { "capability": "workspaceSymbols", "layer": "lsp", "fixture": "allocator-lifecycle", "query": "ws-documentValue", "ids": ["value-destructor-declaration"] }
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "allocator-lifecycle",
+          "query": "ds-document",
+          "ids": [
+            "value-destructor-declaration",
+            "child-destructor-override"
+          ]
+        },
+        {
+          "capability": "workspaceSymbols",
+          "layer": "lsp",
+          "fixture": "allocator-lifecycle",
+          "query": "ws-documentValue",
+          "ids": [
+            "value-destructor-declaration",
+            "child-destructor-override"
+          ]
+        },
+        {
+          "capability": "implementation",
+          "layer": "lsp",
+          "fixture": "allocator-lifecycle",
+          "query": "im-dtor",
+          "ids": [
+            "derived-destructor"
+          ]
+        }
       ],
       "name": "Object destructors",
       "notApplicable": {
@@ -823,6 +1058,14 @@
           "node": "DestructorDeclaration",
           "spelling": "Value",
           "tokenKind": "IdentifierToken"
+        },
+        {
+          "fixture": "allocator-lifecycle",
+          "query": "compiler-child-destructor",
+          "node": "DestructorDeclaration",
+          "editorKind": "Destructor",
+          "spelling": "ChildValue",
+          "symbol": "~ChildValue()"
         }
       ]
     },
@@ -881,6 +1124,43 @@
           "node": "BinaryExpression",
           "spelling": "+",
           "tokenKind": "PlusToken"
+        },
+        {
+          "fixture": "user-operators",
+          "query": "compiler-operator-plus-declaration",
+          "node": "MethodDeclaration",
+          "editorKind": "Method",
+          "spelling": "+",
+          "symbol": "Number operator +(readonly Number& left, readonly Number& right)"
+        }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "user-operators",
+          "query": "ds-document",
+          "ids": [
+            "number-addition"
+          ]
+        },
+        {
+          "capability": "workspaceSymbols",
+          "layer": "lsp",
+          "fixture": "user-operators",
+          "query": "ws-documentoperator +",
+          "ids": [
+            "number-addition"
+          ]
+        },
+        {
+          "capability": "definition",
+          "layer": "lsp",
+          "fixture": "user-operators",
+          "query": "df-op",
+          "ids": [
+            "selected-operator-declaration"
+          ]
         }
       ]
     },
@@ -898,6 +1178,43 @@
           "node": "LiteralExpression",
           "spelling": "1",
           "tokenKind": "IntegerLiteralToken"
+        },
+        {
+          "fixture": "user-operators",
+          "query": "compiler-operator-implicit-declaration",
+          "node": "MethodDeclaration",
+          "editorKind": "Method",
+          "spelling": "implicit",
+          "symbol": "Number operator implicit(int n)"
+        }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "user-operators",
+          "query": "ds-document",
+          "ids": [
+            "from-integer"
+          ]
+        },
+        {
+          "capability": "workspaceSymbols",
+          "layer": "lsp",
+          "fixture": "user-operators",
+          "query": "ws-documentoperator implicit",
+          "ids": [
+            "from-integer"
+          ]
+        },
+        {
+          "capability": "definition",
+          "layer": "lsp",
+          "fixture": "user-operators",
+          "query": "df-input",
+          "ids": [
+            "selected-operator-declaration"
+          ]
         }
       ]
     },
@@ -922,6 +1239,43 @@
           "node": "CastExpression",
           "spelling": "cast",
           "tokenKind": "CastKeyword"
+        },
+        {
+          "fixture": "user-operators",
+          "query": "compiler-operator-explicit-declaration",
+          "node": "MethodDeclaration",
+          "editorKind": "Method",
+          "spelling": "explicit",
+          "symbol": "int operator explicit(readonly Number& n)"
+        }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "user-operators",
+          "query": "ds-document",
+          "ids": [
+            "to-integer"
+          ]
+        },
+        {
+          "capability": "workspaceSymbols",
+          "layer": "lsp",
+          "fixture": "user-operators",
+          "query": "ws-documentoperator explicit",
+          "ids": [
+            "to-integer"
+          ]
+        },
+        {
+          "capability": "definition",
+          "layer": "lsp",
+          "fixture": "user-operators",
+          "query": "df-cast",
+          "ids": [
+            "selected-operator-declaration"
+          ]
         }
       ]
     },
@@ -962,6 +1316,17 @@
           "spelling": "Result",
           "tokenKind": "IdentifierToken"
         }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "async-exceptions",
+          "query": "ds-document",
+          "ids": [
+            "task-outline"
+          ]
+        }
       ]
     },
     {
@@ -986,6 +1351,17 @@
           "node": "MethodDeclaration",
           "spelling": "resolve",
           "tokenKind": "IdentifierToken"
+        }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "async-exceptions",
+          "query": "ds-document",
+          "ids": [
+            "resolve-outline"
+          ]
         }
       ]
     },
@@ -1012,6 +1388,17 @@
           "spelling": "reject",
           "tokenKind": "IdentifierToken"
         }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "async-exceptions",
+          "query": "ds-document",
+          "ids": [
+            "reject-outline"
+          ]
+        }
       ]
     },
     {
@@ -1029,6 +1416,17 @@
           "node": "MethodDeclaration",
           "spelling": "await",
           "tokenKind": "AwaitKeyword"
+        }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "async-exceptions",
+          "query": "ds-document",
+          "ids": [
+            "awaiter-outline"
+          ]
         }
       ]
     },
@@ -1324,6 +1722,17 @@
           "spelling": "State",
           "tokenKind": "IdentifierToken"
         }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "declarations-and-control-flow",
+          "query": "ds-document",
+          "ids": [
+            "enum-outline"
+          ]
+        }
       ]
     },
     {
@@ -1340,6 +1749,17 @@
           "node": "EnumMemberDeclaration",
           "spelling": "Ready",
           "tokenKind": "IdentifierToken"
+        }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "declarations-and-control-flow",
+          "query": "ds-document",
+          "ids": [
+            "enumMember-outline"
+          ]
         }
       ]
     },
@@ -1556,6 +1976,17 @@
           "node": "NamespaceDeclaration",
           "spelling": "Canvas",
           "tokenKind": "IdentifierToken"
+        }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "imports-and-profiles",
+          "query": "ds-document",
+          "ids": [
+            "namespace-outline"
+          ]
         }
       ]
     },
@@ -1862,6 +2293,17 @@
           "spelling": "Field",
           "tokenKind": "IdentifierToken"
         }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "expressions-and-accessors",
+          "query": "ds-document",
+          "ids": [
+            "field-outline"
+          ]
+        }
       ]
     },
     {
@@ -2078,6 +2520,17 @@
           "node": "InterfaceDeclaration",
           "spelling": "Reader",
           "tokenKind": "IdentifierToken"
+        }
+      ],
+      "requiredAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "constrained-interfaces",
+          "query": "ds-document",
+          "ids": [
+            "reader-outline"
+          ]
         }
       ]
     },

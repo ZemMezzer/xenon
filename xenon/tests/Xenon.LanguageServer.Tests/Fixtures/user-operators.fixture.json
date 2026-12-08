@@ -1,7 +1,7 @@
 {
   "entry": "main.xe",
   "files": {
-    "main.xe": "namespace Arithmetic;\nstruct Number {\n    public int Value;\n    public static Number operator /*@implicit*/implicit(int n) { return Number { n }; }\n    public static int operator /*@explicit*/explicit(readonly Number& n) { return n.Value; }\n    public static Number operator /*@declplus*/+(readonly Number& left, readonly Number& right) { return Number { left.Value + right.Value }; }\n}\nint Run(int raw) {\n    Number /*@converted*/first = /*@input*/1;\n    var next/*@hint-next*/ = first /*@op*/+ first;\n    var combined/*@hint-combined*/ = first + 1;\n    var integer/*@hint-integer*/ = /*@cast*/cast<int>(/*@castarg*/next);\n    return integer;\n}\n"
+    "main.xe": "namespace Arithmetic;\nstruct Number {\n    public int Value;\n    public static Number operator /*@implicit*/implicit(int n) { return Number { n }; }\n    public static int operator /*@explicit*/explicit(readonly Number& n) { return n.Value; }\n    public static Number operator /*@declplus*//*@plus-symbol.start*/+/*@plus-symbol.end*/(readonly Number& left, readonly Number& right) { return Number { left.Value + right.Value }; }\n}\nint Run(int raw) {\n    Number /*@converted*/first = /*@input*/1;\n    var next/*@hint-next*/ = first /*@op*/+ first;\n    var combined/*@hint-combined*/ = first + 1;\n    var integer/*@hint-integer*/ = /*@cast*/cast<int>(/*@castarg*/next);\n    return integer;\n}\n"
   },
   "steps": [
     {
@@ -77,11 +77,6 @@
           "id": "co-castargnext",
           "method": "textDocument/completion",
           "at": "castarg",
-          "features": [
-            "operator-overloads",
-            "implicit-conversions",
-            "explicit-conversions"
-          ],
           "label": "next"
         },
         {
@@ -102,17 +97,7 @@
         },
         {
           "id": "ds-document",
-          "method": "textDocument/documentSymbol",
-          "features": [
-            "operator-overloads",
-            "implicit-conversions",
-            "explicit-conversions"
-          ],
-          "outlineItems": {
-            "operator-overloads": "operator +",
-            "implicit-conversions": "operator implicit",
-            "explicit-conversions": "operator explicit"
-          }
+          "method": "textDocument/documentSymbol"
         },
         {
           "id": "ih-document",
@@ -249,6 +234,21 @@
           "features": [
             "implicit-conversions"
           ]
+        },
+        {
+          "id": "compiler-operator-plus-declaration",
+          "method": "compiler",
+          "at": "plus-symbol.start"
+        },
+        {
+          "id": "compiler-operator-implicit-declaration",
+          "method": "compiler",
+          "at": "implicit"
+        },
+        {
+          "id": "compiler-operator-explicit-declaration",
+          "method": "compiler",
+          "at": "explicit"
         }
       ],
       "lexical": [

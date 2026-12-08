@@ -155,23 +155,7 @@
         },
         {
           "id": "ds-document",
-          "method": "textDocument/documentSymbol",
-          "features": [
-            "enums",
-            "enum-members",
-            "thread-local-storage",
-            "access-modifiers",
-            "extern-declarations",
-            "export-declarations"
-          ],
-          "outlineItems": {
-            "enums": "State",
-            "enum-members": "Ready",
-            "thread-local-storage": "Cached",
-            "access-modifiers": "Stored",
-            "extern-declarations": "ReadNative",
-            "export-declarations": "Bridge"
-          }
+          "method": "textDocument/documentSymbol"
         },
         {
           "id": "ih-document",
@@ -180,67 +164,39 @@
         {
           "id": "st-ready",
           "method": "textDocument/semanticTokens/full",
-          "at": "ready",
-          "features": [
-            "enum-members",
-            "switch-statements"
-          ]
+          "at": "ready"
         },
         {
           "id": "ho-ready",
           "method": "textDocument/hover",
-          "at": "ready",
-          "features": [
-            "enum-members",
-            "switch-statements"
-          ]
+          "at": "ready"
         },
         {
           "id": "df-ready",
           "method": "textDocument/definition",
-          "at": "ready",
-          "features": [
-            "enum-members",
-            "switch-statements"
-          ]
+          "at": "ready"
         },
         {
           "id": "rf-ready",
           "method": "textDocument/references",
-          "at": "ready",
-          "features": [
-            "enum-members",
-            "switch-statements"
-          ]
+          "at": "ready"
         },
         {
           "id": "rn-readyrenamedReady",
           "method": "textDocument/rename",
           "at": "ready",
-          "features": [
-            "enum-members",
-            "switch-statements"
-          ],
           "newName": "renamedReady"
         },
         {
           "id": "co-readyReady",
           "method": "textDocument/completion",
           "at": "ready",
-          "features": [
-            "enum-members",
-            "switch-statements"
-          ],
           "label": "Ready"
         },
         {
           "id": "td-ready",
           "method": "textDocument/typeDefinition",
-          "at": "ready",
-          "features": [
-            "enum-members",
-            "switch-statements"
-          ]
+          "at": "ready"
         },
         {
           "id": "ws-documentReady",

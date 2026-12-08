@@ -45,3 +45,11 @@ Required assertion IDs live in the feature registry. Removing their implementati
 Repeated observations on identical source generations and alternate marker names for a single source span cannot create additional proofs. The extension's lexical adapter and the compiler-side consumer must be used together. The LSP suite passed 319 tests on Windows x64 and the extension passed 37 unit tests, grammar validation and compilation.
 
 Independent re-review closed duplicate witnesses within and across queries, including ignored request parameters. All 39 Node tests passed. The paired extension revision is a0c0322.
+
+## Stage 4 — Multi-feature scenarios
+
+The [query-by-query audit](coverage-multifeature.md) traces 129 historical assignments from 47 queries in 11 fixtures and reviews six other fixtures shared by multiple compiler features. The updated suite retains every query. Of the original assignments, 27 have independent evidence on the original request, through 31 assertions. The catalog now contains 40 contracts with 44 assertions, including assertions on separate queries. Five new compiler observations distinguish declaration sites.
+
+Strict validation recorded 140 PASS, 1024 MISSING, zero FAIL, zero NOT_RUN and 336 NOT_APPLICABLE. Its exit code was 1. The increase from 101 to 140 passing cells follows from the 39 additional contract bindings. On Windows x64, the full LSP suite passed 319 tests, the compiler conversion selection passed 85 and the validator passed 48 Node tests.
+
+The independent reviewer demonstrated that a correct overload accompanied by a wrong overload and a derived destructor under the wrong parent both survived the initial contracts. After requiring unique destinations and declaring parents, each mutation failed and the unmodified responses passed. The reviewer approved the revised audit and predicates.
