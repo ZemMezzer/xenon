@@ -22,13 +22,14 @@ internal sealed class ConditionalSource
     private readonly DiagnosticBag _diagnostics = new();
     private bool _targetDependent;
     private readonly List<TextSpan> _directives = [];
+    private readonly List<TextSpan> _excludedLines = [];
     private ConditionalSource(SourceText source, ConditionalCompilationOptions options)
     {
         _source = source;
         _options = options;
     }
 
-    public static (string Text, ImmutableArray<Diagnostic> Diagnostics, bool TargetDependent, ImmutableArray<TextSpan> Directives) Filter(
+    public static (string Text, ImmutableArray<Diagnostic> Diagnostics, bool TargetDependent, ImmutableArray<TextSpan> Directives, ImmutableArray<TextSpan> ExcludedLines) Filter(
         SourceText source, ConditionalCompilationOptions options, CancellationToken cancellationToken)
     {
         var scanner = new ConditionalSource(source, options);
@@ -39,7 +40,7 @@ internal sealed class ConditionalSource
     private void Error(int start, int length, string message) => _diagnostics.Report(
         new TextLocation(_source, new TextSpan(start, length)), message, DiagnosticIds.InvalidConditionalDirective);
 
-    private (string, ImmutableArray<Diagnostic>, bool, ImmutableArray<TextSpan>) Scan(CancellationToken cancellationToken)
+    private (string, ImmutableArray<Diagnostic>, bool, ImmutableArray<TextSpan>, ImmutableArray<TextSpan>) Scan(CancellationToken cancellationToken)
     {
         string text = _source.Text;
         char[] result = text.ToCharArray();
@@ -89,13 +90,16 @@ internal sealed class ConditionalSource
                 }
             }
             if (directive || !active)
+            {
                 Array.Fill(result, ' ', start, end - start);
+                _excludedLines.Add(TextSpan.FromBounds(start, end));
+            }
             start = end;
             if (start < text.Length && text[start] == '\r') start++;
             if (start < text.Length && text[start] == '\n') start++;
         }
         foreach (Frame frame in _stack) Error(frame.Start, 3, "unterminated #if: expected #endif");
-        return (new string(result), [.. _diagnostics], _targetDependent, [.. _directives]);
+        return (new string(result), [.. _diagnostics], _targetDependent, [.. _directives], [.. _excludedLines]);
     }
 
     private void ProcessDirective(int start, int end)

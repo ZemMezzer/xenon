@@ -760,7 +760,7 @@ public sealed class CoreIntelligenceHardeningTests
     }
 
     [Fact]
-    public async Task CompletionUsesReferencedProjectNamespacesAndCompilerKeywordSet()
+    public async Task CompletionUsesReferencedProjectNamespacesAndContextualCompilerKeywords()
     {
         using var directory = new TestDirectory();
         directory.Write("Library/Library.xeproj", """
@@ -800,19 +800,32 @@ public sealed class CoreIntelligenceHardeningTests
         JsonElement keywordCompletion = await RequestAtAsync(session, "textDocument/completion", uri,
             keywordSource, keywordSource.IndexOf("  }", StringComparison.Ordinal) + 1);
         string[] labels = Labels(keywordCompletion);
-        Assert.All(SyntaxFacts.GetEditorKeywordTexts(), keyword => Assert.Contains(keyword, labels));
+        Assert.Contains("return", labels);
+        foreach (string invalid in new[] { "namespace", "public", "await", "resolve", "reject" })
+            Assert.DoesNotContain(invalid, labels);
         JsonElement[] keywordItems = keywordCompletion.GetProperty("items").EnumerateArray().ToArray();
         AssertKeywordDetails(keywordItems, ["unique", "shared", "weak", "storage", "pin", "atomic", "function"],
             "type-forming keyword");
-        AssertKeywordDetails(keywordItems, ["new", "move", "lock", "await"], "value-forming keyword");
+        AssertKeywordDetails(keywordItems, ["new", "move", "lock"], "value-forming keyword");
         AssertKeywordDetails(keywordItems, ["malloc", "calloc", "free", "delete", "destruct"], "lifetime operation keyword");
-        AssertKeywordDetails(keywordItems, ["resolve", "reject"], "completion operator");
         AssertKeywordDetails(keywordItems, ["true", "false", "null"], "literal keyword");
         AssertKeywordDetails(keywordItems, ["var"], "local variable type inference");
         AssertKeywordDetails(keywordItems,
             ["void", "bool", "byte", "char", "sbyte", "short", "ushort", "int", "uint", "long", "ulong",
                 "float", "double", "nint", "nuint", "clong", "culong"],
             "primitive type", 22);
+
+        const string asyncSource = "namespace App; async Result Run() { return job; }";
+        await ChangeAsync(session, uri, asyncSource, 3);
+        var asyncItems = await RequestAtAsync(session, "textDocument/completion", uri, asyncSource,
+            asyncSource.IndexOf("job", StringComparison.Ordinal));
+        AssertKeywordDetails(asyncItems.GetProperty("items").EnumerateArray().ToArray(), ["await"], "value-forming keyword");
+
+        const string operatorSource = "namespace App; struct Result { public static void operator resolve(Result& self, int value) {} }";
+        await ChangeAsync(session, uri, operatorSource, 4);
+        var operatorItems = await RequestAtAsync(session, "textDocument/completion", uri, operatorSource,
+            operatorSource.IndexOf("resolve", StringComparison.Ordinal));
+        AssertKeywordDetails(operatorItems.GetProperty("items").EnumerateArray().ToArray(), ["resolve", "reject"], "completion operator");
     }
 
     private static void AssertKeywordDetails(JsonElement[] items, string[] keywords, string detail, int kind = 14)

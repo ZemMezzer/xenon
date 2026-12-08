@@ -17,7 +17,7 @@ const testProject = resolve(here, "../tests/Xenon.LanguageServer.Tests");
 const fixtures = join(testProject, "Fixtures");
 const methods = {
   compiler: "compiler", textmate: "lexical", "textDocument/semanticTokens/full": "tokens",
-  "textDocument/completion": "completion", "textDocument/hover": "hover",
+  "textDocument/completion": "completion", directCompletion: "completion", "textDocument/hover": "hover",
   "textDocument/definition": "definition", "textDocument/typeDefinition": "typeDefinition",
   "textDocument/implementation": "implementation", "textDocument/references": "references",
   "textDocument/rename": "rename", "textDocument/signatureHelp": "signatureHelp",

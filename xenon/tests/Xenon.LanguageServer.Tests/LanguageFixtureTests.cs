@@ -135,7 +135,7 @@ public sealed partial class LanguageFixtureTests
                 var parameters = LspTestProtocol.Json(new { textDocument = new { uri }, position,
                     newName = query.NewName, query = query.Search ?? "", context = new { includeDeclaration = true } });
                 JsonElement result;
-                if (query.Method is "compiler" or "inlayHints" or "directDocumentSymbols")
+                if (query.Method is "compiler" or "inlayHints" or "directDocumentSymbols" or "directCompletion")
                 {
                     var path = Path.GetFullPath(directory.PathOf(step.File));
                     var workspace = session.Workspaces.Select(workspace => workspace.CurrentSnapshot)
@@ -160,6 +160,14 @@ public sealed partial class LanguageFixtureTests
                             tokenKind = token?.Kind.ToString(), spelling = token?.Text, tokenStart = token?.Location.Span.Start, nodes,
                             diagnostics = compilation.Diagnostics.Select(d => d.Id).Order(StringComparer.Ordinal).ToArray(),
                         }, Json);
+                    }
+                    else if (query.Method == "directCompletion")
+                    {
+                        var services = new DocumentLanguageServices(workspace, doc.Id);
+                        var candidates = await services.GetCompletionsAsync(marked.Offsets[query.At!]);
+                        result = JsonSerializer.SerializeToElement(new { isIncomplete = false,
+                            items = candidates.Select(item => new { label = item.Name,
+                                kind = item.Kind?.ToString() ?? "Keyword", detail = item.Detail }) }, Json);
                     }
                     else if (query.Method == "directDocumentSymbols")
                     {

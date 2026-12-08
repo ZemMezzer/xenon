@@ -94,6 +94,20 @@ public sealed class StdioFixtureTests
         Assert.Equal(": Data", (string?)hint["label"]);
         Assert.Equal(1, (int?)hint["kind"]);
     }
+
+    [Fact]
+    public void CompletionRequiresAdvertisedOptionsAndReturnsTheEntireList()
+    {
+        var response = LspTestProtocol.Json(new { jsonrpc = "2.0", result = new { isIncomplete = false,
+            items = new[] { new { label = "answer", kind = 6 }, new { label = "namespace", kind = 14 } } } });
+        foreach (var capabilities in new[] { LspTestProtocol.Json(new { }), LspTestProtocol.Json(new { completionProvider = true }) })
+            Assert.Equal("Missing completionProvider", (string?)LanguageFixtureTests.WireObservation(
+                "textDocument/completion", response, capabilities, ".")!["wireError"]);
+        var supported = LspTestProtocol.Json(new { completionProvider = new { triggerCharacters = new[] { "." } } });
+        var list = LanguageFixtureTests.WireObservation("textDocument/completion", response, supported, ".")!;
+        Assert.False((bool)list["isIncomplete"]!);
+        Assert.Equal(new[] { "answer", "namespace" }, list["items"]!.AsArray().Select(i => (string?)i!["label"]));
+    }
 }
 
 public sealed partial class LanguageFixtureTests
@@ -105,17 +119,20 @@ public sealed partial class LanguageFixtureTests
         ["textDocument/definition"] = "definitionProvider",
         ["textDocument/implementation"] = "implementationProvider",
         ["textDocument/inlayHint"] = "inlayHintProvider",
+        ["textDocument/completion"] = "completionProvider",
     };
 
-    private static string WireMethod(Query query) => query.WireMethod switch
+    private static string? WireMethod(Query query) => query.WireMethod switch
     {
+        null when query.Method == "textDocument/completion" => null,
         null => query.Method,
+        "textDocument/completion" when query.Method == query.WireMethod && query.At is not null && query.Label is null => query.WireMethod,
         "textDocument/inlayHint" when query.Method == "inlayHints" && query.At is not null => query.WireMethod,
         _ => throw new InvalidDataException($"Invalid stdio method binding for {query.Id}"),
     };
 
     internal static IEnumerable<object[]> WireCases() => Cases().Where(row =>
-        ReadFixture((string)row[0], out _).Steps.SelectMany(s => s.Queries).Any(q => WireProviders.ContainsKey(WireMethod(q))));
+        ReadFixture((string)row[0], out _).Steps.SelectMany(s => s.Queries).Any(q => WireMethod(q) is { } method && WireProviders.ContainsKey(method)));
 
     internal static async Task RunWireFixture(string name)
     {
@@ -135,6 +152,7 @@ public sealed partial class LanguageFixtureTests
             {
                 documentSymbol = new { hierarchicalDocumentSymbolSupport = true },
                 inlayHint = new { dynamicRegistration = false },
+                completion = new { dynamicRegistration = false },
             },
         };
         object init = Path.GetExtension(entry) == ".xe"
@@ -170,14 +188,16 @@ public sealed partial class LanguageFixtureTests
                 return parameters.GetProperty("uri").GetString() == uri &&
                     parameters.TryGetProperty("version", out var v) && v.ValueKind == JsonValueKind.Number && v.GetInt32() == version;
             });
-            foreach (var query in step.Queries.Where(q => WireProviders.ContainsKey(WireMethod(q))))
+            foreach (var query in step.Queries)
             {
+                if (WireMethod(query) is not { } method || !WireProviders.ContainsKey(method)) continue;
                 var document = new { uri };
-                string method = WireMethod(query);
                 object parameters = method switch
                 {
                     "workspace/symbol" => new { query = query.Search ?? "" },
                     "textDocument/documentSymbol" => new { textDocument = document },
+                    "textDocument/completion" => new { textDocument = document, position = marked.Position(query.At!),
+                        context = new { triggerKind = 1 } },
                     "textDocument/inlayHint" => new { textDocument = document,
                         range = new LspRange(marked.Position(query.At!),
                             LspTextCoordinates.ToPosition(marked.Source, marked.Offsets[query.At!] + 1)) },
@@ -214,7 +234,8 @@ public sealed partial class LanguageFixtureTests
     {
         Assert.Equal("2.0", response.GetProperty("jsonrpc").GetString());
         if (!capabilities.TryGetProperty(WireProviders[method], out var provider) ||
-            provider.ValueKind is not (JsonValueKind.True or JsonValueKind.Object))
+            provider.ValueKind is not (JsonValueKind.True or JsonValueKind.Object) ||
+            method == "textDocument/completion" && provider.ValueKind != JsonValueKind.Object)
             return new JsonObject { ["wireError"] = "Missing " + WireProviders[method] };
         if (response.TryGetProperty("error", out var error))
             return new JsonObject { ["wireError"] = Normalize(error, root) };

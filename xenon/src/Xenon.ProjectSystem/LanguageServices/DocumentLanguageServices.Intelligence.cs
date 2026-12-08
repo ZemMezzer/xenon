@@ -101,7 +101,7 @@ public sealed partial class DocumentLanguageServices
                     ? EditorSymbolKind.Method : EditorSymbolClassifier.GetKind(symbol),
                 SymbolDisplay.CallSignature(symbol, instanceCompletion, receiver.Type as GenericParameterSymbol), symbol.Documentation)).ToList();
         if (access is null && import is null && depth == 0)
-            items.AddRange(SyntaxFacts.GetEditorKeywordTexts().Where(keyword => allocation is null ||
+            items.AddRange(Document.SyntaxTree.GetCompletionKeywords(position, CancellationToken).Where(keyword => allocation is null ||
                 keyword != "void" && (SyntaxFacts.IsPrimitiveTypeKeyword(SyntaxFacts.GetKeywordKind(keyword)) ||
                 keyword == "storage" || !scalarAllocation && SyntaxFacts.IsTypeName(SyntaxFacts.GetKeywordKind(keyword)))).Select(keyword =>
                 new CompletionCandidate(keyword, null, KeywordCompletionDetail(keyword), null)));

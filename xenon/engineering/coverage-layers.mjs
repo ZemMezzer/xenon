@@ -10,7 +10,7 @@ export function layerObservation(layer, method, fixture, query, managed, lexical
   if (layer === "lsp" || layer === "editor") return external[layer]?.[fixture]?.[query];
   // Keep this mapping aligned with LanguageFixtureTests' request dispatch.
   // Only methods which actually invoke the typed API belong to languageServices.
-  const direct = method === "inlayHints" || method === "directDocumentSymbols";
+  const direct = method === "inlayHints" || method === "directDocumentSymbols" || method === "directCompletion";
   const producer = method === "compiler" ? "compiler" : direct ? "languageServices" : "session";
   return method !== "textmate" && layer === producer ? managed[fixture]?.[query] : undefined;
 }

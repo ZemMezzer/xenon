@@ -781,10 +781,8 @@ public sealed class OwnershipIntelligenceTests
         Assert.Contains("shared<Resource>",
             hover.GetProperty("contents").GetProperty("value").GetString());
 
-        int expressionPosition = source.IndexOf("{\n", source.IndexOf("void Test", StringComparison.Ordinal),
-            StringComparison.Ordinal) + 2;
         JsonElement expressionCompletion = await RequestAtAsync(session, "textDocument/completion", uri, source,
-            expressionPosition);
+            lockPosition);
         Assert.Contains(expressionCompletion.GetProperty("items").EnumerateArray(), item =>
             item.GetProperty("label").GetString() == "lock" && item.GetProperty("kind").GetInt32() == 14);
 

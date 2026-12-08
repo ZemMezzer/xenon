@@ -11,7 +11,7 @@ public sealed class SyntaxTree
         CompilationUnitSyntax root,
         ImmutableArray<SyntaxToken> tokens,
         ImmutableArray<Diagnostic> diagnostics, ConditionalCompilationOptions conditionalOptions, bool targetDependent,
-        ImmutableArray<TextSpan> directives)
+        ImmutableArray<TextSpan> directives, ImmutableArray<TextSpan> excludedCarets)
     {
         Source = source;
         Root = root;
@@ -20,6 +20,7 @@ public sealed class SyntaxTree
         ConditionalOptions = conditionalOptions;
         IsTargetDependent = targetDependent;
         ConditionalDirectives = directives;
+        _excludedCarets = excludedCarets;
     }
 
 
@@ -37,6 +38,24 @@ public sealed class SyntaxTree
     public bool IsTargetDependent { get; }
     public ImmutableArray<TextSpan> ConditionalDirectives { get; }
     public bool HasConditionalDirectives => !ConditionalDirectives.IsEmpty;
+
+    private sealed record KeywordResult(int Position, ImmutableArray<string> Words);
+    private readonly ImmutableArray<TextSpan> _excludedCarets;
+    private KeywordResult? _lastKeywordResult;
+
+    /// <summary>Valid keyword starts at a caret in this immutable syntax snapshot, including incomplete source.</summary>
+    public ImmutableArray<string> GetCompletionKeywords(int position, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(position);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(position, Source.Length);
+        cancellationToken.ThrowIfCancellationRequested();
+        var cached = Volatile.Read(ref _lastKeywordResult);
+        if (cached?.Position == position) return cached.Words;
+        if (_excludedCarets.Any(span => span.Start <= position && position <= span.End)) return [];
+        var words = Parser.CompletionKeywords(this, position, cancellationToken);
+        Volatile.Write(ref _lastKeywordResult, new KeywordResult(position, words));
+        return words;
+    }
 
     /// <summary>Returns the token containing the offset, including the zero-width end-of-file token at EOF.</summary>
     public SyntaxToken? GetTokenAtPosition(int position)
@@ -68,6 +87,6 @@ public sealed class SyntaxTree
         CompilationUnitSyntax root = parser.ParseCompilationUnit();
         var diagnostics = Diagnostic.CollectSyntaxDiagnostics(lexed.Diagnostics.Concat(parser.Diagnostics));
         return new SyntaxTree(source, root, lexed.Tokens, diagnostics, conditionalOptions,
-            lexed.IsTargetDependent, lexed.ConditionalDirectives);
+            lexed.IsTargetDependent, lexed.ConditionalDirectives, lexed.ExcludedCarets);
     }
 }

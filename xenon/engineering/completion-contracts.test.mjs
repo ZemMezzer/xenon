@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { fixtureSites } from "./fixture-sites.mjs";
+import { readSnapshot, updateSnapshot, verifySnapshots } from "./fixture-snapshots.mjs";
+import { checkContract } from "./semantic-contracts.mjs";
+
+const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+const fixture = "completion-return-operand";
+const path = "../tests/Xenon.LanguageServer.Tests/Fixtures/" + fixture;
+const sites = fixtureSites(read(path + ".fixture.json"));
+const contracts = read("./language-service-contracts.json").filter(c => c.fixture === fixture);
+
+test("a reviewed snapshot that includes a declaration keyword still fails its return-operand contract", t => {
+  const directory = mkdtempSync(join(tmpdir(), "xenon-completion-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const saved = join(directory, fixture + ".snapshot.json");
+  assert.deepEqual(contracts.map(c => c.layer).sort(), ["editor", "languageServices", "lsp", "session"]);
+  for (const contract of contracts) {
+    const observed = read(path + ".snapshot.json");
+    const binding = observed["compiler-return-operand"];
+    const anchor = { ...binding, ...sites.get("compiler-return-operand").tokenSite(binding) };
+    const entry = sites.get(contract.query);
+    const actual = observed[contract.query];
+    const check = () => checkContract(contract, { ...contract, actual, queryAt: entry.query.at,
+      site: entry.site, anchors: [anchor], projected: false });
+    assert.equal(check().state, "PASS");
+    for (const keyword of ["namespace", "public"]) {
+      actual.items.push({ label: keyword, detail: "keyword", kind: contract.layer === "languageServices" ? "Keyword" : 14 });
+      updateSnapshot(saved, JSON.stringify(observed), readSnapshot(saved));
+      assert.deepEqual(verifySnapshots([fixture], { [fixture]: readSnapshot(saved) }, { [fixture]: JSON.stringify(observed) }), []);
+      assert.deepEqual(check().assertions.filter(a => a.state === "FAIL").map(a => a.id), ["no-" + keyword]);
+      actual.items.pop();
+    }
+    actual.isIncomplete = true;
+    assert.deepEqual(check().assertions.filter(a => a.state === "FAIL").map(a => a.id), ["no-namespace", "no-public"]);
+    actual.isIncomplete = false;
+    actual.items.find(item => item.label === "new").detail = "declaration keyword";
+    assert.deepEqual(check().assertions.filter(a => a.state === "FAIL").map(a => a.id), ["allocation-keyword"]);
+  }
+});

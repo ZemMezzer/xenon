@@ -4,9 +4,12 @@ import { join } from "node:path";
 import { acceptFixtureResults, collectLayer, inputFingerprint } from "./coverage-run.mjs";
 
 const filter = "FullyQualifiedName~StdioFixtureTests";
-const methods = new Set(["textDocument/documentSymbol", "workspace/symbol", "textDocument/definition", "textDocument/implementation", "textDocument/inlayHint"]);
+const methods = new Set(["textDocument/documentSymbol", "workspace/symbol", "textDocument/definition", "textDocument/implementation",
+  "textDocument/inlayHint", "textDocument/completion"]);
 function wireMethod(query) {
-  if (query.wireMethod === undefined) return query.method;
+  if (query.wireMethod === undefined) return query.method === "textDocument/completion" ? undefined : query.method;
+  if (query.method === "textDocument/completion" && query.wireMethod === query.method && query.at && query.label === undefined)
+    return query.wireMethod;
   if (query.method === "inlayHints" && query.wireMethod === "textDocument/inlayHint" && query.at) return query.wireMethod;
   throw new Error("Invalid stdio method binding: " + query.id);
 }

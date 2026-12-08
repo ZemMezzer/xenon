@@ -58,7 +58,7 @@ export function collectEditorCoverage(args) {
       const entry = fixtureSites(record.fixture).get(query);
       if (record.fixture.entry !== entry.file || entry.step !== 0 ||
           Object.keys(record.fixture.files).length !== 1 || record.fixture.steps[0].text != null ||
-          record.fixture.libraries || !["textDocument/documentSymbol", "inlayHints"].includes(entry.query.method))
+          record.fixture.libraries || !["textDocument/documentSymbol", "textDocument/completion", "inlayHints"].includes(entry.query.method))
         throw new Error("Unsupported editor fixture or request: " + fixture + "#" + query);
       const source = fixtureSource(record.fixture.files[entry.file], entry.file);
       const file = join(workspace, fixture, entry.file);
@@ -71,6 +71,7 @@ export function collectEditorCoverage(args) {
         plan.start = entry.site(entry.query.at).offset;
         plan.end = Math.min(source.length, plan.start + 1);
       }
+      if (entry.query.method === "textDocument/completion") plan.start = entry.site(entry.query.at).offset;
       plans.push(plan);
     }
     writeFileSync(journal, JSON.stringify({ ...current, plans, workspace, output }));

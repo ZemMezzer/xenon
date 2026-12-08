@@ -177,6 +177,56 @@
     {
       "id": "locals",
       "name": "Explicit locals",
+      "requiredAssertions": [
+        {
+          "capability": "completion",
+          "layer": "languageServices",
+          "fixture": "completion-return-operand",
+          "query": "direct-return-operand",
+          "ids": [
+            "visible-local",
+            "allocation-keyword",
+            "no-namespace",
+            "no-public"
+          ]
+        },
+        {
+          "capability": "completion",
+          "layer": "session",
+          "fixture": "completion-return-operand",
+          "query": "complete-return-operand",
+          "ids": [
+            "visible-local",
+            "allocation-keyword",
+            "no-namespace",
+            "no-public"
+          ]
+        },
+        {
+          "capability": "completion",
+          "layer": "lsp",
+          "fixture": "completion-return-operand",
+          "query": "complete-return-operand",
+          "ids": [
+            "visible-local",
+            "allocation-keyword",
+            "no-namespace",
+            "no-public"
+          ]
+        },
+        {
+          "capability": "completion",
+          "layer": "editor",
+          "fixture": "completion-return-operand",
+          "query": "complete-return-operand",
+          "ids": [
+            "visible-local",
+            "allocation-keyword",
+            "no-namespace",
+            "no-public"
+          ]
+        }
+      ],
       "notApplicable": {
         "implementation": "A storage binding has no implementation relationship.",
         "signatureHelp": "Reading a storage binding does not invoke a callable.",
@@ -190,6 +240,14 @@
           "query": "compiler-locals",
           "node": "VariableDeclarationStatement",
           "editorKind": "LocalVariable"
+        },
+        {
+          "fixture": "completion-return-operand",
+          "query": "compiler-return-operand",
+          "node": "ReturnStatement",
+          "editorKind": "LocalVariable",
+          "spelling": "answer",
+          "symbol": "int answer"
         }
       ]
     },

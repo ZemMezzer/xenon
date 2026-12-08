@@ -11,6 +11,7 @@ internal sealed class Lexer
     private readonly SourceText _source;
     private readonly string _text;
     private int _position;
+    internal List<TextSpan> CommentInteriors { get; } = [];
 
     public Lexer(SourceText source, string? filteredText = null)
     {
@@ -407,6 +408,7 @@ internal sealed class Lexer
 
             if (Current == '/' && Lookahead == '/')
             {
+                int start = _position;
                 bool isDocumentation = Peek(2) == '/';
                 _position += isDocumentation ? 3 : 2;
                 int contentStart = _position;
@@ -416,6 +418,7 @@ internal sealed class Lexer
                     _position++;
                 }
 
+                CommentInteriors.Add(TextSpan.FromBounds(start + 1, _position));
                 if (isDocumentation)
                 {
                     string line = _source.Text[contentStart.._position];
@@ -443,12 +446,14 @@ internal sealed class Lexer
 
                 if (IsAtEnd)
                 {
+                    CommentInteriors.Add(TextSpan.FromBounds(start + 1, _position));
                     Diagnostics.ReportUnterminatedBlockComment(
                         new TextLocation(_source, TextSpan.FromBounds(start, _position)));
                     return null;
                 }
 
                 _position += 2;
+                CommentInteriors.Add(TextSpan.FromBounds(start + 1, _position - 1));
                 documentation.Clear();
                 continue;
             }

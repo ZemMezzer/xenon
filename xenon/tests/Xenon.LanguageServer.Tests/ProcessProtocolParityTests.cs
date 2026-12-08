@@ -10,7 +10,7 @@ namespace Xenon.LanguageServer.Tests;
 public sealed class ProcessProtocolParityTests
 {
     [Fact]
-    public async Task AuditBaseline_ReturnOperandOffersNamespaceDeclarationOnBothSurfaces()
+    public async Task ReturnOperandAndEditedStatementOfferContextualCompletionsOnStdio()
     {
         const string source = "int Main() { var answer = 42; return answer; }";
         int offset = source.LastIndexOf("answer", StringComparison.Ordinal);
@@ -22,7 +22,8 @@ public sealed class ProcessProtocolParityTests
         var services = new DocumentLanguageServices(snapshot, snapshot.Documents.Single().Id);
         var candidates = await services.GetCompletionsAsync(offset);
         Assert.Contains(candidates, item => item.Name == "answer" && item.Kind == Xenon.Compiler.Semantics.EditorSymbolKind.LocalVariable);
-        Assert.Contains(candidates, item => item.Name == "namespace" && item.Kind is null);
+        Assert.Contains(candidates, item => item.Name == "new" && item.Kind is null);
+        Assert.DoesNotContain(candidates, item => item.Name is "namespace" or "public" or "return");
 
         await using var client = new LspProcessClient(Path.Combine(AppContext.BaseDirectory, "xenon.dll"));
         await client.RequestAsync("initialize", new { rootUri = uri });
@@ -32,8 +33,51 @@ public sealed class ProcessProtocolParityTests
             new { textDocument = new { uri }, position = new { line = 0, character = offset } });
         var items = completion.GetProperty("result").GetProperty("items").EnumerateArray().ToArray();
         Assert.Contains(items, item => item.GetProperty("label").GetString() == "answer" && item.GetProperty("kind").GetInt32() == 6);
-        Assert.Contains(items, item => item.GetProperty("label").GetString() == "namespace" && item.GetProperty("kind").GetInt32() == 14);
+        Assert.Contains(items, item => item.GetProperty("label").GetString() == "new" && item.GetProperty("kind").GetInt32() == 14);
+        Assert.DoesNotContain(items, item => item.GetProperty("label").GetString() is "namespace" or "public" or "return");
+
+        const string edited = "int Main() { /*🌒*/ var answer = 42;  }";
+        await client.NotifyAsync("textDocument/didChange", new { textDocument = new { uri, version = 2 },
+            contentChanges = new[] { new { text = edited } } });
+        int statement = edited.LastIndexOf("  }", StringComparison.Ordinal) + 1;
+        var refreshed = await client.RequestAsync("textDocument/completion", new { textDocument = new { uri },
+            position = new { line = 0, character = statement } });
+        var next = refreshed.GetProperty("result").GetProperty("items").EnumerateArray().ToArray();
+        Assert.Contains(next, item => item.GetProperty("label").GetString() == "return" && item.GetProperty("kind").GetInt32() == 14);
+        Assert.DoesNotContain(next, item => item.GetProperty("label").GetString() is "namespace" or "public" or "await");
         Assert.Equal((0, string.Empty), await client.ShutdownAsync());
+    }
+
+    [Fact]
+    public async Task CompletionAfterAnEditKeepsStaticAndInstanceMembersSeparate()
+    {
+        const string prefix = "namespace Shapes; struct Box { public int Value; public static int Count; private int hidden; } ";
+        const string instance = prefix + "int Read(Box box) { return box.Value; }";
+        const string type = prefix + "int Read(Box box) { return Box.Count; }";
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", instance)).AbsoluteUri;
+        await using var client = new LspProcessClient(Path.Combine(AppContext.BaseDirectory, "xenon.dll"));
+        await client.RequestAsync("initialize", new { rootUri = uri });
+        await client.NotifyAsync("initialized", new { });
+        await client.NotifyAsync("textDocument/didOpen", new { textDocument = new { uri, version = 1, text = instance } });
+        await Verify(instance, "box.", "Value", "Count");
+        await client.NotifyAsync("textDocument/didChange", new { textDocument = new { uri, version = 2 },
+            contentChanges = new[] { new { text = type } } });
+        await Verify(type, "Box.", "Count", "Value");
+        Assert.Equal((0, string.Empty), await client.ShutdownAsync());
+
+        async Task Verify(string text, string marker, string expected, string forbidden)
+        {
+            int column = text.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
+            var response = await client.RequestAsync("textDocument/completion", new { textDocument = new { uri },
+                position = new LspPosition(0, column), context = new { triggerKind = 2, triggerCharacter = "." } });
+            var labels = response.GetProperty("result").GetProperty("items").EnumerateArray()
+                .Select(item => item.GetProperty("label").GetString()).ToArray();
+            Assert.Contains(expected, labels);
+            Assert.DoesNotContain(forbidden, labels);
+            Assert.DoesNotContain("hidden", labels);
+            Assert.DoesNotContain("namespace", labels);
+        }
     }
 
     [Fact]

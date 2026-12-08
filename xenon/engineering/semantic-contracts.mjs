@@ -54,6 +54,18 @@ const rules = {
       value?.isIncomplete === false && Array.isArray(value.items) &&
       value.items.every(item => text(item?.label) && item.label !== a.label),
   },
+  typedLocalCompletion: {
+    capability: "completion", cursor: true, fields: { label: text, detail: text },
+    matches: (a, value, site, anchor, context) => context.layer === "languageServices" &&
+      anchor.editorKind === "LocalVariable" && anchor.spelling === a.label && anchor.symbol === a.detail &&
+      any(value?.items, item => item?.kind === "LocalVariable" && item.label === a.label && item.detail === a.detail),
+  },
+  returnOperandKeyword: {
+    capability: "completion", cursor: true, fields: { label: text, detail: text },
+    matches: (a, value, site, anchor, context) => anchor.nodes?.includes("ReturnStatement") &&
+      any(value?.items, item => item?.label === a.label && item.detail === a.detail &&
+        item.kind === (context.layer === "languageServices" ? "Keyword" : 14)),
+  },
   hover: {
     capability: "hover", fields: { signature: text },
     matches: (a, value, site, anchor) => value?.range === site.range &&
@@ -154,7 +166,7 @@ export function checkContract(contract, context) {
     if (seen.has(assertion.id)) throw new Error(`Duplicate assertion ${label}/${assertion.id}`);
     seen.add(assertion.id);
     if (assertion.kind === "forbiddenCompletion" && !contract.assertions.some(other =>
-      other.kind === "completion" && other.at === assertion.at))
+      ["completion", "typedLocalCompletion"].includes(other.kind) && other.at === assertion.at))
       throw new Error(`Forbidden completion needs a positive assertion at the same site: ${label}/${assertion.id}`);
     const result = (state, detail) => ({ id: assertion.id, state, message: `${label}/${assertion.id}: ${detail}` });
     const site = context.site(assertion.at);

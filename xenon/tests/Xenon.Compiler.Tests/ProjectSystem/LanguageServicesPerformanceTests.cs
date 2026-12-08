@@ -35,6 +35,8 @@ public sealed class LanguageServicesPerformanceTests(ITestOutputHelper output)
         int field = source.LastIndexOf("Value", StringComparison.Ordinal);
         await Measure("classification", service.GetSemanticClassificationsAsync);
         await Measure("completion", () => service.GetCompletionsAsync(field));
+        int returnOperand = source.LastIndexOf("copy +", StringComparison.Ordinal);
+        await Measure("contextual keyword completion", () => service.GetCompletionsAsync(returnOperand));
         await Measure("hover", () => service.GetHoverAsync(field));
         await Measure("diagnostics", service.GetDiagnosticsAsync);
         Assert.Contains("int Value", (await service.GetHoverAsync(field))!.Display);

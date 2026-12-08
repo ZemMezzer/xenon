@@ -1,5 +1,148 @@
 [
   {
+    "feature": "locals",
+    "capability": "completion",
+    "layer": "languageServices",
+    "fixture": "completion-return-operand",
+    "query": "direct-return-operand",
+    "assertions": [
+      {
+        "id": "visible-local",
+        "kind": "typedLocalCompletion",
+        "at": "operand",
+        "label": "answer",
+        "detail": "int answer"
+      },
+      {
+        "id": "allocation-keyword",
+        "kind": "returnOperandKeyword",
+        "at": "operand",
+        "label": "new",
+        "detail": "value-forming keyword"
+      },
+      {
+        "id": "no-namespace",
+        "kind": "forbiddenCompletion",
+        "at": "operand",
+        "label": "namespace"
+      },
+      {
+        "id": "no-public",
+        "kind": "forbiddenCompletion",
+        "at": "operand",
+        "label": "public"
+      }
+    ]
+  },
+  {
+    "feature": "locals",
+    "capability": "completion",
+    "layer": "session",
+    "fixture": "completion-return-operand",
+    "query": "complete-return-operand",
+    "assertions": [
+      {
+        "id": "visible-local",
+        "kind": "completion",
+        "at": "operand",
+        "label": "answer",
+        "itemKind": 6,
+        "detail": "int answer · local"
+      },
+      {
+        "id": "allocation-keyword",
+        "kind": "returnOperandKeyword",
+        "at": "operand",
+        "label": "new",
+        "detail": "value-forming keyword"
+      },
+      {
+        "id": "no-namespace",
+        "kind": "forbiddenCompletion",
+        "at": "operand",
+        "label": "namespace"
+      },
+      {
+        "id": "no-public",
+        "kind": "forbiddenCompletion",
+        "at": "operand",
+        "label": "public"
+      }
+    ]
+  },
+  {
+    "feature": "locals",
+    "capability": "completion",
+    "layer": "lsp",
+    "fixture": "completion-return-operand",
+    "query": "complete-return-operand",
+    "assertions": [
+      {
+        "id": "visible-local",
+        "kind": "completion",
+        "at": "operand",
+        "label": "answer",
+        "itemKind": 6,
+        "detail": "int answer · local"
+      },
+      {
+        "id": "allocation-keyword",
+        "kind": "returnOperandKeyword",
+        "at": "operand",
+        "label": "new",
+        "detail": "value-forming keyword"
+      },
+      {
+        "id": "no-namespace",
+        "kind": "forbiddenCompletion",
+        "at": "operand",
+        "label": "namespace"
+      },
+      {
+        "id": "no-public",
+        "kind": "forbiddenCompletion",
+        "at": "operand",
+        "label": "public"
+      }
+    ]
+  },
+  {
+    "feature": "locals",
+    "capability": "completion",
+    "layer": "editor",
+    "fixture": "completion-return-operand",
+    "query": "complete-return-operand",
+    "assertions": [
+      {
+        "id": "visible-local",
+        "kind": "completion",
+        "at": "operand",
+        "label": "answer",
+        "itemKind": 6,
+        "detail": "int answer · local"
+      },
+      {
+        "id": "allocation-keyword",
+        "kind": "returnOperandKeyword",
+        "at": "operand",
+        "label": "new",
+        "detail": "value-forming keyword"
+      },
+      {
+        "id": "no-namespace",
+        "kind": "forbiddenCompletion",
+        "at": "operand",
+        "label": "namespace"
+      },
+      {
+        "id": "no-public",
+        "kind": "forbiddenCompletion",
+        "at": "operand",
+        "label": "public"
+      }
+    ]
+  },
+  {
     "feature": "type-inference",
     "capability": "inlayHints",
     "layer": "lsp",

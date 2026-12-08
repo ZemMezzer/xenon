@@ -1,0 +1,16 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Completion;\nint Read() {\n    int answer = 42;\n    return /*@operand*/answer;\n}\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        { "id": "compiler-return-operand", "method": "compiler", "at": "operand" },
+        { "id": "direct-return-operand", "method": "directCompletion", "at": "operand" },
+        { "id": "complete-return-operand", "method": "textDocument/completion", "wireMethod": "textDocument/completion", "at": "operand" }
+      ]
+    }
+  ]
+}

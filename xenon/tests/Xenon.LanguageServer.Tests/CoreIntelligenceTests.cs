@@ -187,12 +187,15 @@ public sealed class CoreIntelligenceTests
         JsonElement definition = await RequestAtAsync(session, "textDocument/definition", uri, source, fieldType);
         Assert.Single(definition.EnumerateArray());
 
-        int completionPosition = source.IndexOf("{ }", StringComparison.Ordinal) + 1;
-        JsonElement completion = await RequestAtAsync(session, "textDocument/completion", uri, source, completionPosition);
-        string[] labels = completion.GetProperty("items").EnumerateArray()
-            .Select(item => item.GetProperty("filterText").GetString() ?? string.Empty).ToArray();
-        Assert.Contains("template", labels);
-        Assert.Contains("where", labels);
+        foreach (var (token, forbidden) in new[] { ("template", "where"), ("where", "template") })
+        {
+            int position = source.IndexOf(token, StringComparison.Ordinal);
+            JsonElement completion = await RequestAtAsync(session, "textDocument/completion", uri, source, position);
+            var labels = completion.GetProperty("items").EnumerateArray()
+                .Select(item => item.GetProperty("filterText").GetString()).ToArray();
+            Assert.Contains(token, labels);
+            Assert.DoesNotContain(forbidden, labels);
+        }
 
         int genericMemberPosition = source.LastIndexOf("value.", StringComparison.Ordinal) + "value.".Length;
         JsonElement genericMemberCompletion = await RequestAtAsync(session, "textDocument/completion", uri,
