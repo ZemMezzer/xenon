@@ -1,0 +1,582 @@
+{
+  "version": 1,
+  "base": "cc8a0aa13b0e49abb9e2489263e343c2622b573d",
+  "revision": "54aed2c212e8347a6db4fae5bf83c15e08cb5f4b",
+  "changes": [
+    {
+      "path": "xenon/src/Xenon.Compiler/Compilation.cs",
+      "before": "6a9759e4eef27efb825dc96986667a35e38552f5",
+      "after": "c903835914b5664aaef9d69e978bfebd55bd8716"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/ConditionalCompilationOptions.cs",
+      "before": "52eb4184e656a4e0d36213c280d479c440fff420",
+      "after": "b47b3e88df1ac1843be002441a62e6307000147c"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Diagnostics/Diagnostic.cs",
+      "before": "016ef58419d321eb3eb4a3346c998f71d8202646",
+      "after": "42c00c3dc39822826525b24549af901e6b04ae1e"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Diagnostics/DiagnosticIds.cs",
+      "before": "446f78071c7a1fd237d9c2116b37f45beff5a4a5",
+      "after": "fa6a1b261b83547c3b18ce1d2535ceea1811e0c7"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Libraries/XelibReader.cs",
+      "before": "4c9c3b06c29ddc8027f7225b418760f86c2cb429",
+      "after": "65a42d0f2ad953cde00f8aca721622c9eed4fd34"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Libraries/XelibReferenceLoader.cs",
+      "before": "e510f68562c8d1757004de0b6e3892860ec41672",
+      "after": "cba3fb697dd4df57512e31f8b835549ae223b58d"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Mir/Lowering/MirLowerer.Resumable.cs",
+      "before": "6c4f38955f97425b870996712949c8b5599ad8ae",
+      "after": "3b675e0111630e538795f1590009c27b1f0a585b"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Mir/Lowering/MirLowerer.cs",
+      "before": "7591f543fab87ec45afccc4a70c056b36eca2ae2",
+      "after": "30eb5b8a799fb4b64b122c4415ac1f6ff1bb6e68"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/Binding/BoundFunction.cs",
+      "before": "4d407d970216023a0ed833fe6e2493310b09afe3",
+      "after": "cc2c41e89471eaa7f7b9d30abc83c0c426d1df33"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/EditorSymbolClassifier.cs",
+      "before": "ea3c37b51917f7e791bc4006bd3762d54bcde8de",
+      "after": "523148442289739c7022bc9ed859b2516b5502a9"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/FileSymbolScope.cs",
+      "before": "22adcde530dadbc6fd61901ea8495edc2b4e6093",
+      "after": "5370df1f855cd99e3333824d5bad252c1712047d"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/FunctionBodyBinder.Lambdas.cs",
+      "before": "3be1ff284b6d0f9f2c8f0737aba3fd8efec75e12",
+      "after": "87f1a80065b7bd66565e6c43675ba7ec807327d6"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/FunctionBodyBinder.cs",
+      "before": "6bd80e4845e0931d923f83cecd83f0071823c1b4",
+      "after": "04b62f361574b7a36cad01c2d18ad83488bb8fe1"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/GenericFunctionSpecializer.cs",
+      "before": "14f2feed22eb9ad5afa4e0be09b22f15415fc550",
+      "after": "1781b7deaaeba23f0c3de6ac43eeae2372a143aa"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/GenericStructSpecializer.cs",
+      "before": "e39b5b178f53fc691d6c0192d50191c580bf571c",
+      "after": "392bfaac93e88316d7a1618ff738f8b14c761f5c"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/IntrinsicCallInfo.cs",
+      "before": null,
+      "after": "a64e97d6a758d998368059084783efd1ee72ec6c"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/MirLifetimeAuthorityDiagnostics.cs",
+      "before": "d74135210f190144fc68fd712485101412b3d118",
+      "after": "10241f50692fb953ec33050af9315a79466cd4c6"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/MirReadonlyDiagnostics.cs",
+      "before": "9dfd7b50008c3c737bb8e5837e3d2ecac4b07f3b",
+      "after": "996445d1ce7796ad083a595cc5ed1ce05ac31280"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/MirSemanticDiagnostics.cs",
+      "before": "03e2c10c32d0166666ee8e1380dc595a6c3f0ffa",
+      "after": "a49eb844b7fdd4aa052db9e6e345d008ccdbe17f"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/SemanticAnalyzer.cs",
+      "before": "c100c127657a829ef286e9200d7e47d7d51f951d",
+      "after": "e43aa4811aa2961c7e7c873a37b960de3ac75db0"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/SemanticInfo.cs",
+      "before": "c7ffc9d2180977d45b5357fe3d5a1ba9e2aee143",
+      "after": "0d3243ccfa8a31463214857b9f42d404da039834"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/SemanticInfoStore.cs",
+      "before": "526408574f62f3af694959d7b36badd03cb10d09",
+      "after": "b1ffa31d0c3f3ac5e5bce55a275969c64ce76df1"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/SemanticModel.cs",
+      "before": "5ac35a7aab31c6b6204b9344089ca56b9cde862b",
+      "after": "b734b5ae92e3089ccc1e0bb549f9eadcb9f02041"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/Symbols/DeclaredTypeSymbol.cs",
+      "before": "d5fe8e498e049674ca46fbcc1d78754122c9915a",
+      "after": "3c2b3485ae10d568be329466438e72af730abd2e"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/Symbols/FunctionSymbol.cs",
+      "before": "f1194adf1b40b17079cb3e954a2847827d3ac8c4",
+      "after": "d1f5a5209dc93a42188c9bad4a6b028230631d59"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/Symbols/GenericSymbols.cs",
+      "before": "42cbd200a79626d50109cf9001e0cf2875b87ae6",
+      "after": "f922511718a3c61bbd34d5bade7198f6966ee84d"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/Symbols/InterfaceTypeSymbol.cs",
+      "before": "a6c391feed26403176a7f744f73e754be60c7eb0",
+      "after": "69163621288109a41df4ac3d0fb6392a85a736b0"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/Symbols/StructTypeSymbol.cs",
+      "before": "2d01434b079ed9cd766baffbb4dfc8d1aa6e89d5",
+      "after": "70a1085c8c75f0709c0d2e9e258dafb4ee8b3e55"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/Symbols/Symbol.cs",
+      "before": "69d273e279a3b531309184cee0874db1eb99ab07",
+      "after": "0524b83cc736bae32e9dd4668ba546e598232b4c"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/Symbols/SymbolDisplay.cs",
+      "before": "1837c1754c7b8a87b54e4a06f70f50b02fc7bca7",
+      "after": "e28d06053d35bfaef3e48ae57f1653b0b17094e8"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/Symbols/SyntheticMemberSymbol.cs",
+      "before": "4656c00fc958acca39d1edd9db3da6f73f327a31",
+      "after": "36566fd40664c0d7d794da22229511640e397b00"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/Symbols/TypeDisplay.cs",
+      "before": "b3f49b972e351fc4ac23916874b738cf3bb9d35d",
+      "after": "487da25d0387a246ea0b95d36d92bd338f06dd95"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/Symbols/TypeSymbol.cs",
+      "before": "5957ce0f6bedee7553de0bb95bdb714442f6fd78",
+      "after": "45ec84b64e04f5c23a355b915db8aacae75c03ef"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/TemplateConformance.cs",
+      "before": "8195e689f8267a304f21efd8c06fe425983885ef",
+      "after": "697d942640e5d172b6f258020fb54ddeb5a53413"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/ValueLifetimeAnalyzer.cs",
+      "before": "ce1b23ce8a70b32ea8aafe5541510b444515b76e",
+      "after": "3ec72ebe7ac0206ea343992cc218599764a38059"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/ConditionalSource.cs",
+      "before": "6b277f5232e8bdfe7d2135bed42ecbd160bb6663",
+      "after": "5ef98ba89513e2a5e726686e476bf6316f5fa9db"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/IdentifierFacts.cs",
+      "before": "e7891814475a0d0689d0698d80432baa4c68d42a",
+      "after": "70d84dfabd9e70a914b68281820fe66e978fde18"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/LexedSource.cs",
+      "before": "c96a9d5dc3a90da84fb96f9616b656e95ac292db",
+      "after": "8fd582f5004b4900302dbf4fffe97696021b347a"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/Lexer.cs",
+      "before": "3b5acca29acc68c6e712db2a796be31329b70b00",
+      "after": "669039fb376e8257be98a28fb890001bdf6d534d"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/Parser.cs",
+      "before": "301b1b4d707e461b6d73fa18446c61058cf4a29e",
+      "after": "9e88778e3432269ca873e7dad104e892aa1f7dcc"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/SyntaxFacts.FixedTokens.cs",
+      "before": null,
+      "after": "a8c90183e0e0c3d561ac44e9a39bad93bb3f1b4f"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/SyntaxFacts.cs",
+      "before": "6328b09bfd2a4bdf6966f52002e3054728221773",
+      "after": "1558b8eb2219ca5ee0db7b1856e50f0da9a691ea"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/SyntaxNavigator.cs",
+      "before": "3fac10bb0848dec9184fba7d37d236123dba1e18",
+      "after": "4b061385196413ec4b72bafe2c8bac9d9dd64e33"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/SyntaxTree.cs",
+      "before": "be16cfb0509a522f2bb61a10e3ae7e27c52a4db0",
+      "after": "6cd6f1b24ea3388af7009904c422bb2f570aee52"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Text/SourceText.cs",
+      "before": "108de28c86464bd3eda2d836ef15e1550bacbd56",
+      "after": "dba5047fece38f2b23d6ee44ca7c6d5f7ae6fee5"
+    },
+    {
+      "path": "xenon/src/Xenon.LanguageServer/Server/LanguageServerSession.cs",
+      "before": "4c7985eba009a0c245ed65db1ad5888a1c472293",
+      "after": "225bc9a90210b2788e17a9d42aa079f2a7e3fdc1"
+    },
+    {
+      "path": "xenon/src/Xenon.LanguageServer/Server/LspCompletionItemKindAdapter.cs",
+      "before": "11ee43e8e54c70f8e1cb5a07da0bee8ee8e8f2ec",
+      "after": "b324f505684288b701db64223bdd0a54d57b0310"
+    },
+    {
+      "path": "xenon/src/Xenon.LanguageServer/Server/LspCoreIntelligence.cs",
+      "before": "12019078a47cbf14ecf5be753980fcf27ea1b8c2",
+      "after": "682278fbc00f48c68b6f2afef8cec3f79c9f0633"
+    },
+    {
+      "path": "xenon/src/Xenon.LanguageServer/Server/LspParameters.cs",
+      "before": null,
+      "after": "7db0cbe95ed943e390c8f74a462db3fd74a1a6b0"
+    },
+    {
+      "path": "xenon/src/Xenon.LanguageServer/Text/LspTextCoordinates.cs",
+      "before": "5e03f35c8eae6c7ecace876bd3fc1f249a058a3e",
+      "after": "58e5d68699a83521128fdceddbf88f2dd3758fdc"
+    },
+    {
+      "path": "xenon/src/Xenon.ProjectSystem/LanguageServices/DocumentLanguageServices.Classification.cs",
+      "before": null,
+      "after": "8247b91acb07eba52cb7ec7c561df5d818324466"
+    },
+    {
+      "path": "xenon/src/Xenon.ProjectSystem/LanguageServices/DocumentLanguageServices.Intelligence.cs",
+      "before": null,
+      "after": "70b422b602f6323b33ac992247a9e2a50fb73c66"
+    },
+    {
+      "path": "xenon/src/Xenon.ProjectSystem/LanguageServices/DocumentLanguageServices.Navigation.cs",
+      "before": null,
+      "after": "0a3164444bf11dacaaca19dc5f25d532e4a93086"
+    },
+    {
+      "path": "xenon/src/Xenon.ProjectSystem/LanguageServices/DocumentLanguageServices.Rename.cs",
+      "before": null,
+      "after": "5e3143e42031f2f488e04ad8f2d46332ce709746"
+    },
+    {
+      "path": "xenon/src/Xenon.ProjectSystem/LanguageServices/DocumentLanguageServices.cs",
+      "before": null,
+      "after": "ff0a7b136964aead4073767d6fc308082b5343cb"
+    },
+    {
+      "path": "xenon/src/Xenon.ProjectSystem/LanguageServices/RenameVerification.cs",
+      "before": null,
+      "after": "4f58a91f0b174f06ad879da1a7fa92449d2aa353"
+    },
+    {
+      "path": "xenon/src/Xenon.ProjectSystem/ProjectSnapshot.cs",
+      "before": "82d24ddd1d0f2d1271ecbed4ba040abfccb31bbd",
+      "after": "affe16c7eb13f329fa4b3e99986016b57cddde0b"
+    },
+    {
+      "path": "xenon/src/Xenon.ProjectSystem/Workspace.cs",
+      "before": "b99929e9a6279ec33a2da2dcf888629f2789a259",
+      "after": "61606ca1e0cffeff71ee11cfcc1240bc4e95774d"
+    },
+    {
+      "path": "xenon/src/Xenon.ProjectSystem/WorkspaceIndexes.cs",
+      "before": "40b52e9468f06ddc8ec0e225419218a126e5fe36",
+      "after": "d6993390b8f439f97423f8314f2dd26945625213"
+    },
+    {
+      "path": "xenon/src/Xenon.ProjectSystem/WorkspaceSnapshot.cs",
+      "before": "4247fcf7017a0e19e3660b315ebe21208a2736e6",
+      "after": "e83fe7aec6570e12ef766f355c222e4bd8a4ae3e"
+    },
+    {
+      "path": "xenon/src/Xenon.ProjectSystem/XenonProjectCompilationFactory.cs",
+      "before": "4ee741a33de72989161fcec822b6d90c082ef2da",
+      "after": "cbe8ff418f9b765a78a2297d63b7a0fbc8cec108"
+    }
+  ],
+  "features": [
+    {
+      "id": "binary-libraries",
+      "description": "A target-incompatible XELIB produces the compiler diagnostic in the editor while its declarations remain unavailable for binding.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/Libraries/TargetSpecificXelibTests.cs",
+          "method": "MismatchIsDiagnosedBeforeSourceBindingOrCodeGeneration"
+        },
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/WorkspaceInvalidationTests.cs",
+          "method": "LibraryReplacementPinsOldInputsAndRebindsIndexes"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "diagnostics",
+          "layer": "languageServices",
+          "fixture": "binary-library",
+          "query": "incompatible-input",
+          "assertion": "exact-diagnostic"
+        },
+        {
+          "capability": "diagnostics",
+          "layer": "lsp",
+          "fixture": "binary-library",
+          "query": "incompatible-input",
+          "assertion": "exact-diagnostic"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/StdioFixtureTests.cs",
+          "method": "RegisteredMethodsReturnReviewedWireResults"
+        }
+      ]
+    },
+    {
+      "id": "locals",
+      "description": "Parser recovery retains usable syntax and locations for diagnostics and visible locals while the user edits an incomplete statement.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/Syntax/EditorRecoveryTests.cs",
+          "method": "MissingMemberPointsToInsertionAndPreservesDistinctRecoveryDiagnostics"
+        },
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/Semantics/SemanticModelTests.cs",
+          "method": "IncompleteStatements_RemainAnalyzable"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "diagnostics",
+          "layer": "languageServices",
+          "fixture": "bindings-and-scope",
+          "query": "locals-invalid",
+          "assertion": "invalid-locals"
+        },
+        {
+          "capability": "diagnostics",
+          "layer": "lsp",
+          "fixture": "bindings-and-scope",
+          "query": "locals-invalid",
+          "assertion": "invalid-locals"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/StdioFixtureTests.cs",
+          "method": "RegisteredMethodsReturnReviewedWireResults"
+        }
+      ]
+    },
+    {
+      "id": "static-members",
+      "description": "Member completion uses the bound receiver at an incomplete access and updates the available candidates when the receiver changes.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/Semantics/SemanticModelTests.cs",
+          "method": "IncompleteMemberAccess_PreservesReceiverTypeMembersAndScope"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "completion",
+          "layer": "languageServices",
+          "fixture": "static-type-members",
+          "query": "completion",
+          "assertion": "bound-candidate"
+        },
+        {
+          "capability": "completion",
+          "layer": "lsp",
+          "fixture": "static-type-members",
+          "query": "completion",
+          "assertion": "bound-candidate"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/ProcessProtocolParityTests.cs",
+          "method": "CompletionAfterAnEditKeepsStaticAndInstanceMembersSeparate"
+        }
+      ]
+    },
+    {
+      "id": "aliases",
+      "description": "Semantic tokens classify uses of an alias using the resolved target in the current document and its imports.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/DocumentLanguageServicesTests.cs",
+          "method": "ClassificationUsesResolvedImportPathsAndMarksOnlyWrittenOccurrences"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "tokens",
+          "layer": "languageServices",
+          "fixture": "alias-interface-services",
+          "query": "semantic",
+          "assertion": "alias-use-as-interface"
+        },
+        {
+          "capability": "tokens",
+          "layer": "lsp",
+          "fixture": "alias-interface-services",
+          "query": "semantic",
+          "assertion": "alias-use-as-interface"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/StdioFixtureTests.cs",
+          "method": "RegisteredMethodsReturnReviewedWireResults"
+        }
+      ]
+    },
+    {
+      "id": "free-functions",
+      "description": "Reference lookups use the bound function identity across documents and projects and return the corresponding source ranges.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/DocumentLanguageServicesTests.cs",
+          "method": "DirectEditorQueriesShareTheBoundDeclarationAndSourceOffsets"
+        },
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/WorkspaceInvalidationTests.cs",
+          "method": "DeclarationChangesInvalidateSemanticIdentitiesInUneditedFiles"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "references",
+          "layer": "languageServices",
+          "fixture": "public-api",
+          "query": "references",
+          "assertion": "cross-project-identity"
+        },
+        {
+          "capability": "references",
+          "layer": "lsp",
+          "fixture": "public-api",
+          "query": "references",
+          "assertion": "cross-project-identity"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/ProcessProtocolParityTests.cs",
+          "method": "WireResultsMatchLanguageServicesAcrossUtf16AndCrLf"
+        }
+      ]
+    },
+    {
+      "id": "layout-intrinsics",
+      "description": "The binder supplies operand forms for layout intrinsics so that editor signature help reports a supported overload and its active parameter.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/CodeGen/LlvmIrGeneratorTests.cs",
+          "method": "Generator_EmitsStaticFieldsAndTargetLayoutIntrinsics"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "signatureHelp",
+          "layer": "languageServices",
+          "fixture": "storage-operations",
+          "query": "signature-layout-sizeof",
+          "assertion": "intrinsic-active-parameter"
+        },
+        {
+          "capability": "signatureHelp",
+          "layer": "lsp",
+          "fixture": "storage-operations",
+          "query": "signature-layout-sizeof",
+          "assertion": "intrinsic-active-parameter"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/ProcessProtocolParityTests.cs",
+          "method": "IntrinsicHoverAndSignatureHelpOnlyOfferBindableOperandForms"
+        }
+      ]
+    },
+    {
+      "id": "generic-interfaces",
+      "description": "Implementation lookup uses constructed interface identity and substituted members when selecting matching source declarations.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/Semantics/GenericInterfaceTests.cs",
+          "method": "Analyzer_ConstructsGenericInterfaceMembersAndInheritance"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "implementation",
+          "layer": "languageServices",
+          "fixture": "closed-interface-services",
+          "query": "implementation",
+          "assertion": "matching-implementations"
+        },
+        {
+          "capability": "implementation",
+          "layer": "lsp",
+          "fixture": "closed-interface-services",
+          "query": "implementation",
+          "assertion": "matching-implementations"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/StdioFixtureTests.cs",
+          "method": "RegisteredMethodsReturnReviewedWireResults"
+        }
+      ]
+    },
+    {
+      "id": "async-functions",
+      "description": "Analysis of an invalid async function preserves source diagnostics when its return type cannot be specialized for lowering.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/VarGenericRecoveryTests.cs",
+          "method": "AsyncReturnWithInvalidArgumentReportsSourceDiagnosticWithoutLoweringAnErrorSpecialization"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "diagnostics",
+          "layer": "languageServices",
+          "fixture": "async-projections",
+          "query": "invalid-async",
+          "assertion": "rejected-source"
+        },
+        {
+          "capability": "diagnostics",
+          "layer": "lsp",
+          "fixture": "async-projections",
+          "query": "invalid-async",
+          "assertion": "rejected-source"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/StdioFixtureTests.cs",
+          "method": "RegisteredMethodsReturnReviewedWireResults"
+        }
+      ]
+    }
+  ]
+}

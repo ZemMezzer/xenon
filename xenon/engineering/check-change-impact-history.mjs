@@ -77,3 +77,23 @@ test('the whole hardening range requires both protocol changes and contextual co
     assert.equal(complete.status, 0, complete.output);
     assert.match(complete.output, /12 source paths and 3 declarations/);
 });
+
+test('the first-parent release diff includes the unification preceding the hardening records', t => {
+    const cwd = repository(t);
+    const merge = '5a5def8a94bd9464b8aa848e01aaf1fd9436bb43';
+    const base = merge + '^1';
+    const original = impact(cwd, base, merge);
+    assert.notEqual(original.status, 0);
+    assert.match(original.output, /Missing impact declaration for xenon\/src\/Xenon\.Compiler\/Compilation\.cs/);
+
+    const name = 'change-impact/language-services-unification.json';
+    const json = readFileSync(new URL(name, import.meta.url), 'utf8');
+    const declaration = JSON.parse(json);
+    const inventory = impact(cwd, base, epicBase, true);
+    assert.equal(inventory.status, 0, inventory.output);
+    assert.deepEqual(declaration.changes, JSON.parse(inventory.output));
+    const reviewed = withFile(cwd, merge, 'xenon/engineering/' + name, json);
+    const complete = impact(cwd, base, reviewed);
+    assert.equal(complete.status, 0, complete.output);
+    assert.match(complete.output, /66 source paths and 9 declarations/);
+});

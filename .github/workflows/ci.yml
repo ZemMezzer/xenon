@@ -30,12 +30,13 @@ jobs:
         shell: pwsh
         run: |
           . ./xenon/engineering/check-language-tap.ps1
-          $tap = & node --test --test-reporter=tap 'xenon/engineering/change-impact*.test.mjs'
+          $tap = & node --test --test-reporter=tap 'xenon/engineering/change-impact*.test.mjs' xenon/engineering/check-change-impact-history.mjs
           $tap | Write-Output
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Read-LanguageTap ($tap -join "`n") @(
             'a new pointer-copy rule using existing syntax requires an impact review',
-            'excluded build directories, skipped tests and conditionally compiled test methods cannot supply evidence')
+            'excluded build directories, skipped tests and conditionally compiled test methods cannot supply evidence',
+            'the first-parent release diff includes the unification preceding the hardening records')
       - name: Test impact result verification
         working-directory: xenon/engineering
         shell: python
