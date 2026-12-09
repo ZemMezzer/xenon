@@ -124,8 +124,16 @@ try {
     Invoke-Gate 'vocabulary' {
         $gate.artifact = 'vocabulary.json'
         $export = Join-Path $artifacts $gate.artifact
-        Invoke-Check dotnet @('run', '--project', 'engineering/Xenon.EditorVocabulary', '-c', 'Release', '--', '--write', $export)
+        Invoke-Check dotnet @('build', 'engineering/Xenon.EditorVocabulary', '-c', 'Release', '-m:1')
+        Invoke-Check dotnet @('run', '--no-build', '--project', 'engineering/Xenon.EditorVocabulary', '-c', 'Release', '--', '--write', $export)
         Invoke-Check dotnet @('run', '--no-build', '--project', 'engineering/Xenon.EditorVocabulary', '-c', 'Release', '--', '--check', $export)
+        $metadata = Get-Content -Raw -LiteralPath $export | ConvertFrom-Json -AsHashtable
+        if ('int' -cnotin $metadata.keywords.BaseTypeKeyword -or 'struct' -cnotin $metadata.keywords.DeclarationKeyword -or
+            'resolve' -cnotin $metadata.contextualOperations -or $metadata.fixedTokens['->'] -cne 'ArrowToken' -or
+            $metadata.suffixes.ul -cne 'integer' -or $metadata.suffixes.f -cne 'float' -or $metadata.reservedPrefix -cne '__xenon_') {
+            throw 'Exported language metadata is missing a reviewed vocabulary category or mapping'
+        }
+        $gate.result = @{ sha256 = (Get-FileHash -LiteralPath $export -Algorithm SHA256).Hash }
     }
     Invoke-Gate 'impact' {
         Invoke-Check node @('engineering/change-impact.mjs', $ImpactBase, $ImpactHead)
