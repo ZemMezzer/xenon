@@ -11,7 +11,7 @@ const identity = { fixture: "lifecycle", feature: "destructors", layer: "lsp", q
 function experiment(capability, assertion, actual) {
   const contract = { ...identity, capability, assertions: [{ id: "behavior", at: "declaration", ...assertion }] };
   const context = { ...identity, capability, actual, anchors: [anchor], queryAt: "declaration",
-    projected: false, site: marker => sites[marker] };
+    projected: false, site: marker => sites[marker], source: " ".repeat(32) + "Value" };
   return { contract, context, check: () => checkContract(contract, context) };
 }
 

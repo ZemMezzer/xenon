@@ -22,7 +22,7 @@ function experiment(feature, fixture, query, layer = "session") {
     .map(anchor => ({ ...responses[anchor.query], ...sites.get(anchor.query).tokenSite(responses[anchor.query]) }));
   const actual = responses[query];
   const check = () => checkContract(contract, { feature, fixture, query, layer, capability: contract.capability,
-    actual, anchors, site: entry.site, queryAt: entry.query.at });
+    actual, anchors, site: entry.site, source: entry.source, queryAt: entry.query.at });
   assert.equal(check().state, "PASS");
   return { actual, check };
 }

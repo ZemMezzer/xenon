@@ -195,7 +195,7 @@ export function evaluate(features, cases, results, lexical, contracts = [], exte
     const execution = checkContract(contract, { feature, capability, layer, fixture, query, actual,
       queryAt: entry.query.at, querySearch: entry.query.search, projected: entry.query.label !== undefined &&
         (layer === "session" || (layer === "languageServices" && !entry.query.direct)),
-      site: entry.site, registerPredicate,
+      site: entry.site, source: entry.source, registerPredicate,
       anchors: evidence.filter(e => e.anchor && entry.sharesSource(e.entry)).map(e => e.anchor) });
     const assertions = [...execution.assertions];
     for (const id of obligation.ids) {

@@ -36,7 +36,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ${{ inputs.compiler-ref && github.repository || 'ZemMezzer/xenon.vscode' }}
-          ref: ${{ inputs.compiler-ref && github.sha || '469e25b5264989d7153a2ca46525bac56beaa1cf' }}
+          ref: ${{ inputs.compiler-ref && github.sha || 'da8ab14d463a088af315d3e72d138963399d5355' }}
           path: xenon.vscode
           persist-credentials: false
 
@@ -55,7 +55,7 @@ jobs:
         shell: pwsh
         env:
           EXPECTED_COMPILER: ${{ inputs.compiler-ref || github.sha }}
-          EXPECTED_EXTENSION: ${{ inputs.compiler-ref && github.sha || '469e25b5264989d7153a2ca46525bac56beaa1cf' }}
+          EXPECTED_EXTENSION: ${{ inputs.compiler-ref && github.sha || 'da8ab14d463a088af315d3e72d138963399d5355' }}
         run: |
           $compiler = git -C xenon.lang rev-parse HEAD
           $extension = git -C xenon.vscode rev-parse HEAD

@@ -14,6 +14,38 @@ const path = "../tests/Xenon.LanguageServer.Tests/Fixtures/" + fixture;
 const sites = fixtureSites(read(path + ".fixture.json"));
 const contracts = expandLayerBindings(read("./language-service-contracts.json")).filter(c => c.fixture === fixture);
 
+test("a differently labeled semantic candidate cannot filter or insert a forbidden return-operand keyword", () => {
+  const observed = read(path + ".snapshot.json");
+  const binding = observed["compiler-return-operand"];
+  const anchor = { ...binding, ...sites.get("compiler-return-operand").tokenSite(binding) };
+  for (const contract of contracts) {
+    const entry = sites.get(contract.query);
+    function assertion(actual) {
+      const result = checkContract(contract, { ...contract, actual, anchors: [anchor], site: entry.site,
+        source: entry.source, queryAt: entry.query.at, projected: false });
+      return result.assertions.find(a => a.id === "no-namespace").state;
+    }
+    for (const key of ["filterText", "insertText", "textEdit", "additionalTextEdits"]) {
+      const actual = structuredClone(observed[contract.query]);
+      assert.equal(assertion(actual), "PASS");
+      const other = actual.items.find(i => i.label === "true");
+      assert.ok(other);
+      const [start,end] = entry.site(entry.query.at).range.split("..").map(coordinate => {
+        const [line, character] = coordinate.split(":").map(Number);
+        return { line, character };
+      });
+      const edit = { newText: "namespace", range: { start, end } };
+      other[key] = key === "textEdit" ? edit : key === "additionalTextEdits" ? [edit] : "namespace";
+      assert.equal(assertion(actual), "FAIL", contract.layer + "/" + key);
+    }
+    if (contract.layer === "editor") {
+      const actual = structuredClone(observed[contract.query]);
+      actual.items.push({ label: "namespace", kind: 15, insertTextFormat: 2, insertText: "namespace ${1:name}" });
+      assert.equal(assertion(actual), "PASS");
+    }
+  }
+});
+
 test("a reviewed snapshot that includes a declaration keyword still fails its return-operand contract", t => {
   const directory = mkdtempSync(join(tmpdir(), "xenon-completion-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
@@ -26,7 +58,7 @@ test("a reviewed snapshot that includes a declaration keyword still fails its re
     const entry = sites.get(contract.query);
     const actual = observed[contract.query];
     const check = () => checkContract(contract, { ...contract, actual, queryAt: entry.query.at,
-      site: entry.site, anchors: [anchor], projected: false });
+      site: entry.site, source: entry.source, anchors: [anchor], projected: false });
     assert.equal(check().state, "PASS");
     for (const keyword of ["namespace", "public"]) {
       actual.items.push({ label: keyword, detail: "keyword", kind: contract.layer === "languageServices" ? "Keyword" : 14 });

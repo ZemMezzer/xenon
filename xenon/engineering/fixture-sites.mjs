@@ -83,7 +83,7 @@ function querySite(step, file, query, files, sources) {
       if (document.source !== observedFiles.get(uri)?.source) return false;
     return true;
   }
-  const entry = Object.freeze({ step, file, query, site, tokenSite, sharesSource });
+  const entry = Object.freeze({ step, file, query, site, tokenSite, sharesSource, source: files.get(file).source });
   sources.set(entry, files);
   return entry;
 }

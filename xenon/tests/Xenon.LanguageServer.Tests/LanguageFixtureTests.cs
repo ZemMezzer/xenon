@@ -226,7 +226,9 @@ public sealed partial class LanguageFixtureTests
                     var matches = result.GetProperty("items").EnumerateArray()
                         .Where(item => item.GetProperty("label").GetString() == query.Label).ToArray();
                     Assert.True(matches.Length > 0, $"{name}#{query.Id}: missing completion '{query.Label}'");
-                    result = JsonSerializer.SerializeToElement(matches, Json);
+                    result = result.TryGetProperty("itemDefaults", out var defaults)
+                        ? JsonSerializer.SerializeToElement(new { items = matches, itemDefaults = defaults }, Json)
+                        : JsonSerializer.SerializeToElement(matches, Json);
                 }
                 if (query.Selection is not null)
                 {
@@ -373,12 +375,26 @@ public sealed partial class LanguageFixtureTests
 
     private static JsonNode? NormalizeResult(string method, JsonElement value, string root)
     {
+        // Keep literal insertion text and protocol edit ranges intact. Position
+        // strings used for navigation snapshots cannot be applied as text edits.
+        if (method is "textDocument/completion" or "directCompletion") return CompletionJson(value);
         var normalized = Normalize(value, root);
         if (normalized is JsonArray array && method is "diagnostics" or "textDocument/references" or
             "textDocument/definition" or "textDocument/typeDefinition" or "textDocument/implementation")
             return new JsonArray(array.OrderBy(node => node?.ToJsonString(), StringComparer.Ordinal)
                 .Select(node => node?.DeepClone()).ToArray());
         return normalized;
+    }
+
+    private static JsonNode? CompletionJson(JsonElement value)
+    {
+        if (value.ValueKind == JsonValueKind.Array)
+            return new JsonArray(value.EnumerateArray().Select(CompletionJson).ToArray());
+        if (value.ValueKind != JsonValueKind.Object) return JsonNode.Parse(value.GetRawText());
+        var obj = new JsonObject();
+        foreach (var property in value.EnumerateObject().OrderBy(p => p.Name, StringComparer.Ordinal))
+            obj.Add(property.Name, CompletionJson(property.Value));
+        return obj;
     }
 
     private static JsonNode? Normalize(JsonElement value, string root)

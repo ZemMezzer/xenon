@@ -1,6 +1,7 @@
 // Contracts are reviewed separately from snapshots. The caller supplies a
 // query result and compiler anchors observed in the same fixture run.
 import { callAndDiagnosticRules } from "./call-and-diagnostic-rules.mjs";
+import { checkCompletionItem, excludesCompletion } from "./completion-edits.mjs";
 import { projectServiceRules } from "./project-service-rules.mjs";
 import { callableCoverageRules } from "./callable-coverage-rules.mjs";
 const text = value => typeof value === "string" && value.trim().length > 0;
@@ -84,7 +85,7 @@ const rules = {
     capability: "completion", cursor: true, fields: { label: text },
     matches: (a, value, site, anchor, context) => context.projected === false &&
       value?.isIncomplete === false && Array.isArray(value.items) &&
-      value.items.every(item => text(item?.label) && item.label !== a.label),
+      excludesCompletion(context.source, site.offset, value.items, value.itemDefaults, a.label),
   },
   typedLocalCompletion: {
     capability: "completion", cursor: true, fields: { label: text, detail: text },
@@ -298,12 +299,15 @@ export function checkContract(contract, context) {
     if (!rule || ![rule.capability].flat().includes(contract.capability))
       throw new Error(`Invalid assertion kind ${assertion.kind} for ${label}`);
     const fields = { id: text, kind: text, at: text, ...rule.fields };
+    const options = { ...rule.optional };
+    if (contract.capability === "completion" && assertion.kind !== "forbiddenCompletion" &&
+        ("label" in rule.fields || "name" in rule.fields)) Object.assign(options, { insertText: text, filterText: text, sortText: text });
     for (const key of Object.keys(assertion)) {
-      if (!(Object.hasOwn(fields, key) || Object.hasOwn(rule.optional ?? {}, key)))
+      if (!(Object.hasOwn(fields, key) || Object.hasOwn(options, key)))
         throw new Error(`Unknown assertion field ${key} for ${label}/${assertion.id}`);
     }
-    for (const [key, validate] of Object.entries({ ...rule.optional, ...fields })) {
-      if (Object.hasOwn(rule.optional ?? {}, key) && !Object.hasOwn(assertion, key)) continue;
+    for (const [key, validate] of Object.entries({ ...options, ...fields })) {
+      if (Object.hasOwn(options, key) && !Object.hasOwn(assertion, key)) continue;
       if (!validate(assertion[key])) throw new Error(`Invalid assertion ${key} for ${label}/${assertion.id}`);
     }
     if (seen.has(assertion.id)) throw new Error(`Duplicate assertion ${label}/${assertion.id}`);
@@ -348,7 +352,25 @@ export function checkContract(contract, context) {
     if (!anchor) return result("FAIL", `No compiler anchor for this feature at ${assertion.at}`);
     if (rule.cursor && assertion.at !== context.queryAt)
       return result("FAIL", `Request site ${context.queryAt} differs from ${assertion.at}`);
-    return rule.matches(assertion, context.actual, site, anchor, context)
+    let value = context.actual;
+    if (contract.capability === "completion") {
+      const list = Array.isArray(value) ? value : value?.items;
+      if (!Array.isArray(list)) return result("FAIL", "Expected a completion item list");
+      const semantic = context.layer === "editor" ? list.filter(item =>
+        !(item?.kind === 15 && item.insertTextFormat === 2)) : list;
+      value = Array.isArray(value) ? semantic : { ...value, items: semantic };
+      if (assertion.kind !== "forbiddenCompletion") {
+        const labels = assertion.kind === "protocolMemberList" ? assertion.fields.map(field => field.slice(field.lastIndexOf(" ") + 1))
+          : assertion.kind === "constructorInitializerKeywords" ? ["this", "base"] : [assertion.label ?? assertion.name];
+        for (const label of labels) {
+          const candidates = semantic.filter(item => item?.label === label);
+          if (!candidates.length || !candidates.every(item => checkCompletionItem(
+            context.source, site.offset, item, value.itemDefaults, { ...assertion, label })))
+            return result("FAIL", `Invalid completion behavior for ${label} at ${site.uri} ${site.range}`);
+        }
+      }
+    }
+    return rule.matches(assertion, value, site, anchor, context)
       ? result("PASS", "Matched")
       : result("FAIL", `Expected ${JSON.stringify(assertion)} at ${site.uri} ${site.range}`);
   });

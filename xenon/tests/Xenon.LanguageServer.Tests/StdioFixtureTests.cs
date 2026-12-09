@@ -108,6 +108,20 @@ public sealed class StdioFixtureTests
         Assert.False((bool)list["isIncomplete"]!);
         Assert.Equal(new[] { "answer", "namespace" }, list["items"]!.AsArray().Select(i => (string?)i!["label"]));
     }
+
+    [Fact]
+    public void CompletionObservationsPreserveEffectiveEditsAndLiteralText()
+    {
+        var range = new { start = new { line = 1, character = 2 }, end = new { line = 1, character = 4 } };
+        const string text = "file:///tmp/keep-the-literal";
+        var result = new { isIncomplete = false, itemDefaults = new { editRange = range },
+            items = new[] { new { label = "Cell", filterText = "Ce", textEditText = text,
+                textEdit = new { newText = text, insert = range, replace = range },
+                additionalTextEdits = new[] { new { range, newText = text } } } } };
+        var captured = LanguageFixtureTests.WireObservation("textDocument/completion",
+            LspTestProtocol.Json(new { jsonrpc = "2.0", result }), LspTestProtocol.Json(new { completionProvider = new { } }), ".");
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(JsonSerializer.Serialize(result)), captured));
+    }
 }
 
 public sealed partial class LanguageFixtureTests
