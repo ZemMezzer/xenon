@@ -1,20 +1,20 @@
 # Working with language-service contracts
 
-Run the commands below from `xenon.lang/xenon`, with the extension checkout at `../../xenon.vscode`. The full local gate uses PowerShell 7, the .NET SDK selected by `global.json` (`latestFeature` roll-forward), the repository's patched LLVM runtime and the extension's locked npm dependencies. [Cross-repository gate](check-language-services.ps1)
+Run the commands below from `xenon/` in the compiler checkout. Use PowerShell 7, Git history, Node.js, the SDK selected by `global.json` and the repository's patched LLVM runtime. [Core validation](check-language-services.ps1)
 
 ## Add a semantic contract
 
 Start with an observable requirement. In `return answer;`, completion must offer the bound local `int answer` and the expression keyword `new`. It must exclude `namespace` and `public`. The fixture marks the operand and its compiler query identifies the local by spelling, symbol, editor kind and enclosing return statement. [Return-operand fixture](../tests/Xenon.LanguageServer.Tests/Fixtures/completion-return-operand.fixture.json)
 
-Register the mandatory IDs in the feature's `requiredAssertions`. Implement each in the contract catalog with its feature, capability, layer, fixture, query, source marker and predicate. In this example, `visible-local`, `allocation-keyword`, `no-namespace` and `no-public` are independently required. The direct service uses `direct-return-operand`. The session, stdio and editor use `complete-return-operand`. Negative completion predicates require the complete, unprojected list and a positive witness at that position. A feature tag or a check that the list contains something would still pass if the bound local disappeared. [Registry](language-feature-registry.json) · [Contract catalog](language-service-contracts.json)
+Register the mandatory IDs in the feature's `requiredAssertions`. Implement each in the contract catalog with its feature, capability, layer, fixture, query, source marker and predicate. In this example, `visible-local`, `allocation-keyword`, `no-namespace` and `no-public` are independently required. The direct service uses `direct-return-operand`. The session and stdio use `complete-return-operand`. Negative completion predicates require the complete, unprojected list and a positive witness at that position. A feature tag or a check that the list contains something would still pass if the bound local disappeared. [Registry](language-feature-registry.json) · [Contract catalog](language-service-contracts.json)
 
 ```sh
-node engineering/feature-coverage.mjs --contracts ../../xenon.vscode
+node engineering/feature-coverage.mjs --contracts
 ```
 
 ## Add a language feature
 
-Add the stable feature ID to `featureFamilies` and the registry. Anchor it to a compiler observation of the construct. Review compiler, lexical and each semantic operation. Supply the applicable assertions and execute them on each required surface. For new syntax, symbols, classifications or diagnostics, update the corresponding structural inventory and tests. A multi-feature fixture can share source files. Give each claimed feature an assertion that would fail when its own behavior breaks. [Entity inventory](language-entities.json) · [Structural tests](../tests/Xenon.LanguageServer.Tests/LanguageEntityCoverageTests.cs) · [Applicability examples](coverage-revalidation.md)
+Add the stable feature ID to `featureFamilies` and the registry. Anchor it to a compiler observation of the construct. Review the compiler anchors and each semantic operation. Supply the applicable assertions and execute them on each required surface. For new syntax, symbols, classifications or diagnostics, update the corresponding structural inventory and tests. A multi-feature fixture can share source files. Give each claimed feature an assertion that would fail when its own behavior breaks. [Entity inventory](language-entities.json) · [Structural tests](../tests/Xenon.LanguageServer.Tests/LanguageEntityCoverageTests.cs) · [Applicability examples](coverage-revalidation.md)
 
 For an inapplicable operation, document a concrete language or protocol reason in the registry and the matching applicability catalog entry. Give the reviewer an example that distinguishes a genuine exception from a missing implementation. The PR workflow checks for independent approval by a human with write access on the current head. It cannot judge the truth of the rationale. [Applicability catalog](language-applicability.json) · [Exception review workflow](../../.github/workflows/applicability-review.yml)
 
@@ -33,7 +33,7 @@ Start with the shortest marked Xenon source that reproduces the editor defect. C
 
 Add the expected symbol or keyword to the existing registry and catalog bindings. The shared predicate checks the effective filter, insert/replace ranges and resulting text for declared ordinary candidates. It resolves item and list defaults and permits an explicit different spelling when the feature requires it. Declare sorting only when order is part of the feature. To reproduce an incorrect insertion, apply the actual item to the input, send `didChange` and inspect syntax, diagnostics or the target declaration in the resulting document. [Shared edit checks](completion-edits.mjs) · [Stdio application tests](../tests/Xenon.LanguageServer.Tests/CompletionApplicationTests.cs) · [LSP completion specification](https://github.com/microsoft/language-server-protocol/blob/gh-pages/_specifications/lsp/3.17/language/completion.md)
 
-From `xenon.lang/xenon`, exercise the focused assertions below. Complete the compiler and full LSP checks described in the repository rules and inspect the editor result before approving a changed snapshot. Record the command, result and any unexecuted surface. [Development rules](../../AGENTS.md)
+From `xenon.lang/xenon`, exercise the focused assertions below. Complete the compiler and full LSP checks described in the repository rules and inspect the stdio result before approving a changed snapshot. Record the command, result and any unexecuted surface. [Development rules](../../AGENTS.md)
 
 ```sh
 node --test engineering/completion-edits.test.mjs engineering/exclusion-contracts.test.mjs
@@ -42,25 +42,25 @@ dotnet test tests/Xenon.LanguageServer.Tests -c Release --filter "FullyQualified
 
 ## Add an LSP handler
 
-Implement the typed operation, protocol dispatch and capability negotiation. Exercise a request through a child server over stdio and the corresponding API in an extension development host. Register the collector method, result normalization and query ID on each required surface. For inlay hints, `bindings-and-scope#check-n-hint-result-type-inference` ties `inferred-data-after-result` to the compiler type `Data` and the endpoint of `result`. The wire contract checks label, UTF-16 position and hint kind. Test edits and clients omitting the capability where relevant. [Typed collector](direct-coverage.mjs) · [Stdio collector](wire-coverage.mjs) · [Editor collector](editor-coverage.mjs) · [Inlay fixture](../tests/Xenon.LanguageServer.Tests/Fixtures/bindings-and-scope.fixture.json)
+Implement the typed operation, protocol dispatch and capability negotiation. Exercise a request through a child server over stdio. Register the collector method, result normalization and query ID on each required surface. For inlay hints, `bindings-and-scope#check-n-hint-result-type-inference` ties `inferred-data-after-result` to the compiler type `Data` and the endpoint of `result`. The wire contract checks label, UTF-16 position and hint kind. Test edits and clients omitting the capability where relevant. [Typed collector](direct-coverage.mjs) · [Stdio collector](wire-coverage.mjs) · [Inlay fixture](../tests/Xenon.LanguageServer.Tests/Fixtures/bindings-and-scope.fixture.json)
 
 ## Add or update one snapshot
 
 Write the fixture and independent expectation first. After reviewing the actual behavior, run the targeted updater locally and inspect the diff. For a new, untracked snapshot, open the file directly or inspect its staged diff. The updater runs the registered checks and writes just the named snapshot. CI compares reviewed files and disables updates.
 
 ```sh
-node engineering/feature-coverage.mjs --update-snapshot completion-return-operand ../../xenon.vscode
+node engineering/feature-coverage.mjs --update-snapshot completion-return-operand
 git diff -- tests/Xenon.LanguageServer.Tests/Fixtures/completion-return-operand.snapshot.json
-node engineering/feature-coverage.mjs --snapshots ../../xenon.vscode
+node engineering/feature-coverage.mjs --snapshots
 ```
 
 ## Read a coverage report
 
 ```sh
-pwsh -File engineering/check-language-services.ps1 -Extension ../../xenon.vscode
+pwsh -File engineering/check-language-services.ps1
 ```
 
-Open the printed run directory under `../build/language-services/`. Start with `summary.json`, then find the feature and operation in `coverage.json`. Inspect the layer, fixture, query and individual assertion IDs. The compiler anchors the source meaning, TextMate checks lexical scopes, `languageServices` calls the typed API, `session` exercises optional in-process dispatch, `lsp` uses stdio, and `editor` invokes VS Code. A compiler prerequisite refers back to the feature's compiler evidence. Each producer binds its observations to the current run and input fingerprint, including applicable source, configuration and fixture bytes. Rerun after edits that invalidate those inputs.
+Open the printed run directory under `../build/language-services/`. Start with `summary.json`, then find the feature and operation in `coverage.json`. Inspect the layer, fixture, query and individual assertion IDs. The compiler anchors the source meaning, `languageServices` calls the typed API, `session` exercises optional in-process dispatch and `lsp` uses stdio. A compiler prerequisite refers back to the feature's compiler evidence. Each producer binds its observations to the current run and input fingerprint, including applicable source, configuration and fixture bytes. Rerun after edits that invalidate those inputs.
 
 | State | What to inspect |
 | --- | --- |
@@ -80,4 +80,4 @@ node --test engineering/validator-mutations.test.mjs
 
 ## Close a coverage gap
 
-For MISSING, compare the registry obligation with the actual contract and query. For NOT_RUN, check method dispatch, producer exit, fixture version and request identity. For FAIL, reproduce the failing request against its compiler anchor and fix the implementation or correct a demonstrably wrong expectation. For example, `allocator-lifecycle#ws-documentValue` requires both `value-destructor-declaration` and `child-destructor-override`. A passing base declaration leaves a missing override visible. Rerun the negative control, compiler tests, full LSP suite and cross-repository gate. Record the new run and any outstanding gaps. [Destructor fixture](../tests/Xenon.LanguageServer.Tests/Fixtures/allocator-lifecycle.fixture.json)
+For MISSING, compare the registry obligation with the actual contract and query. For NOT_RUN, check method dispatch, producer exit, fixture version and request identity. For FAIL, reproduce the failing request against its compiler anchor and fix the implementation or correct a demonstrably wrong expectation. For example, `allocator-lifecycle#ws-documentValue` requires both `value-destructor-declaration` and `child-destructor-override`. A passing base declaration leaves a missing override visible. Rerun the negative control, compiler tests, full LSP suite and core validation. Record the new run and any outstanding gaps. [Destructor fixture](../tests/Xenon.LanguageServer.Tests/Fixtures/allocator-lifecycle.fixture.json)

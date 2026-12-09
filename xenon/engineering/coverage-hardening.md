@@ -29,10 +29,10 @@ From the managed solution directory `xenon/`, each command starts a fresh fixtur
 
 | Command | Scope |
 | --- | --- |
-| `node engineering/feature-coverage.mjs --snapshots ../../xenon.vscode` | Compare fixture results against reviewed snapshots. |
-| `node engineering/feature-coverage.mjs --contracts ../../xenon.vscode` | Execute the registered semantic assertions. |
-| `node engineering/feature-coverage.mjs --coverage ../../xenon.vscode ../build/language-feature-coverage.json` | Report the matrix and require all applicable cells. |
-| `node engineering/feature-coverage.mjs --update-snapshot allocator-lifecycle ../../xenon.vscode` | Refresh one named fixture snapshot locally after checking its behavior. Review the resulting Git diff. |
+| `node engineering/feature-coverage.mjs --snapshots` | Compare fixture results against reviewed snapshots. |
+| `node engineering/feature-coverage.mjs --contracts` | Execute the registered semantic assertions. |
+| `node engineering/feature-coverage.mjs --coverage ../build/language-feature-coverage.json` | Report the matrix and require all applicable cells. |
+| `node engineering/feature-coverage.mjs --update-snapshot allocator-lifecycle` | Refresh one named fixture snapshot locally after checking its behavior. Review the resulting Git diff. |
 
 All 30 fixture snapshots matched. The independent contract command passed. Strict coverage returned exit 1 for the outstanding cells and wrote its report. The full LSP run passed 318 tests, the compiler conversion suite passed ten, and the Node suite passed 28. Following review, CI collects snapshot and contract diagnostics together before the ordinary LSP suite. The updater rejects orphaned snapshots, unexpected output files and missing snapshots belonging to another fixture.
 

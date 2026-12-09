@@ -46,7 +46,9 @@ The wrapper verifies all 12 named gates, gate timestamps and logs, the producer'
 
 Local checks covered 125 compiler aggregate input combinations. Only three successful prerequisites produced success. The Python job rejected empty, renamed, skipped and expected-failure tests, and the Node job rejected an empty suite. All 127 Node tests passed, including editor fingerprint mutations. The Windows PowerShell summary, TAP and TRX verifier tests passed. The previous 449-test LSP report lacked a required method and was rejected. A fresh coverage report presented under another valid producer UUID was also rejected.
 
-### Activating required checks
+### Activating required checks (historical configuration)
+
+This section describes the paired workflows used at the time of this report. For the current independent workflows and required checks, use the [repository rules](../../AGENTS.md) and [ownership guide](repository-decoupling.md).
 
 | Repository and target | Required check names in GitHub Actions |
 | --- | --- |

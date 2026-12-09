@@ -7,17 +7,16 @@
 | Inlay hints | A client declaring `capabilities.textDocument.inlayHint` receives `inlayHintProvider` with `resolveProvider: false`. The server calls `DocumentLanguageServices.GetInlayHintsAsync` on the current document. In `bindings-and-scope`, the inferred binding `result` has type `Data`. A `textDocument/inlayHint` request whose half-open UTF-16 range includes the end of that name returns `: Data` there with kind `Type`. Without client support the server omits the provider and rejects the request with `-32601`. |
 | Completion | The parser supplies keywords legal at the cursor. The semantic model supplies visible symbols and restricts member lookup by receiver and access. In `completion-return-operand`, the full response at the operand contains the local `answer` and the expression keyword `new`. The contract also checks the absence of `namespace` and `public`. |
 
-Run the acceptance checks from the compiler repository root with the extension in a sibling checkout. For Windows x64, initialize the LLVM submodule and configure `build/win_x64/cmake` using the repository build instructions, then run the following commands. [Build instructions](../../README.md#building-xenon-from-source)
+Run the acceptance checks from the compiler repository root with its normal build prerequisites. For Windows x64, initialize the LLVM submodule and configure `build/win_x64/cmake` using the repository build instructions, then run the following commands. [Build instructions](../../README.md#building-xenon-from-source)
 
 ```powershell
 cmake --build build/win_x64/cmake --config Release --target xenon-llvm-runtime
-npm --prefix ../xenon.vscode ci
-pwsh -File xenon/engineering/check-language-services.ps1 -Extension ../xenon.vscode
+pwsh -File xenon/engineering/check-language-services.ps1
 ```
 
 Each invocation creates `build/language-services/<run-id>/`. Open `summary.json` for gate outcomes, `coverage.json` for individual assertions and layer totals, and the named TRX files and logs for failing tests. The two mutation reports record which checks detected deliberately introduced defects. The standalone `feature-coverage.mjs` CLI supports `--snapshots`, `--contracts` and `--coverage` for focused checks. [Semantic contract guide](semantic-contract-guide.md)
 
-The **Compiler, LSP and VS Code contracts** job runs on Windows x64 for pull requests and pushes to `main`. The compiler workflow selects an exact extension commit. The extension workflow selects an exact compiler commit and tests its own event revision. The separate native matrix covers Windows x64, Windows Arm64 and macOS Arm64, with managed solution tests on Windows x64 and macOS Arm64. The hardening journal records the outcome of each local and hosted check. [Compiler workflow](../../.github/workflows/language-services.yml) · [Native and managed CI](../../.github/workflows/ci.yml) · [Verification results](coverage-hardening.md)
+The **Core language services contracts** job runs on Windows x64 for pull requests and pushes to `main`. The native matrix covers Windows x64, Windows Arm64 and macOS Arm64. The managed solution runs on Windows x64 and macOS Arm64. Each editor owns its own workflows and compatibility pin. [Core workflow](../../.github/workflows/language-services.yml) · [Platform CI](../../.github/workflows/ci.yml) · [Client contract inputs](language-test-contracts.md)
 
 The stages below record the original migration from `cc8a0aa` through `54aed2c`. Measurements and review findings refer to their respective stage revisions.
 

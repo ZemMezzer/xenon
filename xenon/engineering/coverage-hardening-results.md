@@ -95,7 +95,7 @@ cmake -S . -B build/win_x64/cmake -G "Visual Studio 17 2022" -A x64 -DXENON_PLAT
 cmake --build build/win_x64/cmake --config Release --target xenon-llvm-runtime
 ```
 
-Install the locked npm dependencies with `npm ci` in the sibling extension checkout at `469e25b`. From the compiler's managed `xenon/` directory, run `pwsh -File engineering/check-language-services.ps1 -Extension ../../xenon.vscode`. The wrapper writes its own UUID directory under `build/language-services/`. The contributor guide describes the checks and the stage ledger records earlier commands and outcomes. [Contributor guide](semantic-contract-guide.md) · [Stage ledger](coverage-hardening.md)
+The results above belong to the historical cross-repository run at extension commit `469e25b`. For current core validation, run `pwsh -File engineering/check-language-services.ps1` from the managed solution directory. [Contributor guide](semantic-contract-guide.md) · [Stage ledger](coverage-hardening.md)
 
 | Local artifact in the compiler checkout | Contents |
 | --- | --- |
