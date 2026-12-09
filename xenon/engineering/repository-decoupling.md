@@ -17,3 +17,11 @@ The combined runner took a mandatory extension path. Coverage included the exten
 The baseline has 100 passing compiler feature checks, 98 passing lexical cells and 980 passing cells each on the typed, stdio and editor layers. The in-process session has 464 passing and 516 optional missing cells. Preserve the feature/operation identities, semantic assertions, per-layer outcomes and reviewed exclusions when comparing the two resulting reports.
 
 Migrate editor obligations with their collectors and negative controls, verify their downstream execution, and then retire their upstream gates. Keep common semantics and queried sources in the compiler checkout selected by the extension. A reviewed commit identifies the compiler, LSP, metadata and shared test inputs together.
+
+## Ownership
+
+Xenon defines syntax, binding, project state, diagnostics, classifications and symbol identity. The compiler and Language Services own their typed results. The language server owns translation to the LSP wire protocol and the capabilities it advertises. Core fixtures describe source and edits, the requests a client can make, and their semantic meaning. Core validation can run in a compiler checkout with its normal build prerequisites.
+
+Each client owns its process launcher, negotiated client capabilities, rendering and application of edits. A VS Code grammar scope or a command executed inside an Extension Host belongs to the extension's registry and CI. New clients can reuse the CLI, stdio protocol, vocabulary exporter, feature IDs and reviewed semantic fixtures at a chosen compiler commit. They can add client assertions locally without registering another core layer.
+
+An extension compatibility update selects one immutable compiler commit for its CLI, server, fixtures, contracts and metadata. Generated files in the extension are compared to that source. The extension commit and its existing manifest identify the client under test. Neither repository needs to publish a package or create a release to validate a change.
