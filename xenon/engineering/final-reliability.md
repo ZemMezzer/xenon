@@ -1,0 +1,13 @@
+# Final language services reliability checks
+
+## Stage 0 — Windows x64 baseline
+
+The starting revisions were compiler `297b73f` and extension `83ab664`. The existing SDK selection resolved to .NET 10.0.404. The compiler's contextual keyword suite passed 38/38, the complete language server suite passed 449/449 and the semantic predicate unit tests passed 25/25. The preceding [coverage report](coverage-hardening-results.md) records the last complete matrix at these product sources.
+
+| Finding | Reproduction | Required change |
+| --- | --- | --- |
+| Completion item edits | The stdio server returned `Cell`, kind 22, detail `Cell · struct`, for `struct-construction-services#completion`. Changing only its insertion to `WRONG_SYMBOL` and filtering text to `NOT_CELL` still passed the registered `structs` assertion in the evaluator. Changing the label failed. The typed API carries a candidate name. The wire DTO also supplies plain insertion, filtering and sorting strings. The editor may omit redundant fields and supply ranges. | Check effective insertion, filtering and supported edits on the layer that supplies them. Exercise the resulting change to the document. |
+| Excluded source | Independent typed and stdio clients queried a document with a visible parameter and local. Both returned ordinary names inside line and block comments, string and character literals and inactive conditional source. Keywords were absent there. The normal expression control returned 39 candidates. | Carry frontend suppression through ordinary symbol lookup and verify lexical boundaries, edits and each IDE layer. |
+| Enforcement | Compiler CI builds platform targets, checks change impact, runs managed and native end-to-end tests and uploads results. The cross-repository job checks fresh snapshots, contracts, coverage, stdio, grammar and real editor hosts. Failure and stale-report paths exist. Both workflows pin their companion inputs. The public GitHub branch API returned `protected: false` for both `main` branches and zero hosted runs for both starting SHAs. | Check skip/failure propagation and document the exact required contexts and activation steps for maintainers. |
+
+A separate 16-request typed/stdio comparison reproduced the leaks at all 12 excluded positions, including escapes and unterminated literals. All four positive controls returned 39 candidates on each surface. The reviewer independently reran the Cell substitution and the excluded-caret requests on both APIs. Raw results used for this baseline are under `build/reliability-baseline/` and `build/frh0-critic/`. The scope is completion behavior, its existing validators and CI enforcement. Hosted integration, macOS, Windows Arm64 and external branch settings are reserved for the maintainer.
