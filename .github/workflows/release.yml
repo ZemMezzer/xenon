@@ -60,9 +60,13 @@ jobs:
           submodules: recursive
 
       - name: Set up .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
         with:
-          global-json-file: xenon/global.json
+          # Build release packages with the SDK feature band exercised by native CI.
+          dotnet-version: '10.0.4xx'
+          skip-lts-prepass: true
 
       - name: Resolve pinned LLVM revision
         id: llvm-revision
