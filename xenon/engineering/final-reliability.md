@@ -68,3 +68,11 @@ The [repository rules](../../AGENTS.md) and [contributor guide](semantic-contrac
 Independent review identified two repeated filters for editor snippets. Both constructor-initializer and protocol-member checks now use the common candidate list and retain their own exact membership rules. The excluded-position assertion still inspects the complete raw list. Running the documented examples passed 11/11 Node checks and 14/14 stdio tests. Every local file link in the updated guidance resolved.
 
 The complete Node suite passed 127/127, the compiler context suite 75/75 and the complete LSP suite 467/467 after the simplification.
+
+## Stage 6 — Final independent review
+
+The [independent review](final-reliability-review.md) answers all 15 questions against compiler test sources at `d981062` and the extension harness at `7759d2b`. The Windows x64 run used .NET SDK 10.0.404 and VS Code 1.135.0. All 50 tracked files in the clean extension input matched the pinned tree. The checked-in workflow calls the same compiler revision that supplied the final validators.
+
+All 12 gates passed in `build/language-services/2c346880-c9c4-4b5e-9196-1c07adb1e9e4/`. Compiler tests passed 5,023/5,023, the complete LSP suite 467/467, editor frontend 195/195, Node 127/127 and extension units 43/43. Vocabulary, grammar, snapshots, 54 feature hosts and nine named smoke hosts passed. The ten validator mutation controls and two isolated protocol mutations also passed. The final matrix producer UUID was `abd0002e-98f2-46ae-91e5-7d141da9e40b`.
+
+The separate native E2E run passed all 300 tests: 145 debug fixtures, 121 release fixtures and 34 harness/process tests. The impact verifier matched all three methods declared for this change against the current compiler and LSP results and confirmed both native profiles. The three input TRXs and their SHA-256 hashes are recorded in `build/frh-final-impact.log`.
