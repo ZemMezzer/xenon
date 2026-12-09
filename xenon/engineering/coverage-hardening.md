@@ -133,3 +133,11 @@ After the environment fix the complete LSP suite passed 448/448. A separate clea
 The new wrapper run `cb77e0f1-9e6e-48fd-b5a9-c0906f9056db` started with deliberately invalid collection settings and a Node filter. Its strict aggregate `b2a12dba-c50f-4b7c-9719-95c3cd7a83c9` confirmed all 1,178 required cells. All 448 LSP tests and 195 frontend tests passed. The independent reviewer approved the compiler-side configuration and verified the clean extension pairing. The final gate outcomes are recorded in the final audit.
 
 On December 9, 2026 the GitHub API reported zero workflow runs for the then-local compiler and extension heads. Both default branches reported `protected: false`. Hosted results for this epic, Windows Arm64 and macOS Arm64 remain NOT_RUN. Linux has no compiler platform target. The old hosted results in Stage 0 apply to different commits.
+
+The reviewer signed off the two Stage 11 commits, compiler `c0fcb01` and extension `5f85298`. All 12 gates in the Windows run completed successfully. The compiler gate passed 4,983/4,983 in 18 minutes 13 seconds. Both exact commits had zero hosted runs when queried. CMake's platform mapping and XML checks passed, and the same `xenon-llvm-runtime` target used by the editor workflow built successfully on Windows x64.
+
+## Stage 12 — Contributor rules
+
+The compiler repository's AGENTS.md now requires evidence for each feature and layer, negative controls and impact declarations for changes in existing semantics. The [contributor guide](semantic-contract-guide.md) walks through eight development tasks using actual completion, shadowing, inlay and destructor cases. The language services and inventory documents identify historical coverage figures by revision and point contributors to the current contracts. The guide's 18 links, five query bindings and their assertion IDs were checked against tracked files. All 15 selected compiler and typed-service tests passed.
+
+All 448 language server tests passed. Independent review checked eight rules and eight workflows against the implementation, ran both impact commands and reproduced all ten validator experiments. The rules retain explicit required-check names for both repositories, and the guide describes the SDK's actual roll-forward policy.

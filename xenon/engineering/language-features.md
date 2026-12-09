@@ -1,8 +1,12 @@
 # Xenon feature inventory at cc8a0aa
 
+This inventory records the language surface used for the original migration audit. The executable registry now associates each feature with compiler observations at marked source locations and specifies which assertions each applicable operation must pass. The applicability inventory records the rationale for each exception. The contract catalog defines the expected results for the named queries and layers. [Feature registry](language-feature-registry.json) · [Applicability](language-applicability.json) · [Service contracts](language-service-contracts.json)
+
+For example, a fixture containing a destructor earns document-symbol coverage for that feature by finding the destructor under its declaring type at the expected range. A fixture tag or a passing snapshot alone supplies no such evidence. For a new language rule, use the guide to choose a compiler witness, specify the editor observations and run the independent snapshot and contract checks. [Semantic contract guide](semantic-contract-guide.md)
+
 ## Source-level features
 
-Rows below identify language constructs independently of whether they introduce a unique syntax kind. The last column points to compiler source or test families that distinguish the variants. These are audit anchors. Stage 12 must link each required IDE category to executable assertions.
+The rows identify language constructs independently of whether they introduce a unique syntax kind. The last column identifies the compiler source or test families used to distinguish the variants in the baseline audit.
 
 | Family | Distinct constructs and semantic cases | Compiler anchors |
 | --- | --- | --- |

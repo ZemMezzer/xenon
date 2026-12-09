@@ -1,5 +1,26 @@
 # Language services migration journal
 
+## Current language services and verification
+
+| Operation | Protocol behavior and fixture evidence |
+| --- | --- |
+| Inlay hints | A client declaring `capabilities.textDocument.inlayHint` receives `inlayHintProvider` with `resolveProvider: false`. The server calls `DocumentLanguageServices.GetInlayHintsAsync` on the current document. In `bindings-and-scope`, the inferred binding `result` has type `Data`. A `textDocument/inlayHint` request whose half-open UTF-16 range includes the end of that name returns `: Data` there with kind `Type`. Without client support the server omits the provider and rejects the request with `-32601`. |
+| Completion | The parser supplies keywords legal at the cursor. The semantic model supplies visible symbols and restricts member lookup by receiver and access. In `completion-return-operand`, the full response at the operand contains the local `answer` and the expression keyword `new`. The contract also checks the absence of `namespace` and `public`. |
+
+Run the acceptance checks from the compiler repository root with the extension in a sibling checkout. For Windows x64, initialize the LLVM submodule and configure `build/win_x64/cmake` using the repository build instructions, then run the following commands. [Build instructions](../../README.md#building-xenon-from-source)
+
+```powershell
+cmake --build build/win_x64/cmake --config Release --target xenon-llvm-runtime
+npm --prefix ../xenon.vscode ci
+pwsh -File xenon/engineering/check-language-services.ps1 -Extension ../xenon.vscode
+```
+
+Each invocation creates `build/language-services/<run-id>/`. Open `summary.json` for gate outcomes, `coverage.json` for individual assertions and layer totals, and the named TRX files and logs for failing tests. The two mutation reports record which checks detected deliberately introduced defects. The standalone `feature-coverage.mjs` CLI supports `--snapshots`, `--contracts` and `--coverage` for focused checks. [Semantic contract guide](semantic-contract-guide.md)
+
+The **Compiler, LSP and VS Code contracts** job runs on Windows x64 for pull requests and pushes to `main`. The compiler workflow selects an exact extension commit. The extension workflow selects an exact compiler commit and tests its own event revision. The separate native matrix covers Windows x64, Windows Arm64 and macOS Arm64, with managed solution tests on Windows x64 and macOS Arm64. The hardening journal records the outcome of each local and hosted check. [Compiler workflow](../../.github/workflows/language-services.yml) · [Native and managed CI](../../.github/workflows/ci.yml) · [Verification results](coverage-hardening.md)
+
+The stages below record the original migration from `cc8a0aa` through `54aed2c`. Measurements and review findings refer to their respective stage revisions.
+
 ## Stage 0 · Baseline
 
 The compiler baseline is `cc8a0aa` on `feature/language-services-infrastructure`. The VS Code extension lives in a separate repository at `73818e1`. Its working tree already contained edits to `test/runTest.ts` and `test/suite/index.ts`. Editor measurements refer to that working tree. See [the feature inventory](language-features.md) for the language surface at these revisions.
@@ -161,6 +182,8 @@ The system SDK 10.0.302 restored an ILCompiler affected by GHSA-p3jp-9v83-76w9. 
 
 ## Stage 13 · Feature coverage and interaction regressions
 
+These matrix results were recorded at compiler revision `00aa520`. The subsequent hardening review re-evaluated every registered feature.
+
 One hundred feature families have compiler, TextMate and Language Services evidence in 29 reviewed fixture scenarios. Across 15 operations, 1,164 requirements passed and 336 exceptions have recorded reasons. Direct cases include nominal and source-free generic declarations, partial generic completion, allocator context access, ownership across suspension, implicit accessor parameters and function-value calls. The matrix evaluates inferred hints at individual bindings and matches selected symbol names or signatures in the document outline. The compiler lowerer recovers from malformed array, throw and resumable expressions. Virtual layout for closed generic bases is prepared before overrides are checked. Compiler-owned symbol identities cover qualified namespaces, generic requirements, source-free library references and virtual accessors.
 
 Independent review rejected the first matrix for false credits on unrelated variables, fixture-specific exceptions, missing lexical variants and an incorrect active malloc overload. The reviewer repeated 29 fixtures and the six validator tests, verified both arguments of aligned malloc, type definitions and generic virtual dispatch over stdio, then approved. The post-review Release build had zero errors and warnings. All 2,841 selected compiler, syntax, MIR and Workspace tests and all 303 Language Server tests passed. The matrix, six validator tests, 36 extension unit tests, TypeScript, grammar generation, bundle and actual VS Code integration passed. Extension companion commit b5a088a.
@@ -189,6 +212,8 @@ Repeated highlighting previously traversed the AST, symbols and references on ev
 Across two batches of 32 edits with concurrent classification requests, stale requests were canceled and all 192 weakly tracked snapshots, syntax trees and models became collectible. The measured managed heap after collection was 17,468,072 and 17,458,296 bytes. The first version of the stress test collected while an async request could still be returning; this was a test timing issue, not evidence of a production leak. Independent review repeated both tests, measured 13,616 bytes per warm request and approved. Post-review Release build had zero warnings and errors; all 356 selected compiler/Workspace tests and all 307 LSP tests passed, including the stdio semantic-token and cancellation regressions.
 
 ## Stage 16 · Required compiler and editor checks
+
+This section describes the original CI configuration at `ece5136`.
 
 Pull requests and pushes to main run the cross-repository compiler and editor contract. The compiler workflow checks out the editor by commit. Extension CI calls the compiler workflow on its published main and supplies its own event revision (extension companion 98d568f). AGENTS.md defines the 17 requirements and the branch-protection check names. The separate native CI continues to build patched LLVM and execute the complete solution on Windows and macOS. Local verification did not publish workflows or configure remote branch protection.
 
