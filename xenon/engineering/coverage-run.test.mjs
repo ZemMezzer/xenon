@@ -3,18 +3,15 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { acceptLexical, acceptManaged, collectLayer, confirmInputs, fingerprintInputs, writeRunReport } from "./coverage-run.mjs";
+import { acceptManaged, collectLayer, confirmInputs, fingerprintInputs, writeRunReport } from "./coverage-run.mjs";
 
 const run = { id: "current", inputHash: "sources" };
 const query = { id: "outline", method: "textDocument/documentSymbol", file: "sample.xe", step: 0 };
-const lexicalQuery = { fixture: "sample", id: "word", method: "textmate", file: "sample.xe", step: 0 };
 const cases = { sample: { hash: "fixture", fixture: { steps: [
-  { file: "sample.xe", queries: [query], lexical: [lexicalQuery] },
+  { file: "sample.xe", queries: [query] },
 ] } } };
 const managed = { runId: run.id, inputHash: run.inputHash, layer: "managed", fixture: "sample", fixtureHash: "fixture",
   queries: [query], observation: '{"outline":[]}' };
-const lexical = { runId: run.id, inputHash: run.inputHash, layer: "lexical", grammarHash: "grammar",
-  fixtureHashes: { sample: "fixture" }, queries: [lexicalQuery], observation: '{"sample#word":null}' };
 
 test("managed results bind current run, inputs, fixture bytes, ordered requests and observation IDs", () => {
   assert.deepEqual(acceptManaged({ sample: managed }, cases, run).results.sample, { outline: [] });
@@ -25,14 +22,6 @@ test("managed results bind current run, inputs, fixture bytes, ordered requests 
   ]) assert.throws(() => acceptManaged({ sample: { ...managed, ...changed } }, cases, run));
   assert.throws(() => acceptManaged({ sample: managed, stale: managed }, cases, run));
   assert.throws(() => acceptManaged({}, cases, run));
-});
-
-test("scope results bind the exact grammar and every fixture, including executed checks without a match", () => {
-  assert.deepEqual(acceptLexical(lexical, cases, run, "grammar"), { "sample#word": null });
-  for (const changed of [
-    { grammarHash: "old" }, { fixtureHashes: {} }, { queries: [{ ...lexicalQuery, id: "different" }] },
-    { observation: "{}" }, { runId: "old" }, { inputHash: "old" }, { layer: "managed" },
-  ]) assert.throws(() => acceptLexical({ ...lexical, ...changed }, cases, run, "grammar"));
 });
 
 test("exit failure, missing input, changed source and malformed reports discard the producer's apparent results", () => {

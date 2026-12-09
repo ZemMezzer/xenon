@@ -54,11 +54,6 @@ const rules = {
       value.spelling === a.spelling && value.tokenKind === a.tokenKind && any(value.nodes, node => node === a.node) &&
       ["editorKind", "symbol"].every(key => a[key] === undefined || value[key] === a[key]),
   },
-  lexical: {
-    capability: "lexical", cursor: true, fields: { text, scope: value => text(value) && value !== "source.xenon" },
-    matches: (a, value, site, anchor) => anchor.spelling === a.text && value?.text === a.text && value.start === anchor.offset &&
-      any(value.scopes, scope => scope === a.scope),
-  },
   token: {
     capability: "tokens", fields: { text, type: text, modifiers: values => strings(values) && new Set(values).size === values.length },
     matches(a, value, site, anchor) {
@@ -202,11 +197,6 @@ const rules = {
     matches: (a, value, site, anchor, context) => context.layer === "lsp" && anchor.symbol === a.symbol &&
       value?.wireError?.code === -32602 && value.wireError.message === a.message,
   },
-  editorRenameRejected: {
-    capability: "rename", cursor: true, tokenOffset: true, fields: { message: text, symbol: text },
-    matches: (a, value, site, anchor, context) => context.layer === "editor" &&
-      anchor.symbol === a.symbol && value?.editorError === a.message,
-  },
   receiverCompletion: {
     capability: "completion", cursor: true,
     fields: { label: text, receiver: value => text(value) && value.startsWith("this "),
@@ -296,7 +286,7 @@ const rules = {
   },
 };
 
-export function checkContract(contract, context) {
+export function checkContract(contract, context, adapter = {}) {
   for (const key of identity) {
     if (!text(contract[key]) || contract[key] !== context[key])
       throw new Error(`Contract ${key} mismatch: ${contract[key]} vs ${context[key]}`);
@@ -306,7 +296,8 @@ export function checkContract(contract, context) {
   const seen = new Set();
   const predicates = new Set();
   const assertions = contract.assertions.map(assertion => {
-    const rule = Object.hasOwn(rules, assertion.kind) && rules[assertion.kind];
+    const rule = (adapter.rules && Object.hasOwn(adapter.rules, assertion.kind) && adapter.rules[assertion.kind]) ||
+      (Object.hasOwn(rules, assertion.kind) && rules[assertion.kind]);
     if (!rule || ![rule.capability].flat().includes(contract.capability))
       throw new Error(`Invalid assertion kind ${assertion.kind} for ${label}`);
     const fields = { id: text, kind: text, at: text, ...rule.fields };
@@ -359,7 +350,7 @@ export function checkContract(contract, context) {
     // suffixes that a point marker alone cannot delimit.
     const anchor = context.anchors.find(candidate => rule.completionCaret
       ? candidate.uri === site.uri && candidate.completionContext?.offset === site.offset
-      : (rule.tokenOffset || ["lexical", "token", "hoverDisplay"].includes(assertion.kind))
+      : (rule.tokenOffset || ["token", "hoverDisplay"].includes(assertion.kind))
       ? candidate.uri === site.uri && integer(candidate.offset) && candidate.offset === site.offset
       : sameSite(candidate, site));
     if (!anchor) return result("FAIL", `No compiler anchor for this feature at ${assertion.at}`);
@@ -369,8 +360,7 @@ export function checkContract(contract, context) {
     if (contract.capability === "completion") {
       const list = Array.isArray(value) ? value : value?.items;
       if (!Array.isArray(list)) return result("FAIL", "Expected a completion item list");
-      const semantic = context.layer === "editor" && !rule.completionCaret ? list.filter(item =>
-        !(item?.kind === 15 && item.insertTextFormat === 2)) : list;
+      const semantic = adapter.completionItems && !rule.completionCaret ? adapter.completionItems(list) : list;
       value = Array.isArray(value) ? semantic : { ...value, items: semantic };
       if (assertion.kind !== "forbiddenCompletion" && !rule.completionCaret) {
         const labels = assertion.kind === "protocolMemberList" ? assertion.fields.map(field => field.slice(field.lastIndexOf(" ") + 1))

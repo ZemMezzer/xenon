@@ -15,8 +15,8 @@ export function wireMethod(query) {
 }
 const supported = query => methods.has(query.method);
 
-export function wireFingerprint(root, extension, sdkVersion) {
-  return inputFingerprint(root, extension, "lsp", sdkVersion, filter);
+export function wireFingerprint(root, sdkVersion) {
+  return inputFingerprint(root, "lsp", sdkVersion, filter);
 }
 
 export function acceptWire(envelopes, cases, current) {
@@ -25,9 +25,9 @@ export function acceptWire(envelopes, cases, current) {
   return acceptFixtureResults(envelopes, selected, current, "lsp", supported, wireMethod).results;
 }
 
-export function collectWireCoverage({ root, extension, execution, cases, temp, sdkVersion }) {
+export function collectWireCoverage({ root, execution, cases, temp, sdkVersion }) {
   const output = join(temp, "wire");
-  return collectLayer("lsp", execution, () => wireFingerprint(root, extension, sdkVersion), current => {
+  return collectLayer("lsp", execution, () => wireFingerprint(root, sdkVersion), current => {
     mkdirSync(output);
     const child = spawnSync("dotnet", ["test", "tests/Xenon.LanguageServer.Tests", "-c", "Release", "-m:1",
       "--filter", filter, "--nologo"], { cwd: root, stdio: "inherit", windowsHide: true,

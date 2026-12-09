@@ -127,14 +127,6 @@
           "direct": true,
           "wireMethod": "textDocument/inlayHint"
         }
-      ],
-      "lexical": [
-        {
-          "id": "scope",
-          "at": "base",
-          "text": "Root",
-          "scope": "entity.name.type.xenon"
-        }
       ]
     },
     {

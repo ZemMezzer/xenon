@@ -150,17 +150,6 @@
           "label": "weak",
           "direct": true
         }
-      ],
-      "lexical": [
-        {
-          "id": "weak-handles-lex",
-          "at": "form",
-          "text": "weak",
-          "scope": "storage.modifier.type-forming.xenon",
-          "features": [
-            "weak-handles"
-          ]
-        }
       ]
     },
     {

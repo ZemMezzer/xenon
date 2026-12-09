@@ -1,6 +1,7 @@
 {
   "version": 1,
   "base": "825b9fc9f823243400843448d985f384da70377a",
+  "revision": "4671eb3e49274d4973fb867682f6282497c595bd",
   "changes": [
     {
       "path": "xenon/src/Xenon.Compiler/Syntax/ConditionalSource.cs",
@@ -73,20 +74,6 @@
         {
           "capability": "completion",
           "layer": "lsp",
-          "fixture": "completion-return-operand",
-          "query": "complete-return-operand",
-          "assertion": "no-namespace"
-        },
-        {
-          "capability": "completion",
-          "layer": "editor",
-          "fixture": "completion-return-operand",
-          "query": "complete-return-operand",
-          "assertion": "allocation-keyword"
-        },
-        {
-          "capability": "completion",
-          "layer": "editor",
           "fixture": "completion-return-operand",
           "query": "complete-return-operand",
           "assertion": "no-namespace"

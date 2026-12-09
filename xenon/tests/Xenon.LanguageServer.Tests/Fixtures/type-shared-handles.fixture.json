@@ -150,17 +150,6 @@
           "label": "shared",
           "direct": true
         }
-      ],
-      "lexical": [
-        {
-          "id": "shared-handles-lex",
-          "at": "form",
-          "text": "shared",
-          "scope": "storage.modifier.type-forming.xenon",
-          "features": [
-            "shared-handles"
-          ]
-        }
       ]
     },
     {

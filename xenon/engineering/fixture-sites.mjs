@@ -101,8 +101,7 @@ export function fixtureSites(fixture) {
     const file = fileUri(step.file);
     if (!files.has(file)) throw new Error("Unknown step file: " + file);
     if (step.text != null) files = new Map(files).set(file, parseFile(step.text, file));
-    const queries = [...step.queries, ...(step.lexical ?? []).map(query => ({ ...query, method: "textmate" }))];
-    for (const query of queries) {
+    for (const query of step.queries) {
       if (typeof query.id !== "string" || !query.id.trim() || sites.has(query.id))
         throw new Error("Empty or duplicate fixture query: " + query.id);
       sites.set(query.id, querySite(index, file, query, files, sources));

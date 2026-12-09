@@ -1,6 +1,7 @@
 {
   "version": 1,
   "base": "f2e852d8ed908e95aed1fb9558f7451799834b3f",
+  "revision": "4c83dd0ea7d80df13d761334d19ad9213a4ee9e1",
   "changes": [
     {
       "path": "xenon/src/Xenon.ProjectSystem/LanguageServices/DocumentLanguageServices.Navigation.cs",
@@ -67,13 +68,6 @@
           "fixture": "alias-interface-services",
           "query": "outline",
           "assertion": "file-alias-before-namespace"
-        },
-        {
-          "capability": "documentSymbols",
-          "layer": "editor",
-          "fixture": "alias-interface-services",
-          "query": "outline",
-          "assertion": "file-alias-before-namespace"
         }
       ],
       "lspTests": [
@@ -112,13 +106,6 @@
           "assertion": "matching-implementations"
         },
         {
-          "fixture": "closed-interface-services",
-          "layer": "editor",
-          "capability": "implementation",
-          "query": "implementation",
-          "assertion": "matching-implementations"
-        },
-        {
           "fixture": "closed-navigation-controls",
           "layer": "languageServices",
           "capability": "implementation",
@@ -128,13 +115,6 @@
         {
           "fixture": "closed-navigation-controls",
           "layer": "lsp",
-          "capability": "implementation",
-          "query": "impl-useMethod",
-          "assertion": "only-matching-source-declarations"
-        },
-        {
-          "fixture": "closed-navigation-controls",
-          "layer": "editor",
           "capability": "implementation",
           "query": "impl-useMethod",
           "assertion": "only-matching-source-declarations"
@@ -174,13 +154,6 @@
           "capability": "documentSymbols",
           "query": "outline",
           "assertion": "constrained-generic-signature"
-        },
-        {
-          "fixture": "constraint-dispatch-services",
-          "layer": "editor",
-          "capability": "documentSymbols",
-          "query": "outline",
-          "assertion": "constrained-generic-signature"
         }
       ],
       "lspTests": [
@@ -215,13 +188,6 @@
           "assertion": "selected-targets"
         },
         {
-          "fixture": "callable-projections",
-          "layer": "editor",
-          "capability": "implementation",
-          "query": "impl-requirement",
-          "assertion": "selected-targets"
-        },
-        {
           "fixture": "closed-navigation-controls",
           "layer": "languageServices",
           "capability": "implementation",
@@ -231,13 +197,6 @@
         {
           "fixture": "closed-navigation-controls",
           "layer": "lsp",
-          "capability": "implementation",
-          "query": "impl-reqUse",
-          "assertion": "only-matching-source-declarations"
-        },
-        {
-          "fixture": "closed-navigation-controls",
-          "layer": "editor",
           "capability": "implementation",
           "query": "impl-reqUse",
           "assertion": "only-matching-source-declarations"
@@ -273,13 +232,6 @@
           "capability": "completion",
           "query": "co-resolveCall",
           "assertion": "typed-candidate"
-        },
-        {
-          "fixture": "async-projections",
-          "layer": "editor",
-          "capability": "completion",
-          "query": "co-resolveCall",
-          "assertion": "typed-candidate"
         }
       ],
       "lspTests": [
@@ -309,13 +261,6 @@
         {
           "fixture": "async-projections",
           "layer": "lsp",
-          "capability": "completion",
-          "query": "co-rejectCall",
-          "assertion": "typed-candidate"
-        },
-        {
-          "fixture": "async-projections",
-          "layer": "editor",
           "capability": "completion",
           "query": "co-rejectCall",
           "assertion": "typed-candidate"

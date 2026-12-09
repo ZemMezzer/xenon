@@ -14,7 +14,7 @@ export const callAndDiagnosticRules = {
     capability: "rename", cursor: true, fields: { message: text },
     matches(a, actual, site, anchor, context) {
       if (!anchor.facts?.includes("synthetic-member")) return false;
-      if (context.layer === "editor") return actual?.editorError === a.message;
+      if (context.renameRefused) return context.renameRefused(actual, a.message);
       if (context.layer === "languageServices") return actual?.exception === "RenameException" && actual.message === a.message;
       if (context.layer === "lsp") return actual?.wireError?.code === -32602 && actual.wireError.message === a.message;
       return context.layer === "session" && actual?.error === -32602 && actual.message === a.message;
@@ -29,15 +29,6 @@ export const callAndDiagnosticRules = {
       return anchor.editorKind === "LocalVariable" && anchor.symbol === a.type + " readonly " + anchor.spelling &&
         start?.uri === site.uri && start.range.split("..")[0] === endpoint && Array.isArray(actual) &&
         actual.length === 1 && actual[0]?.position === endpoint && actual[0].kind === 1 && actual[0].label === ": " + a.type;
-    },
-  },
-  literalDelimiter: {
-    capability: "lexical", cursor: true, tokenOffset: true,
-    fields: { quote: value => value === "'" || value === '"', scope: value => text(value) && value !== "source.xenon" },
-    matches(a, actual, site, anchor) {
-      const kind = a.quote === "'" ? "CharacterLiteralToken" : "StringLiteralToken";
-      return anchor.tokenKind === kind && anchor.spelling.startsWith(a.quote) && anchor.spelling.endsWith(a.quote) &&
-        actual?.text === a.quote && actual.start === anchor.offset && actual.scopes?.includes(a.scope);
     },
   },
   callSignature: {

@@ -7,12 +7,12 @@ import { acceptsLayer, expandLayerBindings, layers } from "./coverage-layers.mjs
 
 test("the wrapper rejects stale reports, omitted cells and skipped required layers despite a PASS summary", () => {
   const { features } = JSON.parse(readFileSync(new URL("./language-feature-registry.json", import.meta.url)));
-  const operations = ["compiler", "lexical", "tokens", "completion", "hover", "definition", "typeDefinition", "implementation",
+  const operations = ["compiler", "tokens", "completion", "hover", "definition", "typeDefinition", "implementation",
     "references", "rename", "signatureHelp", "diagnostics", "documentSymbols", "workspaceSymbols", "inlayHints"];
-  const report = { run: { id: "24be453a-8803-49c8-a45b-428378a786ef", mode: "combined", started: "2000-01-01T00:00:00Z",
+  const report = { run: { id: "24be453a-8803-49c8-a45b-428378a786ef", scope: "core", mode: "combined", started: "2000-01-01T00:00:00Z",
     state: "PASS", layers: {} }, snapshotErrors: [], features: {}, counts: { PASS: 0, FAIL: 0, MISSING: 0, NOT_RUN: 0, NOT_APPLICABLE: 0 } };
   report.layerCounts = Object.fromEntries(layers.map(l => [l, { ...report.counts, PREREQUISITE: 0 }]));
-  for (const layer of ["managed", "languageServices", "editor", "lsp", "lexical"])
+  for (const layer of ["managed", "languageServices", "lsp"])
     report.run.layers[layer] = { state: "PASS", layer, inputHash: "1".repeat(64) };
   for (const feature of features) {
     const row = report.features[feature.id] = {};
@@ -27,11 +27,11 @@ test("the wrapper rejects stale reports, omitted cells and skipped required laye
       const cell = row[op] = { state: applies ? "PASS" : "NOT_APPLICABLE", requirement: applies ? "Required" : "NOT_APPLICABLE", layers: {}, evidence };
       report.counts[cell.state]++;
       for (const layer of layers) {
-        const active = applies && (acceptsLayer(op, layer) || (layer === "compiler" && op !== "lexical"));
+        const active = applies && (acceptsLayer(op, layer) || layer === "compiler");
         const represented = evidence.some(group => group.layer === layer);
         cell.layers[layer] = { state: !active ? "NOT_APPLICABLE" : layer === "session" && !represented ? "MISSING" : "PASS",
           requirement: active ? layer === "session" ? "Optional" : "Required" : "NOT_APPLICABLE" };
-        if (layer === "compiler" && active && op !== "compiler" && op !== "lexical") cell.layers[layer].prerequisite = "compiler";
+        if (layer === "compiler" && active && op !== "compiler") cell.layers[layer].prerequisite = "compiler";
         report.layerCounts[layer][cell.layers[layer].prerequisite ? "PREREQUISITE" : cell.layers[layer].state]++;
       }
     }
@@ -56,7 +56,7 @@ test("the wrapper rejects stale reports, omitted cells and skipped required laye
     ["NOT_RUN", catalog, {}],
     ["MISSING", catalog.filter(c => !bound(c)), observed],
   ]) {
-    const cell = evaluate(features, cases, managed, {}, contracts, external).structs.completion;
+    const cell = evaluate(features, cases, managed, contracts, external).structs.completion;
     const executed = cell.evidence.find(bound);
     assert.equal(executed.assertions[0].id, "bound-candidate");
     assert.equal(executed.assertions[0].state, expected);
@@ -67,12 +67,14 @@ test("the wrapper rejects stale reports, omitted cells and skipped required laye
   }
   assert.throws(() => verifyLanguageReport(report, "2000-01-02"), /stale/);
   const changes = [
+    r => { r.run.scope = "editor"; },
+    r => { delete r.run.scope; },
     r => delete r.features.destructors.workspaceSymbols,
     r => { r.features.destructors.workspaceSymbols.state = "NOT_RUN"; },
     r => { r.features.destructors.workspaceSymbols.layers.lsp.state = "NOT_RUN"; },
     r => { r.features.destructors.workspaceSymbols.layers.lsp = { requirement: "NOT_APPLICABLE", state: "NOT_APPLICABLE" }; },
     r => { r.counts.PASS = 0; },
-    r => { r.run.layers.editor.state = "NOT_RUN"; },
+    r => { r.run.layers.lsp.state = "NOT_RUN"; },
     r => { r.snapshotErrors.push("SNAPSHOT FAIL"); },
     r => { for (const row of Object.values(r.features)) for (const cell of Object.values(row)) cell.evidence = []; },
     r => { delete r.layerCounts; },

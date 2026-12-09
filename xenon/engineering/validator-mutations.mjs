@@ -27,14 +27,13 @@ function scenario(id, name, operation, query) {
   const ids = new Set([...feature.anchors, ...contracts].map(row => row.query));
   for (const step of fixture.steps) {
     step.queries = step.queries.filter(q => ids.has(q.id));
-    step.lexical = [];
   }
   const baseline = read(fixturePath + name + ".snapshot.json");
   const managed = { [name]: structuredClone(baseline) };
-  const external = Object.fromEntries(["lsp", "editor", "languageServices"].map(layer =>
+  const external = Object.fromEntries(["lsp", "languageServices"].map(layer =>
     [layer, { [name]: structuredClone(baseline) }]));
   const cases = { [name]: { fixture } };
-  const check = () => evaluate([feature], cases, managed, {}, contracts, external);
+  const check = () => evaluate([feature], cases, managed, contracts, external);
   const cell = () => check()[id][operation];
   assert.equal(cell().state, "PASS", id + "/" + operation + " control");
   return { name, id, operation, cases, managed, baseline, external, contracts, feature, check, cell };
@@ -89,7 +88,7 @@ export const experiments = {
     assert.equal(structs.contracts[0].assertions[0].label, "Cell");
     q.features = ["structs", "destructors"];
     const report = evaluate([structs.feature, d.feature], { ...structs.cases, ...d.cases },
-      { ...structs.managed, ...d.managed }, {}, [...structs.contracts, ...d.contracts],
+      { ...structs.managed, ...d.managed }, [...structs.contracts, ...d.contracts],
       Object.fromEntries(Object.keys(structs.external).map(l => [l, { ...structs.external[l], ...d.external[l] }])));
     assert.equal(report.structs.completion.state, "PASS");
     assert.equal(report.destructors.compiler.state, "PASS");

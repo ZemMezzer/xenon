@@ -11,15 +11,6 @@ export const projectServiceRules = {
         !value.some(item => item?.name === a.excluded && item.containerName === a.container);
     },
   },
-  lexicalTrivia: {
-    capability: "lexical", fields: { marker: text, text, scope: scope => text(scope) && scope !== "source.xenon", trivia: kind => ["documentation", "directive"].includes(kind) },
-    matches(a, value, site, anchor, context) {
-      const marker = context.site(a.marker);
-      return context.queryAt === a.marker && site.uri === marker.uri && anchor.trivia?.start === marker.offset &&
-        anchor.trivia.kind === a.trivia && anchor.trivia.spelling.startsWith(a.text) &&
-        value?.text === a.text && value.start === marker.offset && value.scopes?.includes(a.scope);
-    },
-  },
   directiveToken: {
     capability: "tokens", fields: { marker: text, spelling: text },
     matches(a, value, site, anchor, context) {
@@ -51,7 +42,7 @@ export const projectServiceRules = {
     capability: "rename", cursor: true, fields: { origin: kind => ["namespace", "xelib"].includes(kind), message: text },
     matches(a, actual, site, anchor, context) {
       if (a.origin === "namespace" ? anchor.editorKind !== "Namespace" : !anchor.facts?.some(fact => fact.startsWith("xelib:"))) return false;
-      if (context.layer === "editor") return actual?.editorError === a.message;
+      if (context.renameRefused) return context.renameRefused(actual, a.message);
       if (context.layer === "languageServices") return actual?.exception === "RenameException" && actual.message === a.message;
       if (context.layer === "lsp") return actual?.wireError?.code === -32602 && actual.wireError.message === a.message;
       return context.layer === "session" && actual?.error === -32602 && actual.message === a.message;

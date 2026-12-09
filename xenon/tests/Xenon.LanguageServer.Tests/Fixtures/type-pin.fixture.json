@@ -143,17 +143,6 @@
           "at": "method",
           "callSite": true
         }
-      ],
-      "lexical": [
-        {
-          "id": "pin-lex",
-          "at": "form",
-          "text": "pin",
-          "scope": "storage.modifier.type-forming.xenon",
-          "features": [
-            "pin"
-          ]
-        }
       ]
     },
     {

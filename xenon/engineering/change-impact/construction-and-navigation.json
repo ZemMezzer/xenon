@@ -1,6 +1,7 @@
 {
   "version": 1,
   "base": "f2e852d8ed908e95aed1fb9558f7451799834b3f",
+  "revision": "4c83dd0ea7d80df13d761334d19ad9213a4ee9e1",
   "changes": [
     {
       "path": "xenon/src/Xenon.Compiler/Syntax/Parser.cs",
@@ -52,13 +53,6 @@
           "fixture": "construction-signatures",
           "query": "signature-heap-context-arg0",
           "assertion": "selected-signature"
-        },
-        {
-          "capability": "signatureHelp",
-          "layer": "editor",
-          "fixture": "construction-signatures",
-          "query": "signature-heap-context-arg0",
-          "assertion": "selected-signature"
         }
       ],
       "lspTests": [
@@ -88,13 +82,6 @@
         {
           "capability": "signatureHelp",
           "layer": "lsp",
-          "fixture": "construction-signatures",
-          "query": "signature-field-list-arg1",
-          "assertion": "selected-signature"
-        },
-        {
-          "capability": "signatureHelp",
-          "layer": "editor",
           "fixture": "construction-signatures",
           "query": "signature-field-list-arg1",
           "assertion": "selected-signature"
@@ -130,13 +117,6 @@
           "fixture": "construction-signatures",
           "query": "signature-cast-site-arg0",
           "assertion": "selected-signature"
-        },
-        {
-          "capability": "signatureHelp",
-          "layer": "editor",
-          "fixture": "construction-signatures",
-          "query": "signature-cast-site-arg0",
-          "assertion": "selected-signature"
         }
       ],
       "lspTests": [
@@ -166,13 +146,6 @@
         {
           "capability": "signatureHelp",
           "layer": "lsp",
-          "fixture": "construction-signatures",
-          "query": "signature-allocated-box-arg0",
-          "assertion": "selected-signature"
-        },
-        {
-          "capability": "signatureHelp",
-          "layer": "editor",
           "fixture": "construction-signatures",
           "query": "signature-allocated-box-arg0",
           "assertion": "selected-signature"
@@ -208,13 +181,6 @@
           "fixture": "nominal-result-navigation",
           "query": "typeDefinition-function-values",
           "assertion": "declared-result-type"
-        },
-        {
-          "capability": "typeDefinition",
-          "layer": "editor",
-          "fixture": "nominal-result-navigation",
-          "query": "typeDefinition-function-values",
-          "assertion": "declared-result-type"
         }
       ],
       "lspTests": [
@@ -244,13 +210,6 @@
         {
           "capability": "diagnostics",
           "layer": "lsp",
-          "fixture": "rejected-declarations",
-          "query": "rejected-access-modifiers",
-          "assertion": "specific-rejection"
-        },
-        {
-          "capability": "diagnostics",
-          "layer": "editor",
           "fixture": "rejected-declarations",
           "query": "rejected-access-modifiers",
           "assertion": "specific-rejection"
@@ -286,13 +245,6 @@
           "fixture": "storage-operations",
           "query": "signature-layout-field",
           "assertion": "intrinsic-active-parameter"
-        },
-        {
-          "capability": "signatureHelp",
-          "layer": "editor",
-          "fixture": "storage-operations",
-          "query": "signature-layout-field",
-          "assertion": "intrinsic-active-parameter"
         }
       ],
       "lspTests": [
@@ -325,13 +277,6 @@
           "fixture": "lifetime-intrinsics",
           "query": "null-context-type",
           "assertion": "all-and-only-targets"
-        },
-        {
-          "capability": "typeDefinition",
-          "layer": "editor",
-          "fixture": "lifetime-intrinsics",
-          "query": "null-context-type",
-          "assertion": "all-and-only-targets"
         }
       ],
       "lspTests": [
@@ -361,13 +306,6 @@
         {
           "capability": "implementation",
           "layer": "lsp",
-          "fixture": "binary-library",
-          "query": "client-implementation",
-          "assertion": "all-and-only-targets"
-        },
-        {
-          "capability": "implementation",
-          "layer": "editor",
           "fixture": "binary-library",
           "query": "client-implementation",
           "assertion": "all-and-only-targets"

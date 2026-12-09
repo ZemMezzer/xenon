@@ -143,17 +143,6 @@
           "at": "method",
           "callSite": true
         }
-      ],
-      "lexical": [
-        {
-          "id": "readonly-references-lex",
-          "at": "form",
-          "text": "readonly",
-          "scope": "storage.modifier.declaration.xenon",
-          "features": [
-            "readonly-references"
-          ]
-        }
       ]
     },
     {

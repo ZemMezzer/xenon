@@ -35,8 +35,8 @@ test("multi-feature queries can only name features with reviewed contracts", () 
   for (const file of readdirSync(directory).filter(name => name.endsWith(".fixture.json"))) {
     const name = file.slice(0, -".fixture.json".length);
     const fixture = JSON.parse(readFileSync(new URL(file, directory), "utf8"));
-    for (const { queries, lexical = [] } of fixture.steps) {
-      for (const query of [...queries, ...lexical]) {
+    for (const { queries } of fixture.steps) {
+      for (const query of queries) {
         if ((query.features?.length ?? 0) < 2) continue;
         for (const id of query.features)
           assert.ok(contracts.some(contract => contract.feature === id && contract.fixture === name &&
@@ -62,7 +62,7 @@ test("two valid compiler anchors and an unrelated completion cannot generate two
     suggest: { items: [{ label: "unrelated", kind: 22, detail: "unrelated · struct" }] },
   };
   const report = evaluate(features, { example: { fixture, expected: structuredClone(observation) } },
-    { example: observation }, {});
+    { example: observation });
   for (const { id } of features) {
     assert.equal(report[id].compiler.state, "PASS");
     assert.equal(report[id].completion.state, "MISSING");

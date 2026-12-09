@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { acceptsLayer, expandLayerBindings, layers } from "./coverage-layers.mjs";
 
 const registry = JSON.parse(readFileSync(new URL("./language-feature-registry.json", import.meta.url))).features;
-const capabilities = new Set(["compiler", "lexical", ...registry.flatMap(f =>
+const capabilities = new Set(["compiler", ...registry.flatMap(f =>
   [...(f.requiredAssertions ?? []).map(a => a.capability), ...Object.keys(f.notApplicable ?? {})])]);
 const catalog = expandLayerBindings(JSON.parse(readFileSync(new URL("./language-service-contracts.json", import.meta.url))));
 const identity = (feature, operation, binding) => [feature, operation, binding.layer, binding.fixture, binding.query].join("/");
@@ -64,10 +64,10 @@ export function verifyLanguageReport(report, started, expectedId) {
   const timestamp = Date.parse(report?.run?.started), earliest = Date.parse(started);
   if (!Number.isFinite(earliest) || !Number.isFinite(timestamp) || timestamp < earliest || timestamp > Date.now() ||
       !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(report?.run?.id) ||
-      (expectedId !== undefined && report.run.id !== expectedId) || report.run.mode !== "combined" || report.run.state !== "PASS" ||
+      (expectedId !== undefined && report.run.id !== expectedId) || report.run.scope !== "core" || report.run.mode !== "combined" || report.run.state !== "PASS" ||
       !Array.isArray(report.snapshotErrors) || report.snapshotErrors.length !== 0)
     throw Error("Missing, stale or unsuccessful combined coverage run");
-  const producers = ["managed", "lexical", "languageServices", "lsp", "editor"];
+  const producers = ["managed", "languageServices", "lsp"];
   if (Object.keys(report.run.layers ?? {}).length !== producers.length) throw Error("Unexpected producer inventory");
   for (const layer of producers) {
     const producer = report.run.layers?.[layer];
@@ -88,7 +88,7 @@ export function verifyLanguageReport(report, started, expectedId) {
       if (Object.keys(cell.layers ?? {}).length !== layers.length) throw Error("Incorrect layer inventory: " + f.id + "/" + op);
       for (const layer of layers) {
         const item = cell.layers?.[layer];
-        const applicable = expected === "PASS" && (acceptsLayer(op, layer) || (layer === "compiler" && op !== "lexical"));
+        const applicable = expected === "PASS" && (acceptsLayer(op, layer) || layer === "compiler");
         const requirement = applicable ? (layer === "session" ? "Optional" : "Required") : "NOT_APPLICABLE";
         const prerequisite = applicable && layer === "compiler" && op !== "compiler";
         const expectedState = !applicable ? "NOT_APPLICABLE" : observed.has(layer) || prerequisite ? "PASS" : "MISSING";

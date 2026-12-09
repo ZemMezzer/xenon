@@ -107,14 +107,6 @@
           "at": "hint",
           "direct": true
         }
-      ],
-      "lexical": [
-        {
-          "id": "directive",
-          "at": "directive",
-          "text": "#if",
-          "scope": "keyword.control.directive.xenon"
-        }
       ]
     },
     {

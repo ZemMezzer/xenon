@@ -28,8 +28,8 @@ export function directMethod(query) {
   return method;
 }
 
-export const directFingerprint = (root, extension, sdkVersion) =>
-  inputFingerprint(root, extension, "languageServices", sdkVersion, filter);
+export const directFingerprint = (root, sdkVersion) =>
+  inputFingerprint(root, "languageServices", sdkVersion, filter);
 
 export function acceptDirect(envelopes, cases, run) {
   const selected = Object.fromEntries(Object.entries(cases).filter(([, { fixture }]) =>
@@ -37,9 +37,9 @@ export function acceptDirect(envelopes, cases, run) {
   return acceptFixtureResults(envelopes, selected, run, "languageServices", entry => entry.method !== undefined, directMethod).results;
 }
 
-export function collectDirectCoverage({ root, extension, execution, cases, temp, sdkVersion }) {
+export function collectDirectCoverage({ root, execution, cases, temp, sdkVersion }) {
   const output = join(temp, "direct");
-  return collectLayer("languageServices", execution, () => directFingerprint(root, extension, sdkVersion), current => {
+  return collectLayer("languageServices", execution, () => directFingerprint(root, sdkVersion), current => {
     mkdirSync(output);
     const child = spawnSync("dotnet", ["test", "tests/Xenon.LanguageServer.Tests", "-c", "Release", "-m:1",
       "--filter", filter, "--nologo"], { cwd: root, stdio: "inherit", windowsHide: true, env: { ...process.env,

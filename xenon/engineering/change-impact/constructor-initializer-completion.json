@@ -1,6 +1,7 @@
 {
   "version": 1,
   "base": "a38ccb9e36400a729f123db686d7645452037639",
+  "revision": "f5bd28654888822d6efff888701472aea22120f1",
   "changes": [
     {
       "path": "xenon/src/Xenon.Compiler/Syntax/Parser.KeywordCompletion.cs",
@@ -44,13 +45,6 @@
         {
           "capability": "completion",
           "layer": "lsp",
-          "fixture": "allocation-protocol-services",
-          "query": "initializer-keyword",
-          "assertion": "constructor-initializer"
-        },
-        {
-          "capability": "completion",
-          "layer": "editor",
           "fixture": "allocation-protocol-services",
           "query": "initializer-keyword",
           "assertion": "constructor-initializer"

@@ -466,38 +466,6 @@
           "at": "closedArg",
           "direct": true
         }
-      ],
-      "lexical": [
-        {
-          "id": "template-word",
-          "at": "templateWord",
-          "text": "template",
-          "scope": "storage.modifier.declaration.xenon"
-        },
-        {
-          "id": "extension-word",
-          "at": "extensionWord",
-          "text": "this",
-          "scope": "storage.modifier.declaration.xenon"
-        },
-        {
-          "id": "pointer-word",
-          "at": "pointerWord",
-          "text": "function",
-          "scope": "storage.modifier.type-forming.xenon"
-        },
-        {
-          "id": "generic-type-name",
-          "at": "box",
-          "text": "Box",
-          "scope": "entity.name.type.xenon"
-        },
-        {
-          "id": "generic-function-parameter",
-          "at": "param",
-          "text": "T",
-          "scope": "entity.name.type.xenon"
-        }
       ]
     },
     {

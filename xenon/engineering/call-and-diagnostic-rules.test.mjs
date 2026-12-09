@@ -46,15 +46,6 @@ test("diagnostics cover the exact sub-token range, document and actual compiler 
     { diagnostics: [a.code], range: "1:10..1:15" }, { site: () => otherFunction }), false);
 });
 
-test("a character delimiter scope must start the actual compiler character token", () => {
-  const anchor = { offset: 2, tokenKind: "CharacterLiteralToken", spelling: "'🌒'" };
-  const a = { quote: "'", scope: "string.quoted.single.xenon" };
-  const actual = { start: 2, text: "'", scopes: [a.scope] };
-  assert.ok(rules.literalDelimiter.matches(a, actual, {}, anchor));
-  assert.equal(rules.literalDelimiter.matches(a, { ...actual, start: 5 }, {}, anchor), false);
-  assert.equal(rules.literalDelimiter.matches(a, actual, {}, { ...anchor, tokenKind: "IdentifierToken" }), false);
-});
-
 test("rename refusal belongs to a compiler-synthesized member and to the actual layer", () => {
   const a = { message: "The symbol has no safe user-editable identifier." };
   const anchor = { facts: ["synthetic-member"] };

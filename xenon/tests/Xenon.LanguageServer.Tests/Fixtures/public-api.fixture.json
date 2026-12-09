@@ -159,17 +159,6 @@
             "free-functions"
           ]
         }
-      ],
-      "lexical": [
-        {
-          "id": "function-name",
-          "at": "decl",
-          "text": "Twice",
-          "scope": "entity.name.function.xenon",
-          "features": [
-            "free-functions"
-          ]
-        }
       ]
     },
     {

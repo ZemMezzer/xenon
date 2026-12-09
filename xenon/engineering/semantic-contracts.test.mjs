@@ -50,7 +50,6 @@ test("non-editable indexers require the rejection from the actual surface", () =
   const symbol = "Result this[int key]";
   const responses = [
     ["languageServices", "typedRenameRejected", { exception: "RenameException", message }],
-    ["editor", "editorRenameRejected", { editorError: message }],
     ["lsp", "wireRenameRejected", { wireError: { code: -32602, message } }],
   ];
   for (const [layer, kind, response] of responses) {
@@ -78,13 +77,6 @@ test("bound extension completion removes exactly the declared receiver", () => {
   assert.equal(data.check().state, "FAIL");
 });
 
-test("the right TextMate scope on another occurrence cannot confirm a compiler token", () => {
-  const data = experiment("lexical", { kind: "lexical", text: "Value", scope: "entity.name.type.xenon" },
-    { start: use.offset, text: "Value", scopes: ["source.xenon", "entity.name.type.xenon"] });
-  assert.equal(data.check().state, "FAIL");
-  data.context.actual.start = declaration.offset;
-  assert.equal(data.check().state, "PASS");
-});
 
 test("an inferred type hint matches the compiler's declared type and the end of the same local name", () => {
   const data = experiment("inlayHints", { kind: "inferredLocalHint", type: "Data" },
@@ -268,9 +260,6 @@ test("operation predicates inspect the selected value and reject unrelated resul
   const cases = [
     ["compiler", { kind: "compiler", node: "DestructorDeclaration", spelling: "Value", tokenKind: "IdentifierToken" },
       { ...anchor, nodes: ["DestructorDeclaration"], tokenKind: "IdentifierToken" }, { ...anchor, nodes: ["StructDeclaration"] }],
-    ["lexical", { kind: "lexical", text: "Value", scope: "entity.name.type.xenon" },
-      { text: "Value", start: declaration.offset, scopes: ["source.xenon", "entity.name.type.xenon"] },
-      { text: "Value", start: declaration.offset, scopes: ["source.xenon"] }],
     ["tokens", { kind: "token", text: "Value", type: "method", modifiers: ["declaration"] },
       ["1:5-10 Value | method declaration"], ["1:6-11 Value | method declaration"]],
     ["hover", { kind: "hover", signature: "~Value()" },
@@ -384,8 +373,7 @@ test("constructor initializer offers exactly the two grammar keywords at a resol
   }
   data.context.actual.items = [...valid, { label: "snippet", kind: 15, insertTextFormat: 2 }];
   assert.equal(data.check().state, "FAIL");
-  data.contract.layer = data.context.layer = "editor";
-  assert.equal(data.check().state, "PASS");
+  data.context.actual.items = valid;
   data.context.anchors[0].nodes = ["CallExpression"];
   assert.equal(data.check().state, "FAIL");
 });

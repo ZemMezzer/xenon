@@ -150,17 +150,6 @@
           "label": "unique",
           "direct": true
         }
-      ],
-      "lexical": [
-        {
-          "id": "unique-handles-lex",
-          "at": "form",
-          "text": "unique",
-          "scope": "storage.modifier.type-forming.xenon",
-          "features": [
-            "unique-handles"
-          ]
-        }
       ]
     },
     {

@@ -28,7 +28,7 @@ for (const [operation, query, anchor] of [
 ]) {
   test(`binary-library ${operation} requires the selected metadata symbol at the relevant occurrence`, () => {
     const managed = structuredClone(snapshot);
-    const report = () => evaluate([feature], { [fixture]: { fixture: source } }, { [fixture]: managed }, {},
+    const report = () => evaluate([feature], { [fixture]: { fixture: source } }, { [fixture]: managed },
       contracts, { lsp: { [fixture]: wire } })[feature.id];
     function check(expected) {
       const cells = report();

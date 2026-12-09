@@ -336,53 +336,6 @@
           "at": "qualified",
           "method": "compiler"
         }
-      ],
-      "lexical": [
-        {
-          "id": "namespaces-lex",
-          "at": "namespace",
-          "text": "Canvas",
-          "scope": "entity.name.namespace.xenon",
-          "features": [
-            "namespaces"
-          ]
-        },
-        {
-          "id": "imports-lex",
-          "at": "using",
-          "text": "using",
-          "scope": "storage.modifier.declaration.using.xenon",
-          "features": [
-            "imports"
-          ]
-        },
-        {
-          "id": "aliases-lex",
-          "at": "alias",
-          "text": "P",
-          "scope": "entity.name.alias.xenon",
-          "features": [
-            "aliases"
-          ]
-        },
-        {
-          "id": "conditional-source-lex",
-          "at": "if",
-          "text": "#if",
-          "scope": "keyword.control.directive.xenon",
-          "features": [
-            "conditional-source"
-          ]
-        },
-        {
-          "id": "documentation-lex",
-          "at": "doc",
-          "text": "//",
-          "scope": "comment.line.double-slash.xenon",
-          "features": [
-            "documentation"
-          ]
-        }
       ]
     },
     {

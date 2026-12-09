@@ -143,14 +143,6 @@
           "at": "decl",
           "direct": true
         }
-      ],
-      "lexical": [
-        {
-          "id": "scope",
-          "at": "decl",
-          "text": "Reader",
-          "scope": "entity.name.type.xenon"
-        }
       ]
     },
     {

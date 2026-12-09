@@ -178,44 +178,6 @@
           "method": "compiler",
           "at": "bound-enabled"
         }
-      ],
-      "lexical": [
-        {
-          "id": "numeric-suffixes-scope",
-          "at": "number",
-          "text": "42ul",
-          "scope": "constant.numeric.integer.decimal.xenon",
-          "features": [
-            "numeric-suffixes"
-          ]
-        },
-        {
-          "id": "unicode-characters-scope",
-          "at": "char",
-          "text": "'",
-          "scope": "string.quoted.single.xenon",
-          "features": [
-            "unicode-characters"
-          ]
-        },
-        {
-          "id": "strings-scope",
-          "at": "string",
-          "text": "\"",
-          "scope": "string.quoted.double.xenon",
-          "features": [
-            "strings"
-          ]
-        },
-        {
-          "id": "booleans-scope",
-          "at": "bool",
-          "text": "true",
-          "scope": "storage.modifier.literal.xenon",
-          "features": [
-            "booleans"
-          ]
-        }
       ]
     },
     {

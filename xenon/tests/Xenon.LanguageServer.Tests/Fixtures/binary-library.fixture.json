@@ -142,17 +142,6 @@
           "errorCode": -32602,
           "direct": true
         }
-      ],
-      "lexical": [
-        {
-          "id": "import",
-          "at": "import",
-          "text": "using",
-          "scope": "storage.modifier.declaration.using.xenon",
-          "features": [
-            "binary-libraries"
-          ]
-        }
       ]
     },
     {

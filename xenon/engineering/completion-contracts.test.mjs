@@ -39,11 +39,6 @@ test("a differently labeled semantic candidate cannot filter or insert a forbidd
       other[key] = key === "textEdit" ? edit : key === "additionalTextEdits" ? [edit] : "namespace";
       assert.equal(assertion(actual), "FAIL", contract.layer + "/" + key);
     }
-    if (contract.layer === "editor") {
-      const actual = structuredClone(observed[contract.query]);
-      actual.items.push({ label: "namespace", kind: 15, insertTextFormat: 2, insertText: "namespace ${1:name}" });
-      assert.equal(assertion(actual), "PASS");
-    }
   }
 });
 
@@ -51,7 +46,7 @@ test("a reviewed snapshot that includes a declaration keyword still fails its re
   const directory = mkdtempSync(join(tmpdir(), "xenon-completion-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const saved = join(directory, fixture + ".snapshot.json");
-  assert.deepEqual(contracts.map(c => c.layer).sort(), ["editor", "languageServices", "lsp", "session"]);
+  assert.deepEqual(contracts.map(c => c.layer).sort(), ["languageServices", "lsp", "session"]);
   for (const contract of contracts) {
     const observed = read(path + ".snapshot.json");
     const binding = observed["compiler-return-operand"];

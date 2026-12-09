@@ -239,14 +239,6 @@
           "at": "cast",
           "direct": true
         }
-      ],
-      "lexical": [
-        {
-          "id": "allocator-field-modifier",
-          "at": "allocation-field-key",
-          "text": "allocator",
-          "scope": "storage.modifier.declaration.xenon"
-        }
       ]
     },
     {

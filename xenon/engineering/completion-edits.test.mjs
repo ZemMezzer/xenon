@@ -31,10 +31,10 @@ function assertLayers(item, state, defaults) {
 
 function assertResponse(completion, state, observation = snapshot) {
   const managed = { [name]: { ...observation, completion } };
-  const external = Object.fromEntries(["languageServices", "lsp", "editor"].map(layer => [layer, { [name]: { completion } }]));
-  const { evidence } = evaluate([focused], { [name]: { fixture } }, managed, {}, [contract], external).structs.completion;
+  const external = Object.fromEntries(["languageServices", "lsp"].map(layer => [layer, { [name]: { completion } }]));
+  const { evidence } = evaluate([focused], { [name]: { fixture } }, managed, [contract], external).structs.completion;
   assert.deepEqual(evidence.map(e => [e.layer, e.state, e.assertions[0].state]).sort(),
-    ["editor", "languageServices", "lsp", "session"].map(layer => [layer, state, state]));
+    ["languageServices", "lsp", "session"].map(layer => [layer, state, state]));
 }
 test("A wrong insertion fails the bound struct completion on every layer", () => {
   assertLayers(candidate, "PASS");

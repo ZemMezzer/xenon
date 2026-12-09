@@ -1,6 +1,7 @@
 {
   "version": 1,
   "base": "fce4e1dd23a909c50fba4e651209f1a7363ce3f6",
+  "revision": "df7bd836674df26aa2f5b0ca69252109dba3164e",
   "changes": [
     {
       "path": "xenon/src/Xenon.Compiler/Syntax/ConditionalSource.cs",
@@ -72,20 +73,6 @@
         {
           "capability": "completion",
           "layer": "lsp",
-          "fixture": "completion-return-operand",
-          "query": "restored-ordinary",
-          "assertion": "visible-local-restored"
-        },
-        {
-          "capability": "completion",
-          "layer": "editor",
-          "fixture": "completion-return-operand",
-          "query": "excluded-ordinary",
-          "assertion": "ordinary-list-suppressed"
-        },
-        {
-          "capability": "completion",
-          "layer": "editor",
           "fixture": "completion-return-operand",
           "query": "restored-ordinary",
           "assertion": "visible-local-restored"

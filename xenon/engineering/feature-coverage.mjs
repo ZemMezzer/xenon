@@ -8,16 +8,15 @@ import { checkContract } from "./semantic-contracts.mjs";
 import { fixtureSites } from "./fixture-sites.mjs";
 import { acceptsLayer, applyLayers, expandLayerBindings, layerObservation, layers } from "./coverage-layers.mjs";
 import { inventoryErrors, readSnapshot, updateSnapshot, verifySnapshots } from "./fixture-snapshots.mjs";
-import { acceptLexical, acceptManaged, collectLayer, confirmInputs, digest, inputFingerprint, writeRunReport } from "./coverage-run.mjs";
+import { acceptManaged, collectLayer, confirmInputs, digest, inputFingerprint, writeRunReport } from "./coverage-run.mjs";
 import { collectWireCoverage, wireFingerprint } from "./wire-coverage.mjs";
 import { collectDirectCoverage, directFingerprint, directMethod } from "./direct-coverage.mjs";
-import { collectEditorCoverage, confirmEditorInputs } from "./editor-coverage.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const testProject = resolve(here, "../tests/Xenon.LanguageServer.Tests");
 const fixtures = join(testProject, "Fixtures");
-const methods = {
-  compiler: "compiler", textmate: "lexical", "textDocument/semanticTokens/full": "tokens",
+export const methods = {
+  compiler: "compiler", "textDocument/semanticTokens/full": "tokens",
   "textDocument/completion": "completion", directCompletion: "completion", "textDocument/hover": "hover",
   "textDocument/definition": "definition", "textDocument/typeDefinition": "typeDefinition",
   "textDocument/implementation": "implementation", "textDocument/references": "references",
@@ -120,8 +119,11 @@ function compilerAnchor(feature, anchor, sites, results, owners) {
     evidence: { check: key, layer: "compiler", fixture, query, assertions: [{ id: query, state, message }], state } };
 }
 
-export function evaluate(features, cases, results, lexical, contracts = [], external = {}) {
-  contracts = expandLayerBindings(contracts);
+export function evaluate(features, cases, results, contracts = [], external = {}, profile = {}) {
+  const profileMethods = profile.methods ?? methods;
+  const operations = [...new Set(Object.values(profileMethods))];
+  const accepts = profile.acceptsLayer ?? acceptsLayer;
+  contracts = expandLayerBindings(contracts, "contract", accepts);
   if (!features.length) throw new Error("Empty feature registry");
   const rows = new Map();
   const anchors = new Map();
@@ -138,11 +140,11 @@ export function evaluate(features, cases, results, lexical, contracts = [], exte
       cells[op] = { requirement: "NOT_APPLICABLE", state: "NOT_APPLICABLE", reason, evidence: [] };
     }
     rows.set(feature.id, cells);
-    for (const obligation of expandLayerBindings(feature.requiredAssertions ?? [], "required assertion")) {
+    for (const obligation of expandLayerBindings(feature.requiredAssertions ?? [], "required assertion", accepts)) {
       const { fixture, query, capability, layer, ids } = obligation;
       const identity = JSON.stringify([feature.id, capability, layer, fixture, query]);
       if (!operations.includes(capability) || cells[capability].requirement !== "Required" ||
-          !acceptsLayer(capability, layer) || !fixture || !query ||
+          !accepts(capability, layer) || !fixture || !query ||
           !Array.isArray(ids) || !ids.length || ids.some(id => typeof id !== "string" || !id.trim()) ||
           new Set(ids).size !== ids.length || required.has(identity))
         throw new Error(`Invalid required assertion binding: ${identity}`);
@@ -150,7 +152,7 @@ export function evaluate(features, cases, results, lexical, contracts = [], exte
     }
     if (!Array.isArray(feature.anchors) || !feature.anchors.length) throw new Error(`Missing compiler anchor for ${feature.id}`);
     const checked = feature.anchors.map(anchor => compilerAnchor(feature.id, anchor, sites, results, owners));
-    cells.compiler.evidence.push(...checked.map(c => c.evidence));
+    cells.compiler?.evidence.push(...checked.map(c => c.evidence));
     anchors.set(feature.id, checked);
   }
 
@@ -161,11 +163,11 @@ export function evaluate(features, cases, results, lexical, contracts = [], exte
       const key = name + "#" + query.id;
       if (!Array.isArray(query.features) || !query.features.length || new Set(query.features).size !== query.features.length)
         throw new Error(`Invalid feature links: ${key}`);
-      const operation = methods[query.method];
+      const operation = profileMethods[query.method];
+      if (profile.ignoreQuery?.(query)) continue;
       if (!operation) throw new Error(`Unknown coverage method: ${key}/${query.method}`);
       if (operation === "inlayHints" && !query.at) throw new Error(`Inlay hint needs the inferred binding's position: ${key}`);
-      if (operation === "lexical" && (!query.at || !query.text?.trim() || !query.scope?.trim() || query.scope === "source.xenon"))
-        throw new Error(`Incomplete lexical assertion: ${key}`);
+      profile.validateQuery?.(query, key);
       for (const id of query.features) {
         if (!rows.has(id)) throw new Error(`Unknown feature: ${id} in ${key}`);
         if (rows.get(id)[operation].requirement === "NOT_APPLICABLE") throw new Error(`Evidence contradicts exception: ${id}/${operation}`);
@@ -179,7 +181,7 @@ export function evaluate(features, cases, results, lexical, contracts = [], exte
     const { feature, capability, fixture, query, layer } = contract;
     const entry = sites.get(fixture)?.get(query);
     const cell = rows.get(feature)?.[capability];
-    if (!entry || !cell || cell.requirement !== "Required" || methods[entry.query.method] !== capability || !acceptsLayer(capability, layer))
+    if (!entry || !cell || cell.requirement !== "Required" || profileMethods[entry.query.method] !== capability || !accepts(capability, layer))
       throw new Error(`Invalid contract binding: ${feature}/${capability} at ${fixture}#${query}`);
     const identity = JSON.stringify([feature, capability, layer, fixture, query]);
     if (identities.has(identity)) throw new Error(`Duplicate contract: ${identity}`);
@@ -189,7 +191,7 @@ export function evaluate(features, cases, results, lexical, contracts = [], exte
       throw new Error(`Unregistered assertion: ${identity}`);
     const evidence = anchors.get(feature).filter(a => a.fixture === fixture);
     if (!evidence.length) throw new Error(`Missing feature anchor: ${identity}`);
-    const actual = layerObservation(layer, entry.query.method, fixture, query, results, lexical, external,
+    const actual = (profile.observation ?? layerObservation)(layer, entry.query.method, fixture, query, results, external,
       directMethod(entry.query) !== undefined);
     const registerPredicate = predicate => {
       const key = JSON.stringify([feature, layer, capability, fixture, requestIdentity(entry, capability), predicate]);
@@ -198,7 +200,7 @@ export function evaluate(features, cases, results, lexical, contracts = [], exte
       prior.push(entry);
       witnesses.set(key, prior);
     };
-    const execution = checkContract(contract, { feature, capability, layer, fixture, query, actual,
+    const execution = (profile.checkContract ?? checkContract)(contract, { feature, capability, layer, fixture, query, actual,
       queryAt: entry.query.at, querySearch: entry.query.search, projected: entry.query.label !== undefined &&
         (layer === "session" || (layer === "languageServices" && !entry.query.direct)),
       site: entry.site, source: entry.source, registerPredicate,
@@ -216,7 +218,7 @@ export function evaluate(features, cases, results, lexical, contracts = [], exte
     rows.get(feature)[capability].evidence.push({ fixture, query, check: fixture + "#" + query, layer, state: "MISSING",
       assertions: ids.map(id => ({ id, state: "MISSING", message: "Required contract has no definition" })) });
   }
-  for (const cells of rows.values()) applyLayers(cells, combinedState);
+  for (const cells of rows.values()) (profile.applyLayers ?? applyLayers)(cells, combinedState);
   return Object.fromEntries(rows);
 }
 
@@ -238,7 +240,7 @@ function run(command, args, env) {
   return child.status === 0;
 }
 
-const usage = "Usage: node feature-coverage.mjs [--snapshots | --contracts | --coverage | --update-snapshot <fixture>] <extension-checkout> [report.json]";
+const usage = "Usage: node feature-coverage.mjs [--snapshots | --contracts | --coverage | --update-snapshot <fixture>] [report.json]";
 
 export function parseMode(args) {
   const inputs = [...args];
@@ -246,10 +248,33 @@ export function parseMode(args) {
   if (!["combined", "--snapshots", "--contracts", "--coverage", "--update-snapshot"].includes(mode)) throw new Error(usage);
   const fixture = mode === "--update-snapshot" ? inputs.shift() : undefined;
   if (mode === "--update-snapshot" && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(fixture ?? "")) throw new Error(usage);
-  const [extension, outputFile] = inputs;
-  if (!extension || inputs.some(input => input.startsWith("--")) || inputs.length > 2 ||
+  const [outputFile] = inputs;
+  if (inputs.some(input => input.startsWith("--")) || inputs.length > 1 ||
       (outputFile && !["combined", "--coverage"].includes(mode))) throw new Error(usage);
-  return { mode, fixture, extension: resolve(extension), outputFile };
+  return { mode, fixture, outputFile };
+}
+
+export function activeSdkVersion(root) {
+  const sdk = spawnSync("dotnet", ["--version"], { cwd: root, encoding: "utf8", windowsHide: true });
+  if (sdk.status !== 0) throw new Error("Could not resolve the active .NET SDK");
+  return sdk.stdout.trim();
+}
+
+const managedFilter = "FullyQualifiedName~LanguageFixtureTests";
+export const managedFingerprint = (root, sdkVersion) => inputFingerprint(root, "managed", sdkVersion, managedFilter);
+
+export function collectManagedFixtures(root, cases, execution, temp, sdkVersion = () => activeSdkVersion(root)) {
+  const names = Object.keys(cases);
+  const fingerprint = () => managedFingerprint(root, sdkVersion());
+  const environment = current => ({ ...process.env, XENON_FEATURE_RESULTS: temp, XENON_FEATURE_COLLECT_ONLY: "1",
+    XENON_FEATURE_RUN_ID: current.id, XENON_FEATURE_INPUT_HASH: current.inputHash });
+  return collectLayer("managed", execution, fingerprint,
+    current => run("dotnet", ["test", testProject, "-c", "Release", "-m:1", "--filter", managedFilter, "--nologo"], environment(current)),
+    current => {
+      const errors = inventoryErrors(temp, names, "COLLECTION");
+      if (errors.length) throw new Error(errors.join("; "));
+      return acceptManaged(Object.fromEntries(names.map(name => [name, read(join(temp, name + ".json"))])), cases, current);
+    });
 }
 
 function main() {
@@ -258,14 +283,14 @@ function main() {
     console.log(usage);
     return true;
   }
-  const { mode, fixture, extension, outputFile } = parseMode(args);
+  const { mode, fixture, outputFile } = parseMode(args);
   if (fixture && process.env.CI === "true") throw new Error("Snapshot approval is a local review operation");
   // A report destination must not overwrite the source files used as evidence.
   if (outputFile && [here, fixtures].some(dir => {
     const path = relative(dir, resolve(outputFile));
     return !isAbsolute(path) && path !== ".." && !path.startsWith(".." + sep);
   })) throw new Error("Choose a report destination outside the registry and fixture source directories");
-  const execution = { id: randomUUID(), mode, started: new Date().toISOString(), state: "NOT_RUN", layers: {} };
+  const execution = { id: randomUUID(), scope: "core", mode, started: new Date().toISOString(), state: "NOT_RUN", layers: {} };
   if (mode === "combined" && outputFile) console.log("Xenon combined coverage run " + execution.id);
   writeRunReport(outputFile, { run: execution, features: {} });
   const names = readdirSync(fixtures).filter(file => file.endsWith(".fixture.json"))
@@ -284,22 +309,8 @@ function main() {
       return [name, { fixture: JSON.parse(bytes.toString("utf8").replace(/^\uFEFF/, "")), hash: digest(bytes), expected: {} }];
     }));
     const root = resolve(here, "..");
-    const filter = "FullyQualifiedName~LanguageFixtureTests";
-    const sdkVersion = () => {
-      const sdk = spawnSync("dotnet", ["--version"], { cwd: root, encoding: "utf8", windowsHide: true });
-      if (sdk.status !== 0) throw new Error("Could not resolve the active .NET SDK");
-      return sdk.stdout.trim();
-    };
-    const fingerprint = layer => inputFingerprint(root, extension, layer, layer === "managed" ? sdkVersion() : undefined, filter);
-    const environment = current => ({ ...process.env, XENON_FEATURE_RESULTS: temp, XENON_FEATURE_COLLECT_ONLY: "1",
-      XENON_FEATURE_RUN_ID: current.id, XENON_FEATURE_INPUT_HASH: current.inputHash });
-    const managed = collectLayer("managed", execution, () => fingerprint("managed"),
-      current => run("dotnet", ["test", testProject, "-c", "Release", "-m:1", "--filter", filter, "--nologo"], environment(current)),
-      current => {
-        const errors = inventoryErrors(temp, names, "COLLECTION");
-        if (errors.length) throw new Error(errors.join("; "));
-        return acceptManaged(Object.fromEntries(names.map(name => [name, read(join(temp, name + ".json"))])), cases, current);
-      });
+    const sdkVersion = () => activeSdkVersion(root);
+    const managed = collectManagedFixtures(root, cases, execution, temp, sdkVersion);
     execution.layers.managed = managed.execution;
     const checkSnapshots = () => {
       if (!managed.data) console.error(`MANAGED NOT_RUN: ${managed.execution.message}`);
@@ -313,14 +324,9 @@ function main() {
     const features = read(join(here, "language-feature-registry.json")).features;
     checkInventory(read(join(here, "language-entities.json")).featureFamilies, features);
     checkApplicability(read(join(here, "language-applicability.json")), features);
-    const scopeFile = join(temp, "scope-results.json");
-    const lexical = collectLayer("lexical", execution, () => fingerprint("lexical"),
-      current => run(process.execPath, [join(extension, "scripts/check-feature-scopes.mjs"), fixtures, scopeFile], environment(current)),
-      current => acceptLexical(read(scopeFile), cases, current, digest(readFileSync(join(extension, "syntaxes/xenon.tmLanguage.json")))));
-    execution.layers.lexical = lexical.execution;
     const contracts = expandLayerBindings(read(join(here, "language-service-contracts.json")));
     if (!Array.isArray(contracts) || !contracts.length) throw new Error("No reviewed semantic contracts");
-    const args = { root, extension, execution, cases, contracts, temp };
+    const args = { root, execution, cases, contracts, temp };
     const external = {};
     if (Object.values(cases).some(({ fixture }) => fixture.steps.some(step => step.queries.some(q => directMethod(q) !== undefined)))) {
       try { external.languageServices = collectDirectCoverage({ ...args, sdkVersion: sdkVersion() }); }
@@ -330,16 +336,12 @@ function main() {
       try { external.lsp = collectWireCoverage({ ...args, sdkVersion: sdkVersion() }); }
       catch (error) { external.lsp = { execution: { layer: "lsp", state: "NOT_RUN", message: error.message } }; }
     }
-    if (contracts.some(c => c.layer === "editor")) external.editor = collectEditorCoverage(args);
-    if (external.editor) confirmEditorInputs(external.editor, args);
-    if (external.lsp) confirmInputs(external.lsp, () => wireFingerprint(root, extension, sdkVersion()));
-    if (external.languageServices) confirmInputs(external.languageServices, () => directFingerprint(root, extension, sdkVersion()));
-    confirmInputs(lexical, () => fingerprint("lexical"));
-    confirmInputs(managed, () => fingerprint("managed"));
+    if (external.lsp) confirmInputs(external.lsp, () => wireFingerprint(root, sdkVersion()));
+    if (external.languageServices) confirmInputs(external.languageServices, () => directFingerprint(root, sdkVersion()));
+    confirmInputs(managed, () => managedFingerprint(root, sdkVersion()));
     const snapshotErrors = checkSnapshots();
-    if (!lexical.data) console.error(`LEXICAL NOT_RUN: ${lexical.execution.message}`);
     const observations = {};
-    let contractsOk = Boolean(managed.data && lexical.data);
+    let contractsOk = Boolean(managed.data);
     for (const [layer, collected] of Object.entries(external)) {
       execution.layers[layer] = collected.execution;
       if (collected.data) observations[layer] = collected.data;
@@ -348,7 +350,7 @@ function main() {
         console.error(`${layer} NOT_RUN: ${collected.execution.message}`);
       }
     }
-    const report = evaluate(features, cases, managed.data?.results ?? {}, lexical.data ?? {}, contracts, observations);
+    const report = evaluate(features, cases, managed.data?.results ?? {}, contracts, observations);
     for (const { feature, operation, evidence } of contractFailures(report)) {
       contractsOk = false;
       const detail = evidence.assertions?.filter(a => a.state !== "PASS").map(a => a.message).join("; ");

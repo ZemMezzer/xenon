@@ -106,7 +106,7 @@ async function registered(root, dir, run) {
   const one = { [fixture]: cases[fixture] };
   const managed = acceptManaged({ [fixture]: read(join(dir, fixture + ".json")) }, one, run).results;
   const wire = acceptWire({ [fixture]: read(join(dir, "wire", fixture + ".json")) }, one, run);
-  const rows = evaluate(read(join(root, "engineering/language-feature-registry.json")).features, cases, managed, {},
+  const rows = evaluate(read(join(root, "engineering/language-feature-registry.json")).features, cases, managed,
     read(join(root, "engineering/language-service-contracts.json")), { lsp: wire });
   const evidence = layer => {
     const matched = rows["type-inference"].inlayHints.evidence.filter(e => e.fixture === fixture && e.query === query && e.layer === layer);

@@ -421,10 +421,6 @@
   "Swap has no result value with a declared type.": [
     "swap/typeDefinition"
   ],
-  "TextMate assigns scopes from source spelling and grammar. Changing the storage returned by a function can invalidate its lifetime while leaving the lexical scopes at the call identical.": [
-    "borrow-checking/lexical",
-    "lifetime-analysis/lexical"
-  ],
   "The allocation expression always returns void*, whose element type has no source declaration.": [
     "raw-calloc/typeDefinition",
     "raw-malloc/typeDefinition"

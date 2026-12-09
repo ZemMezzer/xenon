@@ -10,8 +10,8 @@ function input() {
       "lib.xe": "/*@word*/Source",
     },
     steps: [
-      { file: "app/main.xe", queries: [{ id: "binding", method: "compiler", at: "inside" }],
-        lexical: [{ id: "scope", at: "word" }] },
+      { file: "app/main.xe", queries: [{ id: "binding", method: "compiler", at: "inside" },
+        { id: "scope", at: "word", method: "textDocument/hover" }] },
       { file: "lib.xe", text: "🌙/*@word*/𝑿eno", queries: [{ id: "edited", method: "compiler", at: "word" }] },
       { file: "app/main.xe", text: "\r/*@word*/Other", queries: [{ id: "outline", method: "textDocument/documentSymbol" }] },
     ],
@@ -27,7 +27,7 @@ test("sites are scoped to the query's version of every fixture document", () => 
   assert.deepEqual(first.site("word"), { uri: "app/main.xe", offset: 8, range: "1:4..1:10" });
   assert.equal(first.site("pair.start").range, "1:4..1:15");
   assert.equal(first.site("punct").range, "1:15..1:15");
-  assert.equal(sites.get("scope").query.method, "textmate");
+  assert.equal(sites.get("scope").query.method, "textDocument/hover");
   assert.equal(first.site("word", "lib.xe").range, "0:0..0:6");
   const edited = sites.get("edited");
   assert.equal(edited.site("word").range, "0:2..0:7");
@@ -87,7 +87,7 @@ test("changing an imported declaration invalidates completion evidence against a
       detail: "int Read() · function" }] };
   feature.requiredAssertions = [{ capability: "completion", layer: "session", fixture: "imports", query: "complete", ids: ["read-signature"] }];
   const check = () => evaluate([feature], { imports: { fixture, expected: structuredClone(observed) } },
-    { imports: observed }, {}, [contract])[feature.id].completion.evidence[0].assertions[0].state;
+    { imports: observed }, [contract])[feature.id].completion.evidence[0].assertions[0].state;
   assert.equal(check(), "PASS");
   fixture.steps[1].text = "namespace Lib; public bool Read() { return true; }";
   assert.equal(check(), "NOT_RUN");
@@ -101,7 +101,7 @@ test("ambiguous fixtures and missing or reversed selections fail at their source
   };
   bad(f => { f.files["lib.xe"] = "/*@x*/a/*@x*/"; }, /Duplicate marker/);
   bad(f => { f.files["app\\main.xe"] = ""; }, /Duplicate fixture file/);
-  bad(f => { f.steps[0].lexical[0].id = "binding"; }, /duplicate fixture query/);
+  bad(f => { f.steps[0].queries[1].id = "binding"; }, /duplicate fixture query/);
   bad(f => { f.steps[1].queries[0].id = "binding"; }, /duplicate fixture query/);
   bad(f => { f.steps[1].queries[0].at = "inside"; }, /Missing marker/);
   bad(f => { f.steps[1].file = "../other.xe"; }, /Invalid fixture file/);

@@ -428,53 +428,6 @@
           "method": "compiler",
           "at": "const-key"
         }
-      ],
-      "lexical": [
-        {
-          "id": "locals-scope",
-          "at": "local-type",
-          "text": "Data",
-          "scope": "entity.name.type.xenon",
-          "features": [
-            "locals"
-          ]
-        },
-        {
-          "id": "parameters-scope",
-          "at": "parameter-type",
-          "text": "Data",
-          "scope": "entity.name.type.xenon",
-          "features": [
-            "parameters"
-          ]
-        },
-        {
-          "id": "type-inference-scope",
-          "at": "infer",
-          "text": "var",
-          "scope": "storage.modifier.declaration.variable.xenon",
-          "features": [
-            "type-inference"
-          ]
-        },
-        {
-          "id": "shadowing-scope",
-          "at": "inner-type",
-          "text": "Data",
-          "scope": "entity.name.type.xenon",
-          "features": [
-            "shadowing"
-          ]
-        },
-        {
-          "id": "constants-scope",
-          "at": "const-key",
-          "text": "const",
-          "scope": "storage.modifier.declaration.xenon",
-          "features": [
-            "constants"
-          ]
-        }
       ]
     },
     {

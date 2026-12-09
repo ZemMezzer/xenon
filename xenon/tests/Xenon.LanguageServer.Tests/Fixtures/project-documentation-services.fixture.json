@@ -34,14 +34,6 @@
           "direct": true,
           "search": "Keep"
         }
-      ],
-      "lexical": [
-        {
-          "id": "comment-prefix",
-          "at": "doc",
-          "text": "//",
-          "scope": "comment.line.double-slash.xenon"
-        }
       ]
     },
     {

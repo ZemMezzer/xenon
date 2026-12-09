@@ -105,14 +105,6 @@
           "direct": true,
           "wireMethod": "textDocument/inlayHint"
         }
-      ],
-      "lexical": [
-        {
-          "id": "getter-scope",
-          "at": "getter",
-          "text": "get",
-          "scope": "storage.modifier.expression.xenon"
-        }
       ]
     },
     {

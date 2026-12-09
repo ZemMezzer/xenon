@@ -365,44 +365,6 @@
             "interface-inheritance"
           ]
         }
-      ],
-      "lexical": [
-        {
-          "id": "generic-interfaces-lex",
-          "at": "interfaceKW",
-          "text": "interface",
-          "scope": "storage.modifier.declaration.type.xenon",
-          "features": [
-            "generic-interfaces"
-          ]
-        },
-        {
-          "id": "interface-inheritance-lex",
-          "at": "base",
-          "text": "Reader",
-          "scope": "entity.name.type.xenon",
-          "features": [
-            "interface-inheritance"
-          ]
-        },
-        {
-          "id": "generic-constraints-lex",
-          "at": "constraint",
-          "text": "Reader",
-          "scope": "entity.name.type.xenon",
-          "features": [
-            "generic-constraints"
-          ]
-        },
-        {
-          "id": "interface-extensions-lex",
-          "at": "extthis",
-          "text": "this",
-          "scope": "storage.modifier.declaration.xenon",
-          "features": [
-            "interface-extensions"
-          ]
-        }
       ]
     },
     {

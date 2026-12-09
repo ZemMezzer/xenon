@@ -143,17 +143,6 @@
           "at": "method",
           "callSite": true
         }
-      ],
-      "lexical": [
-        {
-          "id": "references-lex",
-          "at": "form",
-          "text": "&",
-          "scope": "keyword.operator.xenon",
-          "features": [
-            "references"
-          ]
-        }
       ]
     },
     {

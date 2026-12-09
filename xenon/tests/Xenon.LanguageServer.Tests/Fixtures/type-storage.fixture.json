@@ -143,17 +143,6 @@
           "at": "method",
           "callSite": true
         }
-      ],
-      "lexical": [
-        {
-          "id": "storage-lex",
-          "at": "form",
-          "text": "storage",
-          "scope": "storage.modifier.type-forming.xenon",
-          "features": [
-            "storage"
-          ]
-        }
       ]
     },
     {

@@ -360,8 +360,7 @@
           "at": "taskArg",
           "direct": true
         }
-      ],
-      "lexical": []
+      ]
     },
     {
       "file": "main.xe",

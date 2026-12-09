@@ -27,7 +27,7 @@ function allocatorExperiment() {
   // not change the saved fixture, overwrite a snapshot, or modify the server.
   const observed = structuredClone(expected);
   const contracts = expandLayerBindings(readJson("./language-service-contracts.json")).filter(contract => contract.fixture === name);
-  const check = () => evaluate(features, { [name]: { fixture, expected } }, { [name]: observed }, {}, contracts);
+  const check = () => evaluate(features, { [name]: { fixture, expected } }, { [name]: observed }, contracts);
   return { fixture, expected, observed, check, features, contracts };
 }
 
@@ -124,7 +124,7 @@ test("a fixture selecting one completion cannot prove another item is absent", (
       { id: "invalid-keyword", kind: "forbiddenCompletion", at, label: "namespace" },
     ] };
   const evaluateCompletion = () => evaluate(features, { [name]: { fixture, expected } },
-    { [name]: expected }, {}, [contract])["free-functions"].completion;
+    { [name]: expected }, [contract])["free-functions"].completion;
   features[0].requiredAssertions = [{ fixture: name, query, capability: "completion", layer: "session", ids: ["callable", "invalid-keyword"] }];
   assert.equal(evaluateCompletion().layers.session.state, "FAIL");
   contract.assertions.pop();
@@ -145,5 +145,5 @@ test("an ignored rename parameter does not distinguish two hover requests", () =
   const contracts = ["hover", "again"].map(query => ({ fixture: name, query, feature: "free-functions", capability: "hover",
     layer: "session", assertions: [{ id: query, kind: "hover", at: "fn.start", signature: "public int Twice(int n)" }] }));
   features[0].requiredAssertions = contracts.map(({fixture, query, capability, layer}) => ({fixture, query, capability, layer, ids: [query]}));
-  assert.throws(() => evaluate(features, { [name]: { fixture } }, { [name]: actual }, {}, contracts), /Duplicate assertion witness/);
+  assert.throws(() => evaluate(features, { [name]: { fixture } }, { [name]: actual }, contracts), /Duplicate assertion witness/);
 });

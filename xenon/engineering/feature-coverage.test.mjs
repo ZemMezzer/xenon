@@ -18,7 +18,7 @@ function input() {
   const cases = { sample: { fixture: { files: { "main.xe": "int /*@field*//*@same*/It/*@inside*/em;" },
     steps: [{ file: "main.xe", queries: [query] }] }, expected } };
   const results = { sample: structuredClone(expected) };
-  return { features, cases, results, query, expected, check: () => evaluate(features, cases, results, {}).fields };
+  return { features, cases, results, query, expected, check: () => evaluate(features, cases, results).fields };
 }
 
 test("a required cell derives its outcome from observed results", () => {
@@ -70,14 +70,11 @@ test("an error-code annotation alone cannot establish a negative rename contract
   assert.equal(data.check().rename.state, "MISSING");
 });
 
-test("document-wide hints and the grammar root cannot establish feature-specific coverage", () => {
+test("document-wide hints cannot establish feature-specific coverage", () => {
   const data = input();
   const step = data.cases.sample.fixture.steps[0];
   step.queries.push({ id: "hints", method: "inlayHints", features: ["fields"] });
   assert.throws(data.check, /inferred binding's position/);
-  step.queries.pop();
-  step.lexical = [{ id: "scope", at: "field", text: "Item", scope: "source.xenon", features: ["fields"] }];
-  assert.throws(data.check, /Incomplete lexical assertion/);
 });
 
 test("relabeling a field fixture cannot establish indexer coverage", () => {
@@ -99,7 +96,7 @@ test("relabeling a field fixture cannot establish indexer coverage", () => {
   impostor.anchors[0].query = "resolved";
   impostor.anchors[0].node = "IndexerDeclaration";
   for (const q of data.cases.sample.fixture.steps[0].queries) q.features = ["indexers"];
-  assert.equal(evaluate(data.features, data.cases, data.results, {}).indexers.compiler.state, "FAIL");
+  assert.equal(evaluate(data.features, data.cases, data.results).indexers.compiler.state, "FAIL");
 });
 
 test("compiler contracts consume the current response even when the snapshot is absent or stale", () => {
@@ -131,5 +128,5 @@ test("full-document token requests cannot reuse one classification through a dif
     capability: "tokens", assertions: [{ id: "classification", at: "field", kind: "token", text: "Item", type: "field", modifiers: [] }] }));
   features[0].requiredAssertions = contracts.map(({ feature, assertions, ...identity }) => ({ ...identity, ids: ["classification"] }));
   cases.sample.fixture.steps[0].queries.push(...queries.map(q => ({ ...q, method: "textDocument/semanticTokens/full" })));
-  assert.throws(() => evaluate(features, cases, results, {}, contracts), /Duplicate assertion witness/);
+  assert.throws(() => evaluate(features, cases, results, contracts), /Duplicate assertion witness/);
 });

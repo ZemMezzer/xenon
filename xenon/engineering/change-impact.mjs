@@ -164,16 +164,29 @@ function exception(value, feature, repo) {
     approved[value.reason]?.includes(feature.id + "/" + value.capability), "Unreviewed applicability exception for " + feature.id);
 }
 
+// Earlier Git trees also contain downstream clients. A historical tree may
+// substantiate only the compiler-owned layer explicitly named in a declaration.
+function coreBindings(rows, label) {
+  const selected = [];
+  for (const row of rows) {
+    const layers = (row.layers ?? [row.layer]).filter(layer => ["languageServices", "session", "lsp", "compiler"].includes(layer));
+    if (!layers.length) continue;
+    const { layer: original, layers: group, ...identity } = row;
+    selected.push(layers.length === 1 ? { ...identity, layer: layers[0] } : { ...identity, layers });
+  }
+  return expandLayerBindings(selected, label);
+}
+
 function features(rows, repo) {
   unique(rows, row => row?.id, "features");
   const registry = repo.json(repo.head, catalog + "language-feature-registry.json").features;
-  const contracts = expandLayerBindings(repo.json(repo.head, catalog + "language-service-contracts.json"));
+  const contracts = coreBindings(repo.json(repo.head, catalog + "language-service-contracts.json"));
   for (const row of rows) {
     shape(row, ["id", "description", "compilerTests", "ideAssertions", "lspTests",
       ...(Object.hasOwn(row, "exceptions") ? ["exceptions"] : [])], "feature impact");
     const feature = registry.find(f => f.id === row.id);
     requireThat(feature, "Unknown language feature: " + row.id);
-    const required = expandLayerBindings(feature.requiredAssertions ?? [], "required assertion");
+    const required = coreBindings(feature.requiredAssertions ?? [], "required assertion");
     rationale(row.description, row.id);
     tests(row.compilerTests, "compilerTests", repo);
     if (Object.hasOwn(row, "exceptions")) {
@@ -188,7 +201,7 @@ function features(rows, repo) {
       const binds = c => ["capability", "layer", "fixture", "query"].every(k => c[k] === ref[k]);
       const rule = contracts.find(c => c.feature === row.id && binds(c))?.assertions.find(a => a.id === ref.assertion);
       requireThat(!Object.hasOwn(feature.notApplicable ?? {}, ref.capability) &&
-        ["lexical", "languageServices", "session", "lsp", "editor"].includes(ref.layer) && rule &&
+        ["languageServices", "session", "lsp"].includes(ref.layer) && rule &&
         required.some(c => binds(c) && c.ids.includes(ref.assertion)),
         "Unknown registered IDE assertion for " + row.id + ": " + JSON.stringify(ref));
       if (typeof rule.kind === "string" && rule.kind !== "forbiddenCompletion") positive = true;

@@ -16,12 +16,12 @@ const contracts = expandLayerBindings(read("./language-service-contracts.json"))
 const locals = read("./language-feature-registry.json").features.find(f => f.id === "locals");
 const feature = { ...locals, requiredAssertions: locals.requiredAssertions.filter(selected),
   anchors: locals.anchors.filter(a => a.fixture === name) };
-const surface = ["editor", "languageServices", "lsp", "session"];
+const surface = ["languageServices", "lsp", "session"];
 
 function run(managed, external = {}) {
   const data = { [name]: managed };
-  return evaluate([feature], { [name]: { fixture } }, data, {}, contracts,
-    { languageServices: data, lsp: data, editor: data, ...external }).locals.completion.evidence;
+  return evaluate([feature], { [name]: { fixture } }, data, contracts,
+    { languageServices: data, lsp: data, ...external }).locals.completion.evidence;
 }
 function context(c) {
   const entry = sites.get(c.query);
@@ -40,7 +40,7 @@ test("one UTF-16 caret goes from an excluded string to the visible local when th
   assert.equal(before.site("caret").offset, after.site("caret").offset);
   assert.deepEqual(contracts.filter(c => c.query === excluded).map(c => c.layer).sort(), surface);
   assert.deepEqual(contracts.filter(c => c.query === restored).map(c => c.layer).sort(), surface);
-  assert.equal(run(snapshot).filter(row => row.state === "PASS").length, 8);
+  assert.equal(run(snapshot).filter(row => row.state === "PASS").length, 6);
 });
 test("only a complete, unprojected, empty response proves suppression in this literal", () => {
   const disguised = { label: "answer", kind: 15, insertTextFormat: 2, insertText: "answer" };
@@ -54,9 +54,9 @@ test("only a complete, unprojected, empty response proves suppression in this li
     assert.equal(checkContract(contract, { ...probe, projected: true }).state, "FAIL");
     assert.equal(checkContract(contract, { ...probe, actual: undefined }).state, "NOT_RUN");
   }
-  const missing = run(snapshot, { editor: {} }).filter(e => e.query === excluded);
-  assert.deepEqual(missing.filter(e => e.state === "NOT_RUN").map(e => e.layer), ["editor"]);
-  assert.equal(missing.filter(e => e.state === "PASS").length, 3);
+  const missing = run(snapshot, { lsp: {} }).filter(e => e.query === excluded);
+  assert.deepEqual(missing.filter(e => e.state === "NOT_RUN").map(e => e.layer), ["lsp"]);
+  assert.equal(missing.filter(e => e.state === "PASS").length, 2);
 });
 test("an empty response requires this compiler exclusion and an independently bound visible local", () => {
   for (const change of [probe => { delete probe.completionContext; },
@@ -75,13 +75,12 @@ test("an empty response requires this compiler exclusion and an independently bo
   assert.ok(run(data).filter(e => e.query === excluded).every(e => e.state !== "PASS"));
 });
 test("after the edit a snippet cannot replace the bound local and an empty list fails", () => {
-  const contract = contracts.find(c => c.query === restored && c.layer === "editor"), probe = context(contract);
+  const contract = contracts.find(c => c.query === restored && c.layer === "lsp"), probe = context(contract);
   const snippet = { label: "answer", kind: 15, insertTextFormat: 2, insertText: "answer(${1})" };
   for (const items of [[], [snippet]]) {
     assert.equal(checkContract(contract, { ...probe, actual: { isIncomplete: false, items } }).state, "FAIL");
   }
-  probe.actual.items.push(snippet);
-  assert.equal(checkContract(contract, probe).state, "PASS");
+
   const data = structuredClone(snapshot);
   data["compiler-restored-caret"].completionContext.isSuppressed = true;
   assert.ok(run(data).filter(e => e.query === restored).every(e => e.state !== "PASS"));

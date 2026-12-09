@@ -582,62 +582,6 @@
           "method": "compiler",
           "at": "indirect"
         }
-      ],
-      "lexical": [
-        {
-          "id": "overloads-lex",
-          "at": "overload",
-          "text": "Pick",
-          "scope": "entity.name.function.xenon",
-          "features": [
-            "overloads"
-          ]
-        },
-        {
-          "id": "extensions-lex",
-          "at": "this",
-          "text": "this",
-          "scope": "storage.modifier.declaration.xenon",
-          "features": [
-            "extensions"
-          ]
-        },
-        {
-          "id": "generic-types-lex",
-          "at": "generic-kw",
-          "text": "struct",
-          "scope": "storage.modifier.declaration.type.xenon",
-          "features": [
-            "generic-types"
-          ]
-        },
-        {
-          "id": "templates-lex",
-          "at": "template-kw",
-          "text": "template",
-          "scope": "storage.modifier.declaration.xenon",
-          "features": [
-            "templates"
-          ]
-        },
-        {
-          "id": "function-pointers-lex",
-          "at": "fun-key",
-          "text": "function",
-          "scope": "storage.modifier.type-forming.xenon",
-          "features": [
-            "function-pointers"
-          ]
-        },
-        {
-          "id": "generic-functions-lex",
-          "at": "where",
-          "text": "where",
-          "scope": "storage.modifier.declaration.constraint.xenon",
-          "features": [
-            "generic-functions"
-          ]
-        }
       ]
     },
     {

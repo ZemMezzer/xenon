@@ -143,17 +143,6 @@
           "at": "method",
           "callSite": true
         }
-      ],
-      "lexical": [
-        {
-          "id": "arrays-lex",
-          "at": "form",
-          "text": "[",
-          "scope": "punctuation.section.group.xenon",
-          "features": [
-            "arrays"
-          ]
-        }
       ]
     },
     {

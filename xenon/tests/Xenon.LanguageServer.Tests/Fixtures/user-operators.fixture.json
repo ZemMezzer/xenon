@@ -308,35 +308,6 @@
           "at": "infer-explicit-conversions.end",
           "direct": true
         }
-      ],
-      "lexical": [
-        {
-          "id": "operator-overloads-lex",
-          "at": "op",
-          "text": "+",
-          "scope": "keyword.operator.xenon",
-          "features": [
-            "operator-overloads"
-          ]
-        },
-        {
-          "id": "implicit-conversions-lex",
-          "at": "implicit",
-          "text": "implicit",
-          "scope": "entity.name.function.xenon",
-          "features": [
-            "implicit-conversions"
-          ]
-        },
-        {
-          "id": "explicit-conversions-lex",
-          "at": "explicit",
-          "text": "explicit",
-          "scope": "entity.name.function.xenon",
-          "features": [
-            "explicit-conversions"
-          ]
-        }
       ]
     },
     {

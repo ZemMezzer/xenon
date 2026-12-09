@@ -214,14 +214,6 @@
           "at": "supplied-number.start",
           "direct": true
         }
-      ],
-      "lexical": [
-        {
-          "id": "lexical-free-functions",
-          "at": "make.start",
-          "text": "Make",
-          "scope": "entity.name.function.xenon"
-        }
       ]
     }
   ]

@@ -53,13 +53,6 @@
           "fixture": "bindings-and-scope",
           "query": "check-n-hint-result-type-inference",
           "assertion": "inferred-data-after-result"
-        },
-        {
-          "capability": "inlayHints",
-          "layer": "editor",
-          "fixture": "bindings-and-scope",
-          "query": "check-n-hint-result-type-inference",
-          "assertion": "inferred-data-after-result"
         }
       ],
       "lspTests": [

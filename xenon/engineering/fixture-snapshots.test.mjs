@@ -48,12 +48,12 @@ test("approval writes exactly the selected snapshot and refuses missing results 
 });
 
 test("CLI keeps the old combined mode and limits approval to a named fixture", () => {
-  assert.equal(parseMode(["extension", "report.json"]).mode, "combined");
+  assert.equal(parseMode(["report.json"]).mode, "combined");
   for (const mode of ["--snapshots", "--contracts", "--coverage"])
-    assert.equal(parseMode([mode, "extension"]).mode, mode);
-  assert.equal(parseMode(["--update-snapshot", "public-api", "extension"]).fixture, "public-api");
-  for (const args of [[], ["--all"], ["--update-snapshot", "../outside", "ext"], ["--update-snapshot", "*", "ext"],
-    ["--update-snapshot", "public-api"], ["--update-snapshot", "public-api", "ext", "report.json"],
+    assert.equal(parseMode([mode]).mode, mode);
+  assert.equal(parseMode(["--update-snapshot", "public-api"]).fixture, "public-api");
+  for (const args of [["old-checkout", "report.json"], ["--all"], ["--update-snapshot", "../outside", "ext"], ["--update-snapshot", "*", "ext"],
+    ["--update-snapshot"], ["--update-snapshot", "public-api", "ext", "report.json"],
     ["--snapshots", "--coverage"], ["--contracts", "ext", "report.json"]])
     assert.throws(() => parseMode(args), /Usage/);
 });
