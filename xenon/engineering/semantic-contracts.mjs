@@ -120,10 +120,8 @@ const rules = {
       if (anchor.tokenKind !== "ThisKeyword" || anchor.symbol !== a.selected ||
           !anchor.nodes?.includes("ConstructorDeclaration") || context.projected !== false ||
           value?.isIncomplete !== false || !Array.isArray(value.items)) return false;
-      const semanticItems = value.items.filter(item =>
-        !(context.layer === "editor" && item?.kind === 15 && item.insertTextFormat === 2));
-      return semanticItems.length === 2 && ["this", "base"].every(name =>
-        semanticItems.some(item => item?.kind === 14 && item.label === name && item.detail === "keyword"));
+      return value.items.length === 2 && ["this", "base"].every(name =>
+        value.items.some(item => item?.kind === 14 && item.label === name && item.detail === "keyword"));
     },
   },
   protocolMemberList: {
@@ -134,9 +132,7 @@ const rules = {
       if (!anchor.facts?.includes("owner-member:" + a.ownerSignature) || anchor.editorKind !== "Field" ||
           !a.fields.includes(anchor.symbol) || context.projected !== false || value?.isIncomplete !== false ||
           !Array.isArray(value.items) || value.items.some(item => a.hiddenNames.includes(item?.label))) return false;
-      // VS Code independently contributes user and extension snippets alongside semantic candidates.
-      const members = value.items.filter(item => !(context.layer === "editor" && item?.kind === 15 && item.insertTextFormat === 2));
-      return members.length === a.fields.length && a.fields.every(field => members.some(item => item?.kind === 5 &&
+      return value.items.length === a.fields.length && a.fields.every(field => value.items.some(item => item?.kind === 5 &&
         item.detail === field + " · field" && field.slice(field.lastIndexOf(" ") + 1) === item.label));
     },
   },

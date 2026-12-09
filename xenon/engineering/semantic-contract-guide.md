@@ -27,6 +27,19 @@ node engineering/change-impact.mjs --changes <base-commit> <head-commit>
 node engineering/change-impact.mjs <base-commit> <head-commit>
 ```
 
+## Add a completion regression
+
+Start with the shortest marked Xenon source that reproduces the editor defect. Choose a legal control and query the same compiler snapshot and UTF-16 caret on each applicable surface. For a scope-sensitive claim, bind the declaration the compiler sees at that caret by its source span. For an exclusion, get the decision from the compiler frontend, record the full completion list and query again after crossing the boundary or editing the document. The return-operand fixture keeps the caret at offset 74 while removing quotes. [Fixture](../tests/Xenon.LanguageServer.Tests/Fixtures/completion-return-operand.fixture.json)
+
+Add the expected symbol or keyword to the existing registry and catalog bindings. The shared predicate checks the effective filter, insert/replace ranges and resulting text for declared ordinary candidates. It resolves item and list defaults and permits an explicit different spelling when the feature requires it. Declare sorting only when order is part of the feature. To reproduce an incorrect insertion, apply the actual item to the input, send `didChange` and inspect syntax, diagnostics or the target declaration in the resulting document. [Shared edit checks](completion-edits.mjs) · [Stdio application tests](../tests/Xenon.LanguageServer.Tests/CompletionApplicationTests.cs) · [LSP completion specification](https://github.com/microsoft/language-server-protocol/blob/gh-pages/_specifications/lsp/3.17/language/completion.md)
+
+From `xenon.lang/xenon`, exercise the focused assertions below. Complete the compiler and full LSP checks described in the repository rules and inspect the editor result before approving a changed snapshot. Record the command, result and any unexecuted surface. [Development rules](../../AGENTS.md)
+
+```sh
+node --test engineering/completion-edits.test.mjs engineering/exclusion-contracts.test.mjs
+dotnet test tests/Xenon.LanguageServer.Tests -c Release --filter "FullyQualifiedName~CompletionApplicationTests|FullyQualifiedName~StdioSuppressesExcludedCarets"
+```
+
 ## Add an LSP handler
 
 Implement the typed operation, protocol dispatch and capability negotiation. Exercise a request through a child server over stdio and the corresponding API in an extension development host. Register the collector method, result normalization and query ID on each required surface. For inlay hints, `bindings-and-scope#check-n-hint-result-type-inference` ties `inferred-data-after-result` to the compiler type `Data` and the endpoint of `result`. The wire contract checks label, UTF-16 position and hint kind. Test edits and clients omitting the capability where relevant. [Typed collector](direct-coverage.mjs) · [Stdio collector](wire-coverage.mjs) · [Editor collector](editor-coverage.mjs) · [Inlay fixture](../tests/Xenon.LanguageServer.Tests/Fixtures/bindings-and-scope.fixture.json)

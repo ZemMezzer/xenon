@@ -60,3 +60,11 @@ Local checks covered 125 compiler aggregate input combinations. Only three succe
 5. Apply the rule to administrators, enable **Do not allow bypassing the above settings**, keep bypass permissions empty, and keep force pushes and deletions disabled. Save the rule. Verify on a test PR that a missing, failing or cancelled required check prevents merging and that the latest revision must pass. [GitHub branch protection settings](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)
 
 These are maintainer actions after publication. At baseline the public API returned `protected: false` for both default branches. Hosted CI, macOS Arm64, Windows Arm64 and activation of the external rules are deferred to the maintainer.
+
+## Stage 5 — Contributor rules and maintenance review
+
+The [repository rules](../../AGENTS.md) and [contributor guide](semantic-contract-guide.md#add-a-completion-regression) cover reproducing a defect, anchoring a candidate, applying its actual edit, asserting exclusions and reporting unexecuted checks. New language features retain their compiler and editor fixture requirements. Shared edit checks use the existing contract evaluator, and lexical suppression uses the compiler syntax tree.
+
+Independent review identified two repeated filters for editor snippets. Both constructor-initializer and protocol-member checks now use the common candidate list and retain their own exact membership rules. The excluded-position assertion still inspects the complete raw list. Running the documented examples passed 11/11 Node checks and 14/14 stdio tests. Every local file link in the updated guidance resolved.
+
+The complete Node suite passed 127/127, the compiler context suite 75/75 and the complete LSP suite 467/467 after the simplification.
