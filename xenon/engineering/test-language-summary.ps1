@@ -22,10 +22,10 @@ try {
     foreach ($change in @(
         { $copy.gates.Remove('coverage') },
         { $copy.gates.lsp.state = 'NOT_RUN' },
-        { $copy.gates.grammar.state = 'FAIL' },
+        { $copy.gates.impact.state = 'FAIL' },
         { $copy.gates.extra = $copy.gates.node },
         { $copy.gates.compiler.started = '1999-01-01T00:00:00Z' },
-        { $copy.gates.prepare.log = 'grammar.log' },
+        { $copy.gates.prepare.log = 'impact.log' },
         { $copy.runId = [guid]::NewGuid().ToString() },
         { $copy.gates.coverage.result.id = [guid]::NewGuid().ToString() }
     )) {

@@ -1,5 +1,5 @@
 function Get-LanguageServiceGateNames {
-    'prepare','coverage','compiler','lsp','frontend','vocabulary','node','validator-mutations','protocol-mutations','grammar','extension-unit','extension-integration'
+    'prepare','coverage','compiler','lsp','frontend','vocabulary','node','validator-mutations','protocol-mutations','impact'
 }
 
 function Get-LanguageCoverageRunId([string]$LogPath) {

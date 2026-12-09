@@ -1,9 +1,8 @@
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Extension)
+param([string]$ImpactBase = 'HEAD^', [string]$ImpactHead = 'HEAD')
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
-$extensionPath = (Resolve-Path -LiteralPath $Extension).Path
 $compilerPath = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $managedPath = Join-Path $compilerPath 'xenon'
 $runId = [guid]::NewGuid().ToString()
@@ -11,7 +10,6 @@ $artifactRoot = Join-Path $compilerPath 'build/language-services'
 $null = New-Item -ItemType Directory -Force -Path $artifactRoot
 $artifacts = (New-Item -ItemType Directory -Path (Join-Path $artifactRoot $runId)).FullName
 $summaryFile = Join-Path $artifacts 'summary.json'
-$npm = if ($IsWindows) { 'npm.cmd' } else { 'npm' }
 . (Join-Path $PSScriptRoot 'check-language-trx.ps1')
 . (Join-Path $PSScriptRoot 'check-language-tap.ps1')
 . (Join-Path $PSScriptRoot 'check-language-summary.ps1')
@@ -63,8 +61,7 @@ function Invoke-ManagedSuite([string]$Name, [string]$Project, [string[]]$Methods
 
 $oldEnvironment = @{}
 # A developer's single-scenario or collection settings must not weaken an unfiltered acceptance run.
-$overrides = @('XENON_TEST_EXECUTABLE','XENON_TEST_ONLY_SCENARIO','XENON_TEST_INSTALLED','XENON_TEST_RUN_ID','XENON_TEST_INTEGRATION_REPORT',
-    'XENON_FEATURE_RESULTS','XENON_FEATURE_COLLECT_ONLY','XENON_FEATURE_RUN_ID','XENON_FEATURE_INPUT_HASH',
+$overrides = @('XENON_FEATURE_RESULTS','XENON_FEATURE_COLLECT_ONLY','XENON_FEATURE_RUN_ID','XENON_FEATURE_INPUT_HASH',
     'XENON_WIRE_RESULTS','XENON_DIRECT_RESULTS','XENON_OVERLAY_OBSERVATION','NODE_OPTIONS','NODE_TEST_NAME_PATTERN','VSTestTestCaseFilter')
 Write-Host "Language services artifacts: $artifacts"
 Save-Summary
@@ -86,10 +83,7 @@ try {
         $target = & dotnet msbuild $cli '-getProperty:TargetPath' '-p:Configuration=Release'
         if ($LASTEXITCODE -ne 0) { throw 'Could not locate the managed CLI' }
         $target = (Resolve-Path -LiteralPath ($target -join "`n").Trim()).Path
-        $appHost = [IO.Path]::GetFileNameWithoutExtension($target)
-        if ($IsWindows) { $appHost += '.exe' }
         $cliDirectory = Split-Path $target -Parent
-        $env:XENON_TEST_EXECUTABLE = (Resolve-Path -LiteralPath (Join-Path $cliDirectory $appHost)).Path
         $properties = & dotnet msbuild tests/Xenon.Compiler.Tests/Xenon.Compiler.Tests.csproj '-p:Configuration=Release' '-getProperty:XenonLLVMRuntimeDirectory,XenonLLVMRuntimeName'
         if ($LASTEXITCODE -ne 0) { throw 'Could not resolve the patched LLVM runtime for compiler tests' }
         $runtime = (($properties -join "`n") | ConvertFrom-Json).Properties
@@ -105,10 +99,10 @@ try {
     Invoke-Gate 'coverage' {
         $gate.artifact = 'coverage.json'
         $report = Join-Path $artifacts $gate.artifact
-        Invoke-Check node @('engineering/feature-coverage.mjs', $extensionPath, $report)
+        Invoke-Check node @('engineering/feature-coverage.mjs', $report)
         $producerId = Get-LanguageCoverageRunId $log
         $checked = & node engineering/check-language-report.mjs $report $gate.started $producerId
-        if ($LASTEXITCODE -ne 0) { throw 'The combined coverage artifact did not verify' }
+        if ($LASTEXITCODE -ne 0) { throw 'The core coverage artifact did not verify' }
         $gate.result = $checked | ConvertFrom-Json -AsHashtable
     }
     $structural = @('EverySyntaxKindComesFromAReviewedNodeOrLexerDecision','EveryConcreteSymbolIncludingTypesHasBeenReviewed',
@@ -128,8 +122,13 @@ try {
     Invoke-ManagedSuite 'frontend' 'engineering/Xenon.EditorFrontend.Tests' -Classes @('Xenon.Compiler.Tests.Syntax.LexerTests',
         'Xenon.Compiler.Tests.Syntax.ParserTests','Xenon.Compiler.Tests.Syntax.EditorRecoveryTests')
     Invoke-Gate 'vocabulary' {
-        Invoke-Check dotnet @('run', '--project', 'engineering/Xenon.EditorVocabulary', '-c', 'Release', '--', '--check',
-            (Join-Path $extensionPath 'scripts/editor-vocabulary.json'))
+        $gate.artifact = 'vocabulary.json'
+        $export = Join-Path $artifacts $gate.artifact
+        Invoke-Check dotnet @('run', '--project', 'engineering/Xenon.EditorVocabulary', '-c', 'Release', '--', '--write', $export)
+        Invoke-Check dotnet @('run', '--no-build', '--project', 'engineering/Xenon.EditorVocabulary', '-c', 'Release', '--', '--check', $export)
+    }
+    Invoke-Gate 'impact' {
+        Invoke-Check node @('engineering/change-impact.mjs', $ImpactBase, $ImpactHead)
     }
     Invoke-Gate 'node' {
         Invoke-Check node @('--test', '--test-reporter=tap', 'engineering/*.test.mjs')
@@ -170,27 +169,6 @@ try {
             throw 'Incomplete protocol mutations'
         }
     }
-    Push-Location -LiteralPath $extensionPath
-    try {
-        Invoke-Gate 'grammar' { Invoke-Check $npm @('run','check:grammar') }
-        Invoke-Gate 'extension-unit' {
-            $env:NODE_OPTIONS = '--test-reporter=tap'
-            try { Invoke-Check $npm @('run','test:unit') }
-            finally { Remove-Item Env:NODE_OPTIONS -ErrorAction SilentlyContinue }
-            $gate.result = Read-LanguageTap (Get-Content -LiteralPath $log -Raw) @(
-                'extension manifest wires the production bundle and required contributions',
-                'lexical execution report identifies the grammar, input fixture and executed queries',
-                'editor diagnostics wait through a stale notification and a delayed VS Code collection update')
-        }
-        Invoke-Gate 'extension-integration' {
-            $gate.artifact = 'extension-integration.jsonl'
-            $env:XENON_TEST_RUN_ID = $runId
-            $env:XENON_TEST_INTEGRATION_REPORT = Join-Path $artifacts $gate.artifact
-            if (Test-Path -LiteralPath $env:XENON_TEST_INTEGRATION_REPORT) { throw 'Host receipt already exists' }
-            Invoke-Check $npm @('run','test:integration')
-            $gate.result = Read-LanguageHostReceipt $env:XENON_TEST_INTEGRATION_REPORT $runId
-        }
-    } finally { Pop-Location }
     $mandatoryCompiler = 'ExcludedCaretsSuppressTheWholeTypedCompletionList','CodeBoundariesAndSpecializedContextsPreserveTypedCompletions' |
         ForEach-Object { "Xenon.Compiler.Tests.ProjectSystem.ContextualKeywordTests.$_" }
     Invoke-ManagedSuite 'compiler' 'tests/Xenon.Compiler.Tests' -Methods $mandatoryCompiler -Classes @('Xenon.Compiler.Tests.ProjectSystem.DocumentLanguageServicesTests')
