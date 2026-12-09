@@ -62,7 +62,7 @@ public sealed partial class LlvmIrGenerator
                 _mirAddresses.Add(local.Id, address);
             }
             foreach (MirBasicBlock block in function.Blocks.Where(block => graph.Reachable.Contains(block.Id)))
-                _mirBlocks.Add(block.Id, _llvmFunction.AppendBasicBlock(block.Id.ToString()));
+                _mirBlocks.Add(block.Id, _context.AppendBasicBlock(_llvmFunction, block.Id.ToString()));
             if (_isResumable && function.Resumable is { } resumable)
                 _builder.BuildStore(_llvmFunction.GetParam(_llvmFunction.ParamsCount - 2), _mirAddresses[resumable.Result]);
             _builder.BuildBr(_mirBlocks[function.Entry]);
@@ -348,8 +348,8 @@ public sealed partial class LlvmIrGenerator
         private LLVMValueRef MirInvoke(LLVMTypeRef signature, LLVMValueRef callee, LLVMValueRef[] arguments, string name)
         {
             if (!_exceptionsEnabled || _mirUnwind is not { } target) return _builder.BuildCall2(signature, callee, arguments, name);
-            LLVMBasicBlockRef normal = _llvmFunction.AppendBasicBlock("mir.invoke.continue");
-            LLVMBasicBlockRef unwind = _llvmFunction.AppendBasicBlock("mir.invoke.unwind");
+            LLVMBasicBlockRef normal = _context.AppendBasicBlock(_llvmFunction, "mir.invoke.continue");
+            LLVMBasicBlockRef unwind = _context.AppendBasicBlock(_llvmFunction, "mir.invoke.unwind");
             LLVMValueRef result = _builder.BuildInvoke2(signature, callee, arguments, normal, unwind, name);
             EmitNativeCatch(unwind, () => _builder.BuildBr(target));
             _builder.PositionAtEnd(normal);

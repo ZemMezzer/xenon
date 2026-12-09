@@ -66,9 +66,9 @@ public sealed partial class LlvmIrGenerator
                     LLVMValueRef.CreateConstPointerNull(invoke.TypeOf), "function.valid"));
             bool returnsVoid = TypeIdentity.AreSame(callable.ReturnType, BuiltinTypes.Void);
             LLVMValueRef resultAddress = returnsVoid ? default : _builder.BuildEntryAlloca(_mapType(callable.ReturnType), "function.result");
-            LLVMBasicBlockRef direct = _llvmFunction.AppendBasicBlock("function.direct");
-            LLVMBasicBlockRef closure = _llvmFunction.AppendBasicBlock("function.closure");
-            LLVMBasicBlockRef end = _llvmFunction.AppendBasicBlock("function.end");
+            LLVMBasicBlockRef direct = _context.AppendBasicBlock(_llvmFunction, "function.direct");
+            LLVMBasicBlockRef closure = _context.AppendBasicBlock(_llvmFunction, "function.closure");
+            LLVMBasicBlockRef end = _context.AppendBasicBlock(_llvmFunction, "function.end");
             _builder.BuildCondBr(_builder.BuildICmp(LLVMIntPredicate.LLVMIntEQ, control,
                 LLVMValueRef.CreateConstPointerNull(control.TypeOf)), direct, closure);
             _builder.PositionAtEnd(direct);

@@ -13,6 +13,27 @@ namespace Xenon.Compiler.Tests.CodeGen;
 public sealed class LlvmIrGeneratorTests
 {
     [Fact]
+    public void UnoptimizedBasicBlocksBelongToTheirModuleContext()
+    {
+        var compilation = CreateCompilation("namespace Example; int Choose(bool left) { if (left) return 1; return 2; }");
+        int blockCount = new LlvmIrGenerator().GenerateModule(compilation, "block-context", null, null, module =>
+        {
+            int count = 0;
+            for (var function = module.FirstFunction; function != default; function = function.NextFunction)
+            {
+                for (var block = function.FirstBasicBlock; block != default; block = block.Next)
+                {
+                    Assert.Equal(module.Context, block.AsValue().TypeOf.Context);
+                    count++;
+                }
+            }
+            return count;
+        });
+
+        Assert.True(blockCount > 1);
+    }
+
+    [Fact]
     public void Generator_KeepsOwnerArrayAndCAbiScratchSlotsOutsideLoops()
     {
         Compilation compilation = CreateCompilation("""

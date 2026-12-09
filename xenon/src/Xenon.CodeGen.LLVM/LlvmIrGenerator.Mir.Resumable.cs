@@ -41,7 +41,7 @@ public sealed partial class LlvmIrGenerator
                 ramp.Linkage = LLVMLinkage.LLVMInternalLinkage;
                 using (LLVMBuilderRef builder = _context.CreateBuilder())
                 {
-                    builder.PositionAtEnd(ramp.AppendBasicBlock("entry"));
+                    builder.PositionAtEnd(_context.AppendBasicBlock(ramp, "entry"));
                     var emitter = new FunctionEmitter(_context, builder, _function, ramp, _functions, _functionEffects,
                         _cAbiFunctions, _cAbi, _staticFields, _threadLocalEnsures, _virtualTables, _interfaceMaps,
                         _interfaceKeys, _closureEnvironmentDestructors, _getFunctionValueInvokeAddress,

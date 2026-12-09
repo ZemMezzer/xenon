@@ -839,11 +839,11 @@ public sealed partial class LlvmIrGenerator
         guard.ThreadLocalMode = LLVMThreadLocalMode.LLVMGeneralDynamicTLSModel;
 
         using LLVMBuilderRef builder = _context.CreateBuilder();
-        LLVMBasicBlockRef entry = ensure.Value.AppendBasicBlock("entry");
-        LLVMBasicBlockRef check = ensure.Value.AppendBasicBlock("threadlocal.check");
-        LLVMBasicBlockRef initialize = ensure.Value.AppendBasicBlock("threadlocal.initialize");
-        LLVMBasicBlockRef recursive = ensure.Value.AppendBasicBlock("threadlocal.recursive");
-        LLVMBasicBlockRef ready = ensure.Value.AppendBasicBlock("threadlocal.ready");
+        LLVMBasicBlockRef entry = _context.AppendBasicBlock(ensure.Value, "entry");
+        LLVMBasicBlockRef check = _context.AppendBasicBlock(ensure.Value, "threadlocal.check");
+        LLVMBasicBlockRef initialize = _context.AppendBasicBlock(ensure.Value, "threadlocal.initialize");
+        LLVMBasicBlockRef recursive = _context.AppendBasicBlock(ensure.Value, "threadlocal.recursive");
+        LLVMBasicBlockRef ready = _context.AppendBasicBlock(ensure.Value, "threadlocal.ready");
         builder.PositionAtEnd(entry);
         LLVMValueRef state = builder.BuildLoad2(_context.Int8Type, guard, "threadlocal.state");
         builder.BuildCondBr(builder.BuildICmp(LLVMIntPredicate.LLVMIntEQ, state,
@@ -930,7 +930,7 @@ public sealed partial class LlvmIrGenerator
         callback.Linkage = LLVMLinkage.LLVMInternalLinkage;
         using (LLVMBuilderRef callbackBuilder = _context.CreateBuilder())
         {
-            callbackBuilder.PositionAtEnd(callback.AppendBasicBlock("entry"));
+            callbackBuilder.PositionAtEnd(_context.AppendBasicBlock(callback, "entry"));
             LLVMValueRef addressParameter = callback.GetParam(0);
             if (_exceptionsEnabled)
             {
@@ -977,12 +977,12 @@ public sealed partial class LlvmIrGenerator
         LLVMValueRef loaded = atomics.Load(keyType, _unixThreadLocalCleanupKey,
             LLVMAtomicOrdering.LLVMAtomicOrderingAcquire, "threadlocal.pthread.key");
         LLVMValueRef owner = current.Parent;
-        LLVMBasicBlockRef allocate = owner.AppendBasicBlock("threadlocal.pthread.allocate");
-        LLVMBasicBlockRef allocationFailed = owner.AppendBasicBlock("threadlocal.pthread.allocation.failed");
-        LLVMBasicBlockRef install = owner.AppendBasicBlock("threadlocal.pthread.install");
-        LLVMBasicBlockRef won = owner.AppendBasicBlock("threadlocal.pthread.won");
-        LLVMBasicBlockRef lost = owner.AppendBasicBlock("threadlocal.pthread.lost");
-        LLVMBasicBlockRef use = owner.AppendBasicBlock("threadlocal.pthread.use");
+        LLVMBasicBlockRef allocate = _context.AppendBasicBlock(owner, "threadlocal.pthread.allocate");
+        LLVMBasicBlockRef allocationFailed = _context.AppendBasicBlock(owner, "threadlocal.pthread.allocation.failed");
+        LLVMBasicBlockRef install = _context.AppendBasicBlock(owner, "threadlocal.pthread.install");
+        LLVMBasicBlockRef won = _context.AppendBasicBlock(owner, "threadlocal.pthread.won");
+        LLVMBasicBlockRef lost = _context.AppendBasicBlock(owner, "threadlocal.pthread.lost");
+        LLVMBasicBlockRef use = _context.AppendBasicBlock(owner, "threadlocal.pthread.use");
         builder.BuildCondBr(builder.BuildICmp(LLVMIntPredicate.LLVMIntEQ, loaded, sentinel,
             "threadlocal.pthread.unallocated"), allocate, use);
 
@@ -1037,9 +1037,9 @@ public sealed partial class LlvmIrGenerator
             builder.BuildStructGEP2(_threadLocalCleanupNodeType, node, 2));
         LLVMValueRef registered = builder.BuildCall2(setSpecificType, setSpecific,
             new LLVMValueRef[] { key, node }, "threadlocal.cleanup.registered");
-        LLVMBasicBlockRef registrationFailed = owner.AppendBasicBlock(
+        LLVMBasicBlockRef registrationFailed = _context.AppendBasicBlock(owner,
             "threadlocal.cleanup.registration.failed");
-        LLVMBasicBlockRef registrationReady = owner.AppendBasicBlock(
+        LLVMBasicBlockRef registrationReady = _context.AppendBasicBlock(owner,
             "threadlocal.cleanup.registration.ready");
         builder.BuildCondBr(builder.BuildICmp(LLVMIntPredicate.LLVMIntNE, registered,
             LLVMValueRef.CreateConstInt(_context.Int32Type, 0, false),
@@ -1073,10 +1073,10 @@ public sealed partial class LlvmIrGenerator
     {
         LLVMTypeRef pointer = LLVMTypeRef.CreatePointer(_context.Int8Type, 0);
         using LLVMBuilderRef builder = _context.CreateBuilder();
-        LLVMBasicBlockRef entry = callback.AppendBasicBlock("entry");
-        LLVMBasicBlockRef test = callback.AppendBasicBlock("cleanup.test");
-        LLVMBasicBlockRef body = callback.AppendBasicBlock("cleanup.body");
-        LLVMBasicBlockRef end = callback.AppendBasicBlock("cleanup.end");
+        LLVMBasicBlockRef entry = _context.AppendBasicBlock(callback, "entry");
+        LLVMBasicBlockRef test = _context.AppendBasicBlock(callback, "cleanup.test");
+        LLVMBasicBlockRef body = _context.AppendBasicBlock(callback, "cleanup.body");
+        LLVMBasicBlockRef end = _context.AppendBasicBlock(callback, "cleanup.end");
         builder.PositionAtEnd(entry);
         LLVMValueRef current = builder.BuildAlloca(pointer, "threadlocal.cleanup.current");
         builder.BuildStore(callback.GetParam(0), current);
@@ -1133,12 +1133,12 @@ public sealed partial class LlvmIrGenerator
         LLVMValueRef loaded = atomics.Load(_context.Int32Type, _windowsThreadLocalCleanupIndex,
             LLVMAtomicOrdering.LLVMAtomicOrderingAcquire, "threadlocal.fls.index");
         LLVMValueRef owner = current.Parent;
-        LLVMBasicBlockRef allocate = owner.AppendBasicBlock("threadlocal.fls.allocate");
-        LLVMBasicBlockRef candidateReady = owner.AppendBasicBlock("threadlocal.fls.candidate");
-        LLVMBasicBlockRef allocationFailed = owner.AppendBasicBlock("threadlocal.fls.allocation.failed");
-        LLVMBasicBlockRef won = owner.AppendBasicBlock("threadlocal.fls.won");
-        LLVMBasicBlockRef lost = owner.AppendBasicBlock("threadlocal.fls.lost");
-        LLVMBasicBlockRef use = owner.AppendBasicBlock("threadlocal.fls.use");
+        LLVMBasicBlockRef allocate = _context.AppendBasicBlock(owner, "threadlocal.fls.allocate");
+        LLVMBasicBlockRef candidateReady = _context.AppendBasicBlock(owner, "threadlocal.fls.candidate");
+        LLVMBasicBlockRef allocationFailed = _context.AppendBasicBlock(owner, "threadlocal.fls.allocation.failed");
+        LLVMBasicBlockRef won = _context.AppendBasicBlock(owner, "threadlocal.fls.won");
+        LLVMBasicBlockRef lost = _context.AppendBasicBlock(owner, "threadlocal.fls.lost");
+        LLVMBasicBlockRef use = _context.AppendBasicBlock(owner, "threadlocal.fls.use");
         builder.BuildCondBr(builder.BuildICmp(LLVMIntPredicate.LLVMIntEQ, loaded, sentinel,
             "threadlocal.fls.unallocated"), allocate, use);
 
@@ -1191,8 +1191,8 @@ public sealed partial class LlvmIrGenerator
             builder.BuildStructGEP2(_threadLocalCleanupNodeType, node, 2));
         LLVMValueRef registered = builder.BuildCall2(flsSetType, flsSet,
             new LLVMValueRef[] { index, node }, "threadlocal.cleanup.registered");
-        LLVMBasicBlockRef registrationFailed = owner.AppendBasicBlock("threadlocal.cleanup.registration.failed");
-        LLVMBasicBlockRef registrationReady = owner.AppendBasicBlock("threadlocal.cleanup.registration.ready");
+        LLVMBasicBlockRef registrationFailed = _context.AppendBasicBlock(owner, "threadlocal.cleanup.registration.failed");
+        LLVMBasicBlockRef registrationReady = _context.AppendBasicBlock(owner, "threadlocal.cleanup.registration.ready");
         builder.BuildCondBr(builder.BuildICmp(LLVMIntPredicate.LLVMIntEQ, registered,
             LLVMValueRef.CreateConstInt(_context.Int32Type, 0, false), "threadlocal.cleanup.failed"),
             registrationFailed, registrationReady);
@@ -1218,10 +1218,10 @@ public sealed partial class LlvmIrGenerator
             MangleManagedName(_moduleIdentity, "threadlocal_fls_cleanup", _moduleIdentity), callbackType);
         _windowsThreadLocalCleanupCallback.Linkage = LLVMLinkage.LLVMInternalLinkage;
         using LLVMBuilderRef builder = _context.CreateBuilder();
-        LLVMBasicBlockRef entry = _windowsThreadLocalCleanupCallback.AppendBasicBlock("entry");
-        LLVMBasicBlockRef test = _windowsThreadLocalCleanupCallback.AppendBasicBlock("cleanup.test");
-        LLVMBasicBlockRef body = _windowsThreadLocalCleanupCallback.AppendBasicBlock("cleanup.body");
-        LLVMBasicBlockRef end = _windowsThreadLocalCleanupCallback.AppendBasicBlock("cleanup.end");
+        LLVMBasicBlockRef entry = _context.AppendBasicBlock(_windowsThreadLocalCleanupCallback, "entry");
+        LLVMBasicBlockRef test = _context.AppendBasicBlock(_windowsThreadLocalCleanupCallback, "cleanup.test");
+        LLVMBasicBlockRef body = _context.AppendBasicBlock(_windowsThreadLocalCleanupCallback, "cleanup.body");
+        LLVMBasicBlockRef end = _context.AppendBasicBlock(_windowsThreadLocalCleanupCallback, "cleanup.end");
         builder.PositionAtEnd(entry);
         LLVMValueRef current = builder.BuildAlloca(pointer, "threadlocal.cleanup.current");
         builder.BuildStore(_windowsThreadLocalCleanupCallback.GetParam(0), current);
@@ -1478,7 +1478,7 @@ public sealed partial class LlvmIrGenerator
                 ? LLVMLinkage.LLVMExternalLinkage
                 : LLVMLinkage.LLVMInternalLinkage;
             using LLVMBuilderRef builder = _context.CreateBuilder();
-            LLVMBasicBlockRef entry = value.AppendBasicBlock("entry");
+            LLVMBasicBlockRef entry = _context.AppendBasicBlock(value, "entry");
             builder.PositionAtEnd(entry);
             builder.BuildUnreachable();
         }
@@ -1579,7 +1579,7 @@ public sealed partial class LlvmIrGenerator
             if (symbol.IsExtern) continue;
             LlvmFunction implementation = _functions[symbol];
             using LLVMBuilderRef builder = _context.CreateBuilder();
-            LLVMBasicBlockRef entry = abi.Value.AppendBasicBlock("entry");
+            LLVMBasicBlockRef entry = _context.AppendBasicBlock(abi.Value, "entry");
             builder.PositionAtEnd(entry);
             var marshaller = new LlvmCAbiMarshaller(_context, builder);
             ImmutableArray<LLVMValueRef> arguments = marshaller.UnpackParameters(abi.Value, abi.Plan);
@@ -1590,8 +1590,8 @@ public sealed partial class LlvmIrGenerator
                 effects.MayThrow;
             if (exceptionsEnabled && implementationMayThrow)
             {
-                LLVMBasicBlockRef normal = abi.Value.AppendBasicBlock("invoke.continue");
-                LLVMBasicBlockRef unwind = abi.Value.AppendBasicBlock("invoke.unwind");
+                LLVMBasicBlockRef normal = _context.AppendBasicBlock(abi.Value, "invoke.continue");
+                LLVMBasicBlockRef unwind = _context.AppendBasicBlock(abi.Value, "invoke.unwind");
                 result = builder.BuildInvoke2(implementation.Type, implementation.Value,
                     arguments.ToArray(), normal, unwind, resultName);
                 EmitCAbiBoundaryTermination(builder, abi.Value, unwind);
@@ -1611,7 +1611,7 @@ public sealed partial class LlvmIrGenerator
         LLVMValueRef function,
         LLVMBasicBlockRef unwind)
     {
-        LLVMBasicBlockRef terminate = function.AppendBasicBlock("exception.terminate");
+        LLVMBasicBlockRef terminate = _context.AppendBasicBlock(function, "exception.terminate");
         builder.PositionAtEnd(unwind);
         if (IsWindowsTarget())
         {
@@ -1623,7 +1623,7 @@ public sealed partial class LlvmIrGenerator
             emptyName[0] = 0;
             LLVMValueRef catchSwitch = new((nint)LLVMApi.BuildCatchSwitch(
                 builder, parentPad, default, 1, emptyName));
-            LLVMBasicBlockRef handler = function.AppendBasicBlock("exception.catchpad");
+            LLVMBasicBlockRef handler = _context.AppendBasicBlock(function, "exception.catchpad");
             LLVMApi.AddHandler(catchSwitch, handler);
             builder.PositionAtEnd(handler);
             LLVMTypeRef pointer = LLVMTypeRef.CreatePointer(_context.Int8Type, 0);
@@ -1703,7 +1703,7 @@ public sealed partial class LlvmIrGenerator
         _functionValueAdapters.Add(function, adapter);
 
         using LLVMBuilderRef builder = _context.CreateBuilder();
-        builder.PositionAtEnd(adapterValue.AppendBasicBlock("entry"));
+        builder.PositionAtEnd(_context.AppendBasicBlock(adapterValue, "entry"));
         var marshaller = new LlvmCAbiMarshaller(_context, builder);
         LLVMValueRef result = marshaller.EmitCall(abi.Value, abi.Plan,
             Enumerable.Range(0, function.Parameters.Length)
@@ -1724,7 +1724,7 @@ public sealed partial class LlvmIrGenerator
         {
             LlvmFunction declaration = _functions[function.Symbol];
             using LLVMBuilderRef builder = _context.CreateBuilder();
-            LLVMBasicBlockRef entry = declaration.Value.AppendBasicBlock("entry");
+            LLVMBasicBlockRef entry = _context.AppendBasicBlock(declaration.Value, "entry");
             builder.PositionAtEnd(entry);
 
             var emitter = new FunctionEmitter(
@@ -1805,7 +1805,7 @@ public sealed partial class LlvmIrGenerator
 
         LLVMValueRef nativeEntryPoint = _module.AddFunction("main", nativeEntryPointType);
         ApplyProvenFunctionAttributes(entryPoint, nativeEntryPoint);
-        LLVMBasicBlockRef block = nativeEntryPoint.AppendBasicBlock("entry");
+        LLVMBasicBlockRef block = _context.AppendBasicBlock(nativeEntryPoint, "entry");
         using LLVMBuilderRef builder = _context.CreateBuilder();
         builder.PositionAtEnd(block);
         LLVMValueRef result;
@@ -1813,8 +1813,8 @@ public sealed partial class LlvmIrGenerator
             effects.MayThrow;
         if (_exceptionsEnabled && entryPointMayThrow)
         {
-            LLVMBasicBlockRef normal = nativeEntryPoint.AppendBasicBlock("invoke.continue");
-            LLVMBasicBlockRef unwind = nativeEntryPoint.AppendBasicBlock("invoke.unwind");
+            LLVMBasicBlockRef normal = _context.AppendBasicBlock(nativeEntryPoint, "invoke.continue");
+            LLVMBasicBlockRef unwind = _context.AppendBasicBlock(nativeEntryPoint, "invoke.unwind");
             result = builder.BuildInvoke2(xenonEntryPoint.Type, xenonEntryPoint.Value,
                 Array.Empty<LLVMValueRef>(), normal, unwind, "result");
             EmitCAbiBoundaryTermination(builder, nativeEntryPoint, unwind);
@@ -2238,10 +2238,10 @@ public sealed partial class LlvmIrGenerator
 
         using (LLVMBuilderRef builder = _context.CreateBuilder())
         {
-            LLVMBasicBlockRef entry = alignedMalloc.AppendBasicBlock("entry");
-            LLVMBasicBlockRef allocate = alignedMalloc.AppendBasicBlock("allocate");
-            LLVMBasicBlockRef success = alignedMalloc.AppendBasicBlock("success");
-            LLVMBasicBlockRef failure = alignedMalloc.AppendBasicBlock("failure");
+            LLVMBasicBlockRef entry = _context.AppendBasicBlock(alignedMalloc, "entry");
+            LLVMBasicBlockRef allocate = _context.AppendBasicBlock(alignedMalloc, "allocate");
+            LLVMBasicBlockRef success = _context.AppendBasicBlock(alignedMalloc, "success");
+            LLVMBasicBlockRef failure = _context.AppendBasicBlock(alignedMalloc, "failure");
             builder.PositionAtEnd(entry);
             LLVMValueRef size = alignedMalloc.GetParam(0);
             LLVMValueRef alignment = alignedMalloc.GetParam(1);
@@ -2293,17 +2293,17 @@ public sealed partial class LlvmIrGenerator
 
         using (LLVMBuilderRef builder = _context.CreateBuilder())
         {
-            builder.PositionAtEnd(malloc.AppendBasicBlock("entry"));
+            builder.PositionAtEnd(_context.AppendBasicBlock(malloc, "entry"));
             builder.BuildRet(builder.BuildCall2(alignedMallocType, alignedMalloc,
                 new[] { malloc.GetParam(0), Size(defaultAlignment) }, "allocation"));
         }
 
         using (LLVMBuilderRef builder = _context.CreateBuilder())
         {
-            LLVMBasicBlockRef entry = calloc.AppendBasicBlock("entry");
-            LLVMBasicBlockRef allocate = calloc.AppendBasicBlock("allocate");
-            LLVMBasicBlockRef initialize = calloc.AppendBasicBlock("initialize");
-            LLVMBasicBlockRef failure = calloc.AppendBasicBlock("failure");
+            LLVMBasicBlockRef entry = _context.AppendBasicBlock(calloc, "entry");
+            LLVMBasicBlockRef allocate = _context.AppendBasicBlock(calloc, "allocate");
+            LLVMBasicBlockRef initialize = _context.AppendBasicBlock(calloc, "initialize");
+            LLVMBasicBlockRef failure = _context.AppendBasicBlock(calloc, "failure");
             builder.PositionAtEnd(entry);
             LLVMValueRef count = calloc.GetParam(0);
             LLVMValueRef elementSize = calloc.GetParam(1);
@@ -2332,9 +2332,9 @@ public sealed partial class LlvmIrGenerator
 
         using (LLVMBuilderRef builder = _context.CreateBuilder())
         {
-            LLVMBasicBlockRef entry = free.AppendBasicBlock("entry");
-            LLVMBasicBlockRef release = free.AppendBasicBlock("release");
-            LLVMBasicBlockRef done = free.AppendBasicBlock("done");
+            LLVMBasicBlockRef entry = _context.AppendBasicBlock(free, "entry");
+            LLVMBasicBlockRef release = _context.AppendBasicBlock(free, "release");
+            LLVMBasicBlockRef done = _context.AppendBasicBlock(free, "done");
             builder.PositionAtEnd(entry);
             LLVMValueRef address = free.GetParam(0);
             builder.BuildCondBr(builder.BuildICmp(LLVMIntPredicate.LLVMIntNE, address, Null()), release, done);
@@ -2348,9 +2348,9 @@ public sealed partial class LlvmIrGenerator
         free = releaseAllocation;
         using (LLVMBuilderRef builder = _context.CreateBuilder())
         {
-            LLVMBasicBlockRef entry = free.AppendBasicBlock("entry");
-            LLVMBasicBlockRef release = free.AppendBasicBlock("release");
-            LLVMBasicBlockRef done = free.AppendBasicBlock("done");
+            LLVMBasicBlockRef entry = _context.AppendBasicBlock(free, "entry");
+            LLVMBasicBlockRef release = _context.AppendBasicBlock(free, "release");
+            LLVMBasicBlockRef done = _context.AppendBasicBlock(free, "done");
             builder.PositionAtEnd(entry);
             LLVMValueRef address = free.GetParam(0);
             builder.BuildCondBr(builder.BuildICmp(LLVMIntPredicate.LLVMIntNE,
@@ -2365,8 +2365,8 @@ public sealed partial class LlvmIrGenerator
                 builder.BuildIntToPtr(builder.BuildSub(addressInteger, Size(pointerBytes * 2)), pointerType), "free.context");
             LLVMValueRef callback = builder.BuildLoad2(pointerType,
                 builder.BuildIntToPtr(builder.BuildSub(addressInteger, Size(pointerBytes * 3)), pointerType), "free.callback");
-            LLVMBasicBlockRef nativeRelease = free.AppendBasicBlock("native.release");
-            LLVMBasicBlockRef customRelease = free.AppendBasicBlock("custom.release");
+            LLVMBasicBlockRef nativeRelease = _context.AppendBasicBlock(free, "native.release");
+            LLVMBasicBlockRef customRelease = _context.AppendBasicBlock(free, "custom.release");
             builder.BuildCondBr(builder.BuildICmp(LLVMIntPredicate.LLVMIntEQ, callback, Null()), nativeRelease, customRelease);
             builder.PositionAtEnd(nativeRelease);
             builder.BuildCall2(nativeFreeType, nativeFree, new[] { allocation }, string.Empty);
@@ -2660,7 +2660,7 @@ public sealed partial class LlvmIrGenerator
 
         private void EmitNativeCatch(LLVMBasicBlockRef unwind, Action continuationBody)
         {
-            LLVMBasicBlockRef continuation = _llvmFunction.AppendBasicBlock("exception.continue");
+            LLVMBasicBlockRef continuation = _context.AppendBasicBlock(_llvmFunction, "exception.continue");
             _builder.PositionAtEnd(unwind);
             if (_isWindowsTarget)
             {
@@ -2672,7 +2672,7 @@ public sealed partial class LlvmIrGenerator
                 emptyName[0] = 0;
                 LLVMValueRef catchSwitch = new((nint)LLVMApi.BuildCatchSwitch(
                     _builder, parentPad, default, 1, emptyName));
-                LLVMBasicBlockRef handler = _llvmFunction.AppendBasicBlock("exception.catchpad");
+                LLVMBasicBlockRef handler = _context.AppendBasicBlock(_llvmFunction, "exception.catchpad");
                 LLVMApi.AddHandler(catchSwitch, handler);
                 _builder.PositionAtEnd(handler);
                 LLVMTypeRef pointer = LLVMTypeRef.CreatePointer(_context.Int8Type, 0);
@@ -2822,11 +2822,11 @@ public sealed partial class LlvmIrGenerator
                 address,
                 LLVMAtomicOrdering.LLVMAtomicOrderingSequentiallyConsistent,
                 "cmpxchg.float.initial");
-            LLVMBasicBlockRef inspect = _llvmFunction.AppendBasicBlock("cmpxchg.float.inspect");
-            LLVMBasicBlockRef attempt = _llvmFunction.AppendBasicBlock("cmpxchg.float.attempt");
-            LLVMBasicBlockRef mismatch = _llvmFunction.AppendBasicBlock("cmpxchg.float.mismatch");
-            LLVMBasicBlockRef success = _llvmFunction.AppendBasicBlock("cmpxchg.float.success");
-            LLVMBasicBlockRef end = _llvmFunction.AppendBasicBlock("cmpxchg.float.end");
+            LLVMBasicBlockRef inspect = _context.AppendBasicBlock(_llvmFunction, "cmpxchg.float.inspect");
+            LLVMBasicBlockRef attempt = _context.AppendBasicBlock(_llvmFunction, "cmpxchg.float.attempt");
+            LLVMBasicBlockRef mismatch = _context.AppendBasicBlock(_llvmFunction, "cmpxchg.float.mismatch");
+            LLVMBasicBlockRef success = _context.AppendBasicBlock(_llvmFunction, "cmpxchg.float.success");
+            LLVMBasicBlockRef end = _context.AppendBasicBlock(_llvmFunction, "cmpxchg.float.end");
             _builder.BuildBr(inspect);
 
             _builder.PositionAtEnd(inspect);
@@ -2878,8 +2878,8 @@ public sealed partial class LlvmIrGenerator
         private void AcquireAtomicLock(LLVMValueRef address, AtomicTypeSymbol atomic, string name)
         {
             LLVMValueRef lockAddress = AtomicLockAddress(address, atomic);
-            LLVMBasicBlockRef attempt = _llvmFunction.AppendBasicBlock($"{name}.lock.attempt");
-            LLVMBasicBlockRef acquired = _llvmFunction.AppendBasicBlock($"{name}.lock.acquired");
+            LLVMBasicBlockRef attempt = _context.AppendBasicBlock(_llvmFunction, $"{name}.lock.attempt");
+            LLVMBasicBlockRef acquired = _context.AppendBasicBlock(_llvmFunction, $"{name}.lock.acquired");
             _builder.BuildBr(attempt);
             _builder.PositionAtEnd(attempt);
             _builder.BuildCondBr(
@@ -3003,8 +3003,8 @@ public sealed partial class LlvmIrGenerator
 
         private void EmitFunctionControlRetain(LLVMValueRef control)
         {
-            LLVMBasicBlockRef retain = _llvmFunction.AppendBasicBlock("function.retain.body");
-            LLVMBasicBlockRef end = _llvmFunction.AppendBasicBlock("function.retain.end");
+            LLVMBasicBlockRef retain = _context.AppendBasicBlock(_llvmFunction, "function.retain.body");
+            LLVMBasicBlockRef end = _context.AppendBasicBlock(_llvmFunction, "function.retain.end");
             _builder.BuildCondBr(_builder.BuildICmp(LLVMIntPredicate.LLVMIntNE, control,
                 LLVMValueRef.CreateConstPointerNull(control.TypeOf), "function.retain.valid"), retain, end);
             _builder.PositionAtEnd(retain);
@@ -3030,8 +3030,8 @@ public sealed partial class LlvmIrGenerator
         private LLVMValueRef EmitOwnershipRetain(LLVMValueRef control, uint counterIndex, string name)
         {
             LLVMBasicBlockRef entry = _builder.InsertBlock;
-            LLVMBasicBlockRef retain = _llvmFunction.AppendBasicBlock($"{name}.body");
-            LLVMBasicBlockRef end = _llvmFunction.AppendBasicBlock($"{name}.end");
+            LLVMBasicBlockRef retain = _context.AppendBasicBlock(_llvmFunction, $"{name}.body");
+            LLVMBasicBlockRef end = _context.AppendBasicBlock(_llvmFunction, $"{name}.end");
             LLVMValueRef notNull = _builder.BuildICmp(LLVMIntPredicate.LLVMIntNE, control,
                 LLVMValueRef.CreateConstPointerNull(control.TypeOf), $"{name}.valid");
             _builder.BuildCondBr(notNull, retain, end);
@@ -3191,8 +3191,8 @@ public sealed partial class LlvmIrGenerator
             if (!_enableRuntimeChecks)
                 return;
 
-            LLVMBasicBlockRef success = _llvmFunction.AppendBasicBlock("array.check.ok");
-            LLVMBasicBlockRef failure = _llvmFunction.AppendBasicBlock("array.check.failed");
+            LLVMBasicBlockRef success = _context.AppendBasicBlock(_llvmFunction, "array.check.ok");
+            LLVMBasicBlockRef failure = _context.AppendBasicBlock(_llvmFunction, "array.check.failed");
             _builder.BuildCondBr(valid, success, failure);
             _builder.PositionAtEnd(failure);
             _builder.BuildCall2(LLVMTypeRef.CreateFunction(_context.VoidType, [], false), _getTrap(), Array.Empty<LLVMValueRef>(), string.Empty);
@@ -3265,8 +3265,8 @@ public sealed partial class LlvmIrGenerator
 
         private LLVMValueRef EmitWeakRelease(LLVMValueRef control)
         {
-            LLVMBasicBlockRef body = _llvmFunction.AppendBasicBlock("weak.release.body");
-            LLVMBasicBlockRef end = _llvmFunction.AppendBasicBlock("weak.release.end");
+            LLVMBasicBlockRef body = _context.AppendBasicBlock(_llvmFunction, "weak.release.body");
+            LLVMBasicBlockRef end = _context.AppendBasicBlock(_llvmFunction, "weak.release.end");
             _builder.BuildCondBr(_builder.BuildICmp(LLVMIntPredicate.LLVMIntNE, control,
                 LLVMValueRef.CreateConstPointerNull(control.TypeOf), "weak.release.valid"), body, end);
             _builder.PositionAtEnd(body);
@@ -3279,8 +3279,8 @@ public sealed partial class LlvmIrGenerator
 
         private void EmitWeakCounterRelease(LLVMValueRef control, LLVMValueRef weakAddress, string name)
         {
-            LLVMBasicBlockRef free = _llvmFunction.AppendBasicBlock($"{name}.free");
-            LLVMBasicBlockRef end = _llvmFunction.AppendBasicBlock($"{name}.end");
+            LLVMBasicBlockRef free = _context.AppendBasicBlock(_llvmFunction, $"{name}.free");
+            LLVMBasicBlockRef end = _context.AppendBasicBlock(_llvmFunction, $"{name}.end");
             LLVMValueRef previous = _atomics.FetchSub(
                 weakAddress,
                 SizeConstant(1),
@@ -3342,12 +3342,12 @@ public sealed partial class LlvmIrGenerator
             LLVMValueRef resultAddress = _builder.BuildAlloca(pointerType, "interface.lookup.result");
             _builder.BuildStore(LLVMValueRef.CreateConstInt(_context.Int32Type, 0, false), indexAddress);
 
-            LLVMBasicBlockRef condition = _llvmFunction.AppendBasicBlock("interface.lookup.condition");
-            LLVMBasicBlockRef compare = _llvmFunction.AppendBasicBlock("interface.lookup.compare");
-            LLVMBasicBlockRef found = _llvmFunction.AppendBasicBlock("interface.lookup.found");
-            LLVMBasicBlockRef next = _llvmFunction.AppendBasicBlock("interface.lookup.next");
-            LLVMBasicBlockRef missing = _llvmFunction.AppendBasicBlock("interface.lookup.missing");
-            LLVMBasicBlockRef end = _llvmFunction.AppendBasicBlock("interface.lookup.end");
+            LLVMBasicBlockRef condition = _context.AppendBasicBlock(_llvmFunction, "interface.lookup.condition");
+            LLVMBasicBlockRef compare = _context.AppendBasicBlock(_llvmFunction, "interface.lookup.compare");
+            LLVMBasicBlockRef found = _context.AppendBasicBlock(_llvmFunction, "interface.lookup.found");
+            LLVMBasicBlockRef next = _context.AppendBasicBlock(_llvmFunction, "interface.lookup.next");
+            LLVMBasicBlockRef missing = _context.AppendBasicBlock(_llvmFunction, "interface.lookup.missing");
+            LLVMBasicBlockRef end = _context.AppendBasicBlock(_llvmFunction, "interface.lookup.end");
             _builder.BuildBr(condition);
 
             _builder.PositionAtEnd(condition);

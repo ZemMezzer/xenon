@@ -142,9 +142,9 @@ public sealed partial class LlvmIrGenerator
         {
             string name = callable ? "function.release" : "shared.release";
             LLVMBasicBlockRef entry = _builder.InsertBlock;
-            LLVMBasicBlockRef decrement = _llvmFunction.AppendBasicBlock(name + ".count");
-            LLVMBasicBlockRef acquire = _llvmFunction.AppendBasicBlock(name + ".acquire");
-            LLVMBasicBlockRef done = _llvmFunction.AppendBasicBlock(name + ".end");
+            LLVMBasicBlockRef decrement = _context.AppendBasicBlock(_llvmFunction, name + ".count");
+            LLVMBasicBlockRef acquire = _context.AppendBasicBlock(_llvmFunction, name + ".acquire");
+            LLVMBasicBlockRef done = _context.AppendBasicBlock(_llvmFunction, name + ".end");
             _builder.BuildCondBr(_builder.BuildICmp(LLVMIntPredicate.LLVMIntNE, control,
                 LLVMValueRef.CreateConstPointerNull(control.TypeOf), name + ".valid"), decrement, done);
             _builder.PositionAtEnd(decrement);
@@ -219,9 +219,9 @@ public sealed partial class LlvmIrGenerator
 
             LLVMValueRef nullControl = LLVMValueRef.CreateConstPointerNull(control.TypeOf);
             LLVMBasicBlockRef entry = _builder.InsertBlock;
-            LLVMBasicBlockRef inspect = _llvmFunction.AppendBasicBlock("weak.lock.inspect");
-            LLVMBasicBlockRef retain = _llvmFunction.AppendBasicBlock("weak.lock.retain");
-            LLVMBasicBlockRef end = _llvmFunction.AppendBasicBlock("weak.lock.end");
+            LLVMBasicBlockRef inspect = _context.AppendBasicBlock(_llvmFunction, "weak.lock.inspect");
+            LLVMBasicBlockRef retain = _context.AppendBasicBlock(_llvmFunction, "weak.lock.retain");
+            LLVMBasicBlockRef end = _context.AppendBasicBlock(_llvmFunction, "weak.lock.end");
             _builder.BuildCondBr(_builder.BuildICmp(LLVMIntPredicate.LLVMIntNE, control, nullControl,
                 "weak.lock.control.valid"), inspect, end);
             _builder.PositionAtEnd(inspect);
@@ -241,7 +241,7 @@ public sealed partial class LlvmIrGenerator
                 LLVMAtomicOrdering.LLVMAtomicOrderingAcquire,
                 LLVMAtomicOrdering.LLVMAtomicOrderingMonotonic,
                 "weak.lock.exchange");
-            LLVMBasicBlockRef retained = _llvmFunction.AppendBasicBlock("weak.lock.retained");
+            LLVMBasicBlockRef retained = _context.AppendBasicBlock(_llvmFunction, "weak.lock.retained");
             _builder.BuildCondBr(exchange.Succeeded, retained, inspect);
             _builder.PositionAtEnd(retained);
             _builder.BuildBr(end);

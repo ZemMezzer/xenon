@@ -128,7 +128,7 @@ jobs:
           $results = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString()))
           "directory=$($results.FullName)" >> $env:GITHUB_OUTPUT
           Remove-Item Env:VSTestTestCaseFilter -ErrorAction SilentlyContinue
-          dotnet test Xenon.sln --configuration Release --logger trx --results-directory $results.FullName
+          dotnet test Xenon.sln --configuration Release --blame --logger trx --results-directory $results.FullName
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python engineering/check_impact_results.py $results.FullName Xenon.Compiler.Tests.dll Xenon.LanguageServer.Tests.dll Xenon.EndToEnd.Tests.dll
 
@@ -137,7 +137,9 @@ jobs:
         if: ${{ always() && steps.test.outputs.directory != '' }}
         with:
           name: managed-tests-${{ matrix.platform }}
-          path: ${{ steps.test.outputs.directory }}/*.trx
+          path: |
+            ${{ steps.test.outputs.directory }}/*.trx
+            ${{ steps.test.outputs.directory }}/**/Sequence*.xml
           if-no-files-found: error
 
       - name: Reject source-local build artifacts

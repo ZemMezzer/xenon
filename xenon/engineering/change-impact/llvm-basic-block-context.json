@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "base": "49d568b749dcd511babfa28b33f7cf8158605a0b",
+  "changes": [
+    {
+      "path": "xenon/src/Xenon.CodeGen.LLVM/LlvmIrGenerator.Mir.Calls.cs",
+      "before": "5de30bc00f250336914394d1a3f204c566259a8d",
+      "after": "896b1a43f706f270658be0f0feda379449c2eded"
+    },
+    {
+      "path": "xenon/src/Xenon.CodeGen.LLVM/LlvmIrGenerator.Mir.Intrinsics.cs",
+      "before": "d05058f71ff5cffbecc913466bf9f2e29ca5e848",
+      "after": "bb5670bd5e0ab2bd7a47f1df1f29e2d339b31c32"
+    },
+    {
+      "path": "xenon/src/Xenon.CodeGen.LLVM/LlvmIrGenerator.Mir.Resumable.cs",
+      "before": "0e4ee086992c023530796f822e5906c3620aa025",
+      "after": "924d0c34afa6d48aa0bf81e031d6078b70dc3231"
+    },
+    {
+      "path": "xenon/src/Xenon.CodeGen.LLVM/LlvmIrGenerator.Mir.cs",
+      "before": "f266a6c3d029aea9b52c818104c31b0bd7047bed",
+      "after": "9849e4ab7bce133c4eb5635380fc1b2215aac40f"
+    },
+    {
+      "path": "xenon/src/Xenon.CodeGen.LLVM/LlvmIrGenerator.cs",
+      "before": "e063197add4e0c63be9ee27d98c490c5e342f37e",
+      "after": "97868d304f77cf5ea3f86ec9f32f7c53dd45ff25"
+    }
+  ],
+  "noLanguageBehaviorImpact": "LLVM basic blocks now use their module's context, keeping independent debug builds from sharing LLVM's mutable global state. Their parent functions, names, branch targets and emitted instructions stay the same. UnoptimizedBasicBlocksBelongToTheirModuleContext checks native block ownership and the E2E harness exercises concurrent builds."
+}
