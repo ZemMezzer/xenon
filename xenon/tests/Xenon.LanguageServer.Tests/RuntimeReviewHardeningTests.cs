@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Xenon.LanguageServer.Protocol;
@@ -120,8 +121,12 @@ public sealed class RuntimeReviewHardeningTests
         directory.Write("App/other/other.xe", "other\n");
         string project = directory.Write("App/App.xeproj", Project("App", "src"));
         string uri = DocumentUri.FromPath(main).AbsoluteUri;
+        // Keep diagnostics in flight until their workspace or document version is retired.
         await using var session = new LanguageServerSession((_, _) => Task.CompletedTask,
-            diagnosticDebounce: TimeSpan.Zero);
+            diagnosticDebounce: TimeSpan.Zero, runtimeHooks: new LanguageServerRuntimeHooks
+            {
+                AfterDiagnosticAnalysisAsync = token => Task.Delay(Timeout.InfiniteTimeSpan, token),
+            });
         await InitializeAsync(session, project);
         await OpenAsync(session, uri, 10, "unsaved overlay\n");
 
@@ -141,9 +146,13 @@ public sealed class RuntimeReviewHardeningTests
         Assert.True(adopted.IsOpen);
         Assert.Equal(LspDocumentVersions.FromLsp(10), adopted.Version);
         Assert.Equal("unsaved overlay\n", adopted.EffectiveText.Text);
-        await WaitForAsync(() => session.PendingDiagnosticCount == 0);
-        await ForceCollectionAsync([orphanReference]);
-        Assert.False(orphanReference.IsAlive);
+        var retirement = Stopwatch.StartNew();
+        while (orphanReference.IsAlive && retirement.Elapsed < TimeSpan.FromSeconds(30))
+        {
+            CollectGarbage();
+            if (orphanReference.IsAlive) await Task.Delay(100);
+        }
+        Assert.False(orphanReference.IsAlive, "The retired loose workspace is still reachable after re-adoption.");
 
         await session.HandleNotificationAsync("textDocument/didChange", LspTestProtocol.Json(new
         {
@@ -462,10 +471,15 @@ public sealed class RuntimeReviewHardeningTests
         WeakReference[] items = references.ToArray();
         for (int attempt = 0; attempt < 12 && items.Any(reference => reference.IsAlive); attempt++)
         {
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-            GC.Collect();
+            CollectGarbage();
             await Task.Yield();
         }
+    }
+
+    private static void CollectGarbage()
+    {
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
     }
 }
