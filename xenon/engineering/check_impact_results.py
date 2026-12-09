@@ -7,7 +7,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 
-def verify(references, results_dir):
+def verify(references, results_dir, required_assemblies=()):
     if not isinstance(references, list):
         raise ValueError("Expected the impact check's test reference array")
     expected = set()
@@ -19,6 +19,8 @@ def verify(references, results_dir):
             raise ValueError(f"Invalid impact test identity: {ref}")
         expected.add((parts[2] + ".dll", ref["className"], ref["method"]))
     passed = set()
+    required_assemblies = set(required_assemblies)
+    executed_assemblies = set()
     ns = {"t": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"}
     for report in results_dir.glob("*.trx"):
         root = ET.parse(report).getroot()
@@ -32,18 +34,22 @@ def verify(references, results_dir):
                 continue
             assembly = method.get("codeBase", "").replace("\\", "/").rsplit("/", 1)[-1]
             identity = (assembly, method.get("className"), method.get("name"))
-            if identity not in expected:
+            if identity not in expected and assembly not in required_assemblies:
                 continue
             execution = definition.find("t:Execution", ns)
             key = (definition.get("id"), execution.get("id") if execution is not None else None)
             if results.get(key) != ["Passed"]:
                 raise ValueError(f"Declared test case did not pass: {identity} {results.get(key)}")
-            passed.add(identity)
+            executed_assemblies.add(assembly)
+            if identity in expected:
+                passed.add(identity)
+    if missing := required_assemblies - executed_assemblies:
+        raise ValueError(f"No passing execution for required test suites: {sorted(missing)}")
     if missing := expected - passed:
         raise ValueError(f"No passing execution for declared tests: {sorted(missing)}")
     return len(passed)
 
 
 if __name__ == "__main__":
-    count = verify(json.loads(os.environ["IMPACT_TEST_REFS"]), Path(sys.argv[1]))
+    count = verify(json.loads(os.environ["IMPACT_TEST_REFS"]), Path(sys.argv[1]), sys.argv[2:])
     print(f"Confirmed execution of {count} declared test methods.")

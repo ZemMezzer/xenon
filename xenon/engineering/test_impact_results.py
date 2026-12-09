@@ -52,3 +52,14 @@ class ImpactResultsTests(unittest.TestCase):
         self.assertEqual(verify([], self.results_dir), 0)
         with self.assertRaisesRegex(ValueError, "No passing execution"):
             verify([self.reference], self.results_dir)
+
+    def test_full_managed_job_requires_each_suite_even_without_impact_declarations(self):
+        suites = ["Xenon.Compiler.Tests.dll", "Xenon.LanguageServer.Tests.dll"]
+        self.report(["Passed"])
+        with self.assertRaisesRegex(ValueError, "No passing execution for required test suites"):
+            verify([], self.results_dir, suites)
+        self.report(["Passed", "NotExecuted"])
+        with self.assertRaisesRegex(ValueError, "did not pass"):
+            verify([], self.results_dir, suites[:1])
+        self.report(["Passed", "Passed"])
+        self.assertEqual(verify([], self.results_dir, suites[:1]), 0)

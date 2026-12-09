@@ -61,7 +61,7 @@ jobs:
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
-          global-json-file: xenon/global.json
+          dotnet-version: '10.0.4xx'
 
       - uses: actions/setup-python@v5
         with:
@@ -77,15 +77,25 @@ jobs:
           path: build/${{ matrix.platform }}/llvm-runtime
 
       - name: Build and test solution
+        id: test
         working-directory: xenon
         shell: pwsh
         env:
           IMPACT_TEST_REFS: ${{ needs.language-impact.outputs.test-refs }}
         run: |
           $results = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString()))
+          "directory=$($results.FullName)" >> $env:GITHUB_OUTPUT
           dotnet test Xenon.sln --configuration Release --logger trx --results-directory $results.FullName
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python engineering/check_impact_results.py $results.FullName
+          python engineering/check_impact_results.py $results.FullName Xenon.Compiler.Tests.dll Xenon.LanguageServer.Tests.dll Xenon.EndToEnd.Tests.dll
+
+      - name: Upload managed test results
+        uses: actions/upload-artifact@v4
+        if: ${{ always() && steps.test.outputs.directory != '' }}
+        with:
+          name: managed-tests-${{ matrix.platform }}
+          path: ${{ steps.test.outputs.directory }}/*.trx
+          if-no-files-found: error
 
       - name: Reject source-local build artifacts
         shell: pwsh
@@ -123,7 +133,7 @@ jobs:
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
-          global-json-file: xenon/global.json
+          dotnet-version: '10.0.4xx'
 
       - name: Resolve pinned LLVM revision
         id: llvm-revision
