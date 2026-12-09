@@ -4,19 +4,13 @@ on:
   push:
     branches: [main]
   pull_request:
-  workflow_call:
-    inputs:
-      compiler-ref:
-        description: Exact compiler commit paired with the calling extension
-        required: true
-        type: string
 
 permissions:
   contents: read
 
 jobs:
-  editor:
-    name: Compiler, LSP and VS Code contracts
+  core:
+    name: Core language services contracts
     runs-on: windows-2022
     timeout-minutes: 300
     env:
@@ -25,19 +19,8 @@ jobs:
       - name: Check out compiler and LLVM
         uses: actions/checkout@v4
         with:
-          repository: ${{ inputs.compiler-ref && 'ZemMezzer/xenon' || github.repository }}
-          ref: ${{ inputs.compiler-ref || github.sha }}
-          path: xenon.lang
           submodules: recursive
-          fetch-depth: 1
-          persist-credentials: false
-
-      - name: Check out extension
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ inputs.compiler-ref && github.repository || 'ZemMezzer/xenon.vscode' }}
-          ref: ${{ inputs.compiler-ref && github.sha || '7759d2b23edbc0b25de97d4e060e68ae268d08b9' }}
-          path: xenon.vscode
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-dotnet@v4
@@ -47,41 +30,36 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: xenon.vscode/package-lock.json
 
-      - name: Verify paired revisions and identify native inputs
+      - name: Verify source revision and identify native inputs
         id: native
         shell: pwsh
         env:
-          EXPECTED_COMPILER: ${{ inputs.compiler-ref || github.sha }}
-          EXPECTED_EXTENSION: ${{ inputs.compiler-ref && github.sha || '7759d2b23edbc0b25de97d4e060e68ae268d08b9' }}
+          EXPECTED_COMPILER: ${{ github.sha }}
         run: |
-          $compiler = git -C xenon.lang rev-parse HEAD
-          $extension = git -C xenon.vscode rev-parse HEAD
-          $locked = git -C xenon.lang rev-parse HEAD:llvm/llvm-project
-          $llvm = git -C xenon.lang/llvm/llvm-project rev-parse HEAD
-          if ($compiler -cne $env:EXPECTED_COMPILER -or $extension -cne $env:EXPECTED_EXTENSION -or
+          $compiler = git rev-parse HEAD
+          $locked = git rev-parse HEAD:llvm/llvm-project
+          $llvm = git -C llvm/llvm-project rev-parse HEAD
+          if ($compiler -cne $env:EXPECTED_COMPILER -or
               $llvm -cne $locked -or $llvm -cnotmatch '^[0-9a-f]{40}$') { throw 'Unexpected source revision' }
           if (!$env:ImageOS -or !$env:ImageVersion) { throw 'Missing hosted runner image identity' }
           $cmake = (cmake --version)[0]
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $identity = "$env:ImageOS-$env:ImageVersion-$($cmake -replace '^cmake version ', '')-$llvm"
           "identity=$identity" >> $env:GITHUB_OUTPUT
-          $logs = New-Item -ItemType Directory -Path xenon.lang/build/language-services-ci -Force
-          [ordered]@{ compiler = $compiler; extension = $extension; llvm = $llvm; nativeEnvironment = $identity } |
+          $logs = New-Item -ItemType Directory -Path build/language-services-ci -Force
+          [ordered]@{ compiler = $compiler; llvm = $llvm; nativeEnvironment = $identity } |
             ConvertTo-Json | Set-Content (Join-Path $logs.FullName 'revisions.json')
 
       - name: Restore patched LLVM runtime
         id: runtime
         uses: actions/cache/restore@v4
         with:
-          path: xenon.lang/build/win_x64/llvm-runtime/libLLVM.dll
-          key: llvm-runtime-v1-windows-2022-vs17-win_x64-${{ steps.native.outputs.identity }}-${{ hashFiles('xenon.lang/CMakeLists.txt', 'xenon.lang/cmake/**', 'xenon.lang/pipelines/win_x64/**', 'xenon.lang/.github/workflows/language-services.yml') }}
+          path: build/win_x64/llvm-runtime/libLLVM.dll
+          key: llvm-runtime-v1-windows-2022-vs17-win_x64-${{ steps.native.outputs.identity }}-${{ hashFiles('CMakeLists.txt', 'cmake/**', 'pipelines/win_x64/**', '.github/workflows/language-services.yml') }}
 
       - name: Build patched LLVM C API
         if: steps.runtime.outputs.cache-hit != 'true'
-        working-directory: xenon.lang
         shell: pwsh
         run: |
           cmake -S . -B build/win_x64/cmake -G "Visual Studio 17 2022" -A x64 -DXENON_PLATFORM=win_x64 2>&1 |
@@ -91,55 +69,53 @@ jobs:
             Tee-Object build/language-services-ci/llvm-build.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Make patched runtime available to tests and editor subprocesses
+      - name: Make patched runtime available to compiler and server subprocesses
         shell: pwsh
         run: |
-          $dll = Get-Item -LiteralPath xenon.lang/build/win_x64/llvm-runtime/libLLVM.dll -ErrorAction Stop
+          $dll = Get-Item -LiteralPath build/win_x64/llvm-runtime/libLLVM.dll -ErrorAction Stop
           if ($dll.Length -eq 0) { throw 'Empty patched LLVM runtime' }
           $dll.DirectoryName >> $env:GITHUB_PATH
           (Get-FileHash -LiteralPath $dll.FullName -Algorithm SHA256).Hash |
-            Set-Content xenon.lang/build/language-services-ci/libLLVM.sha256
+            Set-Content build/language-services-ci/libLLVM.sha256
 
       - name: Save patched LLVM runtime
         if: steps.runtime.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: xenon.lang/build/win_x64/llvm-runtime/libLLVM.dll
+          path: build/win_x64/llvm-runtime/libLLVM.dll
           key: ${{ steps.runtime.outputs.cache-primary-key }}
-
-      - name: Install locked extension dependencies
-        working-directory: xenon.vscode
-        run: npm ci
 
       - name: Run language service checks
         shell: pwsh
+        env:
+          IMPACT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          IMPACT_HEAD: ${{ github.sha }}
         run: |
-          if (Test-Path -LiteralPath xenon.lang/build/language-services) { throw 'Evidence directory already exists before this run' }
-          ./xenon.lang/xenon/engineering/check-language-services.ps1 -Extension ./xenon.vscode
+          if (Test-Path -LiteralPath build/language-services) { throw 'Evidence directory already exists before this run' }
+          ./xenon/engineering/check-language-services.ps1 -ImpactBase $env:IMPACT_BASE -ImpactHead $env:IMPACT_HEAD
 
       - name: Require complete evidence from this run
         shell: pwsh
         run: |
-          $runs = @(Get-ChildItem -LiteralPath xenon.lang/build/language-services -Directory -ErrorAction Stop)
+          $runs = @(Get-ChildItem -LiteralPath build/language-services -Directory -ErrorAction Stop)
           if ($runs.Count -ne 1) { throw "Expected one fresh evidence directory; found $($runs.Count)" }
           foreach ($name in 'summary.json', 'coverage.json', 'protocol-mutations.json', 'validator-mutations.json',
-                            'compiler.trx', 'lsp.trx', 'frontend.trx', 'extension-integration.jsonl') {
+                            'compiler.trx', 'lsp.trx', 'frontend.trx', 'vocabulary.json') {
             $file = Get-Item -LiteralPath (Join-Path $runs[0].FullName $name) -ErrorAction Stop
             if ($file.Length -eq 0) { throw "Empty evidence file: $name" }
           }
-          . ./xenon.lang/xenon/engineering/check-language-summary.ps1
+          . ./xenon/engineering/check-language-summary.ps1
           $summary = Get-Content -LiteralPath (Join-Path $runs[0].FullName 'summary.json') -Raw | ConvertFrom-Json -AsHashtable
           Assert-LanguageServiceSummary $summary $runs[0].FullName
           $started = ([DateTimeOffset]$summary.gates.coverage.started).ToString('o')
-          node ./xenon.lang/xenon/engineering/check-language-report.mjs (Join-Path $runs[0].FullName 'coverage.json') $started $summary.gates.coverage.result.id
+          node ./xenon/engineering/check-language-report.mjs (Join-Path $runs[0].FullName 'coverage.json') $started $summary.gates.coverage.result.id
           if ($LASTEXITCODE -ne 0) { throw 'Published coverage differs from the verified producer run' }
-          $null = Read-LanguageHostReceipt (Join-Path $runs[0].FullName 'extension-integration.jsonl') $runs[0].Name
 
       - name: Publish gate and layer outcomes
         if: always()
         shell: pwsh
         run: |
-          $runs = @(Get-ChildItem xenon.lang/build/language-services -Directory -ErrorAction SilentlyContinue)
+          $runs = @(Get-ChildItem build/language-services -Directory -ErrorAction SilentlyContinue)
           if ($runs.Count -ne 1) {
             'Language services evidence is unavailable for this job.' >> $env:GITHUB_STEP_SUMMARY
             return
@@ -169,18 +145,18 @@ jobs:
         with:
           name: language-services-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            xenon.lang/build/language-services/
-            xenon.lang/build/language-services-ci/
+            build/language-services/
+            build/language-services-ci/
           if-no-files-found: error
           retention-days: 14
 
   required:
     name: Required language services validation
-    needs: editor
+    needs: core
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
-      - name: Require successful compiler and editor contracts
+      - name: Require successful core contracts
         env:
-          CONTRACTS: ${{ needs.editor.result }}
+          CONTRACTS: ${{ needs.core.result }}
         run: test "$CONTRACTS" = success
