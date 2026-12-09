@@ -12,6 +12,7 @@ internal sealed partial class Parser
     private SyntaxToken? _keywordCursor;
     private CancellationToken _completionCancellation;
     private HashSet<string>? _keywords;
+    private bool _keywordsOnly;
     private HashSet<string>? _excludedKeywords;
     private bool _asyncBody, _instanceBody;
     private int _loopDepth, _switchDepth;
@@ -19,7 +20,7 @@ internal sealed partial class Parser
     private bool AtKeywordCursor => _keywordCursor is not null && ReferenceEquals(Current, _keywordCursor);
     private sealed class CursorReached : Exception;
 
-    internal static ImmutableArray<string> CompletionKeywords(SyntaxTree tree, int position, CancellationToken cancellationToken)
+    internal static SyntaxCompletionContext GetCompletionContext(SyntaxTree tree, int position, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var parser = new Parser(tree.Tokens) { _completionCancellation = cancellationToken, _keywords = [] };
@@ -29,7 +30,7 @@ internal sealed partial class Parser
         var span = token.Location.Span;
         bool word = SyntaxFacts.IsKeyword(token.Kind) || token.Kind == SyntaxKind.IdentifierToken;
         bool replacing = word && span.Start <= position && position <= span.End;
-        if (!replacing && position > span.Start && position < span.End) return [];
+        if (!replacing && position > span.Start && position < span.End) return new([], false);
         if (!replacing && position == span.End && token.Kind != SyntaxKind.EndOfFileToken) index++;
         // Keep the suffix for grammatical lookahead (especially generic arguments). Stop at
         // the first consumption or recovery at the cursor so later productions add no words.
@@ -41,7 +42,7 @@ internal sealed partial class Parser
         try { parser.ParseCompilationUnit(); }
         catch (CursorReached) { }
         if (parser._excludedKeywords is not null) parser._keywords.ExceptWith(parser._excludedKeywords);
-        return [.. parser._keywords.Order(StringComparer.Ordinal)];
+        return new([.. parser._keywords.Order(StringComparer.Ordinal)], parser._keywordsOnly);
     }
 
     private void Offer(params ReadOnlySpan<string> words)

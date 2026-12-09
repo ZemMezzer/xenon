@@ -17232,7 +17232,10 @@
           "spelling": "first",
           "tokenKind": "IdentifierToken",
           "editorKind": "LocalVariable",
-          "symbol": "Item first"
+          "symbol": "Item first",
+          "facts": [
+            "xelib-initializer:F:N:1:Resources:Load:0:(T:2:Resources.Item)->T:2:Resources.Item:1:0:False:False"
+          ]
         },
         {
           "fixture": "binary-library",
@@ -17241,7 +17244,10 @@
           "spelling": "Read",
           "tokenKind": "IdentifierToken",
           "editorKind": "Method",
-          "symbol": "Item Read(Item input)"
+          "symbol": "Item Read(Item input)",
+          "facts": [
+            "xelib:F:T:3:Resources.Reader:Read:0:(T:2:Resources.Item)->T:2:Resources.Item:2:0:False:False"
+          ]
         },
         {
           "fixture": "binary-library",
@@ -17250,14 +17256,20 @@
           "spelling": "Identity",
           "tokenKind": "IdentifierToken",
           "editorKind": "Function",
-          "symbol": "Ticket Identity<Consumer.Ticket>(Ticket item)"
+          "symbol": "Ticket Identity<Consumer.Ticket>(Ticket item)",
+          "facts": [
+            "xelib:F:N:1:Resources:Identity:1:(G:N:1:Resources/Identity:0)->G:N:1:Resources/Identity:0:1:0:False:False"
+          ]
         },
         {
           "fixture": "binary-library",
           "query": "source-invalid",
           "node": "LiteralExpression",
           "spelling": "true",
-          "tokenKind": "TrueKeyword"
+          "tokenKind": "TrueKeyword",
+          "facts": [
+            "xelib-argument:F:N:1:Resources:Load:0:(T:2:Resources.Item)->T:2:Resources.Item:1:0:False:False"
+          ]
         }
       ],
       "requiredAssertions": [

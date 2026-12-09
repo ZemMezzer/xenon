@@ -26,6 +26,22 @@ function containsDocumentSymbol(items, predicate, parent) {
   return any(items, item => predicate(item, parent) || containsDocumentSymbol(item?.children, predicate, item));
 }
 
+// The fixture clients request single-line semantic tokens without overlap support.
+function validTokenRanges(tokens) {
+  if (!Array.isArray(tokens)) return false;
+  let previousLine = -1, previousEnd = 0;
+  for (const token of tokens) {
+    const range = typeof token === "string" && /^(\d+):(\d+)-(\d+) /.exec(token);
+    if (!range) return false;
+    const [line, start, end] = range.slice(1).map(Number);
+    if (![line, start, end].every(integer) || end <= start ||
+        line < previousLine || (line === previousLine && start < previousEnd)) return false;
+    previousLine = line;
+    previousEnd = end;
+  }
+  return true;
+}
+
 const rules = {
   ...callableCoverageRules,
   ...callAndDiagnosticRules,
@@ -88,9 +104,10 @@ const rules = {
       if (anchor.tokenKind !== "ThisKeyword" || anchor.symbol !== a.selected ||
           !anchor.nodes?.includes("ConstructorDeclaration") || context.projected !== false ||
           value?.isIncomplete !== false || !Array.isArray(value.items)) return false;
-      const keywords = value.items.filter(item => item?.kind === 14);
-      return ["this", "base"].every(name => keywords.some(item => item.label === name && item.detail === "keyword")) &&
-        !keywords.some(item => ["return", "namespace", "while"].includes(item.label));
+      const semanticItems = value.items.filter(item =>
+        !(context.layer === "editor" && item?.kind === 15 && item.insertTextFormat === 2));
+      return semanticItems.length === 2 && ["this", "base"].every(name =>
+        semanticItems.some(item => item?.kind === 14 && item.label === name && item.detail === "keyword"));
     },
   },
   protocolMemberList: {
@@ -321,6 +338,8 @@ export function checkContract(contract, context) {
     context.registerPredicate?.(predicate);
     if (context.actual === undefined || !context.anchors?.length)
       return result("NOT_RUN", "Missing current observation or compiler anchor");
+    if (contract.capability === "tokens" && !validTokenRanges(context.actual))
+      return result("FAIL", "Invalid, out-of-order or overlapping semantic token ranges");
     // The compiler supplies the full lexical range, including punctuation and
     // suffixes that a point marker alone cannot delimit.
     const anchor = context.anchors.find(candidate => (rule.tokenOffset || ["lexical", "token", "hoverDisplay"].includes(assertion.kind))

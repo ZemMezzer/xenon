@@ -4,6 +4,8 @@ using Xenon.Compiler.Text;
 
 namespace Xenon.Compiler.Syntax;
 
+public readonly record struct SyntaxCompletionContext(ImmutableArray<string> Keywords, bool KeywordsOnly);
+
 public sealed class SyntaxTree
 {
     private SyntaxTree(
@@ -39,22 +41,26 @@ public sealed class SyntaxTree
     public ImmutableArray<TextSpan> ConditionalDirectives { get; }
     public bool HasConditionalDirectives => !ConditionalDirectives.IsEmpty;
 
-    private sealed record KeywordResult(int Position, ImmutableArray<string> Words);
+    private sealed record KeywordResult(int Position, SyntaxCompletionContext Context);
     private readonly ImmutableArray<TextSpan> _excludedCarets;
     private KeywordResult? _lastKeywordResult;
 
     /// <summary>Valid keyword starts at a caret in this immutable syntax snapshot, including incomplete source.</summary>
     public ImmutableArray<string> GetCompletionKeywords(int position, CancellationToken cancellationToken = default)
+        => GetCompletionContext(position, cancellationToken).Keywords;
+
+    /// <summary>Returns the parser's keyword candidates and whether this position admits ordinary names.</summary>
+    public SyntaxCompletionContext GetCompletionContext(int position, CancellationToken cancellationToken = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(position);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(position, Source.Length);
         cancellationToken.ThrowIfCancellationRequested();
         var cached = Volatile.Read(ref _lastKeywordResult);
-        if (cached?.Position == position) return cached.Words;
-        if (_excludedCarets.Any(span => span.Start <= position && position <= span.End)) return [];
-        var words = Parser.CompletionKeywords(this, position, cancellationToken);
-        Volatile.Write(ref _lastKeywordResult, new KeywordResult(position, words));
-        return words;
+        if (cached?.Position == position) return cached.Context;
+        if (_excludedCarets.Any(span => span.Start <= position && position <= span.End)) return new([], false);
+        var context = Parser.GetCompletionContext(this, position, cancellationToken);
+        Volatile.Write(ref _lastKeywordResult, new KeywordResult(position, context));
+        return context;
     }
 
     /// <summary>Returns the token containing the offset, including the zero-width end-of-file token at EOF.</summary>

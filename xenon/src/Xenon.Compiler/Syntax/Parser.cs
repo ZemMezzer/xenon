@@ -784,7 +784,11 @@ internal sealed partial class Parser
         if (Current.Kind == SyntaxKind.ColonToken)
         {
             colon = NextToken();
-            if (AtKeywordCursor) Offer("this", "base");
+            if (AtKeywordCursor)
+            {
+                _keywordsOnly = true;
+                Offer("this", "base");
+            }
             baseKeyword = Current.Kind is SyntaxKind.BaseKeyword or SyntaxKind.ThisKeyword
                 ? NextToken()
                 : MatchToken(SyntaxKind.BaseKeyword);

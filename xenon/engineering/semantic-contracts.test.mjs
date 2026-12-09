@@ -247,6 +247,23 @@ test("forbidding a completion needs a positive witness at the same position", ()
   }
 });
 
+test("a matching field classification rejects a second token inside its range", () => {
+  const tokens = ["1:5-10 Value | field static", "1:10-11 ( | operator"];
+  const data = experiment("tokens", { kind: "token", text: "Value", type: "field", modifiers: ["static"] }, tokens);
+  assert.equal(data.check().state, "PASS");
+  data.context.actual = [tokens[0], "1:6-9 alu | parameter", tokens[1]];
+  assert.equal(data.check().state, "FAIL");
+});
+
+test("a directive cannot have both macro and string classifications on the same bytes", () => {
+  const macro = "1:5-8 #if | macro";
+  const data = experiment("tokens", { kind: "directiveToken", marker: "declaration", spelling: "#if" }, [macro]);
+  data.context.anchors = [{ ...anchor, trivia: { kind: "directive", start: declaration.offset, spelling: "#if" } }];
+  assert.equal(data.check().state, "PASS");
+  data.context.actual = [macro, "1:5-8 #if | string"];
+  assert.equal(data.check().state, "FAIL");
+});
+
 test("operation predicates inspect the selected value and reject unrelated results", () => {
   const cases = [
     ["compiler", { kind: "compiler", node: "DestructorDeclaration", spelling: "Value", tokenKind: "IdentifierToken" },
@@ -351,18 +368,24 @@ test("special members stay off the member list of an owner with that exact proto
   assert.equal(data.check().state, "FAIL");
 });
 
-test("constructor initializer keywords require a resolved delegation site and exclude statement introducers", () => {
+test("constructor initializer offers exactly the two grammar keywords at a resolved delegation site", () => {
   const target = "Item(int n)";
   const keyword = label => ({ label, detail: "keyword", kind: 14 });
   const data = experiment("completion", { kind: "constructorInitializerKeywords", selected: target },
     { isIncomplete: false, items: ["this", "base"].map(keyword) });
   data.context.anchors = [{ ...anchor, symbol: target, nodes: ["ConstructorDeclaration"], tokenKind: "ThisKeyword" }];
   assert.equal(data.check().state, "PASS");
-  data.context.actual.items.pop();
+  const valid = data.context.actual.items;
+  for (const items of [[valid[0]], [...valid, keyword("await")], [...valid, keyword("base")],
+    [...valid, { label: "Item", kind: 22, detail: "Item · struct" }],
+    [...valid, { ...keyword("await"), kind: 3 }], [valid[0], { ...valid[1], detail: "symbol" }]]) {
+    data.context.actual.items = items;
+    assert.equal(data.check().state, "FAIL");
+  }
+  data.context.actual.items = [...valid, { label: "snippet", kind: 15, insertTextFormat: 2 }];
   assert.equal(data.check().state, "FAIL");
-  data.context.actual.items.push(keyword("base"), keyword("return"));
-  assert.equal(data.check().state, "FAIL");
-  data.context.actual.items.pop();
+  data.contract.layer = data.context.layer = "editor";
+  assert.equal(data.check().state, "PASS");
   data.context.anchors[0].nodes = ["CallExpression"];
   assert.equal(data.check().state, "FAIL");
 });

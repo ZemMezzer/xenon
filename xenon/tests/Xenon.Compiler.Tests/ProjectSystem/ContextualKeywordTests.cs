@@ -7,6 +7,29 @@ namespace Xenon.Compiler.Tests.ProjectSystem;
 public sealed class ContextualKeywordTests
 {
     [Theory]
+    [InlineData("|")]
+    [InlineData("ba|")]
+    [InlineData("|base(1)")]
+    public async Task ConstructorInitializerTargetOnlyOffersThisAndBase(string markedTarget)
+    {
+        const string prefix = "namespace Probe; struct Parent { public Parent(int n) {} } " +
+            "struct Item : Parent { public Item(int count) : ";
+        string marked = prefix + markedTarget + " {} }";
+        int position = marked.IndexOf('|');
+        using var directory = new WorkspaceTestDirectory();
+        using var workspace = Workspace.CreateOpenLooseDocument(directory.PathOf("main.xe"),
+            marked.Remove(position, 1), new DocumentVersion(1));
+        var snapshot = workspace.CurrentSnapshot;
+        var document = snapshot.Documents.Single();
+        var context = document.SyntaxTree.GetCompletionContext(position);
+        Assert.True(context.KeywordsOnly);
+        Assert.Equal(new[] { "base", "this" }, context.Keywords.ToArray());
+        var items = await new DocumentLanguageServices(snapshot, document.Id).GetCompletionsAsync(position);
+        Assert.All(items, item => Assert.Null(item.Kind));
+        Assert.Equal(new[] { "base", "this" }, items.Select(item => item.Name).Order().ToArray());
+    }
+
+    [Theory]
     [InlineData("|", "namespace using struct public", "return if await")]
     [InlineData("using Lib; |", "using namespace struct", "if return await")]
     [InlineData("namespace N; |", "struct interface async extern", "using namespace try")]

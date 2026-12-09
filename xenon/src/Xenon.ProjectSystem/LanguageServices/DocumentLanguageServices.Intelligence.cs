@@ -77,6 +77,10 @@ public sealed partial class DocumentLanguageServices
                 (ReferenceEquals(type, allocation.Type) || position >= type.NameParts[0].Location.Span.Start))
             .OrderBy(type => SyntaxNavigator.GetSpan(type).Length).FirstOrDefault();
         int depth = name?.DotTokens.Count(dot => dot.Location.Span.End <= position) ?? 0;
+        SyntaxCompletionContext? context = access is null && import is null && depth == 0
+            ? Document.SyntaxTree.GetCompletionContext(position, CancellationToken) : null;
+        if (context is { KeywordsOnly: true } targets)
+            return targets.Keywords.Select(word => new CompletionCandidate(word, null, KeywordCompletionDetail(word), null)).ToArray();
         IEnumerable<Symbol> symbols = import is not null
             ? model.GetUsingCompletionSymbols(Document.SyntaxTree, import, position, CancellationToken)
             : depth > 0 ? model.GetQualifiedTypeCompletions(Document.SyntaxTree,
@@ -101,9 +105,8 @@ public sealed partial class DocumentLanguageServices
                 instanceCompletion && symbol is FunctionSymbol { IsExtension: true }
                     ? EditorSymbolKind.Method : EditorSymbolClassifier.GetKind(symbol),
                 SymbolDisplay.CallSignature(symbol, instanceCompletion, receiver.Type as GenericParameterSymbol), symbol.Documentation)).ToList();
-        if (access is null && import is null && depth == 0)
+        if (context is { Keywords: var keywords })
         {
-            var keywords = Document.SyntaxTree.GetCompletionKeywords(position, CancellationToken);
             if (allocation is null && keywords.Contains("new"))
                 foreach (var op in model.GetTaskCompletionOperators(Document.SyntaxTree, position, visible, CancellationToken))
                     items.Add(new CompletionCandidate(OperatorFacts.GetSpelling(op.OperatorKind!.Value), EditorSymbolKind.Function,

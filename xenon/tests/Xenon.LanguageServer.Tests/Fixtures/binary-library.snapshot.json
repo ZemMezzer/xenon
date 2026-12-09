@@ -113,6 +113,9 @@
   "source-first": {
     "diagnostics": [],
     "editorKind": "LocalVariable",
+    "facts": [
+      "xelib-initializer:F:N:1:Resources:Load:0:(T:2:Resources.Item)->T:2:Resources.Item:1:0:False:False"
+    ],
     "nodes": [
       "CompilationUnit",
       "FunctionDeclaration",
@@ -127,6 +130,9 @@
   "source-slot": {
     "diagnostics": [],
     "editorKind": "Method",
+    "facts": [
+      "xelib:F:T:3:Resources.Reader:Read:0:(T:2:Resources.Item)->T:2:Resources.Item:2:0:False:False"
+    ],
     "nodes": [
       "CompilationUnit",
       "FunctionDeclaration",
@@ -149,6 +155,9 @@
   "source-identity": {
     "diagnostics": [],
     "editorKind": "Function",
+    "facts": [
+      "xelib:F:N:1:Resources:Identity:1:(G:N:1:Resources/Identity:0)->G:N:1:Resources/Identity:0:1:0:False:False"
+    ],
     "nodes": [
       "CompilationUnit",
       "FunctionDeclaration",
@@ -184,6 +193,9 @@
   "source-invalid": {
     "diagnostics": [
       "XE2003"
+    ],
+    "facts": [
+      "xelib-argument:F:N:1:Resources:Load:0:(T:2:Resources.Item)->T:2:Resources.Item:1:0:False:False"
     ],
     "nodes": [
       "CompilationUnit",

@@ -107,12 +107,14 @@
         {
           "id": "source-first",
           "at": "bound",
-          "method": "compiler"
+          "method": "compiler",
+          "compilerFacts": true
         },
         {
           "id": "source-slot",
           "at": "slot",
-          "method": "compiler"
+          "method": "compiler",
+          "compilerFacts": true
         },
         {
           "id": "client-implementation",
@@ -123,7 +125,8 @@
         {
           "id": "source-identity",
           "at": "identity",
-          "method": "compiler"
+          "method": "compiler",
+          "compilerFacts": true
         },
         {
           "id": "specialized-type",
@@ -167,7 +170,8 @@
         {
           "id": "source-invalid",
           "at": "fault.start",
-          "method": "compiler"
+          "method": "compiler",
+          "compilerFacts": true
         }
       ]
     },

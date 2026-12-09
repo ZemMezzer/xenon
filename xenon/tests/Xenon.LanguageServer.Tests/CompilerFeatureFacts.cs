@@ -42,9 +42,21 @@ public sealed partial class LanguageFixtureTests
         }
         if (symbol is FunctionSymbol { DelegatesToThisConstructor: true }) facts.Add("delegates-to-this");
         if (symbol is SyntheticMemberSymbol) facts.Add("synthetic-member");
-        if (symbol?.GetOriginalDefinition() is { IsSourceDefined: false, Origin: { Kind: SymbolOriginKind.Library,
-                LibraryContentIdentity: { Length: > 0 }, LibrarySymbolKey: { Length: > 0 } key } })
-            facts.Add("xelib:" + key);
+        void AddLibraryOrigin(string role, Symbol? boundSymbol)
+        {
+            if (boundSymbol?.GetOriginalDefinition() is { IsSourceDefined: false, Origin: { Kind: SymbolOriginKind.Library,
+                    LibraryContentIdentity: { Length: > 0 }, LibrarySymbolKey: { Length: > 0 } key } })
+                facts.Add(role + key);
+        }
+
+        AddLibraryOrigin("xelib:", symbol);
+        if (model is not null && symbol is LocalVariableSymbol &&
+            enclosing.OfType<VariableDeclarationStatementSyntax>().LastOrDefault() is { Initializer: CallExpressionSyntax initializer } declaration &&
+            ReferenceEquals(model.GetDeclaredSymbol(declaration), symbol))
+            AddLibraryOrigin("xelib-initializer:", model.GetSymbolInfo(initializer).Symbol);
+        if (model is not null && enclosing.OfType<CallExpressionSyntax>().LastOrDefault() is { } call &&
+            call.Arguments.Any(argument => ReferenceEquals(argument, enclosing[^1])))
+            AddLibraryOrigin("xelib-argument:", model.GetSymbolInfo(call).Symbol);
         if (enclosing.OfType<NewExpressionSyntax>().LastOrDefault() is { } creation)
         {
             if (creation.IsArrayAllocation) facts.Add("array-allocation");

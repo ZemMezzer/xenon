@@ -10,6 +10,38 @@ namespace Xenon.LanguageServer.Tests;
 public sealed class ProcessProtocolParityTests
 {
     [Fact]
+    public async Task ConstructorTargetsAndEditedArgumentsOfferDistinctCompletionsOnStdio()
+    {
+        const string prefix = "namespace Build; struct Parent { public Parent(int n) {} } " +
+            "struct Item : Parent { public Item(int count) : ";
+        const string initial = prefix + " {} }";
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", initial)).AbsoluteUri;
+        await using var client = new LspProcessClient(Path.Combine(AppContext.BaseDirectory, "xenon.dll"));
+        await client.RequestAsync("initialize", new { rootUri = uri, capabilities = new { } });
+        await client.NotifyAsync("initialized", new { });
+        await client.NotifyAsync("textDocument/didOpen", new { textDocument = new { uri, version = 1, text = initial } });
+        var targets = await At(prefix.Length);
+        Assert.All(targets, item => Assert.Equal(14, item.GetProperty("kind").GetInt32()));
+        Assert.Equal(new[] { "base", "this" }, targets.Select(item => item.GetProperty("label").GetString()).Order().ToArray());
+        const string edited = prefix + "base(count) {} }";
+        await client.NotifyAsync("textDocument/didChange", new { textDocument = new { uri, version = 2 },
+            contentChanges = new[] { new { text = edited } } });
+        var arguments = await At(prefix.Length + "base(".Length);
+        Assert.Contains(arguments, item => item.GetProperty("label").GetString() == "new" && item.GetProperty("kind").GetInt32() == 14);
+        Assert.Contains(arguments, item => item.GetProperty("label").GetString() == "Item" && item.GetProperty("kind").GetInt32() == 22);
+        Assert.Equal((0, string.Empty), await client.ShutdownAsync());
+
+        async Task<JsonElement[]> At(int character)
+        {
+            var reply = await client.RequestAsync("textDocument/completion", new { textDocument = new { uri }, position = new { line = 0, character } });
+            var result = reply.GetProperty("result");
+            Assert.False(result.GetProperty("isIncomplete").GetBoolean());
+            return result.GetProperty("items").EnumerateArray().ToArray();
+        }
+    }
+
+    [Fact]
     public async Task ReturnOperandAndEditedStatementOfferContextualCompletionsOnStdio()
     {
         const string source = "int Main() { var answer = 42; return answer; }";

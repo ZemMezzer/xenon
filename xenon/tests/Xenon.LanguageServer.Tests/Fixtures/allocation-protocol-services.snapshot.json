@@ -409,54 +409,6 @@
     "isIncomplete": false,
     "items": [
       {
-        "detail": "Lifetime · namespace",
-        "filterText": "Lifetime",
-        "insertText": "Lifetime",
-        "kind": 9,
-        "label": "Lifetime",
-        "sortText": "0_Lifetime"
-      },
-      {
-        "detail": "Item · struct",
-        "filterText": "Item",
-        "insertText": "Item",
-        "kind": 22,
-        "label": "Item",
-        "sortText": "0_Item"
-      },
-      {
-        "detail": "Num · struct",
-        "filterText": "Num",
-        "insertText": "Num",
-        "kind": 22,
-        "label": "Num",
-        "sortText": "0_Num"
-      },
-      {
-        "detail": "Pool · struct",
-        "filterText": "Pool",
-        "insertText": "Pool",
-        "kind": 22,
-        "label": "Pool",
-        "sortText": "0_Pool"
-      },
-      {
-        "detail": "void Run(Pool* pool, Num value) · function",
-        "filterText": "Run",
-        "insertText": "Run",
-        "kind": 3,
-        "label": "Run",
-        "sortText": "0_Run"
-      },
-      {
-        "detail": "Target · struct",
-        "filterText": "Target",
-        "insertText": "Target",
-        "kind": 22,
-        "label": "Target",
-        "sortText": "0_Target"
-      },
-      {
         "detail": "keyword",
         "filterText": "base",
         "insertText": "base",
