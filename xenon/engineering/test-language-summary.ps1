@@ -9,7 +9,7 @@ try {
         $gates[$name] = @{ state = 'PASS'; log = "$name.log"; started = '2001-01-01T00:00:01Z'; finished = '2001-01-01T00:00:02Z' }
         $null = New-Item -ItemType File -Path (Join-Path $directory "$name.log")
     }
-    $control = @{ state = 'PASS'; runId = $id; started = '2001-01-01T00:00:00Z'; finished = '2001-01-01T00:00:03Z'; gates = $gates }
+    $control = @{ scope = 'core'; state = 'PASS'; runId = $id; started = '2001-01-01T00:00:00Z'; finished = '2001-01-01T00:00:03Z'; gates = $gates }
     $producerId = [guid]::NewGuid().ToString()
     $control.gates.coverage.result = @{ id = $producerId }
     $coverageLog = Join-Path $directory 'coverage.log'
@@ -20,6 +20,8 @@ try {
         throw 'The evidence validator accepted an invalid run'
     }
     foreach ($change in @(
+        { $copy.Remove('scope') },
+        { $copy.scope = 'vscode' },
         { $copy.gates.Remove('coverage') },
         { $copy.gates.lsp.state = 'NOT_RUN' },
         { $copy.gates.impact.state = 'FAIL' },

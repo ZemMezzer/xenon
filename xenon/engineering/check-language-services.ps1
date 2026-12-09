@@ -18,7 +18,7 @@ $gates = [ordered]@{}
 foreach ($name in Get-LanguageServiceGateNames) {
     $gates[$name] = [ordered]@{ state = 'NOT_RUN' }
 }
-$summary = [ordered]@{ runId = $runId; started = [DateTimeOffset]::UtcNow.ToString('o'); state = 'NOT_RUN'; gates = $gates }
+$summary = [ordered]@{ scope = 'core'; runId = $runId; started = [DateTimeOffset]::UtcNow.ToString('o'); state = 'NOT_RUN'; gates = $gates }
 function Save-Summary {
     $summary | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath "$summaryFile.tmp" -Encoding utf8
     [IO.File]::Move("$summaryFile.tmp", $summaryFile, $true)

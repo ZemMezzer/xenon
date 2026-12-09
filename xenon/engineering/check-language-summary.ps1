@@ -9,6 +9,7 @@ function Get-LanguageCoverageRunId([string]$LogPath) {
 }
 
 function Assert-LanguageServiceSummary([System.Collections.IDictionary]$Summary, [string]$Directory) {
+    if ($Summary.scope -cne 'core') { throw 'Expected a core validation summary' }
     $id = Split-Path $Directory -Leaf
     if ($id -cne ([guid]$id).ToString() -or $Summary.runId -cne $id -or $Summary.state -cne 'PASS') {
         throw 'Evidence directory, run identity or outcome differs'
