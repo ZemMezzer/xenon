@@ -227,6 +227,16 @@
     "tokenKind": "IdentifierToken",
     "tokenStart": 241
   },
+  "type-head": [
+    {
+      "detail": "type-forming keyword",
+      "filterText": "unique",
+      "insertText": "unique",
+      "kind": 14,
+      "label": "unique",
+      "sortText": "9_unique"
+    }
+  ],
   "invalid": [
     {
       "code": "XE2008",

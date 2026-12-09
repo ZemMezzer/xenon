@@ -160,6 +160,28 @@
       "type": "Paint"
     }
   ],
+  "compiler-import-target": {
+    "diagnostics": [],
+    "editorKind": "Namespace",
+    "nodes": [
+      "CompilationUnit",
+      "UsingDirective"
+    ],
+    "spelling": "Tools",
+    "symbol": "Tools",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 6
+  },
+  "import-namespace": [
+    {
+      "detail": "Tools · namespace",
+      "filterText": "Tools",
+      "insertText": "Tools",
+      "kind": 9,
+      "label": "Tools",
+      "sortText": "0_Tools"
+    }
+  ],
   "source-export": {
     "diagnostics": [],
     "editorKind": "Function",

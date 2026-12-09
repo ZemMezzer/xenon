@@ -227,6 +227,16 @@
     "tokenKind": "IdentifierToken",
     "tokenStart": 241
   },
+  "type-head": [
+    {
+      "detail": "type-forming keyword",
+      "filterText": "shared",
+      "insertText": "shared",
+      "kind": 14,
+      "label": "shared",
+      "sortText": "9_shared"
+    }
+  ],
   "invalid": [
     {
       "code": "XE2008",

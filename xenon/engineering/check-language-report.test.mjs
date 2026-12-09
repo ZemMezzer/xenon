@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { verifyLanguageReport } from "./check-language-report.mjs";
+import { evaluate } from "./feature-coverage.mjs";
 import { acceptsLayer, expandLayerBindings, layers } from "./coverage-layers.mjs";
 
 test("the wrapper rejects stale reports, omitted cells and skipped required layers despite a PASS summary", () => {
@@ -37,6 +38,31 @@ test("the wrapper rejects stale reports, omitted cells and skipped required laye
   }
   const start = report.run.started;
   assert.equal(verifyLanguageReport(report, start).id, report.run.id);
+  // Exercise the evaluator and the report gate together. Keep the surrounding
+  // PASS summary and genuine binding IDs even when a required result is absent.
+  const dir = new URL("../tests/Xenon.LanguageServer.Tests/Fixtures/", import.meta.url);
+  const read = file => JSON.parse(readFileSync(new URL(file, dir), "utf8"));
+  const fixtures = readdirSync(dir).filter(f => f.endsWith(".fixture.json")).map(f => f.slice(0, -13));
+  const cases = Object.fromEntries(fixtures.map(name => [name, { fixture: read(name + ".fixture.json") }]));
+  const managed = Object.fromEntries(fixtures.map(name => [name, read(name + ".snapshot.json")]));
+  const catalog = expandLayerBindings(JSON.parse(readFileSync(new URL("./language-service-contracts.json", import.meta.url))));
+  const target = "struct-construction-services", query = "completion";
+  const bound = row => row.layer === "lsp" && row.fixture === target && row.query === query;
+  const observed = { lsp: { [target]: { [query]: managed[target][query] } } };
+  for (const [expected, contracts, external] of [
+    ["PASS", catalog, observed],
+    ["NOT_RUN", catalog, {}],
+    ["MISSING", catalog.filter(c => !bound(c)), observed],
+  ]) {
+    const cell = evaluate(features, cases, managed, {}, contracts, external).structs.completion;
+    const executed = cell.evidence.find(bound);
+    assert.equal(executed.assertions[0].id, "bound-candidate");
+    assert.equal(executed.assertions[0].state, expected);
+    const copy = structuredClone(report);
+    copy.features.structs.completion.evidence.find(bound).assertions = executed.assertions;
+    if (expected === "PASS") assert.equal(verifyLanguageReport(copy, start).id, report.run.id);
+    else assert.throws(() => verifyLanguageReport(copy, start), /Unsuccessful or misattributed assertion/);
+  }
   assert.throws(() => verifyLanguageReport(report, "2000-01-02"), /stale/);
   const changes = [
     r => delete r.features.destructors.workspaceSymbols,

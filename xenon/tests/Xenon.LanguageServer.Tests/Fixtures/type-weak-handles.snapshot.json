@@ -229,6 +229,16 @@
     "tokenKind": "IdentifierToken",
     "tokenStart": 246
   },
+  "type-head": [
+    {
+      "detail": "type-forming keyword",
+      "filterText": "weak",
+      "insertText": "weak",
+      "kind": 14,
+      "label": "weak",
+      "sortText": "9_weak"
+    }
+  ],
   "invalid": [
     {
       "code": "XE2226",

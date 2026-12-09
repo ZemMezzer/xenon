@@ -2,7 +2,7 @@
   "entry": "Services.xeproj",
   "files": {
     "Services.xeproj": "[project]\nname=\"Services\"\ntype=\"static-library\"\n[source]\nroot=\".\"\n",
-    "main.xe": "/*@using*/using Tools;\nnamespace ImportUser;\nPaint /*@routine*/Render(Reader api, Paint input) {\n    var /*@bound*/mixed/*@hint*/ = /*@callee*/Blend(/*@argument*/input);\n    return api./*@slot*/Read(mixed);\n}\n",
+    "main.xe": "/*@using*/using /*@importedNamespace*/Tools;\nnamespace ImportUser;\nPaint /*@routine*/Render(Reader api, Paint input) {\n    var /*@bound*/mixed/*@hint*/ = /*@callee*/Blend(/*@argument*/input);\n    return api./*@slot*/Read(mixed);\n}\n",
     "tools.xe": "namespace Tools;\npublic struct /*@paint*/Paint { public int Value; }\npublic interface Reader { Paint /*@decl-slot*/Read(Paint input); }\npublic struct Brush : Reader { public Paint /*@method*/Read(Paint input) { return input; } }\npublic Paint /*@definition*/Blend(Paint input) { return input; }\n"
   },
   "steps": [
@@ -89,6 +89,18 @@
           "id": "inference",
           "method": "inlayHints",
           "at": "hint",
+          "direct": true
+        },
+        {
+          "id": "compiler-import-target",
+          "method": "compiler",
+          "at": "importedNamespace"
+        },
+        {
+          "id": "import-namespace",
+          "method": "textDocument/completion",
+          "at": "importedNamespace",
+          "label": "Tools",
           "direct": true
         }
       ]

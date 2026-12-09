@@ -3130,6 +3130,20 @@
           "ids": [
             "specific-error"
           ]
+        },
+        {
+          "capability": "completion",
+          "layers": [
+            "languageServices",
+            "session",
+            "lsp",
+            "editor"
+          ],
+          "fixture": "type-unique-handles",
+          "query": "type-head",
+          "ids": [
+            "ownership-type"
+          ]
         }
       ]
     },
@@ -3373,6 +3387,20 @@
           "ids": [
             "specific-error"
           ]
+        },
+        {
+          "capability": "completion",
+          "layers": [
+            "languageServices",
+            "session",
+            "lsp",
+            "editor"
+          ],
+          "fixture": "type-shared-handles",
+          "query": "type-head",
+          "ids": [
+            "ownership-type"
+          ]
         }
       ]
     },
@@ -3615,6 +3643,20 @@
           "query": "invalid",
           "ids": [
             "specific-error"
+          ]
+        },
+        {
+          "capability": "completion",
+          "layers": [
+            "languageServices",
+            "session",
+            "lsp",
+            "editor"
+          ],
+          "fixture": "type-weak-handles",
+          "query": "type-head",
+          "ids": [
+            "ownership-type"
           ]
         }
       ]
@@ -16279,6 +16321,15 @@
           "tokenKind": "IdentifierToken",
           "editorKind": "LocalVariable",
           "symbol": "Paint mixed"
+        },
+        {
+          "fixture": "project-import-services",
+          "query": "compiler-import-target",
+          "node": "UsingDirective",
+          "editorKind": "Namespace",
+          "symbol": "Tools",
+          "tokenKind": "IdentifierToken",
+          "spelling": "Tools"
         }
       ],
       "requiredAssertions": [
@@ -16468,6 +16519,20 @@
           "query": "inference",
           "ids": [
             "inferred-type"
+          ]
+        },
+        {
+          "capability": "completion",
+          "layers": [
+            "languageServices",
+            "session",
+            "lsp",
+            "editor"
+          ],
+          "fixture": "project-import-services",
+          "query": "import-namespace",
+          "ids": [
+            "import-target"
           ]
         }
       ]

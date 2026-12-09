@@ -7227,6 +7227,28 @@
   },
   {
     "feature": "unique-handles",
+    "capability": "completion",
+    "layers": [
+      "languageServices",
+      "session",
+      "lsp",
+      "editor"
+    ],
+    "fixture": "type-unique-handles",
+    "query": "type-head",
+    "assertions": [
+      {
+        "id": "ownership-type",
+        "kind": "completion",
+        "at": "form",
+        "label": "unique",
+        "itemKind": 14,
+        "detail": "type-forming keyword"
+      }
+    ]
+  },
+  {
+    "feature": "unique-handles",
     "capability": "signatureHelp",
     "layers": [
       "languageServices",
@@ -7486,6 +7508,28 @@
   },
   {
     "feature": "shared-handles",
+    "capability": "completion",
+    "layers": [
+      "languageServices",
+      "session",
+      "lsp",
+      "editor"
+    ],
+    "fixture": "type-shared-handles",
+    "query": "type-head",
+    "assertions": [
+      {
+        "id": "ownership-type",
+        "kind": "completion",
+        "at": "form",
+        "label": "shared",
+        "itemKind": 14,
+        "detail": "type-forming keyword"
+      }
+    ]
+  },
+  {
+    "feature": "shared-handles",
     "capability": "signatureHelp",
     "layers": [
       "languageServices",
@@ -7740,6 +7784,28 @@
         "label": "Read",
         "itemKind": 3,
         "detail": "int readonly Read() · method"
+      }
+    ]
+  },
+  {
+    "feature": "weak-handles",
+    "capability": "completion",
+    "layers": [
+      "languageServices",
+      "session",
+      "lsp",
+      "editor"
+    ],
+    "fixture": "type-weak-handles",
+    "query": "type-head",
+    "assertions": [
+      {
+        "id": "ownership-type",
+        "kind": "completion",
+        "at": "form",
+        "label": "weak",
+        "itemKind": 14,
+        "detail": "type-forming keyword"
       }
     ]
   },
@@ -23082,6 +23148,28 @@
         "label": "Blend",
         "itemKind": 3,
         "detail": "Paint Blend(Paint input) · function"
+      }
+    ]
+  },
+  {
+    "feature": "imports",
+    "capability": "completion",
+    "layers": [
+      "languageServices",
+      "session",
+      "lsp",
+      "editor"
+    ],
+    "fixture": "project-import-services",
+    "query": "import-namespace",
+    "assertions": [
+      {
+        "id": "import-target",
+        "kind": "completion",
+        "at": "importedNamespace",
+        "label": "Tools",
+        "itemKind": 9,
+        "detail": "Tools · namespace"
       }
     ]
   },
