@@ -1,0 +1,1123 @@
+{
+  "compiler-indexers": {
+    "diagnostics": [],
+    "editorKind": "Indexer",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "IndexerDeclaration"
+    ],
+    "spelling": "this",
+    "symbol": "Item this[int key]",
+    "tokenKind": "ThisKeyword",
+    "tokenStart": 645
+  },
+  "compiler-static-members": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "static",
+    "tokenKind": "StaticKeyword",
+    "tokenStart": 487
+  },
+  "compiler-properties": {
+    "diagnostics": [],
+    "editorKind": "Property",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "PropertyDeclaration"
+    ],
+    "spelling": "Current",
+    "symbol": "Item Current",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 559
+  },
+  "compiler-virtual-dispatch": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "facts": [
+      "overrides-dispatch-slot"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Get",
+    "symbol": "Item Get(int key)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 389
+  },
+  "compiler-inheritance": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "NamedType"
+    ],
+    "spelling": "Base",
+    "symbol": "Base",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 350
+  },
+  "compiler-interfaces": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration"
+    ],
+    "spelling": "IRead",
+    "symbol": "IRead",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 108
+  },
+  "compiler-structs": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Item",
+    "symbol": "Item",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 25
+  },
+  "st-ctor": [
+    "15:12-16 Item | type"
+  ],
+  "ho-ctor": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic Item(int number)\n```"
+    },
+    "range": "15:12..15:16"
+  },
+  "df-ctor": [
+    {
+      "range": "1:40..1:44",
+      "uri": "main.xe"
+    }
+  ],
+  "td-ctor": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-ctor": [
+    {
+      "range": "15:12..15:16",
+      "uri": "main.xe"
+    },
+    {
+      "range": "1:40..1:44",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:112..3:116",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:56..3:60",
+      "uri": "main.xe"
+    },
+    {
+      "range": "5:47..5:51",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-ctorRenamedItem": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "RenamedItem",
+          "range": "15:12..15:16"
+        },
+        {
+          "newText": "RenamedItem",
+          "range": "12:0..12:4"
+        },
+        {
+          "newText": "RenamedItem",
+          "range": "10:20..10:24"
+        },
+        {
+          "newText": "RenamedItem",
+          "range": "9:20..9:24"
+        },
+        {
+          "newText": "RenamedItem",
+          "range": "8:12..8:16"
+        },
+        {
+          "newText": "RenamedItem",
+          "range": "7:18..7:22"
+        },
+        {
+          "newText": "RenamedItem",
+          "range": "6:11..6:15"
+        },
+        {
+          "newText": "RenamedItem",
+          "range": "5:47..5:51"
+        },
+        {
+          "newText": "RenamedItem",
+          "range": "5:20..5:24"
+        },
+        {
+          "newText": "RenamedItem",
+          "range": "3:147..3:151"
+        },
+        {
+          "newText": "RenamedItem",
+          "range": "3:112..3:116"
+        },
+        {
+          "newText": "RenamedItem",
+          "range": "3:84..3:88"
+        },
+        {
+          "newText": "RenamedItem",
+          "range": "3:56..3:60"
+        },
+        {
+          "newText": "RenamedItem",
+          "range": "3:29..3:33"
+        },
+        {
+          "newText": "RenamedItem",
+          "range": "2:18..2:22"
+        },
+        {
+          "newText": "RenamedItem",
+          "range": "1:40..1:44"
+        },
+        {
+          "newText": "RenamedItem",
+          "range": "1:7..1:11"
+        }
+      ]
+    }
+  },
+  "co-ctorItem": [
+    {
+      "detail": "Item · struct",
+      "filterText": "Item",
+      "insertText": "Item",
+      "kind": 22,
+      "label": "Item",
+      "sortText": "0_Item"
+    }
+  ],
+  "ds-document": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Number",
+              "kind": 8,
+              "name": "Number",
+              "range": "1:14..1:32",
+              "selectionRange": "1:25..1:31"
+            },
+            {
+              "detail": "Item(int number)",
+              "kind": 9,
+              "name": "Item",
+              "range": "1:33..1:77",
+              "selectionRange": "1:40..1:44"
+            }
+          ],
+          "detail": "Item",
+          "kind": 23,
+          "name": "Item",
+          "range": "1:0..1:79",
+          "selectionRange": "1:7..1:11"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item Fetch(int key)",
+              "kind": 6,
+              "name": "Fetch",
+              "range": "2:18..2:38",
+              "selectionRange": "2:23..2:28"
+            }
+          ],
+          "detail": "IRead",
+          "kind": 11,
+          "name": "IRead",
+          "range": "2:0..2:40",
+          "selectionRange": "2:10..2:15"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item Get(int key)",
+              "kind": 6,
+              "name": "Get",
+              "range": "3:14..3:68",
+              "selectionRange": "3:34..3:37"
+            },
+            {
+              "detail": "Item Current",
+              "kind": 7,
+              "name": "Current",
+              "range": "3:69..3:131",
+              "selectionRange": "3:89..3:96"
+            },
+            {
+              "detail": "Item this[int key]",
+              "kind": 7,
+              "name": "this",
+              "range": "3:132..3:194",
+              "selectionRange": "3:152..3:156"
+            }
+          ],
+          "detail": "Base",
+          "kind": 23,
+          "name": "Base",
+          "range": "3:0..3:196",
+          "selectionRange": "3:7..3:11"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item Get(int key)",
+              "kind": 6,
+              "name": "Get",
+              "range": "5:4..5:59",
+              "selectionRange": "5:25..5:28"
+            },
+            {
+              "detail": "Item Fetch(int key)",
+              "kind": 6,
+              "name": "Fetch",
+              "range": "6:4..6:51",
+              "selectionRange": "6:16..6:21"
+            },
+            {
+              "detail": "Item Default",
+              "kind": 8,
+              "name": "Default",
+              "range": "7:4..7:31",
+              "selectionRange": "7:23..7:30"
+            },
+            {
+              "detail": "Item backing",
+              "kind": 8,
+              "name": "backing",
+              "range": "8:4..8:25",
+              "selectionRange": "8:17..8:24"
+            },
+            {
+              "detail": "Item Current",
+              "kind": 7,
+              "name": "Current",
+              "range": "9:4..9:85",
+              "selectionRange": "9:25..9:32"
+            },
+            {
+              "detail": "Item this[int key]",
+              "kind": 7,
+              "name": "this",
+              "range": "10:4..10:67",
+              "selectionRange": "10:25..10:29"
+            }
+          ],
+          "detail": "Leaf",
+          "kind": 23,
+          "name": "Leaf",
+          "range": "4:0..11:1",
+          "selectionRange": "4:7..4:11"
+        },
+        {
+          "detail": "Item Use(Leaf leaf, IRead reader)",
+          "kind": 12,
+          "name": "Use",
+          "range": "12:0..20:1",
+          "selectionRange": "12:5..12:8"
+        }
+      ],
+      "detail": "Shapes",
+      "kind": 3,
+      "name": "Shapes",
+      "range": "0:0..20:1",
+      "selectionRange": "0:10..0:16"
+    }
+  ],
+  "ws-documentItem": [
+    {
+      "containerName": "Shapes",
+      "kind": 23,
+      "location": {
+        "range": "1:7..1:11",
+        "uri": "main.xe"
+      },
+      "name": "Item"
+    },
+    {
+      "containerName": "Shapes.Item",
+      "kind": 9,
+      "location": {
+        "range": "1:40..1:44",
+        "uri": "main.xe"
+      },
+      "name": "Item"
+    },
+    {
+      "containerName": "Shapes.Item",
+      "kind": 8,
+      "location": {
+        "range": "1:25..1:31",
+        "uri": "main.xe"
+      },
+      "name": "Number"
+    }
+  ],
+  "ih-document": [
+    {
+      "position": 735,
+      "type": "Item"
+    },
+    {
+      "position": 760,
+      "type": "Item"
+    },
+    {
+      "position": 789,
+      "type": "Item"
+    },
+    {
+      "position": 810,
+      "type": "Item"
+    },
+    {
+      "position": 850,
+      "type": "Item"
+    },
+    {
+      "position": 874,
+      "type": "Item"
+    }
+  ],
+  "sg-ctorArg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Item(int number)",
+        "parameters": [
+          {
+            "label": "int number"
+          }
+        ]
+      }
+    ]
+  },
+  "im-parent": [
+    {
+      "range": "4:7..4:11",
+      "uri": "main.xe"
+    }
+  ],
+  "st-contract": [
+    "4:20-25 IRead | interface abstract"
+  ],
+  "ho-contract": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic interface IRead\n```"
+    },
+    "range": "4:20..4:25"
+  },
+  "df-contract": [
+    {
+      "range": "2:10..2:15",
+      "uri": "main.xe"
+    }
+  ],
+  "td-contract": [
+    {
+      "range": "2:10..2:15",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-contract": [
+    {
+      "range": "12:20..12:25",
+      "uri": "main.xe"
+    },
+    {
+      "range": "2:10..2:15",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:20..4:25",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-contractRenamedIRead": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "RenamedIRead",
+          "range": "12:20..12:25"
+        },
+        {
+          "newText": "RenamedIRead",
+          "range": "4:20..4:25"
+        },
+        {
+          "newText": "RenamedIRead",
+          "range": "2:10..2:15"
+        }
+      ]
+    }
+  },
+  "co-contractIRead": [
+    {
+      "detail": "IRead · interface",
+      "filterText": "IRead",
+      "insertText": "IRead",
+      "kind": 8,
+      "label": "IRead",
+      "sortText": "0_IRead"
+    }
+  ],
+  "ws-documentIRead": [
+    {
+      "containerName": "Shapes",
+      "kind": 11,
+      "location": {
+        "range": "2:10..2:15",
+        "uri": "main.xe"
+      },
+      "name": "IRead"
+    },
+    {
+      "containerName": "Shapes.IRead",
+      "kind": 6,
+      "location": {
+        "range": "2:23..2:28",
+        "uri": "main.xe"
+      },
+      "name": "Fetch"
+    }
+  ],
+  "sg-fetchArg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Item Fetch(int key)",
+        "parameters": [
+          {
+            "label": "int key"
+          }
+        ]
+      }
+    ]
+  },
+  "im-contract": [
+    {
+      "range": "4:7..4:11",
+      "uri": "main.xe"
+    }
+  ],
+  "st-parent": [
+    "4:14-18 Base | type"
+  ],
+  "ho-parent": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic struct Base\n```"
+    },
+    "range": "4:14..4:18"
+  },
+  "df-parent": [
+    {
+      "range": "3:7..3:11",
+      "uri": "main.xe"
+    }
+  ],
+  "td-parent": [
+    {
+      "range": "3:7..3:11",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-parent": [
+    {
+      "range": "3:7..3:11",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:14..4:18",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-parentRenamedBase": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "RenamedBase",
+          "range": "4:14..4:18"
+        },
+        {
+          "newText": "RenamedBase",
+          "range": "3:7..3:11"
+        }
+      ]
+    }
+  },
+  "co-parentBase": [
+    {
+      "detail": "Base · struct",
+      "filterText": "Base",
+      "insertText": "Base",
+      "kind": 22,
+      "label": "Base",
+      "sortText": "0_Base"
+    }
+  ],
+  "ws-documentBase": [
+    {
+      "containerName": "Shapes",
+      "kind": 23,
+      "location": {
+        "range": "3:7..3:11",
+        "uri": "main.xe"
+      },
+      "name": "Base"
+    },
+    {
+      "containerName": "Shapes.Base",
+      "kind": 7,
+      "location": {
+        "range": "3:89..3:96",
+        "uri": "main.xe"
+      },
+      "name": "Current"
+    },
+    {
+      "containerName": "Shapes.Base",
+      "kind": 6,
+      "location": {
+        "range": "3:34..3:37",
+        "uri": "main.xe"
+      },
+      "name": "Get"
+    },
+    {
+      "containerName": "Shapes.Base",
+      "kind": 7,
+      "location": {
+        "range": "3:152..3:156",
+        "uri": "main.xe"
+      },
+      "name": "this"
+    }
+  ],
+  "sg-callArg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Item Get(int key)",
+        "parameters": [
+          {
+            "label": "int key"
+          }
+        ]
+      }
+    ]
+  },
+  "st-called": [
+    "13:17-20 Get | method"
+  ],
+  "ho-called": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic override Item Get(int key)\n```"
+    },
+    "range": "13:17..13:20"
+  },
+  "df-called": [
+    {
+      "range": "5:25..5:28",
+      "uri": "main.xe"
+    }
+  ],
+  "td-called": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-called": [
+    {
+      "range": "10:54..10:57",
+      "uri": "main.xe"
+    },
+    {
+      "range": "13:17..13:20",
+      "uri": "main.xe"
+    },
+    {
+      "range": "5:25..5:28",
+      "uri": "main.xe"
+    },
+    {
+      "range": "6:40..6:43",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-calledRenamedGet": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "RenamedGet",
+          "range": "13:17..13:20"
+        },
+        {
+          "newText": "RenamedGet",
+          "range": "10:54..10:57"
+        },
+        {
+          "newText": "RenamedGet",
+          "range": "6:40..6:43"
+        },
+        {
+          "newText": "RenamedGet",
+          "range": "5:25..5:28"
+        },
+        {
+          "newText": "RenamedGet",
+          "range": "3:181..3:184"
+        },
+        {
+          "newText": "RenamedGet",
+          "range": "3:34..3:37"
+        }
+      ]
+    }
+  },
+  "co-calledGet": [
+    {
+      "detail": "Item Get(int key) · method",
+      "filterText": "Get",
+      "insertText": "Get",
+      "kind": 3,
+      "label": "Get",
+      "sortText": "0_Get"
+    }
+  ],
+  "ws-documentGet": [
+    {
+      "containerName": "Shapes.Base",
+      "kind": 6,
+      "location": {
+        "range": "3:34..3:37",
+        "uri": "main.xe"
+      },
+      "name": "Get"
+    },
+    {
+      "containerName": "Shapes.Leaf",
+      "kind": 6,
+      "location": {
+        "range": "5:25..5:28",
+        "uri": "main.xe"
+      },
+      "name": "Get"
+    }
+  ],
+  "im-baseMethod": [
+    {
+      "range": "5:25..5:28",
+      "uri": "main.xe"
+    }
+  ],
+  "st-useProp": [
+    "16:17-24 Current | property"
+  ],
+  "ho-useProp": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic override Item Current\n```"
+    },
+    "range": "16:17..16:24"
+  },
+  "df-useProp": [
+    {
+      "range": "9:25..9:32",
+      "uri": "main.xe"
+    }
+  ],
+  "td-useProp": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-useProp": [
+    {
+      "range": "16:17..16:24",
+      "uri": "main.xe"
+    },
+    {
+      "range": "9:25..9:32",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-usePropRenamedCurrent": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "RenamedCurrent",
+          "range": "16:17..16:24"
+        },
+        {
+          "newText": "RenamedCurrent",
+          "range": "9:25..9:32"
+        },
+        {
+          "newText": "RenamedCurrent",
+          "range": "3:89..3:96"
+        }
+      ]
+    }
+  },
+  "co-usePropCurrent": [
+    {
+      "detail": "Item Current · property",
+      "filterText": "Current",
+      "insertText": "Current",
+      "kind": 10,
+      "label": "Current",
+      "sortText": "0_Current"
+    }
+  ],
+  "ws-documentCurrent": [
+    {
+      "containerName": "Shapes.Base",
+      "kind": 7,
+      "location": {
+        "range": "3:89..3:96",
+        "uri": "main.xe"
+      },
+      "name": "Current"
+    },
+    {
+      "containerName": "Shapes.Leaf",
+      "kind": 7,
+      "location": {
+        "range": "9:25..9:32",
+        "uri": "main.xe"
+      },
+      "name": "Current"
+    }
+  ],
+  "im-baseProperty": [
+    {
+      "range": "9:25..9:32",
+      "uri": "main.xe"
+    }
+  ],
+  "st-useStatic": [
+    "18:17-24 Default | field static"
+  ],
+  "ho-useStatic": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic static Item Default\n```"
+    },
+    "range": "18:17..18:24"
+  },
+  "df-useStatic": [
+    {
+      "range": "7:23..7:30",
+      "uri": "main.xe"
+    }
+  ],
+  "td-useStatic": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-useStatic": [
+    {
+      "range": "18:17..18:24",
+      "uri": "main.xe"
+    },
+    {
+      "range": "7:23..7:30",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-useStaticRenamedDefault": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "RenamedDefault",
+          "range": "18:17..18:24"
+        },
+        {
+          "newText": "RenamedDefault",
+          "range": "7:23..7:30"
+        }
+      ]
+    }
+  },
+  "co-useStaticDefault": [
+    {
+      "detail": "Item Default · field",
+      "filterText": "Default",
+      "insertText": "Default",
+      "kind": 5,
+      "label": "Default",
+      "sortText": "0_Default"
+    }
+  ],
+  "ws-documentDefault": [
+    {
+      "containerName": "Shapes.Leaf",
+      "kind": 8,
+      "location": {
+        "range": "7:23..7:30",
+        "uri": "main.xe"
+      },
+      "name": "Default"
+    }
+  ],
+  "st-bracket": [
+    "17:30-31 [ | property"
+  ],
+  "ho-bracket": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic override Item this[int key]\n```"
+    },
+    "range": "17:30..17:31"
+  },
+  "df-bracket": [
+    {
+      "range": "10:25..10:29",
+      "uri": "main.xe"
+    }
+  ],
+  "td-bracket": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-bracket": [
+    {
+      "range": "10:25..10:29",
+      "uri": "main.xe"
+    },
+    {
+      "range": "17:30..17:31",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-bracketOtherIndex": {
+    "error": -32602,
+    "message": "The symbol has no safe user-editable identifier."
+  },
+  "co-indexArgslot": [
+    {
+      "detail": "int slot · local",
+      "filterText": "slot",
+      "insertText": "slot",
+      "kind": 6,
+      "label": "slot",
+      "sortText": "0_slot"
+    }
+  ],
+  "ws-documentthis": [
+    {
+      "containerName": "Shapes.Base",
+      "kind": 7,
+      "location": {
+        "range": "3:152..3:156",
+        "uri": "main.xe"
+      },
+      "name": "this"
+    },
+    {
+      "containerName": "Shapes.Leaf",
+      "kind": 7,
+      "location": {
+        "range": "10:25..10:29",
+        "uri": "main.xe"
+      },
+      "name": "this"
+    }
+  ],
+  "sg-indexArg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Item this[int key]",
+        "parameters": [
+          {
+            "label": "int key"
+          }
+        ]
+      }
+    ]
+  },
+  "im-baseIndex": [
+    {
+      "range": "10:25..10:29",
+      "uri": "main.xe"
+    }
+  ],
+  "check-n-hint-a-virtual-dispatch": [
+    {
+      "position": 735,
+      "type": "Item"
+    }
+  ],
+  "check-n-hint-a-inheritance": [
+    {
+      "position": 735,
+      "type": "Item"
+    }
+  ],
+  "check-n-hint-b-interfaces": [
+    {
+      "position": 760,
+      "type": "Item"
+    }
+  ],
+  "check-n-hint-c-structs": [
+    {
+      "position": 789,
+      "type": "Item"
+    }
+  ],
+  "check-n-hint-d-properties": [
+    {
+      "position": 810,
+      "type": "Item"
+    }
+  ],
+  "check-n-hint-e-indexers": [
+    {
+      "position": 850,
+      "type": "Item"
+    }
+  ],
+  "check-n-hint-f-static-members": [
+    {
+      "position": 874,
+      "type": "Item"
+    }
+  ],
+  "structs-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'int' to 'Item'",
+      "range": "19:11..19:12",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "interfaces-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'Item' to 'bool'",
+      "range": "6:43..6:44",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2041",
+      "message": "struct 'Leaf' does not implement interface method 'IRead.Fetch'",
+      "range": "4:7..4:11",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "inheritance-invalid": [
+    {
+      "code": "XE2042",
+      "message": "indexer 'Shapes.Leaf.this[int]' does not override a compatible virtual or abstract base member; type, readonly qualifier and getter/setter contract must match",
+      "range": "10:25..10:29",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2042",
+      "message": "method 'Shapes.Leaf.Get(int)' does not override a compatible virtual or abstract base method",
+      "range": "5:25..5:28",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2042",
+      "message": "property 'Shapes.Leaf.Current' does not override a compatible virtual or abstract base member; type, readonly qualifier and getter/setter contract must match",
+      "range": "9:25..9:32",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2062",
+      "message": "unknown type 'UnknownBase'",
+      "range": "4:14..4:25",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "virtual-dispatch-invalid": [
+    {
+      "code": "XE2042",
+      "message": "method 'Shapes.Leaf.Missing(int)' does not override a compatible virtual or abstract base method",
+      "range": "5:25..5:32",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "properties-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'Item'",
+      "range": "9:75..9:80",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "static-members-invalid": [
+    {
+      "code": "XE2064",
+      "message": "struct 'Leaf' does not contain field 'Default'",
+      "range": "18:17..18:24",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "indexers-invalid": [
+    {
+      "code": "XE2212",
+      "message": "no indexer of type 'Leaf' matches the provided arguments",
+      "range": "17:30..17:31",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

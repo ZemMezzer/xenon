@@ -1,0 +1,77 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Forms;\ntemplate Maker { /*@template*/Maker(int value); }\nstruct Holder {\n    public const int /*@constant*/Limit = 2;\n    public int Count;\n    public int Read() { return /*@self*/this.Count; }\n}\nint Get() { var values = /*@stack*/int[2]; return values[0]; }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "bind-template",
+          "method": "compiler",
+          "at": "template",
+          "features": [
+            "templates"
+          ]
+        },
+        {
+          "id": "color-template",
+          "method": "textDocument/semanticTokens/full",
+          "at": "template",
+          "features": [
+            "templates"
+          ]
+        },
+        {
+          "id": "bind-constant",
+          "method": "compiler",
+          "at": "constant",
+          "features": [
+            "constants"
+          ]
+        },
+        {
+          "id": "color-constant",
+          "method": "textDocument/semanticTokens/full",
+          "at": "constant",
+          "features": [
+            "constants"
+          ]
+        },
+        {
+          "id": "bind-self",
+          "method": "compiler",
+          "at": "self",
+          "features": [
+            "structs"
+          ]
+        },
+        {
+          "id": "color-self",
+          "method": "textDocument/semanticTokens/full",
+          "at": "self",
+          "features": [
+            "structs"
+          ]
+        },
+        {
+          "id": "bind-stack",
+          "method": "compiler",
+          "at": "stack",
+          "features": [
+            "stack-arrays"
+          ]
+        },
+        {
+          "id": "color-stack",
+          "method": "textDocument/semanticTokens/full",
+          "at": "stack",
+          "features": [
+            "stack-arrays"
+          ]
+        }
+      ]
+    }
+  ]
+}

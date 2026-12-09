@@ -47,9 +47,14 @@ public sealed class StructTypeSymbol : DeclaredTypeSymbol, IFieldStorageTypeSymb
         IsSealed = isSealed || isStatic;
     }
 
-    public override string ToDisplayString(TypeDisplayFormat format = TypeDisplayFormat.Short)
+    internal override string ToDisplayString(TypeDisplayFormat format, GenericParameterSymbol? templateReceiver)
     {
-        string name = base.ToDisplayString(format);
+        if (templateReceiver is not null && GenericDefinition is { } definition)
+        {
+            string definitionName = format == TypeDisplayFormat.FullyQualified ? definition.FullName : definition.Name;
+            return $"{definitionName}<{string.Join(", ", TypeArguments.Select(type => type.ToDisplayString(format, templateReceiver)))}>";
+        }
+        string name = base.ToDisplayString(format, templateReceiver);
         return TypeParameters.IsEmpty ? name : $"{name}<{string.Join(", ", TypeParameters.Select(parameter => parameter.Name))}>";
     }
     public override IEnumerable<Symbol> GetMembers() =>

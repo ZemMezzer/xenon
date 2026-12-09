@@ -1,0 +1,350 @@
+{
+  "source-callee": {
+    "callArguments": {
+      "end": 447,
+      "start": 442
+    },
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Produce",
+    "symbol": "Result Produce(Result input)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 434
+  },
+  "hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic Result Produce(Result input)\n```"
+    },
+    "range": "11:17..11:24"
+  },
+  "complete": [
+    {
+      "detail": "Result Produce(Result input) · function",
+      "filterText": "Produce",
+      "insertText": "Produce",
+      "kind": 3,
+      "label": "Produce",
+      "sortText": "0_Produce"
+    }
+  ],
+  "definition": [
+    {
+      "range": "8:14..8:21",
+      "uri": "main.xe"
+    }
+  ],
+  "type": [
+    {
+      "range": "1:14..1:20",
+      "uri": "main.xe"
+    }
+  ],
+  "references": [
+    {
+      "range": "11:17..11:24",
+      "uri": "main.xe"
+    },
+    {
+      "range": "8:14..8:21",
+      "uri": "main.xe"
+    }
+  ],
+  "rename": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "Measured",
+          "range": "11:17..11:24"
+        },
+        {
+          "newText": "Measured",
+          "range": "8:14..8:21"
+        }
+      ]
+    }
+  },
+  "call": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Result Produce(Result input)",
+        "parameters": [
+          {
+            "label": "Result input"
+          }
+        ]
+      }
+    ]
+  },
+  "source-selected": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Selected",
+    "symbol": "Selected",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 238,
+    "trivia": {
+      "kind": "directive",
+      "spelling": "#if",
+      "start": 116
+    }
+  },
+  "tokens": [
+    "3:0-3 #if | macro"
+  ],
+  "source-decl": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "Produce",
+    "symbol": "Result Produce(Result input)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 324
+  },
+  "outline": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Value",
+              "kind": 8,
+              "name": "Value",
+              "range": "1:23..1:40",
+              "selectionRange": "1:34..1:39"
+            }
+          ],
+          "detail": "Result",
+          "kind": 23,
+          "name": "Result",
+          "range": "1:0..1:42",
+          "selectionRange": "1:14..1:20"
+        },
+        {
+          "children": [
+            {
+              "detail": "Result Run(Result input)",
+              "kind": 6,
+              "name": "Run",
+              "range": "2:26..2:51",
+              "selectionRange": "2:33..2:36"
+            }
+          ],
+          "detail": "Runner",
+          "kind": 11,
+          "name": "Runner",
+          "range": "2:0..2:53",
+          "selectionRange": "2:17..2:23"
+        },
+        {
+          "children": [
+            {
+              "detail": "Result Run(Result input)",
+              "kind": 6,
+              "name": "Run",
+              "range": "7:34..7:83",
+              "selectionRange": "7:48..7:51"
+            }
+          ],
+          "detail": "Selected",
+          "kind": 23,
+          "name": "Selected",
+          "range": "7:0..7:85",
+          "selectionRange": "7:14..7:22"
+        },
+        {
+          "detail": "Result Produce(Result input)",
+          "kind": 12,
+          "name": "Produce",
+          "range": "8:0..8:53",
+          "selectionRange": "8:14..8:21"
+        },
+        {
+          "detail": "Result Consume(Runner source, Result input)",
+          "kind": 12,
+          "name": "Consume",
+          "range": "10:0..13:1",
+          "selectionRange": "10:7..10:14"
+        }
+      ],
+      "detail": "Profile",
+      "kind": 3,
+      "name": "Profile",
+      "range": "0:0..14:0",
+      "selectionRange": "0:10..0:17"
+    }
+  ],
+  "index": [
+    {
+      "containerName": "Profile",
+      "kind": 12,
+      "location": {
+        "range": "10:7..10:14",
+        "uri": "main.xe"
+      },
+      "name": "Consume"
+    },
+    {
+      "containerName": "Profile",
+      "kind": 12,
+      "location": {
+        "range": "8:14..8:21",
+        "uri": "main.xe"
+      },
+      "name": "Produce"
+    },
+    {
+      "kind": 3,
+      "location": {
+        "range": "0:10..0:17",
+        "uri": "main.xe"
+      },
+      "name": "Profile"
+    },
+    {
+      "containerName": "Profile",
+      "kind": 23,
+      "location": {
+        "range": "1:14..1:20",
+        "uri": "main.xe"
+      },
+      "name": "Result"
+    },
+    {
+      "containerName": "Profile.Runner",
+      "kind": 6,
+      "location": {
+        "range": "2:33..2:36",
+        "uri": "main.xe"
+      },
+      "name": "Run"
+    },
+    {
+      "containerName": "Profile.Selected",
+      "kind": 6,
+      "location": {
+        "range": "7:48..7:51",
+        "uri": "main.xe"
+      },
+      "name": "Run"
+    },
+    {
+      "containerName": "Profile",
+      "kind": 11,
+      "location": {
+        "range": "2:17..2:23",
+        "uri": "main.xe"
+      },
+      "name": "Runner"
+    },
+    {
+      "containerName": "Profile",
+      "kind": 23,
+      "location": {
+        "range": "7:14..7:22",
+        "uri": "main.xe"
+      },
+      "name": "Selected"
+    },
+    {
+      "containerName": "Profile.Result",
+      "kind": 8,
+      "location": {
+        "range": "1:34..1:39",
+        "uri": "main.xe"
+      },
+      "name": "Value"
+    }
+  ],
+  "source-slot": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Run",
+    "symbol": "Result Run(Result input)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 468
+  },
+  "implementation": [
+    {
+      "range": "7:48..7:51",
+      "uri": "main.xe"
+    }
+  ],
+  "source-result": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "result",
+    "symbol": "Result result",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 425
+  },
+  "inference": [
+    {
+      "position": 431,
+      "type": "Result"
+    }
+  ],
+  "source-fault": {
+    "diagnostics": [
+      "XE2002",
+      "XE2060"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "NameExpression"
+    ],
+    "spelling": "NotDefined",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 144
+  },
+  "active-fault": [
+    {
+      "code": "XE2002",
+      "message": "unknown identifier 'NotDefined'",
+      "range": "4:19..4:29",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2060",
+      "message": "unknown function 'Produce'",
+      "range": "11:17..11:24",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

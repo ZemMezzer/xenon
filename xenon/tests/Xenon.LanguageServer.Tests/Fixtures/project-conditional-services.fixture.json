@@ -1,0 +1,129 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Profile;\npublic struct /*@result*/Result { public int Value; }\npublic interface Runner { Result Run(Result input); }\n/*@directive*/#if OFF\nbroken inactive # syntax\nstruct Hidden : Runner { public Result Run(Result x) { return x; } }\n#else\npublic struct /*@live*/Selected : Runner { public Result /*@impl*/Run(Result input) { return input; } }\npublic Result /*@decl*/Produce(Result input) { return input; }\n#endif\nResult Consume(Runner source, Result input) {\n    var /*@bound*/result/*@hint*/ = /*@callee*/Produce(/*@argument*/input);\n    return source./*@slot*/Run(result);\n}\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "source-callee",
+          "at": "callee",
+          "method": "compiler",
+          "callSite": true
+        },
+        {
+          "id": "hover",
+          "method": "textDocument/hover",
+          "at": "callee",
+          "direct": true
+        },
+        {
+          "id": "complete",
+          "method": "textDocument/completion",
+          "at": "callee",
+          "direct": true,
+          "label": "Produce"
+        },
+        {
+          "id": "definition",
+          "method": "textDocument/definition",
+          "at": "callee",
+          "direct": true
+        },
+        {
+          "id": "type",
+          "method": "textDocument/typeDefinition",
+          "at": "callee",
+          "direct": true
+        },
+        {
+          "id": "references",
+          "method": "textDocument/references",
+          "at": "callee",
+          "direct": true
+        },
+        {
+          "id": "rename",
+          "method": "textDocument/rename",
+          "at": "callee",
+          "direct": true,
+          "newName": "Measured"
+        },
+        {
+          "id": "call",
+          "method": "textDocument/signatureHelp",
+          "at": "argument",
+          "direct": true
+        },
+        {
+          "id": "source-selected",
+          "at": "live",
+          "method": "compiler",
+          "trivia": "directive"
+        },
+        {
+          "id": "tokens",
+          "method": "textDocument/semanticTokens/full",
+          "at": "directive",
+          "direct": true
+        },
+        {
+          "id": "source-decl",
+          "at": "decl",
+          "method": "compiler"
+        },
+        {
+          "id": "outline",
+          "method": "textDocument/documentSymbol",
+          "direct": true
+        },
+        {
+          "id": "index",
+          "method": "workspace/symbol",
+          "direct": true,
+          "search": ""
+        },
+        {
+          "id": "source-slot",
+          "at": "slot",
+          "method": "compiler"
+        },
+        {
+          "id": "implementation",
+          "method": "textDocument/implementation",
+          "at": "slot",
+          "direct": true
+        },
+        {
+          "id": "source-result",
+          "at": "bound",
+          "method": "compiler"
+        },
+        {
+          "id": "inference",
+          "method": "inlayHints",
+          "at": "hint",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Profile;\npublic struct /*@result*/Result { public int Value; }\npublic interface Runner { Result Run(Result input); }\n/*@directive*/#if !OFF\nint Bad() { return /*@fault.start*/NotDefined/*@fault.end*/; }\nstruct Hidden : Runner { public Result Run(Result x) { return x; } }\n#else\npublic struct /*@live*/Selected : Runner { public Result /*@impl*/Run(Result input) { return input; } }\npublic Result /*@decl*/Produce(Result input) { return input; }\n#endif\nResult Consume(Runner source, Result input) {\n    var /*@bound*/result/*@hint*/ = /*@callee*/Produce(/*@argument*/input);\n    return source./*@slot*/Run(result);\n}\n",
+      "queries": [
+        {
+          "id": "source-fault",
+          "at": "fault.start",
+          "method": "compiler"
+        },
+        {
+          "id": "active-fault",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}

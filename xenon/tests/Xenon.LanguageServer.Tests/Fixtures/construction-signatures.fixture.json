@@ -1,0 +1,91 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace AllocationCalls;\nallocator Heap { public Heap(int capacity) {} +Heap(nuint size, nuint alignment) { return malloc(size, alignment); } -Heap(void* block) { free(block); } }\nallocator Derived : Heap { public Derived() : base(3) {} }\nstruct Box { public @Box(Heap* heap) {} public @Box(Derived* pool) {} public Box(int n) {} }\nstruct Pair { public bool Ready; public int Count; public Pair(int input) {} public static int operator explicit(readonly Pair& pair) { return pair.Count; } }\nvoid Run(Heap* h, Derived* d) {\n    var heap = new /*@allocator-call.start*/Heap/*@allocator-call.end*/(/*@allocator-call-arg0.start*/4/*@allocator-call-arg0.end*/);\n    var a = new(/*@heap-context.start*//*@heap-context-arg0.start*/h/*@heap-context.end*//*@heap-context-arg0.end*/) Box(1);\n    var b = new(/*@derived-context.start*//*@derived-context-arg0.start*/d/*@derived-context.end*//*@derived-context-arg0.end*/) /*@allocated-box.start*/Box/*@allocated-box.end*/(/*@allocated-box-arg0.start*/2/*@allocated-box-arg0.end*/);\n    var p = /*@field-list.start*/Pair/*@field-list.end*/ { /*@field-list-arg0.start*/true/*@field-list-arg0.end*/, /*@field-list-arg1.start*/3/*@field-list-arg1.end*/ };\n    var converted = /*@cast-site.start*/cast/*@cast-site.end*/<int>(/*@cast-site-arg0.start*/p/*@cast-site-arg0.end*/);\n    delete(heap); delete(a); delete(b);\n}\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-allocator-call",
+          "method": "compiler",
+          "at": "allocator-call.start",
+          "callSite": true
+        },
+        {
+          "id": "signature-allocator-call-arg0",
+          "method": "textDocument/signatureHelp",
+          "at": "allocator-call-arg0.start",
+          "direct": true
+        },
+        {
+          "id": "compiler-heap-context",
+          "method": "compiler",
+          "at": "heap-context.start",
+          "callSite": true
+        },
+        {
+          "id": "signature-heap-context-arg0",
+          "method": "textDocument/signatureHelp",
+          "at": "heap-context-arg0.start",
+          "direct": true
+        },
+        {
+          "id": "compiler-derived-context",
+          "method": "compiler",
+          "at": "derived-context.start",
+          "callSite": true
+        },
+        {
+          "id": "signature-derived-context-arg0",
+          "method": "textDocument/signatureHelp",
+          "at": "derived-context-arg0.start",
+          "direct": true
+        },
+        {
+          "id": "compiler-allocated-box",
+          "method": "compiler",
+          "at": "allocated-box.start",
+          "callSite": true
+        },
+        {
+          "id": "signature-allocated-box-arg0",
+          "method": "textDocument/signatureHelp",
+          "at": "allocated-box-arg0.start",
+          "direct": true
+        },
+        {
+          "id": "compiler-field-list",
+          "method": "compiler",
+          "at": "field-list.start",
+          "callSite": true
+        },
+        {
+          "id": "signature-field-list-arg0",
+          "method": "textDocument/signatureHelp",
+          "at": "field-list-arg0.start",
+          "direct": true
+        },
+        {
+          "id": "signature-field-list-arg1",
+          "method": "textDocument/signatureHelp",
+          "at": "field-list-arg1.start",
+          "direct": true
+        },
+        {
+          "id": "compiler-cast-site",
+          "method": "compiler",
+          "at": "cast-site.start",
+          "callSite": true
+        },
+        {
+          "id": "signature-cast-site-arg0",
+          "method": "textDocument/signatureHelp",
+          "at": "cast-site-arg0.start",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,973 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Intrinsics;\nstruct /*@element-decl*/Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var /*@bound-strong*/strong/*@hint-strong*/ = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var /*@bound-bytes*/bytes/*@hint-bytes*/ = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var /*@bound-cleared*/cleared/*@hint-cleared*/ = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*//*@deref-site.start*/*/*@deref-site.end*//*@data*/data).Value; }\n    var nextPointer = data /*@ptr-arithmetic*/+ 1;\n    nextPointer /*@ptr-compound*/+= 1;\n    nextPointer/*@ptr-post*/++;\n    var /*@bound-length*/length/*@hint-length*/ = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var /*@bound-dereferenced*/dereferenced/*@hint-dereferenced*/ = *data;\n    var rank = grid./*@length-second*/GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-synthetic-members",
+          "method": "compiler",
+          "at": "getlen",
+          "features": [
+            "synthetic-members"
+          ],
+          "callSite": true,
+          "compilerFacts": true
+        },
+        {
+          "id": "compiler-pointer-dereference",
+          "method": "compiler",
+          "at": "deref",
+          "features": [
+            "pointer-dereference"
+          ]
+        },
+        {
+          "id": "compiler-null-literals",
+          "method": "compiler",
+          "at": "null",
+          "features": [
+            "null-literals"
+          ]
+        },
+        {
+          "id": "compiler-explicit-destruction",
+          "method": "compiler",
+          "at": "destruct",
+          "features": [
+            "explicit-destruction"
+          ],
+          "callSite": true
+        },
+        {
+          "id": "compiler-raw-free",
+          "method": "compiler",
+          "at": "free",
+          "features": [
+            "raw-free"
+          ],
+          "callSite": true
+        },
+        {
+          "id": "compiler-raw-calloc",
+          "method": "compiler",
+          "at": "calloc",
+          "features": [
+            "raw-calloc"
+          ],
+          "callSite": true
+        },
+        {
+          "id": "compiler-raw-malloc",
+          "method": "compiler",
+          "at": "malloc",
+          "features": [
+            "raw-malloc"
+          ],
+          "callSite": true
+        },
+        {
+          "id": "compiler-weak-lock",
+          "method": "compiler",
+          "at": "lock",
+          "features": [
+            "weak-lock"
+          ]
+        },
+        {
+          "id": "st-lock",
+          "method": "textDocument/semanticTokens/full",
+          "at": "lock",
+          "features": [
+            "weak-lock"
+          ],
+          "direct": true
+        },
+        {
+          "id": "ho-lock",
+          "method": "textDocument/hover",
+          "at": "lock",
+          "direct": true
+        },
+        {
+          "id": "df-weak",
+          "method": "textDocument/definition",
+          "at": "weak"
+        },
+        {
+          "id": "rf-weak",
+          "method": "textDocument/references",
+          "at": "weak"
+        },
+        {
+          "id": "rn-weakupdatedobserver",
+          "method": "textDocument/rename",
+          "at": "weak",
+          "newName": "updatedobserver"
+        },
+        {
+          "id": "co-weakobserver",
+          "method": "textDocument/completion",
+          "at": "weak",
+          "label": "observer"
+        },
+        {
+          "id": "td-weak",
+          "method": "textDocument/typeDefinition",
+          "at": "weak"
+        },
+        {
+          "id": "sg-readarg",
+          "method": "textDocument/signatureHelp",
+          "at": "readarg"
+        },
+        {
+          "id": "ih-document",
+          "method": "inlayHints"
+        },
+        {
+          "id": "st-malloc",
+          "method": "textDocument/semanticTokens/full",
+          "at": "malloc",
+          "features": [
+            "raw-malloc"
+          ]
+        },
+        {
+          "id": "ho-malloc",
+          "method": "textDocument/hover",
+          "at": "malloc",
+          "direct": true
+        },
+        {
+          "id": "df-freearg",
+          "method": "textDocument/definition",
+          "at": "freearg"
+        },
+        {
+          "id": "rf-freearg",
+          "method": "textDocument/references",
+          "at": "freearg"
+        },
+        {
+          "id": "rn-freeargupdatedbytes",
+          "method": "textDocument/rename",
+          "at": "freearg",
+          "newName": "updatedbytes"
+        },
+        {
+          "id": "co-freeargbytes",
+          "method": "textDocument/completion",
+          "at": "freearg",
+          "label": "bytes"
+        },
+        {
+          "id": "sg-alignment",
+          "method": "textDocument/signatureHelp",
+          "at": "alignment",
+          "features": [
+            "raw-malloc"
+          ],
+          "direct": true
+        },
+        {
+          "id": "st-calloc",
+          "method": "textDocument/semanticTokens/full",
+          "at": "calloc",
+          "features": [
+            "raw-calloc"
+          ]
+        },
+        {
+          "id": "ho-calloc",
+          "method": "textDocument/hover",
+          "at": "calloc",
+          "direct": true
+        },
+        {
+          "id": "df-zeroarg",
+          "method": "textDocument/definition",
+          "at": "zeroarg"
+        },
+        {
+          "id": "rf-zeroarg",
+          "method": "textDocument/references",
+          "at": "zeroarg"
+        },
+        {
+          "id": "rn-zeroargupdatedcleared",
+          "method": "textDocument/rename",
+          "at": "zeroarg",
+          "newName": "updatedcleared"
+        },
+        {
+          "id": "co-zeroargcleared",
+          "method": "textDocument/completion",
+          "at": "zeroarg",
+          "label": "cleared"
+        },
+        {
+          "id": "sg-sizearg",
+          "method": "textDocument/signatureHelp",
+          "at": "sizearg",
+          "features": [
+            "raw-calloc"
+          ],
+          "direct": true
+        },
+        {
+          "id": "st-free",
+          "method": "textDocument/semanticTokens/full",
+          "at": "free",
+          "features": [
+            "raw-free"
+          ]
+        },
+        {
+          "id": "ho-free",
+          "method": "textDocument/hover",
+          "at": "free",
+          "direct": true
+        },
+        {
+          "id": "sg-freearg",
+          "method": "textDocument/signatureHelp",
+          "at": "freearg",
+          "features": [
+            "raw-free"
+          ],
+          "direct": true
+        },
+        {
+          "id": "st-destruct",
+          "method": "textDocument/semanticTokens/full",
+          "at": "destruct",
+          "features": [
+            "explicit-destruction"
+          ]
+        },
+        {
+          "id": "ho-destruct",
+          "method": "textDocument/hover",
+          "at": "destruct",
+          "direct": true
+        },
+        {
+          "id": "df-slot",
+          "method": "textDocument/definition",
+          "at": "slot"
+        },
+        {
+          "id": "rf-slot",
+          "method": "textDocument/references",
+          "at": "slot"
+        },
+        {
+          "id": "rn-slotupdatedslot",
+          "method": "textDocument/rename",
+          "at": "slot",
+          "newName": "updatedslot"
+        },
+        {
+          "id": "co-slotslot",
+          "method": "textDocument/completion",
+          "at": "slot",
+          "label": "slot"
+        },
+        {
+          "id": "td-slot",
+          "method": "textDocument/typeDefinition",
+          "at": "slot"
+        },
+        {
+          "id": "sg-slot",
+          "method": "textDocument/signatureHelp",
+          "at": "slot",
+          "features": [
+            "explicit-destruction"
+          ],
+          "direct": true
+        },
+        {
+          "id": "st-null",
+          "method": "textDocument/semanticTokens/full",
+          "at": "null",
+          "features": [
+            "null-literals"
+          ]
+        },
+        {
+          "id": "ho-null",
+          "method": "textDocument/hover",
+          "at": "null",
+          "direct": true
+        },
+        {
+          "id": "df-absent",
+          "method": "textDocument/definition",
+          "at": "absent"
+        },
+        {
+          "id": "rf-absent",
+          "method": "textDocument/references",
+          "at": "absent"
+        },
+        {
+          "id": "rn-absentupdatedabsent",
+          "method": "textDocument/rename",
+          "at": "absent",
+          "newName": "updatedabsent"
+        },
+        {
+          "id": "co-absentabsent",
+          "method": "textDocument/completion",
+          "at": "absent",
+          "label": "absent"
+        },
+        {
+          "id": "td-absent",
+          "method": "textDocument/typeDefinition",
+          "at": "absent"
+        },
+        {
+          "id": "st-data",
+          "method": "textDocument/semanticTokens/full",
+          "at": "data",
+          "features": [
+            "pointer-dereference"
+          ]
+        },
+        {
+          "id": "ho-data",
+          "method": "textDocument/hover",
+          "at": "data"
+        },
+        {
+          "id": "df-data",
+          "method": "textDocument/definition",
+          "at": "data"
+        },
+        {
+          "id": "rf-data",
+          "method": "textDocument/references",
+          "at": "data"
+        },
+        {
+          "id": "rn-dataupdateddata",
+          "method": "textDocument/rename",
+          "at": "data",
+          "newName": "updateddata"
+        },
+        {
+          "id": "co-datadata",
+          "method": "textDocument/completion",
+          "at": "data",
+          "label": "data"
+        },
+        {
+          "id": "td-data",
+          "method": "textDocument/typeDefinition",
+          "at": "data"
+        },
+        {
+          "id": "st-getlen",
+          "method": "textDocument/semanticTokens/full",
+          "at": "getlen",
+          "features": [
+            "synthetic-members"
+          ]
+        },
+        {
+          "id": "ho-getlen",
+          "method": "textDocument/hover",
+          "at": "getlen",
+          "features": [
+            "synthetic-members"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rf-getlen",
+          "method": "textDocument/references",
+          "at": "getlen",
+          "features": [
+            "synthetic-members"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rn-getlenUpdated",
+          "method": "textDocument/rename",
+          "at": "getlen",
+          "features": [
+            "synthetic-members"
+          ],
+          "newName": "Updated",
+          "errorCode": -32602,
+          "direct": true
+        },
+        {
+          "id": "co-getlenGetLength",
+          "method": "textDocument/completion",
+          "at": "getlen",
+          "features": [
+            "synthetic-members"
+          ],
+          "label": "GetLength",
+          "direct": true
+        },
+        {
+          "id": "sg-dim",
+          "method": "textDocument/signatureHelp",
+          "at": "dim",
+          "features": [
+            "synthetic-members"
+          ],
+          "direct": true
+        },
+        {
+          "method": "textDocument/definition",
+          "id": "null-literals-no-definition",
+          "at": "null"
+        },
+        {
+          "method": "textDocument/references",
+          "id": "null-literals-no-references",
+          "at": "null"
+        },
+        {
+          "method": "textDocument/rename",
+          "id": "null-literals-rename-rejected",
+          "at": "null",
+          "newName": "renamed",
+          "errorCode": -32602
+        },
+        {
+          "method": "textDocument/hover",
+          "id": "check-h-null-null-literals",
+          "at": "null",
+          "features": [
+            "null-literals"
+          ]
+        },
+        {
+          "method": "textDocument/completion",
+          "id": "check-o-null-null-literals",
+          "at": "null",
+          "features": [
+            "null-literals"
+          ],
+          "label": "null",
+          "direct": true
+        },
+        {
+          "method": "textDocument/definition",
+          "id": "raw-malloc-no-definition",
+          "at": "malloc"
+        },
+        {
+          "method": "textDocument/references",
+          "id": "raw-malloc-no-references",
+          "at": "malloc"
+        },
+        {
+          "method": "textDocument/rename",
+          "id": "raw-malloc-rename-rejected",
+          "at": "malloc",
+          "newName": "renamed",
+          "errorCode": -32602
+        },
+        {
+          "method": "textDocument/hover",
+          "id": "check-h-malloc-raw-malloc",
+          "at": "malloc",
+          "features": [
+            "raw-malloc"
+          ]
+        },
+        {
+          "method": "textDocument/completion",
+          "id": "check-o-malloc-raw-malloc",
+          "at": "malloc",
+          "features": [
+            "raw-malloc"
+          ],
+          "label": "malloc",
+          "direct": true
+        },
+        {
+          "method": "textDocument/definition",
+          "id": "raw-calloc-no-definition",
+          "at": "calloc"
+        },
+        {
+          "method": "textDocument/references",
+          "id": "raw-calloc-no-references",
+          "at": "calloc"
+        },
+        {
+          "method": "textDocument/rename",
+          "id": "raw-calloc-rename-rejected",
+          "at": "calloc",
+          "newName": "renamed",
+          "errorCode": -32602
+        },
+        {
+          "method": "textDocument/hover",
+          "id": "check-h-calloc-raw-calloc",
+          "at": "calloc",
+          "features": [
+            "raw-calloc"
+          ]
+        },
+        {
+          "method": "textDocument/completion",
+          "id": "check-o-calloc-raw-calloc",
+          "at": "calloc",
+          "features": [
+            "raw-calloc"
+          ],
+          "label": "calloc",
+          "direct": true
+        },
+        {
+          "method": "textDocument/definition",
+          "id": "raw-free-no-definition",
+          "at": "free"
+        },
+        {
+          "method": "textDocument/references",
+          "id": "raw-free-no-references",
+          "at": "free"
+        },
+        {
+          "method": "textDocument/rename",
+          "id": "raw-free-rename-rejected",
+          "at": "free",
+          "newName": "renamed",
+          "errorCode": -32602
+        },
+        {
+          "method": "textDocument/hover",
+          "id": "check-h-free-raw-free",
+          "at": "free",
+          "features": [
+            "raw-free"
+          ]
+        },
+        {
+          "method": "textDocument/completion",
+          "id": "check-o-free-raw-free",
+          "at": "free",
+          "features": [
+            "raw-free"
+          ],
+          "label": "free",
+          "direct": true
+        },
+        {
+          "method": "textDocument/definition",
+          "id": "explicit-destruction-no-definition",
+          "at": "destruct"
+        },
+        {
+          "method": "textDocument/references",
+          "id": "explicit-destruction-no-references",
+          "at": "destruct"
+        },
+        {
+          "method": "textDocument/rename",
+          "id": "explicit-destruction-rename-rejected",
+          "at": "destruct",
+          "newName": "renamed",
+          "errorCode": -32602
+        },
+        {
+          "method": "textDocument/hover",
+          "id": "check-h-destruct-explicit-destruction",
+          "at": "destruct",
+          "features": [
+            "explicit-destruction"
+          ]
+        },
+        {
+          "method": "textDocument/completion",
+          "id": "check-o-destruct-explicit-destruction",
+          "at": "destruct",
+          "features": [
+            "explicit-destruction"
+          ],
+          "label": "destruct",
+          "direct": true
+        },
+        {
+          "method": "textDocument/definition",
+          "id": "weak-lock-no-definition",
+          "at": "lock"
+        },
+        {
+          "method": "textDocument/references",
+          "id": "weak-lock-no-references",
+          "at": "lock"
+        },
+        {
+          "method": "textDocument/rename",
+          "id": "weak-lock-rename-rejected",
+          "at": "lock",
+          "newName": "renamed",
+          "errorCode": -32602
+        },
+        {
+          "method": "textDocument/hover",
+          "id": "check-h-lock-weak-lock",
+          "at": "lock",
+          "features": [
+            "weak-lock"
+          ]
+        },
+        {
+          "method": "textDocument/completion",
+          "id": "check-o-lock-weak-lock",
+          "at": "lock",
+          "features": [
+            "weak-lock"
+          ],
+          "label": "lock",
+          "direct": true
+        },
+        {
+          "method": "textDocument/definition",
+          "id": "pointer-dereference-no-definition",
+          "at": "deref"
+        },
+        {
+          "method": "textDocument/references",
+          "id": "pointer-dereference-no-references",
+          "at": "deref"
+        },
+        {
+          "method": "textDocument/rename",
+          "id": "pointer-dereference-rename-rejected",
+          "at": "deref",
+          "newName": "renamed",
+          "errorCode": -32602
+        },
+        {
+          "method": "textDocument/hover",
+          "id": "check-h-deref-pointer-dereference",
+          "at": "deref",
+          "features": [
+            "pointer-dereference"
+          ],
+          "direct": true
+        },
+        {
+          "method": "textDocument/typeDefinition",
+          "id": "check-td-lock-weak-lock",
+          "at": "lock",
+          "features": [
+            "weak-lock"
+          ],
+          "direct": true
+        },
+        {
+          "method": "textDocument/typeDefinition",
+          "id": "check-td-deref-pointer-dereference",
+          "at": "deref-site.start",
+          "features": [
+            "pointer-dereference"
+          ],
+          "direct": true
+        },
+        {
+          "method": "textDocument/signatureHelp",
+          "id": "check-s-bytesArg-raw-malloc",
+          "at": "bytesArg",
+          "features": [
+            "raw-malloc"
+          ],
+          "direct": true
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-strong-weak-lock",
+          "at": "hint-strong",
+          "features": [
+            "weak-lock"
+          ],
+          "direct": true
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-bytes-raw-malloc",
+          "at": "hint-bytes",
+          "features": [
+            "raw-malloc"
+          ],
+          "direct": true
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-cleared-raw-calloc",
+          "at": "hint-cleared",
+          "features": [
+            "raw-calloc"
+          ],
+          "direct": true
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-dereferenced-pointer-dereference",
+          "at": "hint-dereferenced",
+          "features": [
+            "pointer-dereference"
+          ],
+          "direct": true
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-length-synthetic-members",
+          "at": "hint-length",
+          "features": [
+            "synthetic-members"
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-ptr-arithmetic",
+          "method": "compiler",
+          "at": "ptr-arithmetic",
+          "features": [
+            "arithmetic-operators"
+          ]
+        },
+        {
+          "method": "textDocument/typeDefinition",
+          "id": "check-td-ptr-arithmetic-arithmetic-operators",
+          "at": "ptr-arithmetic",
+          "features": [
+            "arithmetic-operators"
+          ]
+        },
+        {
+          "id": "compiler-ptr-compound",
+          "method": "compiler",
+          "at": "ptr-compound",
+          "features": [
+            "compound-assignments"
+          ]
+        },
+        {
+          "method": "textDocument/typeDefinition",
+          "id": "check-td-ptr-compound-compound-assignments",
+          "at": "ptr-compound",
+          "features": [
+            "compound-assignments"
+          ]
+        },
+        {
+          "id": "compiler-ptr-post",
+          "method": "compiler",
+          "at": "ptr-post",
+          "features": [
+            "increments"
+          ]
+        },
+        {
+          "method": "textDocument/typeDefinition",
+          "id": "check-td-ptr-post-increments",
+          "at": "ptr-post",
+          "features": [
+            "increments"
+          ]
+        },
+        {
+          "id": "source-strong",
+          "method": "compiler",
+          "at": "bound-strong"
+        },
+        {
+          "id": "source-bytes",
+          "method": "compiler",
+          "at": "bound-bytes"
+        },
+        {
+          "id": "source-cleared",
+          "method": "compiler",
+          "at": "bound-cleared"
+        },
+        {
+          "id": "source-dereferenced",
+          "method": "compiler",
+          "at": "bound-dereferenced"
+        },
+        {
+          "id": "source-length",
+          "method": "compiler",
+          "at": "bound-length"
+        },
+        {
+          "id": "null-context-type",
+          "method": "textDocument/typeDefinition",
+          "at": "null",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*//*@rejected-weak-lock.start*/lock/*@rejected-weak-lock.end*/ 1;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
+      "queries": [
+        {
+          "id": "weak-lock-invalid",
+          "method": "diagnostics",
+          "features": [
+            "weak-lock"
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-weak-lock",
+          "method": "compiler",
+          "at": "rejected-weak-lock.start"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@rejected-raw-malloc.start*/true/*@rejected-raw-malloc.end*/);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
+      "queries": [
+        {
+          "id": "raw-malloc-invalid",
+          "method": "diagnostics",
+          "features": [
+            "raw-malloc"
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-raw-malloc",
+          "method": "compiler",
+          "at": "rejected-raw-malloc.start"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(/*@rejected-raw-calloc.start*/false/*@rejected-raw-calloc.end*/, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
+      "queries": [
+        {
+          "id": "raw-calloc-invalid",
+          "method": "diagnostics",
+          "features": [
+            "raw-calloc"
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-raw-calloc",
+          "method": "compiler",
+          "at": "rejected-raw-calloc.start"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*//*@rejected-raw-free.start*/free/*@rejected-raw-free.end*/(1);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
+      "queries": [
+        {
+          "id": "raw-free-invalid",
+          "method": "diagnostics",
+          "features": [
+            "raw-free"
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-raw-free",
+          "method": "compiler",
+          "at": "rejected-raw-free.start"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@rejected-explicit-destruction.start*/1/*@rejected-explicit-destruction.end*/);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
+      "queries": [
+        {
+          "id": "explicit-destruction-invalid",
+          "method": "diagnostics",
+          "features": [
+            "explicit-destruction"
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-explicit-destruction",
+          "method": "compiler",
+          "at": "rejected-explicit-destruction.start"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    int absent = /*@fault-null.start*//*@null*/null/*@fault-null.end*/;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
+      "queries": [
+        {
+          "id": "null-literals-invalid",
+          "method": "diagnostics",
+          "features": [
+            "null-literals"
+          ],
+          "direct": true
+        },
+        {
+          "id": "witness-null-error",
+          "method": "compiler",
+          "at": "null"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*//*@rejected-pointer-dereference.start*/*/*@rejected-pointer-dereference.end*/1).Value; }\n    var length = grid/*@memberdot*/./*@getlen*/GetLength(/*@dim*/0);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
+      "queries": [
+        {
+          "id": "pointer-dereference-invalid",
+          "method": "diagnostics",
+          "features": [
+            "pointer-dereference"
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-pointer-dereference",
+          "method": "compiler",
+          "at": "rejected-pointer-dereference.start"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Intrinsics;\nstruct Item { public int Value; public int Read(int offset) { return Value + offset; } }\nint Test(weak<Item> observer, Item* data, int[,] grid) {\n    var strong = /*@lock*/lock /*@weak*/observer;\n    var count = strong->/*@read*/Read(/*@readarg*/1);\n    var bytes = /*@malloc*/malloc(/*@bytesArg*/8, /*@alignment*/16);\n    var cleared = /*@calloc*/calloc(/*@countarg*/1, /*@sizearg*/8);\n    /*@free*/free(/*@freearg*/bytes);\n    free(/*@zeroarg*/cleared);\n    storage<Item> slot = Item { count };\n    /*@destruct*/destruct(/*@slot*/slot);\n    Item* absent = /*@null*/null;\n    if (data != /*@absent*/absent) { count += (/*@deref*/*/*@data*/data).Value; }\n    var length = grid/*@memberdot*/./*@getlen*//*@rejected-synthetic-members.start*/GetLength/*@rejected-synthetic-members.end*/(3);\n    var rank = grid.GetLength(1) + grid.Rank;\n    return count + length + rank;\n}\n",
+      "queries": [
+        {
+          "id": "synthetic-members-invalid",
+          "method": "diagnostics",
+          "features": [
+            "synthetic-members"
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-synthetic-members",
+          "method": "compiler",
+          "at": "rejected-synthetic-members.start"
+        }
+      ]
+    }
+  ]
+}

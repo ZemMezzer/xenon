@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "base": "a38ccb9e36400a729f123db686d7645452037639",
+  "revision": "f5bd28654888822d6efff888701472aea22120f1",
+  "changes": [
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/Parser.KeywordCompletion.cs",
+      "before": "2cda633bb333d75abccf463da75f4afc01202221",
+      "after": "f54f91933aab55c2e9ebf6208b8ecf7d0e21cf44"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/Parser.cs",
+      "before": "ecebeb7e7c946c00cbf64efb940abd866e5e4768",
+      "after": "a88326c5d503ab97e6b98d298b73f387cc1c7cac"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/SyntaxTree.cs",
+      "before": "1e0dffd66b90c5745ca3c4ed55f75ec62b09fe08",
+      "after": "7342b3d85d4415283197054471563eca547483c6"
+    },
+    {
+      "path": "xenon/src/Xenon.ProjectSystem/LanguageServices/DocumentLanguageServices.Intelligence.cs",
+      "before": "31bc38758ed2b62436f8cd0b9272b03ec843c647",
+      "after": "27022ebb0a68099f9e8e693a9c373fa5518782d6"
+    }
+  ],
+  "features": [
+    {
+      "id": "constructor-delegation",
+      "description": "At a constructor initializer target, only this and base are legal. Entering the argument list restores expression keywords and visible symbols.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/ContextualKeywordTests.cs",
+          "method": "ConstructorInitializerTargetOnlyOffersThisAndBase"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "completion",
+          "layer": "languageServices",
+          "fixture": "allocation-protocol-services",
+          "query": "initializer-keyword",
+          "assertion": "constructor-initializer"
+        },
+        {
+          "capability": "completion",
+          "layer": "lsp",
+          "fixture": "allocation-protocol-services",
+          "query": "initializer-keyword",
+          "assertion": "constructor-initializer"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/ProcessProtocolParityTests.cs",
+          "method": "ConstructorTargetsAndEditedArgumentsOfferDistinctCompletionsOnStdio"
+        }
+      ]
+    }
+  ]
+}

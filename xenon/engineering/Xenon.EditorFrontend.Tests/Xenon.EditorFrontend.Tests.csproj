@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
+    <PackageReference Include="xunit" Version="$(XunitVersion)" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="$(XunitRunnerVisualStudioVersion)" PrivateAssets="all" />
+    <ProjectReference Include="../../src/Xenon.Compiler/Xenon.Compiler.csproj" />
+    <!-- Run the compiler's own frontend regressions on editor-only checkouts without native LLVM. -->
+    <Compile Include="../../tests/Xenon.Compiler.Tests/Syntax/LexerTests.cs" Link="LexerTests.cs" />
+    <Compile Include="../../tests/Xenon.Compiler.Tests/Syntax/ParserTests.cs" Link="ParserTests.cs" />
+    <Compile Include="../../tests/Xenon.Compiler.Tests/Syntax/EditorRecoveryTests.cs" Link="EditorRecoveryTests.cs" />
+  </ItemGroup>
+</Project>

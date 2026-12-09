@@ -8,6 +8,19 @@ namespace Xenon.Compiler.Tests.Syntax;
 public sealed class LexerTests
 {
     [Fact]
+    public void FixedSpellingsRoundTripWithMaximalMunchAndExactOffsets()
+    {
+        foreach (var (spelling, expected) in SyntaxFacts.FixedTokens)
+        {
+            var result = LexedSource.Lex(SourceText.From(spelling + "x"));
+            Assert.Empty(result.Diagnostics);
+            Assert.Equal(expected, result.Tokens[0].Kind);
+            Assert.Equal(new TextSpan(0, spelling.Length), result.Tokens[0].Location.Span);
+            Assert.Equal("x", result.Tokens[1].Text);
+        }
+    }
+
+    [Fact]
     public void Lexer_RecognizesCoreProgram()
     {
         const string source = """

@@ -1,0 +1,68 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Tree;\nstruct Parent { public virtual int /*@parent*/Measure() { return 1; } }\nstruct Leaf : Parent { }\nint Check(Leaf leaf) { return leaf./*@use*/Measure(); }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-parent-0",
+          "method": "compiler",
+          "at": "parent"
+        },
+        {
+          "id": "compiler-use-0",
+          "method": "compiler",
+          "at": "use"
+        },
+        {
+          "id": "workspace-0",
+          "method": "workspace/symbol",
+          "search": "Measure",
+          "direct": true
+        },
+        {
+          "id": "definition-0",
+          "method": "textDocument/definition",
+          "at": "use",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Tree;\nstruct Parent { public virtual int /*@parent*/Measure() { return 1; } }\nstruct Leaf : Parent { public override int /*@override*/Measure() { return 2; } }\nint Check(Leaf leaf) { return leaf./*@use*/Measure(); }\n",
+      "queries": [
+        {
+          "id": "compiler-parent-1",
+          "method": "compiler",
+          "at": "parent"
+        },
+        {
+          "id": "compiler-use-1",
+          "method": "compiler",
+          "at": "use"
+        },
+        {
+          "id": "compiler-override-1",
+          "method": "compiler",
+          "at": "override"
+        },
+        {
+          "id": "workspace-1",
+          "method": "workspace/symbol",
+          "search": "Measure",
+          "direct": true
+        },
+        {
+          "id": "definition-1",
+          "method": "textDocument/definition",
+          "at": "use",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}

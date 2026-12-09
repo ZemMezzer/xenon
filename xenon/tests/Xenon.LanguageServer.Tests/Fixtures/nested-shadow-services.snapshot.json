@@ -1,0 +1,854 @@
+{
+  "compiler-box": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Box",
+    "symbol": "Box",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 32
+  },
+  "compiler-outer": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "x",
+    "symbol": "int x",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 80
+  },
+  "compiler-inner": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "x",
+    "symbol": "bool x",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 97
+  },
+  "compiler-inner-use": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "IfStatement",
+      "NameExpression"
+    ],
+    "spelling": "x",
+    "symbol": "bool x",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 111
+  },
+  "compiler-outer-use": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "NameExpression"
+    ],
+    "spelling": "x",
+    "symbol": "int x",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 131
+  },
+  "compiler-box-use": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "MemberAccessExpression",
+      "NameExpression"
+    ],
+    "spelling": "x",
+    "symbol": "Box x",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 224
+  },
+  "hover-outer": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nint x\n```"
+    },
+    "range": "5:11..5:12"
+  },
+  "def-outer": [
+    {
+      "range": "3:8..3:9",
+      "uri": "main.xe"
+    }
+  ],
+  "ref-outer": [
+    {
+      "range": "3:8..3:9",
+      "uri": "main.xe"
+    },
+    {
+      "range": "5:11..5:12",
+      "uri": "main.xe"
+    }
+  ],
+  "rename-outer": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "Outer",
+          "range": "5:11..5:12"
+        },
+        {
+          "newText": "Outer",
+          "range": "3:8..3:9"
+        }
+      ]
+    }
+  },
+  "completion-outer": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "int x · local",
+        "filterText": "x",
+        "insertText": "x",
+        "kind": 6,
+        "label": "x",
+        "sortText": "0_x"
+      },
+      {
+        "detail": "Shadow · namespace",
+        "filterText": "Shadow",
+        "insertText": "Shadow",
+        "kind": 9,
+        "label": "Shadow",
+        "sortText": "0_Shadow"
+      },
+      {
+        "detail": "Box · struct",
+        "filterText": "Box",
+        "insertText": "Box",
+        "kind": 22,
+        "label": "Box",
+        "sortText": "0_Box"
+      },
+      {
+        "detail": "int Probe() · function",
+        "filterText": "Probe",
+        "insertText": "Probe",
+        "kind": 3,
+        "label": "Probe",
+        "sortText": "0_Probe"
+      },
+      {
+        "detail": "int Typed(Box input) · function",
+        "filterText": "Typed",
+        "insertText": "Typed",
+        "kind": 3,
+        "label": "Typed",
+        "sortText": "0_Typed"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "alignof",
+        "insertText": "alignof",
+        "kind": 14,
+        "label": "alignof",
+        "sortText": "9_alignof"
+      },
+      {
+        "detail": "function completion modifier",
+        "filterText": "async",
+        "insertText": "async",
+        "kind": 14,
+        "label": "async",
+        "sortText": "9_async"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "atomic",
+        "insertText": "atomic",
+        "kind": 14,
+        "label": "atomic",
+        "sortText": "9_atomic"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "bool",
+        "insertText": "bool",
+        "kind": 22,
+        "label": "bool",
+        "sortText": "9_bool"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "byte",
+        "insertText": "byte",
+        "kind": 22,
+        "label": "byte",
+        "sortText": "9_byte"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "calloc",
+        "insertText": "calloc",
+        "kind": 14,
+        "label": "calloc",
+        "sortText": "9_calloc"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "cast",
+        "insertText": "cast",
+        "kind": 14,
+        "label": "cast",
+        "sortText": "9_cast"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "char",
+        "insertText": "char",
+        "kind": 22,
+        "label": "char",
+        "sortText": "9_char"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "clong",
+        "insertText": "clong",
+        "kind": 22,
+        "label": "clong",
+        "sortText": "9_clong"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "culong",
+        "insertText": "culong",
+        "kind": 22,
+        "label": "culong",
+        "sortText": "9_culong"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "delete",
+        "insertText": "delete",
+        "kind": 14,
+        "label": "delete",
+        "sortText": "9_delete"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "destruct",
+        "insertText": "destruct",
+        "kind": 14,
+        "label": "destruct",
+        "sortText": "9_destruct"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "double",
+        "insertText": "double",
+        "kind": 22,
+        "label": "double",
+        "sortText": "9_double"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "false",
+        "insertText": "false",
+        "kind": 14,
+        "label": "false",
+        "sortText": "9_false"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "float",
+        "insertText": "float",
+        "kind": 22,
+        "label": "float",
+        "sortText": "9_float"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "free",
+        "insertText": "free",
+        "kind": 14,
+        "label": "free",
+        "sortText": "9_free"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "function",
+        "insertText": "function",
+        "kind": 14,
+        "label": "function",
+        "sortText": "9_function"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "int",
+        "insertText": "int",
+        "kind": 22,
+        "label": "int",
+        "sortText": "9_int"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "lock",
+        "insertText": "lock",
+        "kind": 14,
+        "label": "lock",
+        "sortText": "9_lock"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "long",
+        "insertText": "long",
+        "kind": 22,
+        "label": "long",
+        "sortText": "9_long"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "malloc",
+        "insertText": "malloc",
+        "kind": 14,
+        "label": "malloc",
+        "sortText": "9_malloc"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "move",
+        "insertText": "move",
+        "kind": 14,
+        "label": "move",
+        "sortText": "9_move"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "new",
+        "insertText": "new",
+        "kind": 14,
+        "label": "new",
+        "sortText": "9_new"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nint",
+        "insertText": "nint",
+        "kind": 22,
+        "label": "nint",
+        "sortText": "9_nint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nuint",
+        "insertText": "nuint",
+        "kind": 22,
+        "label": "nuint",
+        "sortText": "9_nuint"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "null",
+        "insertText": "null",
+        "kind": 14,
+        "label": "null",
+        "sortText": "9_null"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "offsetof",
+        "insertText": "offsetof",
+        "kind": 14,
+        "label": "offsetof",
+        "sortText": "9_offsetof"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "sbyte",
+        "insertText": "sbyte",
+        "kind": 22,
+        "label": "sbyte",
+        "sortText": "9_sbyte"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "short",
+        "insertText": "short",
+        "kind": 22,
+        "label": "short",
+        "sortText": "9_short"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "sizeof",
+        "insertText": "sizeof",
+        "kind": 14,
+        "label": "sizeof",
+        "sortText": "9_sizeof"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "true",
+        "insertText": "true",
+        "kind": 14,
+        "label": "true",
+        "sortText": "9_true"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "uint",
+        "insertText": "uint",
+        "kind": 22,
+        "label": "uint",
+        "sortText": "9_uint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ulong",
+        "insertText": "ulong",
+        "kind": 22,
+        "label": "ulong",
+        "sortText": "9_ulong"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ushort",
+        "insertText": "ushort",
+        "kind": 22,
+        "label": "ushort",
+        "sortText": "9_ushort"
+      }
+    ]
+  },
+  "token-outer": [
+    "3:8-9 x | variable declaration definition"
+  ],
+  "hint-outer": [
+    {
+      "position": 81,
+      "type": "int"
+    }
+  ],
+  "hover-inner": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nbool x\n```"
+    },
+    "range": "4:24..4:25"
+  },
+  "def-inner": [
+    {
+      "range": "4:10..4:11",
+      "uri": "main.xe"
+    }
+  ],
+  "ref-inner": [
+    {
+      "range": "4:10..4:11",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:24..4:25",
+      "uri": "main.xe"
+    }
+  ],
+  "rename-inner": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "Inner",
+          "range": "4:24..4:25"
+        },
+        {
+          "newText": "Inner",
+          "range": "4:10..4:11"
+        }
+      ]
+    }
+  },
+  "completion-inner": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "bool x · local",
+        "filterText": "x",
+        "insertText": "x",
+        "kind": 6,
+        "label": "x",
+        "sortText": "0_x"
+      },
+      {
+        "detail": "Shadow · namespace",
+        "filterText": "Shadow",
+        "insertText": "Shadow",
+        "kind": 9,
+        "label": "Shadow",
+        "sortText": "0_Shadow"
+      },
+      {
+        "detail": "Box · struct",
+        "filterText": "Box",
+        "insertText": "Box",
+        "kind": 22,
+        "label": "Box",
+        "sortText": "0_Box"
+      },
+      {
+        "detail": "int Probe() · function",
+        "filterText": "Probe",
+        "insertText": "Probe",
+        "kind": 3,
+        "label": "Probe",
+        "sortText": "0_Probe"
+      },
+      {
+        "detail": "int Typed(Box input) · function",
+        "filterText": "Typed",
+        "insertText": "Typed",
+        "kind": 3,
+        "label": "Typed",
+        "sortText": "0_Typed"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "alignof",
+        "insertText": "alignof",
+        "kind": 14,
+        "label": "alignof",
+        "sortText": "9_alignof"
+      },
+      {
+        "detail": "function completion modifier",
+        "filterText": "async",
+        "insertText": "async",
+        "kind": 14,
+        "label": "async",
+        "sortText": "9_async"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "atomic",
+        "insertText": "atomic",
+        "kind": 14,
+        "label": "atomic",
+        "sortText": "9_atomic"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "bool",
+        "insertText": "bool",
+        "kind": 22,
+        "label": "bool",
+        "sortText": "9_bool"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "byte",
+        "insertText": "byte",
+        "kind": 22,
+        "label": "byte",
+        "sortText": "9_byte"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "calloc",
+        "insertText": "calloc",
+        "kind": 14,
+        "label": "calloc",
+        "sortText": "9_calloc"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "cast",
+        "insertText": "cast",
+        "kind": 14,
+        "label": "cast",
+        "sortText": "9_cast"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "char",
+        "insertText": "char",
+        "kind": 22,
+        "label": "char",
+        "sortText": "9_char"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "clong",
+        "insertText": "clong",
+        "kind": 22,
+        "label": "clong",
+        "sortText": "9_clong"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "culong",
+        "insertText": "culong",
+        "kind": 22,
+        "label": "culong",
+        "sortText": "9_culong"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "delete",
+        "insertText": "delete",
+        "kind": 14,
+        "label": "delete",
+        "sortText": "9_delete"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "destruct",
+        "insertText": "destruct",
+        "kind": 14,
+        "label": "destruct",
+        "sortText": "9_destruct"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "double",
+        "insertText": "double",
+        "kind": 22,
+        "label": "double",
+        "sortText": "9_double"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "false",
+        "insertText": "false",
+        "kind": 14,
+        "label": "false",
+        "sortText": "9_false"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "float",
+        "insertText": "float",
+        "kind": 22,
+        "label": "float",
+        "sortText": "9_float"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "free",
+        "insertText": "free",
+        "kind": 14,
+        "label": "free",
+        "sortText": "9_free"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "function",
+        "insertText": "function",
+        "kind": 14,
+        "label": "function",
+        "sortText": "9_function"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "int",
+        "insertText": "int",
+        "kind": 22,
+        "label": "int",
+        "sortText": "9_int"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "lock",
+        "insertText": "lock",
+        "kind": 14,
+        "label": "lock",
+        "sortText": "9_lock"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "long",
+        "insertText": "long",
+        "kind": 22,
+        "label": "long",
+        "sortText": "9_long"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "malloc",
+        "insertText": "malloc",
+        "kind": 14,
+        "label": "malloc",
+        "sortText": "9_malloc"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "move",
+        "insertText": "move",
+        "kind": 14,
+        "label": "move",
+        "sortText": "9_move"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "new",
+        "insertText": "new",
+        "kind": 14,
+        "label": "new",
+        "sortText": "9_new"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nint",
+        "insertText": "nint",
+        "kind": 22,
+        "label": "nint",
+        "sortText": "9_nint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nuint",
+        "insertText": "nuint",
+        "kind": 22,
+        "label": "nuint",
+        "sortText": "9_nuint"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "null",
+        "insertText": "null",
+        "kind": 14,
+        "label": "null",
+        "sortText": "9_null"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "offsetof",
+        "insertText": "offsetof",
+        "kind": 14,
+        "label": "offsetof",
+        "sortText": "9_offsetof"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "sbyte",
+        "insertText": "sbyte",
+        "kind": 22,
+        "label": "sbyte",
+        "sortText": "9_sbyte"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "short",
+        "insertText": "short",
+        "kind": 22,
+        "label": "short",
+        "sortText": "9_short"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "sizeof",
+        "insertText": "sizeof",
+        "kind": 14,
+        "label": "sizeof",
+        "sortText": "9_sizeof"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "true",
+        "insertText": "true",
+        "kind": 14,
+        "label": "true",
+        "sortText": "9_true"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "uint",
+        "insertText": "uint",
+        "kind": 22,
+        "label": "uint",
+        "sortText": "9_uint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ulong",
+        "insertText": "ulong",
+        "kind": 22,
+        "label": "ulong",
+        "sortText": "9_ulong"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ushort",
+        "insertText": "ushort",
+        "kind": 22,
+        "label": "ushort",
+        "sortText": "9_ushort"
+      }
+    ]
+  },
+  "token-inner": [
+    "4:10-11 x | variable declaration definition"
+  ],
+  "hint-inner": [
+    {
+      "position": 98,
+      "type": "bool"
+    }
+  ],
+  "underlying-type": [
+    {
+      "range": "1:14..1:17",
+      "uri": "main.xe"
+    }
+  ],
+  "compiler-invalid": {
+    "diagnostics": [
+      "XE2001"
+    ],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "x",
+    "symbol": "int x",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 58
+  },
+  "invalid": [
+    {
+      "code": "XE2001",
+      "message": "variable 'x' is already declared in this scope",
+      "range": "1:40..1:41",
+      "relatedInformation": [
+        {
+          "location": {
+            "range": "1:29..1:30",
+            "uri": "main.xe"
+          },
+          "message": "previous declaration"
+        }
+      ],
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

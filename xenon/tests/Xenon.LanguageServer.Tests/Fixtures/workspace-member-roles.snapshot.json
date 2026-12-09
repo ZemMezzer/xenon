@@ -1,0 +1,173 @@
+{
+  "compiler-reader-0": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration"
+    ],
+    "spelling": "Reader",
+    "symbol": "Reader",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 28
+  },
+  "compiler-static-0": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "Count",
+    "symbol": "int Count",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 72
+  },
+  "compiler-instance-0": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "Count",
+    "symbol": "int Count",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 110
+  },
+  "compiler-take-0": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "Take",
+    "symbol": "void Take<T>(T& item)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 124
+  },
+  "compiler-first-0": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "WhereClause",
+      "GenericConstraint",
+      "NamedType"
+    ],
+    "spelling": "Reader",
+    "symbol": "Reader",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 151
+  },
+  "compiler-second-0": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "WhereClause",
+      "GenericConstraint",
+      "NamedType"
+    ],
+    "spelling": "Reader",
+    "symbol": "Reader",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 193
+  },
+  "compiler-static-use-0": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "BinaryExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Count",
+    "symbol": "int Count",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 244
+  },
+  "compiler-instance-use-0": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "BinaryExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Count",
+    "symbol": "int Count",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 257
+  },
+  "workspace-Count-0": [
+    {
+      "containerName": "Owners.Instance",
+      "kind": 8,
+      "location": {
+        "range": "3:29..3:34",
+        "uri": "main.xe"
+      },
+      "name": "Count"
+    },
+    {
+      "containerName": "Owners.Static",
+      "kind": 8,
+      "location": {
+        "range": "2:34..2:39",
+        "uri": "main.xe"
+      },
+      "name": "Count"
+    }
+  ],
+  "workspace-Reader-0": [
+    {
+      "containerName": "Owners",
+      "kind": 11,
+      "location": {
+        "range": "1:10..1:16",
+        "uri": "main.xe"
+      },
+      "name": "Reader"
+    }
+  ],
+  "workspace-Take-0": [
+    {
+      "containerName": "Owners",
+      "kind": 12,
+      "location": {
+        "range": "4:5..4:9",
+        "uri": "main.xe"
+      },
+      "name": "Take"
+    }
+  ],
+  "compiler-first-1": {
+    "diagnostics": [
+      "XE2135",
+      "XE2135"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "WhereClause",
+      "GenericConstraint",
+      "NamedType"
+    ],
+    "spelling": "Reader",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 150
+  },
+  "workspace-Reader-1": []
+}

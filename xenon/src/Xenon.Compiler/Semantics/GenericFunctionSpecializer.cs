@@ -104,9 +104,7 @@ internal sealed class GenericFunctionSpecializer
                 _constraintValidator.Validate(definition.TypeParameters[index], typeArguments[index],
                     SubstituteConstraint);
             if (validation.IsValid) continue;
-            _diagnostics.Report(location,
-                GenericConstraintDiagnostics.Format(definition.TypeParameters[index], typeArguments[index], validation),
-                DiagnosticIds.GenericConstraintNotSatisfied);
+            GenericConstraintDiagnostics.Report(_diagnostics, location, definition.TypeParameters[index], typeArguments[index], validation);
             return null;
         }
 
@@ -136,6 +134,7 @@ internal sealed class GenericFunctionSpecializer
         specialized.SetReferenceReturnOrigins(definition.ReferenceReturnOrigins);
         specialized.ResultLifetimeDependencies = definition.ResultLifetimeDependencies;
         specialized.LifetimeStores = definition.LifetimeStores;
+        specialized.IsExtension = definition.IsExtension;
         specialized.IsAsync = definition.IsAsync;
         specialized.ReturnsResumableOperation = definition.ReturnsResumableOperation;
         specialized.CreatesResumableOperation = definition.CreatesResumableOperation;

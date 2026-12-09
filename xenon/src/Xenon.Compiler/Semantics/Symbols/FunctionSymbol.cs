@@ -514,6 +514,8 @@ public sealed class FunctionSymbol : Symbol
     public bool IsOperator => OperatorKind is not null;
     public bool IsConversionOperator => OperatorFacts.IsConversion(OperatorKind);
 
+    /// <summary>The declaration represented by this callable, including its accessor owner.</summary>
+    public Symbol AssociatedMember => IsAccessor ? ContainingSymbol! : this;
     public bool IsAccessor => AccessorKind != AccessorKind.None;
 
     public bool IsLambda { get; internal set; }

@@ -1,0 +1,1102 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Platform;\nenum /*@enum*/State : byte { Idle, /*@enumMember*/Ready = 2 }\nstruct /*@record-type.start*/Record/*@record-type.end*/ { public int Value; }\nstruct Host {\n    public static /*@tls*/threadlocal Record /*@cached-decl.start*/Cached/*@cached-decl.end*/;\n    /*@protected*/protected Record /*@access*/Stored;\n    public Record Peek() { return /*@accessible*/Stored; }\n}\nstruct Child : Host { public Record Get() { return /*@child-read.start*/Stored/*@child-read.end*/; } }\n/*@externkw*/extern int /*@external*/ReadNative(int value);\n/*@exportkw*/export int /*@export*/Bridge(int input) { return /*@nativeUse*/ReadNative(/*@nativeArg*/input); }\nint Choose(/*@stateType*/State /*@discriminant-decl*/state) {\n    var /*@infer-enum-members.start*/selected/*@hint-selected*//*@infer-enum-members.end*/ = /*@init-state.start*/State/*@init-state.end*/./*@init-ready.start*/Ready/*@init-ready.end*/;\n    var /*@infer-thread-local-storage.start*/item/*@hint-item*//*@infer-thread-local-storage.end*/ = Host./*@tlsUse*/Cached;\n    var /*@infer-export-declarations.start*/result/*@hint-result*//*@infer-export-declarations.end*/ = /*@bridgeUse*/Bridge(/*@bridgeArg*/item.Value);\n    /*@switch*/switch (/*@discriminant*/state) {\n        case /*@case-state.start*/State/*@case-state.end*/./*@ready*/Ready: return result;\n        default: return 0;\n    }\n}\n/*@valueType*/function int(int) Make(Record /*@capture-input.start*/data/*@capture-input.end*/) {\n    return /*@lambda*/[/*@cap*/data](int value) /*@arrow*/=> { return /*@inCapture*/data.Value + value; };\n}\nint Run() {\n    var /*@callback-decl.start*//*@infer-function-values.start*/callback/*@hint-callback*//*@callback-decl.end*//*@infer-function-values.end*/ = /*@newfn*/Make(/*@newarg*/Record { 1 });\n    var result = /*@fnUse*/callback(/*@fnArg*/3);\n    /*@for*/for (int /*@loop-decl.start*/i/*@loop-decl.end*/ = 0; /*@loop-test.start*/i/*@loop-test.end*/ < 4; /*@loop-inc.start*/i/*@loop-inc.end*/++) {\n        if (/*@loop-compare.start*/i/*@loop-compare.end*/ == 1) continue;\n        result += /*@loopvar*/i;\n        if (result > 8) break;\n    }\n    while (result < 0) { result++; }\n    do { result--; } while (result > 8);\n    return /*@choose*/Choose(/*@choiceArg*//*@final-state.start*/State/*@final-state.end*/./*@final-ready.start*/Ready/*@final-ready.end*/) + result;\n}\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-loops",
+          "method": "compiler",
+          "at": "for",
+          "features": [
+            "loops"
+          ]
+        },
+        {
+          "id": "compiler-lambda-captures",
+          "method": "compiler",
+          "at": "cap",
+          "features": [
+            "lambda-captures"
+          ]
+        },
+        {
+          "id": "compiler-function-values",
+          "method": "compiler",
+          "at": "valueType",
+          "features": [
+            "function-values"
+          ]
+        },
+        {
+          "id": "compiler-switch-statements",
+          "method": "compiler",
+          "at": "switch",
+          "features": [
+            "switch-statements"
+          ]
+        },
+        {
+          "id": "compiler-export-declarations",
+          "method": "compiler",
+          "at": "exportkw",
+          "features": [
+            "export-declarations"
+          ]
+        },
+        {
+          "id": "compiler-extern-declarations",
+          "method": "compiler",
+          "at": "externkw",
+          "features": [
+            "extern-declarations"
+          ]
+        },
+        {
+          "id": "compiler-access-modifiers",
+          "method": "compiler",
+          "at": "protected",
+          "features": [
+            "access-modifiers"
+          ]
+        },
+        {
+          "id": "compiler-thread-local-storage",
+          "method": "compiler",
+          "at": "tls",
+          "features": [
+            "thread-local-storage"
+          ]
+        },
+        {
+          "id": "compiler-enum-members",
+          "method": "compiler",
+          "at": "enumMember",
+          "features": [
+            "enum-members"
+          ]
+        },
+        {
+          "id": "compiler-enums",
+          "method": "compiler",
+          "at": "enum",
+          "features": [
+            "enums"
+          ]
+        },
+        {
+          "id": "st-stateType",
+          "method": "textDocument/semanticTokens/full",
+          "at": "stateType",
+          "features": [
+            "enums"
+          ],
+          "direct": true
+        },
+        {
+          "id": "ho-stateType",
+          "method": "textDocument/hover",
+          "at": "stateType",
+          "features": [
+            "enums"
+          ],
+          "direct": true
+        },
+        {
+          "id": "df-stateType",
+          "method": "textDocument/definition",
+          "at": "stateType",
+          "features": [
+            "enums"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rf-stateType",
+          "method": "textDocument/references",
+          "at": "stateType",
+          "features": [
+            "enums"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rn-stateTyperenamedState",
+          "method": "textDocument/rename",
+          "at": "stateType",
+          "features": [
+            "enums"
+          ],
+          "newName": "renamedState",
+          "direct": true
+        },
+        {
+          "id": "co-stateTypeState",
+          "method": "textDocument/completion",
+          "at": "stateType",
+          "features": [
+            "enums"
+          ],
+          "label": "State",
+          "direct": true
+        },
+        {
+          "id": "td-stateType",
+          "method": "textDocument/typeDefinition",
+          "at": "stateType",
+          "features": [
+            "enums"
+          ],
+          "direct": true
+        },
+        {
+          "id": "ws-documentState",
+          "method": "workspace/symbol",
+          "features": [
+            "enums"
+          ],
+          "search": "State",
+          "direct": true
+        },
+        {
+          "id": "ds-document",
+          "method": "textDocument/documentSymbol",
+          "direct": true
+        },
+        {
+          "id": "ih-document",
+          "method": "inlayHints"
+        },
+        {
+          "id": "st-ready",
+          "method": "textDocument/semanticTokens/full",
+          "at": "ready"
+        },
+        {
+          "id": "ho-ready",
+          "method": "textDocument/hover",
+          "at": "ready",
+          "direct": true
+        },
+        {
+          "id": "df-ready",
+          "method": "textDocument/definition",
+          "at": "ready",
+          "direct": true
+        },
+        {
+          "id": "rf-ready",
+          "method": "textDocument/references",
+          "at": "ready",
+          "direct": true
+        },
+        {
+          "id": "rn-readyrenamedReady",
+          "method": "textDocument/rename",
+          "at": "ready",
+          "newName": "renamedReady",
+          "direct": true
+        },
+        {
+          "id": "co-readyReady",
+          "method": "textDocument/completion",
+          "at": "ready",
+          "label": "Ready",
+          "direct": true
+        },
+        {
+          "id": "td-ready",
+          "method": "textDocument/typeDefinition",
+          "at": "ready",
+          "direct": true
+        },
+        {
+          "id": "ws-documentReady",
+          "method": "workspace/symbol",
+          "features": [
+            "enum-members"
+          ],
+          "search": "Ready",
+          "direct": true
+        },
+        {
+          "id": "st-tlsUse",
+          "method": "textDocument/semanticTokens/full",
+          "at": "tlsUse",
+          "features": [
+            "thread-local-storage"
+          ]
+        },
+        {
+          "id": "ho-tlsUse",
+          "method": "textDocument/hover",
+          "at": "tlsUse",
+          "features": [
+            "thread-local-storage"
+          ],
+          "direct": true
+        },
+        {
+          "id": "df-tlsUse",
+          "method": "textDocument/definition",
+          "at": "tlsUse",
+          "features": [
+            "thread-local-storage"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rf-tlsUse",
+          "method": "textDocument/references",
+          "at": "tlsUse",
+          "features": [
+            "thread-local-storage"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rn-tlsUserenamedCached",
+          "method": "textDocument/rename",
+          "at": "tlsUse",
+          "features": [
+            "thread-local-storage"
+          ],
+          "newName": "renamedCached",
+          "direct": true
+        },
+        {
+          "id": "co-tlsUseCached",
+          "method": "textDocument/completion",
+          "at": "tlsUse",
+          "features": [
+            "thread-local-storage"
+          ],
+          "label": "Cached",
+          "direct": true
+        },
+        {
+          "id": "td-tlsUse",
+          "method": "textDocument/typeDefinition",
+          "at": "tlsUse",
+          "features": [
+            "thread-local-storage"
+          ],
+          "direct": true
+        },
+        {
+          "id": "ws-documentCached",
+          "method": "workspace/symbol",
+          "features": [
+            "thread-local-storage"
+          ],
+          "search": "Cached",
+          "direct": true
+        },
+        {
+          "id": "st-accessible",
+          "method": "textDocument/semanticTokens/full",
+          "at": "accessible",
+          "features": [
+            "access-modifiers"
+          ]
+        },
+        {
+          "id": "ho-accessible",
+          "method": "textDocument/hover",
+          "at": "accessible",
+          "features": [
+            "access-modifiers"
+          ],
+          "direct": true
+        },
+        {
+          "id": "df-accessible",
+          "method": "textDocument/definition",
+          "at": "accessible",
+          "features": [
+            "access-modifiers"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rf-accessible",
+          "method": "textDocument/references",
+          "at": "accessible",
+          "features": [
+            "access-modifiers"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rn-accessiblerenamedStored",
+          "method": "textDocument/rename",
+          "at": "accessible",
+          "features": [
+            "access-modifiers"
+          ],
+          "newName": "renamedStored",
+          "direct": true
+        },
+        {
+          "id": "co-accessibleStored",
+          "method": "textDocument/completion",
+          "at": "accessible",
+          "features": [
+            "access-modifiers"
+          ],
+          "label": "Stored",
+          "direct": true
+        },
+        {
+          "id": "td-accessible",
+          "method": "textDocument/typeDefinition",
+          "at": "accessible",
+          "features": [
+            "access-modifiers"
+          ],
+          "direct": true
+        },
+        {
+          "id": "ws-documentStored",
+          "method": "workspace/symbol",
+          "features": [
+            "access-modifiers"
+          ],
+          "search": "Stored",
+          "direct": true
+        },
+        {
+          "id": "st-nativeUse",
+          "method": "textDocument/semanticTokens/full",
+          "at": "nativeUse",
+          "features": [
+            "extern-declarations"
+          ]
+        },
+        {
+          "id": "ho-nativeUse",
+          "method": "textDocument/hover",
+          "at": "nativeUse",
+          "features": [
+            "extern-declarations"
+          ],
+          "direct": true
+        },
+        {
+          "id": "df-nativeUse",
+          "method": "textDocument/definition",
+          "at": "nativeUse",
+          "features": [
+            "extern-declarations"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rf-nativeUse",
+          "method": "textDocument/references",
+          "at": "nativeUse",
+          "features": [
+            "extern-declarations"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rn-nativeUseUpdated",
+          "method": "textDocument/rename",
+          "at": "nativeUse",
+          "features": [
+            "extern-declarations"
+          ],
+          "newName": "Updated",
+          "errorCode": -32602,
+          "direct": true
+        },
+        {
+          "id": "co-nativeUseReadNative",
+          "method": "textDocument/completion",
+          "at": "nativeUse",
+          "features": [
+            "extern-declarations"
+          ],
+          "label": "ReadNative",
+          "direct": true
+        },
+        {
+          "id": "ws-documentReadNative",
+          "method": "workspace/symbol",
+          "features": [
+            "extern-declarations"
+          ],
+          "search": "ReadNative",
+          "direct": true
+        },
+        {
+          "id": "sg-nativeArg",
+          "method": "textDocument/signatureHelp",
+          "at": "nativeArg",
+          "features": [
+            "extern-declarations"
+          ],
+          "direct": true
+        },
+        {
+          "id": "st-bridgeUse",
+          "method": "textDocument/semanticTokens/full",
+          "at": "bridgeUse",
+          "features": [
+            "export-declarations"
+          ]
+        },
+        {
+          "id": "ho-bridgeUse",
+          "method": "textDocument/hover",
+          "at": "bridgeUse",
+          "features": [
+            "export-declarations"
+          ],
+          "direct": true
+        },
+        {
+          "id": "df-bridgeUse",
+          "method": "textDocument/definition",
+          "at": "bridgeUse",
+          "features": [
+            "export-declarations"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rf-bridgeUse",
+          "method": "textDocument/references",
+          "at": "bridgeUse",
+          "features": [
+            "export-declarations"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rn-bridgeUserenamedBridge",
+          "method": "textDocument/rename",
+          "at": "bridgeUse",
+          "features": [
+            "export-declarations"
+          ],
+          "newName": "renamedBridge",
+          "direct": true
+        },
+        {
+          "id": "co-bridgeUseBridge",
+          "method": "textDocument/completion",
+          "at": "bridgeUse",
+          "features": [
+            "export-declarations"
+          ],
+          "label": "Bridge",
+          "direct": true
+        },
+        {
+          "id": "ws-documentBridge",
+          "method": "workspace/symbol",
+          "features": [
+            "export-declarations"
+          ],
+          "search": "Bridge",
+          "direct": true
+        },
+        {
+          "id": "sg-bridgeArg",
+          "method": "textDocument/signatureHelp",
+          "at": "bridgeArg",
+          "features": [
+            "export-declarations"
+          ],
+          "direct": true
+        },
+        {
+          "id": "st-fnUse",
+          "method": "textDocument/semanticTokens/full",
+          "at": "fnUse",
+          "features": [
+            "function-values"
+          ]
+        },
+        {
+          "id": "ho-fnUse",
+          "method": "textDocument/hover",
+          "at": "fnUse",
+          "features": [
+            "function-values"
+          ],
+          "direct": true
+        },
+        {
+          "id": "df-fnUse",
+          "method": "textDocument/definition",
+          "at": "fnUse",
+          "features": [
+            "function-values"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rf-fnUse",
+          "method": "textDocument/references",
+          "at": "fnUse",
+          "features": [
+            "function-values"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rn-fnUserenamedcallback",
+          "method": "textDocument/rename",
+          "at": "fnUse",
+          "features": [
+            "function-values"
+          ],
+          "newName": "renamedcallback",
+          "direct": true
+        },
+        {
+          "id": "co-fnUsecallback",
+          "method": "textDocument/completion",
+          "at": "fnUse",
+          "features": [
+            "function-values"
+          ],
+          "label": "callback",
+          "direct": true
+        },
+        {
+          "id": "sg-fnArg",
+          "method": "textDocument/signatureHelp",
+          "at": "fnArg",
+          "features": [
+            "function-values"
+          ],
+          "direct": true
+        },
+        {
+          "id": "st-inCapture",
+          "method": "textDocument/semanticTokens/full",
+          "at": "inCapture",
+          "features": [
+            "lambda-captures"
+          ]
+        },
+        {
+          "id": "ho-inCapture",
+          "method": "textDocument/hover",
+          "at": "inCapture",
+          "features": [
+            "lambda-captures"
+          ],
+          "direct": true
+        },
+        {
+          "id": "df-inCapture",
+          "method": "textDocument/definition",
+          "at": "inCapture",
+          "features": [
+            "lambda-captures"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rf-inCapture",
+          "method": "textDocument/references",
+          "at": "inCapture",
+          "features": [
+            "lambda-captures"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rn-inCapturerenameddata",
+          "method": "textDocument/rename",
+          "at": "inCapture",
+          "features": [
+            "lambda-captures"
+          ],
+          "newName": "renameddata",
+          "direct": true
+        },
+        {
+          "id": "co-inCapturedata",
+          "method": "textDocument/completion",
+          "at": "inCapture",
+          "features": [
+            "lambda-captures"
+          ],
+          "label": "data",
+          "direct": true
+        },
+        {
+          "id": "td-inCapture",
+          "method": "textDocument/typeDefinition",
+          "at": "inCapture",
+          "features": [
+            "lambda-captures"
+          ],
+          "direct": true
+        },
+        {
+          "id": "sg-newarg",
+          "method": "textDocument/signatureHelp",
+          "at": "newarg",
+          "features": [
+            "lambda-captures"
+          ]
+        },
+        {
+          "id": "st-loopvar",
+          "method": "textDocument/semanticTokens/full",
+          "at": "loopvar",
+          "features": [
+            "loops"
+          ]
+        },
+        {
+          "id": "ho-loopvar",
+          "method": "textDocument/hover",
+          "at": "loopvar",
+          "features": [
+            "loops"
+          ],
+          "direct": true
+        },
+        {
+          "id": "df-loopvar",
+          "method": "textDocument/definition",
+          "at": "loopvar",
+          "features": [
+            "loops"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rf-loopvar",
+          "method": "textDocument/references",
+          "at": "loopvar",
+          "features": [
+            "loops"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rn-loopvarrenamedi",
+          "method": "textDocument/rename",
+          "at": "loopvar",
+          "features": [
+            "loops"
+          ],
+          "newName": "renamedi",
+          "direct": true
+        },
+        {
+          "id": "co-loopvari",
+          "method": "textDocument/completion",
+          "at": "loopvar",
+          "features": [
+            "loops"
+          ],
+          "label": "i",
+          "direct": true
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-selected-enums",
+          "at": "hint-selected",
+          "features": [
+            "enums"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-selected-enum-members",
+          "at": "hint-selected",
+          "features": [
+            "enum-members"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-item-thread-local-storage",
+          "at": "hint-item",
+          "features": [
+            "thread-local-storage"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-result-export-declarations",
+          "at": "hint-result",
+          "features": [
+            "export-declarations"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-callback-function-values",
+          "at": "hint-callback",
+          "features": [
+            "function-values"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-callback-lambda-captures",
+          "at": "hint-callback",
+          "features": [
+            "lambda-captures"
+          ]
+        },
+        {
+          "id": "compiler-bound-enums",
+          "method": "compiler",
+          "at": "stateType"
+        },
+        {
+          "id": "compiler-bound-enum-members",
+          "method": "compiler",
+          "at": "ready"
+        },
+        {
+          "id": "compiler-bound-thread-local-storage",
+          "method": "compiler",
+          "at": "tlsUse",
+          "compilerFacts": true
+        },
+        {
+          "id": "compiler-bound-access-modifiers",
+          "method": "compiler",
+          "at": "accessible",
+          "compilerFacts": true
+        },
+        {
+          "id": "compiler-bound-extern-declarations",
+          "method": "compiler",
+          "at": "nativeUse",
+          "callSite": true,
+          "compilerFacts": true
+        },
+        {
+          "id": "compiler-bound-export-declarations",
+          "method": "compiler",
+          "at": "bridgeUse",
+          "callSite": true,
+          "compilerFacts": true
+        },
+        {
+          "id": "compiler-bound-function-values",
+          "method": "compiler",
+          "at": "fnUse",
+          "callSite": true
+        },
+        {
+          "id": "compiler-bound-lambda-captures",
+          "method": "compiler",
+          "at": "inCapture"
+        },
+        {
+          "id": "compiler-bound-loops",
+          "method": "compiler",
+          "at": "loopvar"
+        },
+        {
+          "id": "compiler-initializer-enum-members",
+          "method": "compiler",
+          "at": "infer-enum-members.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-enum-members",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-enum-members.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-initializer-thread-local-storage",
+          "method": "compiler",
+          "at": "infer-thread-local-storage.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-thread-local-storage",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-thread-local-storage.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-initializer-export-declarations",
+          "method": "compiler",
+          "at": "infer-export-declarations.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-export-declarations",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-export-declarations.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-initializer-function-values",
+          "method": "compiler",
+          "at": "infer-function-values.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-function-values",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-function-values.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-indexed-thread-local-storage",
+          "method": "compiler",
+          "at": "cached-decl.start",
+          "compilerFacts": true
+        },
+        {
+          "id": "compiler-indexed-access-modifiers",
+          "method": "compiler",
+          "at": "access",
+          "compilerFacts": true
+        },
+        {
+          "id": "compiler-indexed-extern-declarations",
+          "method": "compiler",
+          "at": "external",
+          "compilerFacts": true
+        },
+        {
+          "id": "compiler-indexed-export-declarations",
+          "method": "compiler",
+          "at": "export",
+          "compilerFacts": true
+        },
+        {
+          "id": "source-discriminant",
+          "at": "discriminant",
+          "method": "compiler"
+        },
+        {
+          "id": "switch-hover",
+          "method": "textDocument/hover",
+          "at": "discriminant",
+          "direct": true
+        },
+        {
+          "id": "switch-completion",
+          "method": "textDocument/completion",
+          "at": "discriminant",
+          "direct": true,
+          "label": "state"
+        },
+        {
+          "id": "switch-definition",
+          "method": "textDocument/definition",
+          "at": "discriminant",
+          "direct": true
+        },
+        {
+          "id": "switch-type",
+          "method": "textDocument/typeDefinition",
+          "at": "discriminant",
+          "direct": true
+        },
+        {
+          "id": "switch-refs",
+          "method": "textDocument/references",
+          "at": "discriminant",
+          "direct": true
+        },
+        {
+          "id": "switch-rename",
+          "method": "textDocument/rename",
+          "at": "discriminant",
+          "direct": true,
+          "newName": "selection"
+        },
+        {
+          "id": "compiler-capturing-arrow",
+          "method": "compiler",
+          "at": "arrow",
+          "compilerFacts": true
+        },
+        {
+          "id": "capture-tokens",
+          "method": "textDocument/semanticTokens/full",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Platform;\nenum /*@enum*//*@rejected-enums.start*/State/*@rejected-enums.end*/ : bool { Idle, /*@enumMember*/Ready = 2 }\nstruct Record { public int Value; }\nstruct Host {\n    public static /*@tls*/threadlocal Record Cached;\n    /*@protected*/protected Record /*@access*/Stored;\n    public Record Peek() { return /*@accessible*/Stored; }\n}\nstruct Child : Host { public Record Get() { return Stored; } }\n/*@externkw*/extern int /*@external*/ReadNative(int value);\n/*@exportkw*/export int /*@export*/Bridge(int input) { return /*@nativeUse*/ReadNative(/*@nativeArg*/input); }\nint Choose(/*@stateType*/State state) {\n    var item = Host./*@tlsUse*/Cached;\n    var result = /*@bridgeUse*/Bridge(/*@bridgeArg*/item.Value);\n    /*@switch*/switch (state) {\n        case State./*@ready*/Ready: return result;\n        default: return 0;\n    }\n}\n/*@valueType*/function int(int) Make(Record data) {\n    return /*@lambda*/[/*@cap*/data](int value) /*@arrow*/=> { return /*@inCapture*/data.Value + value; };\n}\nint Run() {\n    var callback = /*@newfn*/Make(/*@newarg*/Record { 1 });\n    var result = /*@fnUse*/callback(/*@fnArg*/3);\n    /*@for*/for (int i = 0; i < 4; i++) {\n        if (i == 1) continue;\n        result += /*@loopvar*/i;\n        if (result > 8) break;\n    }\n    while (result < 0) { result++; }\n    do { result--; } while (result > 8);\n    return /*@choose*/Choose(/*@choiceArg*/State.Ready) + result;\n}\n",
+      "queries": [
+        {
+          "id": "enums-invalid",
+          "method": "diagnostics",
+          "features": [
+            "enums"
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-enums",
+          "method": "compiler",
+          "at": "rejected-enums.start"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Platform;\nenum /*@enum*/State : byte { Idle, /*@rejected-enum-members.start*/Ready/*@rejected-enum-members.end*/ = 999 }\nstruct Record { public int Value; }\nstruct Host {\n    public static /*@tls*/threadlocal Record Cached;\n    /*@protected*/protected Record /*@access*/Stored;\n    public Record Peek() { return /*@accessible*/Stored; }\n}\nstruct Child : Host { public Record Get() { return Stored; } }\n/*@externkw*/extern int /*@external*/ReadNative(int value);\n/*@exportkw*/export int /*@export*/Bridge(int input) { return /*@nativeUse*/ReadNative(/*@nativeArg*/input); }\nint Choose(/*@stateType*/State state) {\n    var item = Host./*@tlsUse*/Cached;\n    var result = /*@bridgeUse*/Bridge(/*@bridgeArg*/item.Value);\n    /*@switch*/switch (state) {\n        case State./*@ready*/Ready: return result;\n        default: return 0;\n    }\n}\n/*@valueType*/function int(int) Make(Record data) {\n    return /*@lambda*/[/*@cap*/data](int value) /*@arrow*/=> { return /*@inCapture*/data.Value + value; };\n}\nint Run() {\n    var callback = /*@newfn*/Make(/*@newarg*/Record { 1 });\n    var result = /*@fnUse*/callback(/*@fnArg*/3);\n    /*@for*/for (int i = 0; i < 4; i++) {\n        if (i == 1) continue;\n        result += /*@loopvar*/i;\n        if (result > 8) break;\n    }\n    while (result < 0) { result++; }\n    do { result--; } while (result > 8);\n    return /*@choose*/Choose(/*@choiceArg*/State.Ready) + result;\n}\n",
+      "queries": [
+        {
+          "id": "enum-members-invalid",
+          "method": "diagnostics",
+          "features": [
+            "enum-members"
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-enum-members",
+          "method": "compiler",
+          "at": "rejected-enum-members.start"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Platform;\nenum /*@enum*/State : byte { Idle, /*@enumMember*/Ready = 2 }\nstruct Record { public int Value; }\nstruct Host {\n    public /*@rejected-thread-local-storage.start*/threadlocal/*@rejected-thread-local-storage.end*/ Record Cached;\n    /*@protected*/protected Record /*@access*/Stored;\n    public Record Peek() { return /*@accessible*/Stored; }\n}\nstruct Child : Host { public Record Get() { return Stored; } }\n/*@externkw*/extern int /*@external*/ReadNative(int value);\n/*@exportkw*/export int /*@export*/Bridge(int input) { return /*@nativeUse*/ReadNative(/*@nativeArg*/input); }\nint Choose(/*@stateType*/State state) {\n    var item = Host./*@tlsUse*/Cached;\n    var result = /*@bridgeUse*/Bridge(/*@bridgeArg*/item.Value);\n    /*@switch*/switch (state) {\n        case State./*@ready*/Ready: return result;\n        default: return 0;\n    }\n}\n/*@valueType*/function int(int) Make(Record data) {\n    return /*@lambda*/[/*@cap*/data](int value) /*@arrow*/=> { return /*@inCapture*/data.Value + value; };\n}\nint Run() {\n    var callback = /*@newfn*/Make(/*@newarg*/Record { 1 });\n    var result = /*@fnUse*/callback(/*@fnArg*/3);\n    /*@for*/for (int i = 0; i < 4; i++) {\n        if (i == 1) continue;\n        result += /*@loopvar*/i;\n        if (result > 8) break;\n    }\n    while (result < 0) { result++; }\n    do { result--; } while (result > 8);\n    return /*@choose*/Choose(/*@choiceArg*/State.Ready) + result;\n}\n",
+      "queries": [
+        {
+          "id": "thread-local-storage-invalid",
+          "method": "diagnostics",
+          "features": [
+            "thread-local-storage"
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-thread-local-storage",
+          "method": "compiler",
+          "at": "rejected-thread-local-storage.start"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Platform;\nenum /*@enum*/State : byte { Idle, /*@enumMember*/Ready = 2 }\nstruct Record { public int Value; }\nstruct Host {\n    public static /*@tls*/threadlocal Record Cached;\n    private Record /*@access*/Stored;\n    public Record Peek() { return /*@accessible*/Stored; }\n}\nstruct Child : Host { public Record Get() { return Stored; } }\n/*@externkw*/extern int /*@external*/ReadNative(int value);\n/*@exportkw*/export int /*@export*/Bridge(int input) { return /*@nativeUse*/ReadNative(/*@nativeArg*/input); }\nint Choose(/*@stateType*/State state) {\n    var item = Host./*@tlsUse*/Cached;\n    var result = /*@bridgeUse*/Bridge(/*@bridgeArg*/item.Value);\n    /*@switch*/switch (state) {\n        case State./*@ready*/Ready: return result;\n        default: return 0;\n    }\n}\n/*@valueType*/function int(int) Make(Record data) {\n    return /*@lambda*/[/*@cap*/data](int value) /*@arrow*/=> { return /*@inCapture*/data.Value + value; };\n}\nint Run() {\n    var callback = /*@newfn*/Make(/*@newarg*/Record { 1 });\n    var result = /*@fnUse*/callback(/*@fnArg*/3);\n    /*@for*/for (int i = 0; i < 4; i++) {\n        if (i == 1) continue;\n        result += /*@loopvar*/i;\n        if (result > 8) break;\n    }\n    while (result < 0) { result++; }\n    do { result--; } while (result > 8);\n    return /*@choose*/Choose(/*@choiceArg*/State.Ready) + result;\n}\n",
+      "queries": [
+        {
+          "id": "access-modifiers-invalid",
+          "method": "diagnostics",
+          "features": [
+            "access-modifiers"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Platform;\nenum /*@enum*/State : byte { Idle, /*@enumMember*/Ready = 2 }\nstruct Record { public int Value; }\nstruct Host {\n    public static /*@tls*/threadlocal Record Cached;\n    /*@protected*/protected Record /*@access*/Stored;\n    public Record Peek() { return /*@accessible*/Stored; }\n}\nstruct Child : Host { public Record Get() { return Stored; } }\n/*@externkw*/extern int /*@external*/ReadNative(int value);\n/*@exportkw*/export int /*@export*/Bridge(int input) { return /*@nativeUse*/ReadNative(false); }\nint Choose(/*@stateType*/State state) {\n    var item = Host./*@tlsUse*/Cached;\n    var result = /*@bridgeUse*/Bridge(/*@bridgeArg*/item.Value);\n    /*@switch*/switch (state) {\n        case State./*@ready*/Ready: return result;\n        default: return 0;\n    }\n}\n/*@valueType*/function int(int) Make(Record data) {\n    return /*@lambda*/[/*@cap*/data](int value) /*@arrow*/=> { return /*@inCapture*/data.Value + value; };\n}\nint Run() {\n    var callback = /*@newfn*/Make(/*@newarg*/Record { 1 });\n    var result = /*@fnUse*/callback(/*@fnArg*/3);\n    /*@for*/for (int i = 0; i < 4; i++) {\n        if (i == 1) continue;\n        result += /*@loopvar*/i;\n        if (result > 8) break;\n    }\n    while (result < 0) { result++; }\n    do { result--; } while (result > 8);\n    return /*@choose*/Choose(/*@choiceArg*/State.Ready) + result;\n}\n",
+      "queries": [
+        {
+          "id": "extern-declarations-invalid",
+          "method": "diagnostics",
+          "features": [
+            "extern-declarations"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Platform;\nenum /*@enum*/State : byte { Idle, /*@enumMember*/Ready = 2 }\nstruct Record { public int Value; }\nstruct Host {\n    public static /*@tls*/threadlocal Record Cached;\n    /*@protected*/protected Record /*@access*/Stored;\n    public Record Peek() { return /*@accessible*/Stored; }\n}\nstruct Child : Host { public Record Get() { return Stored; } }\n/*@externkw*/extern int /*@external*/ReadNative(int value);\n/*@exportkw*/export int /*@export*/Bridge(int input) { return /*@nativeUse*/ReadNative(/*@nativeArg*/input); }\nint Choose(/*@stateType*/State state) {\n    var item = Host./*@tlsUse*/Cached;\n    var result = /*@bridgeUse*/Bridge(false);\n    /*@switch*/switch (state) {\n        case State./*@ready*/Ready: return result;\n        default: return 0;\n    }\n}\n/*@valueType*/function int(int) Make(Record data) {\n    return /*@lambda*/[/*@cap*/data](int value) /*@arrow*/=> { return /*@inCapture*/data.Value + value; };\n}\nint Run() {\n    var callback = /*@newfn*/Make(/*@newarg*/Record { 1 });\n    var result = /*@fnUse*/callback(/*@fnArg*/3);\n    /*@for*/for (int i = 0; i < 4; i++) {\n        if (i == 1) continue;\n        result += /*@loopvar*/i;\n        if (result > 8) break;\n    }\n    while (result < 0) { result++; }\n    do { result--; } while (result > 8);\n    return /*@choose*/Choose(/*@choiceArg*/State.Ready) + result;\n}\n",
+      "queries": [
+        {
+          "id": "export-declarations-invalid",
+          "method": "diagnostics",
+          "features": [
+            "export-declarations"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Platform;\nenum /*@enum*/State : byte { Idle, /*@enumMember*/Ready = 2 }\nstruct Record { public int Value; }\nstruct Host {\n    public static /*@tls*/threadlocal Record Cached;\n    /*@protected*/protected Record /*@access*/Stored;\n    public Record Peek() { return /*@accessible*/Stored; }\n}\nstruct Child : Host { public Record Get() { return Stored; } }\n/*@externkw*/extern int /*@external*/ReadNative(int value);\n/*@exportkw*/export int /*@export*/Bridge(int input) { return /*@nativeUse*/ReadNative(/*@nativeArg*/input); }\nint Choose(/*@stateType*/State state) {\n    var item = Host./*@tlsUse*/Cached;\n    var result = /*@bridgeUse*/Bridge(/*@bridgeArg*/item.Value);\n    /*@switch*/switch (state) {\n        /*@rejected-switch-statements.start*/case/*@rejected-switch-statements.end*/ true: return result;\n        default: return 0;\n    }\n}\n/*@valueType*/function int(int) Make(Record data) {\n    return /*@lambda*/[/*@cap*/data](int value) /*@arrow*/=> { return /*@inCapture*/data.Value + value; };\n}\nint Run() {\n    var callback = /*@newfn*/Make(/*@newarg*/Record { 1 });\n    var result = /*@fnUse*/callback(/*@fnArg*/3);\n    /*@for*/for (int i = 0; i < 4; i++) {\n        if (i == 1) continue;\n        result += /*@loopvar*/i;\n        if (result > 8) break;\n    }\n    while (result < 0) { result++; }\n    do { result--; } while (result > 8);\n    return /*@choose*/Choose(/*@choiceArg*/State.Ready) + result;\n}\n",
+      "queries": [
+        {
+          "id": "switch-statements-invalid",
+          "method": "diagnostics",
+          "features": [
+            "switch-statements"
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-switch-statements",
+          "method": "compiler",
+          "at": "rejected-switch-statements.start"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Platform;\nenum /*@enum*/State : byte { Idle, /*@enumMember*/Ready = 2 }\nstruct Record { public int Value; }\nstruct Host {\n    public static /*@tls*/threadlocal Record Cached;\n    /*@protected*/protected Record /*@access*/Stored;\n    public Record Peek() { return /*@accessible*/Stored; }\n}\nstruct Child : Host { public Record Get() { return Stored; } }\n/*@externkw*/extern int /*@external*/ReadNative(int value);\n/*@exportkw*/export int /*@export*/Bridge(int input) { return /*@nativeUse*/ReadNative(/*@nativeArg*/input); }\nint Choose(/*@stateType*/State state) {\n    var item = Host./*@tlsUse*/Cached;\n    var result = /*@bridgeUse*/Bridge(/*@bridgeArg*/item.Value);\n    /*@switch*/switch (state) {\n        case State./*@ready*/Ready: return result;\n        default: return 0;\n    }\n}\n/*@valueType*/function int(int) Make(Record data) {\n    return /*@lambda*/[/*@cap*/data](int value) /*@arrow*/=> { return /*@inCapture*/data.Value + value; };\n}\nint Run() {\n    var callback = /*@newfn*/Make(/*@newarg*/Record { 1 });\n    var result = /*@fnUse*/callback(false);\n    /*@for*/for (int i = 0; i < 4; i++) {\n        if (i == 1) continue;\n        result += /*@loopvar*/i;\n        if (result > 8) break;\n    }\n    while (result < 0) { result++; }\n    do { result--; } while (result > 8);\n    return /*@choose*/Choose(/*@choiceArg*/State.Ready) + result;\n}\n",
+      "queries": [
+        {
+          "id": "function-values-invalid",
+          "method": "diagnostics",
+          "features": [
+            "function-values"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Platform;\nenum /*@enum*/State : byte { Idle, /*@enumMember*/Ready = 2 }\nstruct Record { public int Value; }\nstruct Host {\n    public static /*@tls*/threadlocal Record Cached;\n    /*@protected*/protected Record /*@access*/Stored;\n    public Record Peek() { return /*@accessible*/Stored; }\n}\nstruct Child : Host { public Record Get() { return Stored; } }\n/*@externkw*/extern int /*@external*/ReadNative(int value);\n/*@exportkw*/export int /*@export*/Bridge(int input) { return /*@nativeUse*/ReadNative(/*@nativeArg*/input); }\nint Choose(/*@stateType*/State state) {\n    var item = Host./*@tlsUse*/Cached;\n    var result = /*@bridgeUse*/Bridge(/*@bridgeArg*/item.Value);\n    /*@switch*/switch (state) {\n        case State./*@ready*/Ready: return result;\n        default: return 0;\n    }\n}\n/*@valueType*/function int(int) Make(Record data) {\n    return /*@lambda*/[](int value) /*@arrow*/=> { return /*@inCapture*//*@rejected-lambda-captures.start*/data/*@rejected-lambda-captures.end*/.Value + value; };\n}\nint Run() {\n    var callback = /*@newfn*/Make(/*@newarg*/Record { 1 });\n    var result = /*@fnUse*/callback(/*@fnArg*/3);\n    /*@for*/for (int i = 0; i < 4; i++) {\n        if (i == 1) continue;\n        result += /*@loopvar*/i;\n        if (result > 8) break;\n    }\n    while (result < 0) { result++; }\n    do { result--; } while (result > 8);\n    return /*@choose*/Choose(/*@choiceArg*/State.Ready) + result;\n}\n",
+      "queries": [
+        {
+          "id": "lambda-captures-invalid",
+          "method": "diagnostics",
+          "features": [
+            "lambda-captures"
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-lambda-captures",
+          "method": "compiler",
+          "at": "rejected-lambda-captures.start"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Platform;\nenum /*@enum*/State : byte { Idle, /*@enumMember*/Ready = 2 }\nstruct Record { public int Value; }\nstruct Host {\n    public static /*@tls*/threadlocal Record Cached;\n    /*@protected*/protected Record /*@access*/Stored;\n    public Record Peek() { return /*@accessible*/Stored; }\n}\nstruct Child : Host { public Record Get() { return Stored; } }\n/*@externkw*/extern int /*@external*/ReadNative(int value);\n/*@exportkw*/export int /*@export*/Bridge(int input) { return /*@nativeUse*/ReadNative(/*@nativeArg*/input); }\nint Choose(/*@stateType*/State state) {\n    var item = Host./*@tlsUse*/Cached;\n    var result = /*@bridgeUse*/Bridge(/*@bridgeArg*/item.Value);\n    /*@switch*/switch (state) {\n        case State./*@ready*/Ready: return result;\n        default: return 0;\n    }\n}\n/*@valueType*/function int(int) Make(Record data) {\n    return /*@lambda*/[/*@cap*/data](int value) /*@arrow*/=> { return /*@inCapture*/data.Value + value; };\n}\nint Run() {\n    var callback = /*@newfn*/Make(/*@newarg*/Record { 1 });\n    var result = /*@fnUse*/callback(/*@fnArg*/3);\n    /*@for*/for (int i = 0; i < false; i++) {\n        if (i == 1) continue;\n        result += /*@loopvar*/i;\n        if (result > 8) break;\n    }\n    while (result < 0) { result++; }\n    do { result--; } while (result > 8);\n    return /*@choose*/Choose(/*@choiceArg*/State.Ready) + result;\n}\n",
+      "queries": [
+        {
+          "id": "loops-invalid",
+          "method": "diagnostics",
+          "features": [
+            "loops"
+          ]
+        }
+      ]
+    }
+  ]
+}

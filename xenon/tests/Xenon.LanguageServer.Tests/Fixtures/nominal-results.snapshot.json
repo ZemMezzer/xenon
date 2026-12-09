@@ -1,0 +1,508 @@
+{
+  "compiler-constant": {
+    "diagnostics": [],
+    "editorKind": "Constant",
+    "nodes": [
+      "CompilationUnit",
+      "ConstantDeclaration"
+    ],
+    "spelling": "DefaultTone",
+    "symbol": "const Tone DefaultTone",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 57
+  },
+  "compiler-field": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "Field",
+    "symbol": "Item Field",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 300
+  },
+  "compiler-layout": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "TypeLayoutExpression"
+    ],
+    "spelling": "offsetof",
+    "tokenKind": "OffsetOfKeyword",
+    "tokenStart": 1970
+  },
+  "compiler-get": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "PropertyDeclaration",
+      "PropertyAccessorDeclaration"
+    ],
+    "spelling": "get",
+    "tokenKind": "GetKeyword",
+    "tokenStart": 356
+  },
+  "compiler-interface-prop": {
+    "diagnostics": [],
+    "editorKind": "Property",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration",
+      "PropertyDeclaration"
+    ],
+    "spelling": "Current",
+    "symbol": "Item Current",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 209
+  },
+  "compiler-interface-index": {
+    "diagnostics": [],
+    "editorKind": "Indexer",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration",
+      "IndexerDeclaration"
+    ],
+    "spelling": "this",
+    "symbol": "Item this[int index]",
+    "tokenKind": "ThisKeyword",
+    "tokenStart": 231
+  },
+  "compiler-cast": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CastExpression"
+    ],
+    "spelling": "cast",
+    "symbol": "Item operator explicit(int n)",
+    "tokenKind": "CastKeyword",
+    "tokenStart": 1538
+  },
+  "compiler-this": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "Parameter"
+    ],
+    "spelling": "this",
+    "tokenKind": "ThisKeyword",
+    "tokenStart": 646
+  },
+  "compiler-extern": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "extern",
+    "tokenKind": "ExternKeyword",
+    "tokenStart": 545
+  },
+  "compiler-export": {
+    "diagnostics": [],
+    "facts": [
+      "export-declaration"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "export",
+    "tokenKind": "ExportKeyword",
+    "tokenStart": 568
+  },
+  "compiler-fn-value": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "FunctionValueType"
+    ],
+    "spelling": "function",
+    "tokenKind": "FunctionKeyword",
+    "tokenStart": 1625
+  },
+  "compiler-loop": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ForStatement"
+    ],
+    "spelling": "for",
+    "tokenKind": "ForKeyword",
+    "tokenStart": 1711
+  },
+  "compiler-resolve": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "resolve",
+    "symbol": "void operator resolve(Task& task, Item value)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 734
+  },
+  "compiler-reject": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "reject",
+    "symbol": "void operator reject(Task& task, Item error)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 801
+  },
+  "compiler-await": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "AwaitExpression"
+    ],
+    "spelling": "await",
+    "symbol": "bool operator await(readonly Task& task, storage<Item>& result, function void() next)",
+    "tokenKind": "AwaitKeyword",
+    "tokenStart": 1287
+  },
+  "compiler-catch": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "TryStatement",
+      "CatchClause"
+    ],
+    "spelling": "catch",
+    "tokenKind": "CatchKeyword",
+    "tokenStart": 1837
+  },
+  "compiler-catch-all": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "TryStatement",
+      "CatchClause"
+    ],
+    "spelling": "catch",
+    "tokenKind": "CatchKeyword",
+    "tokenStart": 1905
+  },
+  "compiler-rethrow": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "TryStatement",
+      "CatchClause",
+      "ThrowStatement"
+    ],
+    "spelling": "throw",
+    "tokenKind": "ThrowKeyword",
+    "tokenStart": 1919
+  },
+  "compiler-async-lambda": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LambdaExpression"
+    ],
+    "spelling": "async",
+    "tokenKind": "AsyncKeyword",
+    "tokenStart": 1025
+  },
+  "compiler-move-capture": {
+    "diagnostics": [],
+    "editorKind": "Parameter",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LambdaExpression",
+      "LambdaCapture"
+    ],
+    "spelling": "item",
+    "symbol": "Item item",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 1037
+  },
+  "compiler-mut-capture": {
+    "diagnostics": [],
+    "editorKind": "Parameter",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LambdaExpression",
+      "LambdaCapture"
+    ],
+    "spelling": "n",
+    "symbol": "int n",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 1135
+  },
+  "compiler-ro-capture": {
+    "diagnostics": [],
+    "editorKind": "Parameter",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LambdaExpression",
+      "LambdaCapture"
+    ],
+    "spelling": "n",
+    "symbol": "int n",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 1201
+  },
+  "compiler-shadow-call": {
+    "diagnostics": [],
+    "editorKind": "Parameter",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "malloc",
+    "symbol": "function int(Item) malloc",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 525
+  },
+  "td-constant-use": [
+    {
+      "range": "1:5..1:9",
+      "uri": "main.xe"
+    }
+  ],
+  "td-field-use": [
+    {
+      "range": "3:7..3:11",
+      "uri": "main.xe"
+    }
+  ],
+  "td-property-use": [
+    {
+      "range": "3:7..3:11",
+      "uri": "main.xe"
+    }
+  ],
+  "td-offset-field": [
+    {
+      "range": "3:7..3:11",
+      "uri": "main.xe"
+    }
+  ],
+  "td-cast": [
+    {
+      "range": "3:7..3:11",
+      "uri": "main.xe"
+    }
+  ],
+  "td-extension-use": [
+    {
+      "range": "3:7..3:11",
+      "uri": "main.xe"
+    }
+  ],
+  "td-native-use": [
+    {
+      "range": "3:7..3:11",
+      "uri": "main.xe"
+    }
+  ],
+  "td-export-use": [
+    {
+      "range": "3:7..3:11",
+      "uri": "main.xe"
+    }
+  ],
+  "td-indirect": [
+    {
+      "range": "3:7..3:11",
+      "uri": "main.xe"
+    }
+  ],
+  "td-cursor-use": [
+    {
+      "range": "3:7..3:11",
+      "uri": "main.xe"
+    }
+  ],
+  "td-await": [
+    {
+      "range": "3:7..3:11",
+      "uri": "main.xe"
+    }
+  ],
+  "td-caught": [
+    {
+      "range": "3:7..3:11",
+      "uri": "main.xe"
+    }
+  ],
+  "i-interface-prop": [
+    {
+      "range": "11:16..11:23",
+      "uri": "main.xe"
+    }
+  ],
+  "i-interface-index": [
+    {
+      "range": "12:16..12:20",
+      "uri": "main.xe"
+    }
+  ],
+  "s-resolve-arg": {
+    "activeParameter": 1,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "void operator resolve(Task& task, Item value)",
+        "parameters": [
+          {
+            "label": "Task& task"
+          },
+          {
+            "label": "Item value"
+          }
+        ]
+      }
+    ]
+  },
+  "s-reject-arg": {
+    "activeParameter": 1,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "void operator reject(Task& task, Item error)",
+        "parameters": [
+          {
+            "label": "Task& task"
+          },
+          {
+            "label": "Item error"
+          }
+        ]
+      }
+    ]
+  },
+  "d-move-capture": [
+    {
+      "range": "23:17..23:21",
+      "uri": "main.xe"
+    }
+  ],
+  "d-mut-capture": [
+    {
+      "range": "24:17..24:18",
+      "uri": "main.xe"
+    }
+  ],
+  "d-ro-capture": [
+    {
+      "range": "24:17..24:18",
+      "uri": "main.xe"
+    }
+  ],
+  "t-async-lambda": [
+    "23:46-51 async | modifier"
+  ],
+  "t-rethrow": [
+    "42:18-23 throw | controlKeyword"
+  ],
+  "t-catch-all": [
+    "42:4-9 catch | controlKeyword"
+  ],
+  "t-shadow-call": [
+    "14:62-68 malloc | parameter"
+  ],
+  "s-shadow-arg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "function int(Item)",
+        "parameters": [
+          {
+            "label": "Item"
+          }
+        ]
+      }
+    ]
+  },
+  "check-n-hint-cursor-loops": [
+    {
+      "position": 1726,
+      "type": "Item"
+    }
+  ],
+  "check-n-hint-foreign-extern-declarations": [
+    {
+      "position": 603,
+      "type": "Item*"
+    }
+  ],
+  "check-n-hint-fallback-property-accessors": [
+    {
+      "position": 1465,
+      "type": "Item"
+    }
+  ],
+  "check-n-hint-fromField-instance-fields": [
+    {
+      "position": 1501,
+      "type": "Item"
+    }
+  ],
+  "check-n-hint-catch-typed-exceptions": [
+    {
+      "position": 1876,
+      "type": "readonly Item&"
+    }
+  ],
+  "check-im-interface-prop-property-accessors": [
+    {
+      "range": "11:16..11:23",
+      "uri": "main.xe"
+    }
+  ]
+}

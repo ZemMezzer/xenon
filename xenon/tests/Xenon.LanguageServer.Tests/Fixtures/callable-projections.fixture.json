@@ -1,0 +1,552 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Calls;\nstruct /*@item*/Item { public int N; }\n/*@templateWord*/template /*@template*/CanRead { Item /*@requirement*/Read(); }\nstruct /*@source*/Source { public Item /*@implementation*/Read() { return Item { 1 }; } }\nstruct Wrong { public int Read() { return 0; } }\nstruct Hidden { private Item Read() { return Item { 0 }; } }\nstruct /*@box*/Box<T> { public T /*@field*/Value; public T PickValue(T fallback) { return move fallback; } }\nItem /*@pickItem*/Pick(Item value) { return value; }\nbool /*@pickBool*/Pick(bool value) { return value; }\nT /*@first*/First<T>(/*@extensionWord*/this Box<T> receiver) { return move receiver.Value; }\nT /*@identity*/Identity</*@param*/T>(T value) { return move value; }\nItem /*@read*/ReadValue<T>(T value) where T : /*@bound*/CanRead { return value./*@reqCall*/Read(/*@reqArg*/); }\nstruct /*@holder*/Holder { public function Item(int)* /*@fpField*/Handler; }\nItem FromInt(int n) { return Item { n }; }\nstruct Parent { public virtual Item /*@virtual*/Select(Item x) { return x; } public virtual bool /*@overload*/Select(bool x) { return x; } }\nstruct Leaf : Parent { public override Item /*@override*/Select(Item x) { return x; } public override bool /*@otherOverride*/Select(bool x) { return x; } }\nItem Main(/*@closed*/Box<Item> box, Item value, Source source) {\n    var /*@ovLocal*/picked/*@ovEnd*/ = /*@pickCall*/Pick(/*@pickArg*/value);\n    var /*@extLocal*/taken/*@extEnd*/ = box./*@firstCall*/First(/*@firstArg*/);\n    var /*@genLocal*/fieldValue/*@genEnd*/ = box./*@fieldUse*/Value;\n    var /*@genFnLocal*/chosen/*@genFnEnd*/ = /*@identityCall*/Identity<Item>(/*@identityArg*/value);\n    var /*@tempLocal*/matched/*@tempEnd*/ = /*@readCall*/ReadValue<Source>(source);\n    /*@pointerWord*/function Item(int)* /*@fp*/read = &FromInt;\n    var /*@fpLocal*/indirect/*@fpEnd*/ = /*@fpCall*/read(/*@fpArg*/4);\n    var genericResult = box./*@closedMethod*/PickValue(/*@closedArg*/value); return picked;\n}\nstruct /*@base*/Base<T> {}\nstruct /*@itemImpl*/ItemBox : /*@itemBase*/Base<Item> {}\nstruct /*@boolImpl*/BoolBox : /*@boolBase*/Base<bool> {}\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "c-param",
+          "at": "param",
+          "method": "compiler"
+        },
+        {
+          "id": "c-pointerWord",
+          "at": "pointerWord",
+          "method": "compiler"
+        },
+        {
+          "id": "c-extensionWord",
+          "at": "extensionWord",
+          "method": "compiler"
+        },
+        {
+          "id": "c-templateWord",
+          "at": "templateWord",
+          "method": "compiler"
+        },
+        {
+          "id": "c-closedArg",
+          "at": "closedArg",
+          "method": "compiler"
+        },
+        {
+          "id": "c-closedMethod",
+          "at": "closedMethod",
+          "method": "compiler",
+          "callSite": true
+        },
+        {
+          "id": "c-item",
+          "method": "compiler",
+          "at": "item"
+        },
+        {
+          "id": "c-template",
+          "method": "compiler",
+          "at": "template"
+        },
+        {
+          "id": "c-requirement",
+          "method": "compiler",
+          "at": "requirement"
+        },
+        {
+          "id": "c-source",
+          "method": "compiler",
+          "at": "source"
+        },
+        {
+          "id": "c-implementation",
+          "method": "compiler",
+          "at": "implementation"
+        },
+        {
+          "id": "c-box",
+          "method": "compiler",
+          "at": "box"
+        },
+        {
+          "id": "c-field",
+          "method": "compiler",
+          "at": "field"
+        },
+        {
+          "id": "c-pickItem",
+          "method": "compiler",
+          "at": "pickItem"
+        },
+        {
+          "id": "c-pickBool",
+          "method": "compiler",
+          "at": "pickBool"
+        },
+        {
+          "id": "c-first",
+          "method": "compiler",
+          "at": "first"
+        },
+        {
+          "id": "c-identity",
+          "method": "compiler",
+          "at": "identity"
+        },
+        {
+          "id": "c-read",
+          "method": "compiler",
+          "at": "read"
+        },
+        {
+          "id": "c-bound",
+          "method": "compiler",
+          "at": "bound"
+        },
+        {
+          "id": "c-reqCall",
+          "method": "compiler",
+          "at": "reqCall",
+          "callSite": true
+        },
+        {
+          "id": "c-reqArg",
+          "method": "compiler",
+          "at": "reqArg"
+        },
+        {
+          "id": "c-holder",
+          "method": "compiler",
+          "at": "holder"
+        },
+        {
+          "id": "c-fpField",
+          "method": "compiler",
+          "at": "fpField"
+        },
+        {
+          "id": "c-virtual",
+          "method": "compiler",
+          "at": "virtual"
+        },
+        {
+          "id": "c-overload",
+          "method": "compiler",
+          "at": "overload"
+        },
+        {
+          "id": "c-override",
+          "method": "compiler",
+          "at": "override"
+        },
+        {
+          "id": "c-otherOverride",
+          "method": "compiler",
+          "at": "otherOverride"
+        },
+        {
+          "id": "c-closed",
+          "method": "compiler",
+          "at": "closed"
+        },
+        {
+          "id": "c-ovLocal",
+          "method": "compiler",
+          "at": "ovLocal"
+        },
+        {
+          "id": "c-pickCall",
+          "method": "compiler",
+          "at": "pickCall",
+          "callSite": true
+        },
+        {
+          "id": "c-pickArg",
+          "method": "compiler",
+          "at": "pickArg"
+        },
+        {
+          "id": "c-extLocal",
+          "method": "compiler",
+          "at": "extLocal"
+        },
+        {
+          "id": "c-firstCall",
+          "method": "compiler",
+          "at": "firstCall",
+          "callSite": true
+        },
+        {
+          "id": "c-firstArg",
+          "method": "compiler",
+          "at": "firstArg"
+        },
+        {
+          "id": "c-genLocal",
+          "method": "compiler",
+          "at": "genLocal"
+        },
+        {
+          "id": "c-fieldUse",
+          "method": "compiler",
+          "at": "fieldUse"
+        },
+        {
+          "id": "c-genFnLocal",
+          "method": "compiler",
+          "at": "genFnLocal"
+        },
+        {
+          "id": "c-identityCall",
+          "method": "compiler",
+          "at": "identityCall",
+          "callSite": true
+        },
+        {
+          "id": "c-identityArg",
+          "method": "compiler",
+          "at": "identityArg"
+        },
+        {
+          "id": "c-tempLocal",
+          "method": "compiler",
+          "at": "tempLocal"
+        },
+        {
+          "id": "c-readCall",
+          "method": "compiler",
+          "at": "readCall"
+        },
+        {
+          "id": "c-fp",
+          "method": "compiler",
+          "at": "fp"
+        },
+        {
+          "id": "c-fpLocal",
+          "method": "compiler",
+          "at": "fpLocal"
+        },
+        {
+          "id": "c-fpCall",
+          "method": "compiler",
+          "at": "fpCall",
+          "callSite": true
+        },
+        {
+          "id": "c-fpArg",
+          "method": "compiler",
+          "at": "fpArg"
+        },
+        {
+          "id": "c-base",
+          "method": "compiler",
+          "at": "base"
+        },
+        {
+          "id": "c-itemImpl",
+          "method": "compiler",
+          "at": "itemImpl"
+        },
+        {
+          "id": "c-itemBase",
+          "method": "compiler",
+          "at": "itemBase"
+        },
+        {
+          "id": "c-boolImpl",
+          "method": "compiler",
+          "at": "boolImpl"
+        },
+        {
+          "id": "c-boolBase",
+          "method": "compiler",
+          "at": "boolBase"
+        },
+        {
+          "id": "co-pickCall",
+          "method": "textDocument/completion",
+          "at": "pickCall",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "co-firstCall",
+          "method": "textDocument/completion",
+          "at": "firstCall",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "co-fieldUse",
+          "method": "textDocument/completion",
+          "at": "fieldUse",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "co-reqCall",
+          "method": "textDocument/completion",
+          "at": "reqCall",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "co-identityCall",
+          "method": "textDocument/completion",
+          "at": "identityCall",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "sig-pickCall",
+          "method": "textDocument/signatureHelp",
+          "at": "pickArg",
+          "direct": true
+        },
+        {
+          "id": "sig-firstCall",
+          "method": "textDocument/signatureHelp",
+          "at": "firstArg",
+          "direct": true
+        },
+        {
+          "id": "sig-identityCall",
+          "method": "textDocument/signatureHelp",
+          "at": "identityArg",
+          "direct": true
+        },
+        {
+          "id": "sig-reqCall",
+          "method": "textDocument/signatureHelp",
+          "at": "reqArg",
+          "direct": true
+        },
+        {
+          "id": "sig-fpCall",
+          "method": "textDocument/signatureHelp",
+          "at": "fpArg",
+          "direct": true
+        },
+        {
+          "id": "typeDefinition-fpCall",
+          "method": "textDocument/typeDefinition",
+          "at": "fpCall",
+          "direct": true
+        },
+        {
+          "id": "impl-requirement",
+          "method": "textDocument/implementation",
+          "at": "requirement",
+          "direct": true
+        },
+        {
+          "id": "impl-template",
+          "method": "textDocument/implementation",
+          "at": "template",
+          "direct": true
+        },
+        {
+          "id": "impl-virtual",
+          "method": "textDocument/implementation",
+          "at": "virtual",
+          "direct": true
+        },
+        {
+          "id": "impl-base",
+          "method": "textDocument/implementation",
+          "at": "base",
+          "direct": true
+        },
+        {
+          "id": "rename-bound",
+          "method": "textDocument/rename",
+          "at": "bound",
+          "newName": "Shape",
+          "direct": true
+        },
+        {
+          "id": "rename-fp",
+          "method": "textDocument/rename",
+          "at": "fp",
+          "newName": "handler",
+          "direct": true
+        },
+        {
+          "id": "ws-Pick",
+          "method": "workspace/symbol",
+          "search": "Pick",
+          "direct": true
+        },
+        {
+          "id": "ws-First",
+          "method": "workspace/symbol",
+          "search": "First",
+          "direct": true
+        },
+        {
+          "id": "ws-Box",
+          "method": "workspace/symbol",
+          "search": "Box",
+          "direct": true
+        },
+        {
+          "id": "ws-CanRead",
+          "method": "workspace/symbol",
+          "search": "CanRead",
+          "direct": true
+        },
+        {
+          "id": "ws-Handler",
+          "method": "workspace/symbol",
+          "search": "Handler",
+          "direct": true
+        },
+        {
+          "id": "ws-Identity",
+          "method": "workspace/symbol",
+          "search": "Identity",
+          "direct": true
+        },
+        {
+          "id": "outline",
+          "method": "textDocument/documentSymbol",
+          "direct": true
+        },
+        {
+          "id": "tokens",
+          "method": "textDocument/semanticTokens/full",
+          "direct": true
+        },
+        {
+          "id": "hint-ovEnd",
+          "method": "inlayHints",
+          "at": "ovEnd",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        },
+        {
+          "id": "hint-extEnd",
+          "method": "inlayHints",
+          "at": "extEnd",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        },
+        {
+          "id": "hint-genEnd",
+          "method": "inlayHints",
+          "at": "genEnd",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        },
+        {
+          "id": "hint-tempEnd",
+          "method": "inlayHints",
+          "at": "tempEnd",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        },
+        {
+          "id": "hint-genFnEnd",
+          "method": "inlayHints",
+          "at": "genFnEnd",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        },
+        {
+          "id": "hint-fpEnd",
+          "method": "inlayHints",
+          "at": "fpEnd",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        },
+        {
+          "id": "sig-closedMethod",
+          "method": "textDocument/signatureHelp",
+          "at": "closedArg",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Calls;\nstruct /*@item*/Item { public int N; }\n/*@templateWord*/template /*@template*/CanRead { Item /*@requirement*/Read(); }\nstruct /*@source*/Source { public Item /*@implementation*/Read() { return Item { 1 }; } }\nstruct Wrong { public int Read() { return 0; } }\nstruct Hidden { private Item Read() { return Item { 0 }; } }\nstruct /*@box*/Box<T> { public T /*@field*/Value; public T PickValue(T fallback) { return move fallback; } }\nItem /*@pickItem*/Pick(Item value) { return value; }\nbool /*@pickBool*/Pick(bool value) { return value; }\nT /*@first*/First<T>(/*@extensionWord*/this Box<T> receiver) { return move receiver.Value; }\nT /*@identity*/Identity</*@param*/T>(T value) { return move value; }\nItem /*@read*/ReadValue<T>(T value) where T : /*@bound*/CanRead { return value./*@reqCall*/Read(/*@reqArg*/); }\nstruct /*@holder*/Holder { public function Item(int)* /*@fpField*/Handler; }\nItem FromInt(int n) { return Item { n }; }\nstruct Parent { public virtual Item /*@virtual*/Select(Item x) { return x; } public virtual bool /*@overload*/Select(bool x) { return x; } }\nstruct Leaf : Parent { public override Item /*@override*/Select(Item x) { return x; } public override bool /*@otherOverride*/Select(bool x) { return x; } }\nItem Main(/*@closed*/Box<Item> box, Item value, Source source) {\n    var /*@ovLocal*/picked/*@ovEnd*/ = /*@pickCall*/Pick(/*@pickArg*/value);\n    var /*@extLocal*/taken/*@extEnd*/ = value./*@bad*/First();\n    var /*@genLocal*/fieldValue/*@genEnd*/ = box./*@fieldUse*/Value;\n    var /*@genFnLocal*/chosen/*@genFnEnd*/ = /*@identityCall*/Identity<Item>(/*@identityArg*/value);\n    var /*@tempLocal*/matched/*@tempEnd*/ = /*@readCall*/ReadValue<Source>(source);\n    /*@pointerWord*/function Item(int)* /*@fp*/read = &FromInt;\n    var /*@fpLocal*/indirect/*@fpEnd*/ = /*@fpCall*/read(/*@fpArg*/4);\n    var genericResult = box./*@closedMethod*/PickValue(/*@closedArg*/value); return picked;\n}\nstruct /*@base*/Base<T> {}\nstruct /*@itemImpl*/ItemBox : /*@itemBase*/Base<Item> {}\nstruct /*@boolImpl*/BoolBox : /*@boolBase*/Base<bool> {}\n",
+      "queries": [
+        {
+          "id": "c-invalid-extension",
+          "method": "compiler",
+          "at": "bad"
+        },
+        {
+          "id": "invalid-extension",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Calls;\nstruct /*@item*/Item { public int N; }\n/*@templateWord*/template /*@template*/CanRead { Item /*@requirement*/Read(); }\nstruct /*@source*/Source { public Item /*@implementation*/Read() { return Item { 1 }; } }\nstruct Wrong { public int Read() { return 0; } }\nstruct Hidden { private Item Read() { return Item { 0 }; } }\nstruct /*@box*/Box<T> { public T /*@field*/Value; public T PickValue(T fallback) { return move fallback; } }\nItem /*@pickItem*/Pick(Item value) { return value; }\nbool /*@pickBool*/Pick(bool value) { return value; }\nT /*@first*/First<T>(/*@extensionWord*/this Box<T> receiver) { return move receiver.Value; }\nT /*@identity*/Identity</*@param*/T>(T value) { return move value; }\nItem /*@read*/ReadValue<T>(T value) where T : /*@bound*/CanRead { return value./*@reqCall*/Read(/*@reqArg*/); }\nstruct /*@holder*/Holder { public function Item(int)* /*@fpField*/Handler; }\nItem FromInt(int n) { return Item { n }; }\nstruct Parent { public virtual Item /*@virtual*/Select(Item x) { return x; } public virtual bool /*@overload*/Select(bool x) { return x; } }\nstruct Leaf : Parent { public override Item /*@override*/Select(Item x) { return x; } public override bool /*@otherOverride*/Select(bool x) { return x; } }\nItem Main(/*@closed*/Box<Item, bool> box, Item value, Source source) {\n    var /*@ovLocal*/picked/*@ovEnd*/ = /*@pickCall*/Pick(/*@pickArg*/value);\n    var /*@extLocal*/taken/*@extEnd*/ = box./*@firstCall*/First(/*@firstArg*/);\n    var /*@genLocal*/fieldValue/*@genEnd*/ = box./*@fieldUse*/Value;\n    var /*@genFnLocal*/chosen/*@genFnEnd*/ = /*@identityCall*/Identity<Item>(/*@identityArg*/value);\n    var /*@tempLocal*/matched/*@tempEnd*/ = /*@readCall*/ReadValue<Source>(source);\n    /*@pointerWord*/function Item(int)* /*@fp*/read = &FromInt;\n    var /*@fpLocal*/indirect/*@fpEnd*/ = /*@fpCall*/read(/*@fpArg*/4);\n    var genericResult = box./*@closedMethod*/PickValue(/*@closedArg*/value); return picked;\n}\nstruct /*@base*/Base<T> {}\nstruct /*@itemImpl*/ItemBox : /*@itemBase*/Base<Item> {}\nstruct /*@boolImpl*/BoolBox : /*@boolBase*/Base<bool> {}\n",
+      "queries": [
+        {
+          "id": "c-invalid-generic-type",
+          "method": "compiler",
+          "at": "closed"
+        },
+        {
+          "id": "invalid-generic-type",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Calls;\nstruct /*@item*/Item { public int N; }\n/*@templateWord*/template /*@template*/CanRead { Item /*@requirement*/Read(); }\nstruct /*@source*/Source { public Item /*@implementation*/Read() { return Item { 1 }; } }\nstruct Wrong { public int Read() { return 0; } }\nstruct Hidden { private Item Read() { return Item { 0 }; } }\nstruct /*@box*/Box<T> { public T /*@field*/Value; public T PickValue(T fallback) { return move fallback; } }\nItem /*@pickItem*/Pick(Item value) { return value; }\nbool /*@pickBool*/Pick(bool value) { return value; }\nT /*@first*/First<T>(/*@extensionWord*/this Box<T> receiver) { return move receiver.Value; }\nT /*@identity*/Identity</*@param*/T>(T value) { return move value; }\nItem /*@read*/ReadValue<T>(T value) where T : /*@bound*/CanRead { return value./*@reqCall*/Read(/*@reqArg*/); }\nstruct /*@holder*/Holder { public function Item(int)* /*@fpField*/Handler; }\nItem FromInt(int n) { return Item { n }; }\nstruct Parent { public virtual Item /*@virtual*/Select(Item x) { return x; } public virtual bool /*@overload*/Select(bool x) { return x; } }\nstruct Leaf : Parent { public override Item /*@override*/Select(Item x) { return x; } public override bool /*@otherOverride*/Select(bool x) { return x; } }\nItem Main(/*@closed*/Box<Item> box, Item value, Source source) {\n    var /*@ovLocal*/picked/*@ovEnd*/ = /*@pickCall*/Pick(/*@pickArg*/value);\n    var /*@extLocal*/taken/*@extEnd*/ = box./*@firstCall*/First(/*@firstArg*/);\n    var /*@genLocal*/fieldValue/*@genEnd*/ = box./*@fieldUse*/Value;\n    var /*@genFnLocal*/chosen/*@genFnEnd*/ = /*@identityCall*/Identity<Item>(/*@identityArg*/value);\n    var /*@tempLocal*/matched/*@tempEnd*/ = /*@readCall*/ReadValue<Wrong>(Wrong());\n    /*@pointerWord*/function Item(int)* /*@fp*/read = &FromInt;\n    var /*@fpLocal*/indirect/*@fpEnd*/ = /*@fpCall*/read(/*@fpArg*/4);\n    var genericResult = box./*@closedMethod*/PickValue(/*@closedArg*/value); return picked;\n}\nstruct /*@base*/Base<T> {}\nstruct /*@itemImpl*/ItemBox : /*@itemBase*/Base<Item> {}\nstruct /*@boolImpl*/BoolBox : /*@boolBase*/Base<bool> {}\n",
+      "queries": [
+        {
+          "id": "c-invalid-template",
+          "method": "compiler",
+          "at": "readCall"
+        },
+        {
+          "id": "invalid-template",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Calls;\nstruct /*@item*/Item { public int N; }\n/*@templateWord*/template /*@template*/CanRead { Item /*@requirement*/Read(); }\nstruct /*@source*/Source { public Item /*@implementation*/Read() { return Item { 1 }; } }\nstruct Wrong { public int Read() { return 0; } }\nstruct Hidden { private Item Read() { return Item { 0 }; } }\nstruct /*@box*/Box<T> { public T /*@field*/Value; public T PickValue(T fallback) { return move fallback; } }\nItem /*@pickItem*/Pick(Item value) { return value; }\nbool /*@pickBool*/Pick(bool value) { return value; }\nT /*@first*/First<T>(/*@extensionWord*/this Box<T> receiver) { return move receiver.Value; }\nT /*@identity*/Identity</*@param*/T>(T value) { return move value; }\nItem /*@read*/ReadValue<T>(T value) where T : /*@bound*/CanRead { return value./*@reqCall*/Read(/*@reqArg*/); }\nstruct /*@holder*/Holder { public function Item(int)* /*@fpField*/Handler; }\nItem FromInt(int n) { return Item { n }; }\nstruct Parent { public virtual Item /*@virtual*/Select(Item x) { return x; } public virtual bool /*@overload*/Select(bool x) { return x; } }\nstruct Leaf : Parent { public override Item /*@override*/Select(Item x) { return x; } public override bool /*@otherOverride*/Select(bool x) { return x; } }\nItem Main(/*@closed*/Box<Item> box, Item value, Source source) {\n    var /*@ovLocal*/picked/*@ovEnd*/ = /*@pickCall*/Pick(/*@pickArg*/value);\n    var /*@extLocal*/taken/*@extEnd*/ = box./*@firstCall*/First(/*@firstArg*/);\n    var /*@genLocal*/fieldValue/*@genEnd*/ = box./*@fieldUse*/Value;\n    var /*@genFnLocal*/chosen/*@genFnEnd*/ = /*@identityCall*/Identity<bool>(/*@bad*/value);\n    var /*@tempLocal*/matched/*@tempEnd*/ = /*@readCall*/ReadValue<Source>(source);\n    /*@pointerWord*/function Item(int)* /*@fp*/read = &FromInt;\n    var /*@fpLocal*/indirect/*@fpEnd*/ = /*@fpCall*/read(/*@fpArg*/4);\n    var genericResult = box./*@closedMethod*/PickValue(/*@closedArg*/value); return picked;\n}\nstruct /*@base*/Base<T> {}\nstruct /*@itemImpl*/ItemBox : /*@itemBase*/Base<Item> {}\nstruct /*@boolImpl*/BoolBox : /*@boolBase*/Base<bool> {}\n",
+      "queries": [
+        {
+          "id": "c-invalid-generic-function",
+          "method": "compiler",
+          "at": "bad"
+        },
+        {
+          "id": "invalid-generic-function",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Calls;\nstruct /*@item*/Item { public int N; }\n/*@templateWord*/template /*@template*/CanRead { Item /*@requirement*/Read(); }\nstruct /*@source*/Source { public Item /*@implementation*/Read() { return Item { 1 }; } }\nstruct Wrong { public int Read() { return 0; } }\nstruct Hidden { private Item Read() { return Item { 0 }; } }\nstruct /*@box*/Box<T> { public T /*@field*/Value; public T PickValue(T fallback) { return move fallback; } }\nItem /*@pickItem*/Pick(Item value) { return value; }\nbool /*@pickBool*/Pick(bool value) { return value; }\nT /*@first*/First<T>(/*@extensionWord*/this Box<T> receiver) { return move receiver.Value; }\nT /*@identity*/Identity</*@param*/T>(T value) { return move value; }\nItem /*@read*/ReadValue<T>(T value) where T : /*@bound*/CanRead { return value./*@reqCall*/Read(/*@reqArg*/); }\nstruct /*@holder*/Holder { public function Item(int)* /*@fpField*/Handler; }\nItem FromInt(int n) { return Item { n }; }\nstruct Parent { public virtual Item /*@virtual*/Select(Item x) { return x; } public virtual bool /*@overload*/Select(bool x) { return x; } }\nstruct Leaf : Parent { public override Item /*@override*/Select(Item x) { return x; } public override bool /*@otherOverride*/Select(bool x) { return x; } }\nItem Main(/*@closed*/Box<Item> box, Item value, Source source) {\n    var /*@ovLocal*/picked/*@ovEnd*/ = /*@pickCall*/Pick(/*@pickArg*/value);\n    var /*@extLocal*/taken/*@extEnd*/ = box./*@firstCall*/First(/*@firstArg*/);\n    var /*@genLocal*/fieldValue/*@genEnd*/ = box./*@fieldUse*/Value;\n    var /*@genFnLocal*/chosen/*@genFnEnd*/ = /*@identityCall*/Identity<Item>(/*@identityArg*/value);\n    var /*@tempLocal*/matched/*@tempEnd*/ = /*@readCall*/ReadValue<Source>(source);\n    /*@pointerWord*/function Item(int)* /*@fp*/read = &FromInt;\n    var /*@fpLocal*/indirect/*@fpEnd*/ = /*@fpCall*/read(/*@bad*/true);\n    var genericResult = box./*@closedMethod*/PickValue(/*@closedArg*/value); return picked;\n}\nstruct /*@base*/Base<T> {}\nstruct /*@itemImpl*/ItemBox : /*@itemBase*/Base<Item> {}\nstruct /*@boolImpl*/BoolBox : /*@boolBase*/Base<bool> {}\n",
+      "queries": [
+        {
+          "id": "c-invalid-pointer",
+          "method": "compiler",
+          "at": "bad"
+        },
+        {
+          "id": "invalid-pointer",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}

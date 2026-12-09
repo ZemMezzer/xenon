@@ -513,7 +513,7 @@ internal sealed partial class FunctionBodyBinder
                 : _fileScope.ResolveQualifiedType(receiverParts);
             candidates = receiverType is DeclaredTypeSymbol declaredType
                 ? declaredType.LookupMethods(parts[^1].Text)
-                : _fileScope.ResolveQualifiedFunctions(parts.Select(part => part.Text).ToArray());
+                : _fileScope.ResolveQualifiedFunctions(parts);
         }
         else
         {

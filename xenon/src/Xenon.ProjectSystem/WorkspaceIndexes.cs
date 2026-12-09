@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Runtime.CompilerServices;
 using Xenon.Compiler.Semantics;
 using Xenon.Compiler.Semantics.Symbols;
 using Xenon.Compiler.Syntax;
@@ -310,8 +311,11 @@ internal static class WorkspaceIndexBuilder
             {
                 case NamespaceSymbol @namespace:
                     foreach (Symbol child in @namespace.Namespaces.Cast<Symbol>()
-                        .Concat(@namespace.Types).Concat(@namespace.Functions).Concat(@namespace.Constants))
+                        .Concat(@namespace.Types).Concat(@namespace.Functions).Concat(@namespace.Constants).Concat(@namespace.Templates))
                         Visit(child);
+                    break;
+                case TemplateSymbol template:
+                    foreach (Symbol child in template.Members) Visit(child);
                     break;
                 case DeclaredTypeSymbol type:
                     foreach (Symbol child in type.GetMembers()) Visit(child);
@@ -329,7 +333,8 @@ internal static class WorkspaceIndexBuilder
         foreach (ResolvedSymbolReference reference in model.GetResolvedReferences(cancellationToken))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!TryCreateSymbolId(reference.Symbol, sourceMap, out WorkspaceSymbolId target)) continue;
+            if (!TryCreateLibraryReferenceId(reference.Symbol, out WorkspaceSymbolId target) &&
+                !TryCreateSymbolId(reference.Symbol, sourceMap, out target)) continue;
             SourceReference source = CreateSourceReference(
                 (document.ProjectId, document.Id), reference.Location);
             result.Add(new ReferenceIndexEntry(target, source, reference.Kind));
@@ -337,41 +342,44 @@ internal static class WorkspaceIndexBuilder
         return result.ToImmutable();
     }
 
-    internal static bool TryCreateSymbolId(Symbol symbol,
-        IReadOnlyDictionary<SourceFileId, (ProjectId ProjectId, DocumentId DocumentId)> sourceMap,
-        out WorkspaceSymbolId id)
+    // Metadata references share the original XELIB declaration across consuming projects.
+    // They have no editable source project or document.
+    internal static bool TryCreateLibraryReferenceId(Symbol symbol, out WorkspaceSymbolId id)
     {
-        symbol = SourceIdentity(symbol);
-        foreach (var syntaxReference in symbol.DeclaringSyntaxReferences
-            .OrderBy(reference => reference.Path, StringComparer.Ordinal)
-            .ThenBy(reference => reference.Span.Start))
+        symbol = symbol.GetOriginalDefinition();
+        if (symbol.Origin is { Kind: SymbolOriginKind.Library, LibraryContentIdentity: { } content,
+            LibrarySymbolKey: { } key })
         {
-            if (!sourceMap.TryGetValue(syntaxReference.Source.FileId, out var owner)) continue;
-            id = CreateSymbolId(symbol, owner);
+            id = new(default, default, symbol.Kind, symbol.QualifiedName, $"{content}|{key}");
             return true;
         }
         id = default;
         return false;
     }
 
-    private static Symbol SourceIdentity(Symbol symbol) => symbol switch
+    internal static bool TryCreateSymbolId(Symbol symbol,
+        IReadOnlyDictionary<SourceFileId, (ProjectId ProjectId, DocumentId DocumentId)> sourceMap,
+        out WorkspaceSymbolId id)
     {
-        FunctionSymbol { OriginalDefinition: not null } function => SourceIdentity(function.OriginalDefinition),
-        StructTypeSymbol { GenericDefinition: not null } structure => SourceIdentity(structure.GenericDefinition),
-        FieldSymbol { GenericDefinition: not null } field => SourceIdentity(field.GenericDefinition),
-        PropertySymbol { GenericDefinition: not null } property => SourceIdentity(property.GenericDefinition),
-        IndexerSymbol { GenericDefinition: not null } indexer => SourceIdentity(indexer.GenericDefinition),
-        ConstantSymbol { GenericDefinition: not null } constant => SourceIdentity(constant.GenericDefinition),
-        _ => symbol,
-    };
+        symbol = symbol.GetOriginalDefinition();
+        if (FindDeclaration(symbol, sourceMap) is { } declaration)
+        {
+            id = CreateSymbolId(symbol, (declaration.ProjectId, declaration.DocumentId));
+            return true;
+        }
+        id = default;
+        return false;
+    }
 
-    internal static SourceReference CreateDeclarationReference(Symbol symbol,
+    internal static SourceReference? FindDeclaration(Symbol symbol,
         IReadOnlyDictionary<SourceFileId, (ProjectId ProjectId, DocumentId DocumentId)> sourceMap)
     {
-        SyntaxReference declaration = symbol.DeclaringSyntaxReferences
-            .OrderBy(reference => reference.Path, StringComparer.Ordinal)
-            .ThenBy(reference => reference.Span.Start).First();
-        return CreateSourceReference(sourceMap[declaration.Source.FileId], declaration.Location);
+        foreach (var declaration in symbol.DeclaringSyntaxReferences
+                     .OrderBy(reference => reference.Path, StringComparer.Ordinal)
+                     .ThenBy(reference => reference.Span.Start))
+            if (sourceMap.TryGetValue(declaration.Source.FileId, out var owner))
+                return CreateSourceReference(owner, declaration.Location);
+        return null;
     }
 
     private static WorkspaceSymbolId CreateSymbolId(Symbol symbol,
@@ -438,76 +446,21 @@ internal static class WorkspaceIndexBuilder
     private static string Type(TypeSymbol type) =>
         type.ToDisplayString(TypeDisplayFormat.FullyQualified);
 
+    private static readonly ConditionalWeakTable<SyntaxNode, Dictionary<SyntaxNode, int>> LocalOrdinals = new();
+
     private static int GetLocalDeclarationOrdinal(LocalVariableSymbol local)
     {
         SyntaxNode declaration = local.DeclaringSyntaxReferences.Single().Declaration;
-        FunctionSymbol function = (FunctionSymbol)local.ContainingSymbol!;
-        SyntaxNode functionDeclaration = function.DeclaringSyntaxReferences.Single().Declaration;
-        BlockStatementSyntax? body = functionDeclaration switch
+        SyntaxNode callable = local.ContainingSymbol!.DeclaringSyntaxReferences.Single().Declaration;
+        var ordinals = LocalOrdinals.GetValue(callable, static root =>
         {
-            FunctionDeclarationSyntax syntax => syntax.Body,
-            MethodDeclarationSyntax syntax => syntax.Body,
-            ConstructorDeclarationSyntax syntax => syntax.Body,
-            DestructorDeclarationSyntax syntax => syntax.Body,
-            PropertyAccessorDeclarationSyntax syntax => syntax.Body,
-            _ => null,
-        };
-        if (body is null)
-            throw new InvalidOperationException(
-                $"source local '{local.QualifiedName}' has no containing callable body");
-
-        int ordinal = 0;
-        foreach (VariableDeclarationStatementSyntax candidate in EnumerateLocalDeclarations(body))
-        {
-            if (ReferenceEquals(candidate, declaration)) return ordinal;
-            ordinal++;
-        }
-        throw new InvalidOperationException(
-            $"source local '{local.QualifiedName}' is not part of its containing callable body");
-    }
-
-    private static IEnumerable<VariableDeclarationStatementSyntax> EnumerateLocalDeclarations(
-        StatementSyntax statement)
-    {
-        switch (statement)
-        {
-            case VariableDeclarationStatementSyntax declaration:
-                yield return declaration;
-                break;
-            case BlockStatementSyntax block:
-                foreach (StatementSyntax child in block.Statements)
-                    foreach (VariableDeclarationStatementSyntax declaration in EnumerateLocalDeclarations(child))
-                        yield return declaration;
-                break;
-            case IfStatementSyntax @if:
-                foreach (VariableDeclarationStatementSyntax declaration in EnumerateLocalDeclarations(@if.ThenStatement))
-                    yield return declaration;
-                if (@if.ElseStatement is not null)
-                    foreach (VariableDeclarationStatementSyntax declaration in EnumerateLocalDeclarations(@if.ElseStatement))
-                        yield return declaration;
-                break;
-            case WhileStatementSyntax @while:
-                foreach (VariableDeclarationStatementSyntax declaration in EnumerateLocalDeclarations(@while.Body))
-                    yield return declaration;
-                break;
-            case DoWhileStatementSyntax loop:
-                foreach (VariableDeclarationStatementSyntax declaration in EnumerateLocalDeclarations(loop.Body))
-                    yield return declaration;
-                break;
-            case ForStatementSyntax @for:
-                if (@for.Initializer is not null)
-                    foreach (VariableDeclarationStatementSyntax declaration in EnumerateLocalDeclarations(@for.Initializer))
-                        yield return declaration;
-                foreach (VariableDeclarationStatementSyntax declaration in EnumerateLocalDeclarations(@for.Body))
-                    yield return declaration;
-                break;
-            case SwitchStatementSyntax @switch:
-                foreach (SwitchSectionSyntax section in @switch.Sections)
-                    foreach (StatementSyntax child in section.Statements)
-                        foreach (VariableDeclarationStatementSyntax declaration in EnumerateLocalDeclarations(child))
-                            yield return declaration;
-                break;
-        }
+            var result = new Dictionary<SyntaxNode, int>(ReferenceEqualityComparer.Instance);
+            foreach (SyntaxNode node in SyntaxNavigator.DescendantNodesAndSelf(root))
+                if (node is VariableDeclarationStatementSyntax or CatchClauseSyntax { IdentifierToken: not null })
+                    result.TryAdd(node, result.Count);
+            return result;
+        });
+        return ordinals[declaration];
     }
 
     private static SourceReference CreateSourceReference(

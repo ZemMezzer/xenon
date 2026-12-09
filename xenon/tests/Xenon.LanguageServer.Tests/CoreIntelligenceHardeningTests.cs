@@ -7,11 +7,129 @@ using Xenon.Compiler.Syntax;
 using Xenon.Compiler.Text;
 using Xenon.LanguageServer.Protocol;
 using Xenon.LanguageServer.Text;
+using Xenon.ProjectSystem.LanguageServices;
 
 namespace Xenon.LanguageServer.Tests;
 
 public sealed class CoreIntelligenceHardeningTests
 {
+    [Fact]
+    public async Task StdioClassifiesTheAwaitOperatorAndItsUseSeparately()
+    {
+        const string source = """
+            struct Result {
+                public static void operator resolve(Result& self, int value) {}
+                public static void operator reject(Result& self, int error) {}
+                public static bool operator await(readonly Result& self, storage<int>& value, function void() next) { value = 1; return true; }
+            }
+            async Result Read(Result job) { return await job; }
+            """;
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var client = new LspProcessClient(Path.Combine(AppContext.BaseDirectory, "xenon.dll"));
+        var initialized = await client.RequestAsync("initialize", new { rootUri = uri });
+        var legend = initialized.GetProperty("result").GetProperty("capabilities").GetProperty("semanticTokensProvider").GetProperty("legend");
+        var types = legend.GetProperty("tokenTypes").EnumerateArray().Select(t => t.GetString()).ToArray();
+        var modifiers = legend.GetProperty("tokenModifiers").EnumerateArray().Select(t => t.GetString()).ToArray();
+        await client.NotifyAsync("initialized", new { });
+        await client.NotifyAsync("textDocument/didOpen", new { textDocument = new { uri, version = 1, text = source } });
+        var reply = await client.RequestAsync("textDocument/semanticTokens/full", new { textDocument = new { uri } });
+        var tokens = DecodeTokens(source, reply.GetProperty("result").GetProperty("data")).Where(t => t.Text == "await").ToArray();
+        Assert.Equal(new[] { "method", "valueKeyword" }, tokens.Select(t => types[t.Type]));
+        Assert.Equal(new[] { "declaration", "definition", "static" },
+            modifiers.Where((_, bit) => (tokens[0].Modifiers & (1 << bit)) != 0).Order());
+        Assert.Equal(0, tokens[1].Modifiers);
+        Assert.Equal((0, string.Empty), await client.ShutdownAsync());
+    }
+
+    [Fact]
+    public async Task UnicodeNamespacesAndSuffixedLiteralsKeepTheirExactSemanticRanges()
+    {
+        const string source = "namespace Мир.𐐀; ulong Value() { return 0xFAul; }";
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("ranges.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        var result = Result(await session.HandleRequestAsync("textDocument/semanticTokens/full",
+            LspTestProtocol.Json(new { textDocument = new { uri } }), default));
+        var tokens = DecodeTokens(source, result.GetProperty("data"));
+        foreach (string name in new[] { "Мир", "𐐀" })
+            Assert.Contains(tokens, token => token.Text == name && LspCoreIntelligence.SemanticTokenTypes[token.Type] == "namespace");
+        Assert.Contains(tokens, token => token.Text == "0xFAul" && LspCoreIntelligence.SemanticTokenTypes[token.Type] == "number");
+    }
+
+    [Fact]
+    public async Task ReadonlyMemberTokensAndShiftOperatorsRespectBoundAndParsedContext()
+    {
+        const string source = """
+            namespace App;
+            readonly struct S { public int P { get { return 1; } } }
+            struct Box<T> { public T field; }
+            Box<Box<int>> Echo(Box<Box<int>> value) { return value; }
+            int F(S s) { return s.P >> 2; }
+            """;
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("generic.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        var result = Result(await session.HandleRequestAsync("textDocument/semanticTokens/full",
+            LspTestProtocol.Json(new { textDocument = new { uri } }), default));
+        var tokens = DecodeTokens(source, result.GetProperty("data"));
+        foreach (string name in new[] { "S", "P" })
+        {
+            var occurrences = tokens.Where(token => token.Text == name).ToArray();
+            Assert.Equal(2, occurrences.Length);
+            Assert.All(occurrences, token => Assert.True((token.Modifiers & (int)ClassificationModifiers.Readonly) != 0));
+        }
+        Assert.DoesNotContain(tokens, token => token.Text is "<" or ">");
+        var shift = Assert.Single(tokens, token => token.Text == ">>");
+        Assert.Equal("operator", LspCoreIntelligence.SemanticTokenTypes[shift.Type]);
+    }
+
+    [Fact]
+    public async Task SemanticTokensEncodeLiteralSpansAndWriteModifiersAfterEdits()
+    {
+        const string source = "namespace App;\r\nint F(int n) { /* 🌒 */ n += 42; var c = 'a'; return n; }";
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("tokens.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        async Task<IReadOnlyList<(string Text, int Type, int Modifiers)>> Read(string text)
+        {
+            var result = Result(await session.HandleRequestAsync("textDocument/semanticTokens/full",
+                LspTestProtocol.Json(new { textDocument = new { uri } }), default));
+            return DecodeTokens(text, result.GetProperty("data"));
+        }
+
+        var tokens = await Read(source);
+        int modification = 1 << Array.IndexOf(LspCoreIntelligence.SemanticTokenModifiers, "modification");
+        Assert.Contains(tokens, t => t.Text == "n" && (t.Modifiers & modification) != 0);
+        Assert.Contains(tokens, t => t.Text == "+=" && LspCoreIntelligence.SemanticTokenTypes[t.Type] == "operator");
+        Assert.Contains(tokens, t => t.Text == "42" && LspCoreIntelligence.SemanticTokenTypes[t.Type] == "number");
+        Assert.Contains(tokens, t => t.Text == "'a'" && LspCoreIntelligence.SemanticTokenTypes[t.Type] == "string");
+        string edited = source.Replace("n += 42;", "var previous = n;");
+        await ChangeAsync(session, uri, edited, 2);
+        var updated = await Read(edited);
+        Assert.DoesNotContain(updated, t => t.Text == "42" || (t.Modifiers & modification) != 0);
+    }
+
+    [Fact]
+    public async Task HoverAdaptsTheSnapshotOccurrenceAfterANonBmpCharacter()
+    {
+        const string source = "namespace App;\r\n/* 🌒 */ int Echo(int n) { return n; }\r\nint Use() { return Echo(1); }";
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("hover.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        var snapshot = Assert.Single(session.Workspaces).CurrentSnapshot;
+        var document = Assert.Single(snapshot.Documents);
+        var services = new DocumentLanguageServices(snapshot, document.Id);
+        int offset = source.IndexOf("Echo", StringComparison.Ordinal);
+        var occurrence = Assert.IsType<HoverInfo>(await services.GetHoverAsync(offset));
+        Assert.Equal(new TextSpan(offset, 4), occurrence.Span);
+        var reply = await RequestAtAsync(session, "textDocument/hover", uri, source, offset);
+        Assert.Contains(occurrence.Display, reply.GetProperty("contents").GetProperty("value").GetString());
+        var start = reply.GetProperty("range").GetProperty("start");
+        Assert.Equal(1, start.GetProperty("line").GetInt32());
+        Assert.Equal("/* 🌒 */ int ".Length, start.GetProperty("character").GetInt32());
+    }
+
     [Fact]
     public async Task DotAfterAnInferredPointerOffersImportedExtensions()
     {
@@ -363,8 +481,8 @@ public sealed class CoreIntelligenceHardeningTests
         var strings = DecodeTokens(source, response.GetProperty("data"))
             .Where(token => token.Text == "String").ToArray();
 
-        Assert.Equal(2, strings.Length);
-        Assert.All(strings, token => Assert.Equal(1, token.Type));
+        // The import names the namespace. The annotation and constructor name the type.
+        Assert.Equal(new[] { 0, 1, 1 }, strings.Select(token => token.Type));
     }
 
     [Fact]
@@ -447,6 +565,35 @@ public sealed class CoreIntelligenceHardeningTests
         await Assert.ThrowsAsync<JsonRpcException>(() => RequestAtAsync(session, "textDocument/rename",
             uri, collision, collision.IndexOf("virtual void Update", StringComparison.Ordinal) +
                 "virtual void ".Length, newName: "Tick"));
+    }
+
+    [Fact]
+    public async Task ReferencesFromTransitiveConsumersFollowAnUnsavedSignatureChange()
+    {
+        using var directory = new TestDirectory();
+        const string core = "namespace Core; public int Value() { return 1; }";
+        const string app = "using Core; namespace App; long Use() { return Value(); }";
+        directory.Write("Core/Core.xeproj", Project("Core"));
+        string coreUri = DocumentUri.FromPath(directory.Write("Core/src/core.xe", core)).AbsoluteUri;
+        directory.Write("Middle/Middle.xeproj", Project("Middle") + "\n[references]\nprojects = [\"../Core/Core.xeproj\"]");
+        directory.Write("Middle/src/middle.xe", "namespace Middle; public struct Marker {}");
+        string root = directory.Write("App/App.xeproj", Project("App") + "\n[references]\nprojects = [\"../Middle/Middle.xeproj\"]");
+        string appUri = DocumentUri.FromPath(directory.Write("App/src/app.xe", app)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(coreUri, root, core);
+        await AssertReference(core);
+        string updated = core.Replace("int Value", "long Value", StringComparison.Ordinal);
+        await ChangeAsync(session, coreUri, updated, 2);
+        await AssertReference(updated);
+
+        async Task AssertReference(string current)
+        {
+            JsonElement locations = await RequestAtAsync(session, "textDocument/references", coreUri, current,
+                current.IndexOf("Value", StringComparison.Ordinal), new { includeDeclaration = false });
+            JsonElement occurrence = Assert.Single(locations.EnumerateArray());
+            Assert.Equal(appUri, occurrence.GetProperty("uri").GetString());
+            Assert.Equal(app.IndexOf("Value", StringComparison.Ordinal),
+                occurrence.GetProperty("range").GetProperty("start").GetProperty("character").GetInt32());
+        }
     }
 
     [Fact]
@@ -642,7 +789,7 @@ public sealed class CoreIntelligenceHardeningTests
     }
 
     [Fact]
-    public async Task CompletionUsesReferencedProjectNamespacesAndCompilerKeywordSet()
+    public async Task CompletionUsesReferencedProjectNamespacesAndContextualCompilerKeywords()
     {
         using var directory = new TestDirectory();
         directory.Write("Library/Library.xeproj", """
@@ -682,19 +829,32 @@ public sealed class CoreIntelligenceHardeningTests
         JsonElement keywordCompletion = await RequestAtAsync(session, "textDocument/completion", uri,
             keywordSource, keywordSource.IndexOf("  }", StringComparison.Ordinal) + 1);
         string[] labels = Labels(keywordCompletion);
-        Assert.All(SyntaxFacts.GetEditorKeywordTexts(), keyword => Assert.Contains(keyword, labels));
+        Assert.Contains("return", labels);
+        foreach (string invalid in new[] { "namespace", "public", "await", "resolve", "reject" })
+            Assert.DoesNotContain(invalid, labels);
         JsonElement[] keywordItems = keywordCompletion.GetProperty("items").EnumerateArray().ToArray();
         AssertKeywordDetails(keywordItems, ["unique", "shared", "weak", "storage", "pin", "atomic", "function"],
             "type-forming keyword");
-        AssertKeywordDetails(keywordItems, ["new", "move", "lock", "await"], "value-forming keyword");
+        AssertKeywordDetails(keywordItems, ["new", "move", "lock"], "value-forming keyword");
         AssertKeywordDetails(keywordItems, ["malloc", "calloc", "free", "delete", "destruct"], "lifetime operation keyword");
-        AssertKeywordDetails(keywordItems, ["resolve", "reject"], "completion operator");
         AssertKeywordDetails(keywordItems, ["true", "false", "null"], "literal keyword");
         AssertKeywordDetails(keywordItems, ["var"], "local variable type inference");
         AssertKeywordDetails(keywordItems,
             ["void", "bool", "byte", "char", "sbyte", "short", "ushort", "int", "uint", "long", "ulong",
                 "float", "double", "nint", "nuint", "clong", "culong"],
             "primitive type", 22);
+
+        const string asyncSource = "namespace App; async Result Run() { return job; }";
+        await ChangeAsync(session, uri, asyncSource, 3);
+        var asyncItems = await RequestAtAsync(session, "textDocument/completion", uri, asyncSource,
+            asyncSource.IndexOf("job", StringComparison.Ordinal));
+        AssertKeywordDetails(asyncItems.GetProperty("items").EnumerateArray().ToArray(), ["await"], "value-forming keyword");
+
+        const string operatorSource = "namespace App; struct Result { public static void operator resolve(Result& self, int value) {} }";
+        await ChangeAsync(session, uri, operatorSource, 4);
+        var operatorItems = await RequestAtAsync(session, "textDocument/completion", uri, operatorSource,
+            operatorSource.IndexOf("resolve", StringComparison.Ordinal));
+        AssertKeywordDetails(operatorItems.GetProperty("items").EnumerateArray().ToArray(), ["resolve", "reject"], "completion operator");
     }
 
     private static void AssertKeywordDetails(JsonElement[] items, string[] keywords, string detail, int kind = 14)
@@ -835,7 +995,7 @@ public sealed class CoreIntelligenceHardeningTests
             LspTestProtocol.Json(new { textDocument = new { uri } }), default));
         var decoded = DecodeTokens(source, tokens.GetProperty("data"));
         Assert.Equal(1, decoded.Single(token => token.Text == "Native").Modifiers);
-        Assert.Equal(1, decoded.Single(token => token.Text == "InterfaceMethod").Modifiers);
+        Assert.Equal(17, decoded.Single(token => token.Text == "InterfaceMethod").Modifiers); // declaration + abstract
         Assert.Equal(3, decoded.Single(token => token.Text == "State").Modifiers);
         Assert.Equal(15, decoded.Single(token => token.Text == "Field").Modifiers);
         Assert.Equal(3, decoded.Single(token => token.Text == "Method").Modifiers);
@@ -945,7 +1105,8 @@ public sealed class CoreIntelligenceHardeningTests
         var arguments = tokens.Where(token => token.Text == name).ToArray();
         Assert.Equal(3, arguments.Length); // declaration and both generic arguments
         Assert.All(arguments, token => Assert.Equal(expectedType, token.Type));
-        Assert.All(arguments.Skip(1), token => Assert.Equal(0, token.Modifiers));
+        int modifiers = expectedType == 2 ? (int)ClassificationModifiers.Abstract : 0;
+        Assert.All(arguments.Skip(1), token => Assert.Equal(modifiers, token.Modifiers));
     }
 
     [Fact]
@@ -1052,6 +1213,84 @@ public sealed class CoreIntelligenceHardeningTests
     }
 
     [Fact]
+    public async Task IncompleteMemberAccessKeepsCompletionTokensAndTheFollowingFunction()
+    {
+        const string source = """
+            namespace App;
+            struct Item { public int Field; }
+            void Broken(Item item) { item.
+            T Next<T>(T count) { return count; }
+            """;
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        int cursor = source.IndexOf("item.", StringComparison.Ordinal) + "item.".Length;
+        JsonElement completion = await RequestAtAsync(session, "textDocument/completion", uri, source, cursor);
+        Assert.Contains("Field", Labels(completion));
+        JsonElement hover = await RequestAtAsync(session, "textDocument/hover", uri, source,
+            source.IndexOf("Next", StringComparison.Ordinal));
+        Assert.Contains("Next<T>(T count)", hover.GetProperty("contents").GetProperty("value").GetString());
+        JsonElement tokens = Result(await session.HandleRequestAsync("textDocument/semanticTokens/full",
+            LspTestProtocol.Json(new { textDocument = new { uri } }), default));
+        Assert.Contains(DecodeTokens(source, tokens.GetProperty("data")),
+            token => token.Text == "Next" && LspCoreIntelligence.SemanticTokenTypes[token.Type] == "function");
+    }
+
+    [Fact]
+    public async Task HoverAndPrepareRenameUseTheResolvedOccurrenceAtTheClosingIdentifierBoundary()
+    {
+        const string source = "namespace App; int Calc() { return 1; } int Use() { return Calc(); }";
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        foreach (int start in new[] { source.IndexOf("Calc", StringComparison.Ordinal),
+                     source.LastIndexOf("Calc", StringComparison.Ordinal) })
+        {
+            foreach (string method in new[] { "textDocument/hover", "textDocument/prepareRename" })
+            {
+                JsonElement result = await RequestAtAsync(session, method, uri, source, start + "Calc".Length);
+                JsonElement range = result.GetProperty("range");
+                Assert.Equal(start, range.GetProperty("start").GetProperty("character").GetInt32());
+                Assert.Equal(start + 4, range.GetProperty("end").GetProperty("character").GetInt32());
+            }
+        }
+    }
+
+    [Fact]
+    public async Task ConstructedInterfacePropertyNavigatesToTheDeclarationAndSubstitutedType()
+    {
+        const string source = """
+            namespace App;
+            struct Item { }
+            interface Box<T> { T Current { get; } }
+            Item Read(Box<Item> box) { return box.Current; }
+            """;
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        int use = source.LastIndexOf("Current", StringComparison.Ordinal);
+        foreach (var (method, expected) in new[]
+        {
+            ("textDocument/definition", "Current"),
+            ("textDocument/typeDefinition", "Item"),
+        })
+        {
+            JsonElement response = await RequestAtAsync(session, method, uri, source, use);
+            JsonElement target = Assert.Single(response.EnumerateArray());
+            Assert.Equal(uri, target.GetProperty("uri").GetString());
+            var position = LspTextCoordinates.ToPosition(SourceText.From(source),
+                source.IndexOf(expected, StringComparison.Ordinal));
+            JsonElement start = target.GetProperty("range").GetProperty("start");
+            Assert.Equal(position.Line, start.GetProperty("line").GetInt32());
+            Assert.Equal(position.Character, start.GetProperty("character").GetInt32());
+        }
+        JsonElement references = await RequestAtAsync(session, "textDocument/references", uri, source,
+            source.IndexOf("Current", StringComparison.Ordinal), new { includeDeclaration = false });
+        JsonElement occurrence = Assert.Single(references.EnumerateArray());
+        Assert.Equal(3, occurrence.GetProperty("range").GetProperty("start").GetProperty("line").GetInt32());
+    }
+
+    [Fact]
     public async Task BaseConstructorInitializersExposeTheSelectedBaseConstructorSemantics()
     {
         const string source = """
@@ -1059,6 +1298,7 @@ public sealed class CoreIntelligenceHardeningTests
             struct Base
             {
                 public Base(int value, int other) {}
+                private Base(bool secret) {}
             }
             struct Derived : Base
             {
@@ -1079,6 +1319,7 @@ public sealed class CoreIntelligenceHardeningTests
             source, initializer + "base(".Length);
         Assert.Contains("Base(int value, int other)", signature.GetProperty("signatures")[0]
             .GetProperty("label").GetString());
+        Assert.Single(signature.GetProperty("signatures").EnumerateArray());
         JsonElement definition = await RequestAtAsync(session, "textDocument/definition", uri,
             source, initializer);
         JsonElement target = Assert.Single(definition.EnumerateArray());
@@ -1123,6 +1364,113 @@ public sealed class CoreIntelligenceHardeningTests
             textDocument = new { uri, version },
             contentChanges = new[] { new { text = source } },
         }), default);
+
+    [Theory]
+    [InlineData("B")]
+    [InlineData("Box")]
+    public async Task AliasAndUnderlyingTypeHaveIndependentRenameEdits(string alias)
+    {
+        string Source(string spelling, string declaration) =>
+            $"using {spelling} = App.{declaration}; namespace App; struct {declaration} {{ public {declaration}(int x) {{}} }} " +
+            $"{spelling} Use() {{ return {spelling}(1); }} // Box";
+        string source = Source(alias, "Box");
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        int aliasUse = source.IndexOf("return ", StringComparison.Ordinal) + 7;
+        var renameAlias = await RequestAtAsync(session, "textDocument/rename", uri, source, aliasUse, newName: "Local");
+        Assert.Equal(Source("Local", "Box"), ApplyEdits(source, renameAlias.GetProperty("changes").GetProperty(uri)));
+        int typeDeclaration = source.IndexOf("struct ", StringComparison.Ordinal) + 7;
+        var renameType = await RequestAtAsync(session, "textDocument/rename", uri, source, typeDeclaration, newName: "Crate");
+        Assert.Equal(Source(alias, "Crate"), ApplyEdits(source, renameType.GetProperty("changes").GetProperty(uri)));
+        var references = await RequestAtAsync(session, "textDocument/references", uri, source, aliasUse,
+            new { includeDeclaration = true });
+        Assert.Equal(3, references.GetArrayLength());
+        var hover = await RequestAtAsync(session, "textDocument/hover", uri, source, source.IndexOf("1);", StringComparison.Ordinal));
+        Assert.Contains("int", hover.GetProperty("contents").GetProperty("value").GetString());
+    }
+
+    [Fact]
+    public async Task RenameRejectsCaptureOfParameterInsideNestedBlock()
+    {
+        const string source = "namespace App; int F(int outer) { { int inner = 1; return inner + outer; } }";
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        await Assert.ThrowsAsync<JsonRpcException>(() => RequestAtAsync(session, "textDocument/rename", uri, source,
+            source.IndexOf("outer", StringComparison.Ordinal), newName: "inner"));
+    }
+
+    [Fact]
+    public async Task TypeRenamePreservesDelegatingConstructorKeyword()
+    {
+        const string source = "namespace App; struct Box { public Box(int x) {} public Box() : this(1) {} }";
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        var change = await RequestAtAsync(session, "textDocument/rename", uri, source, source.IndexOf("Box",
+            StringComparison.Ordinal), newName: "Crate");
+        Assert.Equal(source.Replace("Box", "Crate", StringComparison.Ordinal),
+            ApplyEdits(source, change.GetProperty("changes").GetProperty(uri)));
+        await Assert.ThrowsAsync<JsonRpcException>(() => RequestAtAsync(session, "textDocument/prepareRename", uri,
+            source, source.IndexOf("this", StringComparison.Ordinal)));
+    }
+
+    [Theory]
+    [InlineData("struct Box { public int field; public int Test(int value) { return field + value; } }", "field", "value")]
+    [InlineData("int Helper() { return 1; } int Use(function int() Other) { return Helper(); }", "Helper", "Other")]
+    [InlineData("int Helper() { return 2; } struct S { public int method() { return 1; } public int Run() { return Helper(); } }",
+        "method", "Helper")]
+    public async Task RenameRejectsUnqualifiedMemberOrFunctionCapturedByLocal(string body, string oldName, string newName)
+    {
+        string source = "namespace App; " + body;
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        await Assert.ThrowsAsync<JsonRpcException>(() => RequestAtAsync(session, "textDocument/rename", uri, source,
+            source.IndexOf(oldName, StringComparison.Ordinal), newName: newName));
+    }
+
+    [Theory]
+    [InlineData("using B = App.Box; namespace App; struct Box {} B F<T>(B arg) { return arg; }", "B", "T")]
+    [InlineData("using B = App.Box; namespace App; struct Box {} struct Other {} Other F(Other arg) { return arg; }", "Other", "B")]
+    public async Task RenameRejectsCaptureInTypeAnnotation(string source, string oldName, string newName)
+    {
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", source)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(uri, null, source);
+        await Assert.ThrowsAsync<JsonRpcException>(() => RequestAtAsync(session, "textDocument/rename", uri, source,
+            source.IndexOf(oldName, StringComparison.Ordinal), newName: newName));
+    }
+
+    [Theory]
+    [InlineData("Read", "function int()", true)]
+    [InlineData("Core.Read", "function int()", false)]
+    [InlineData("Read", "int", false)]
+    public async Task DependencyRenameChecksConsumerLookup(string invocation, string parameterType, bool captured)
+    {
+        using var directory = new TestDirectory();
+        directory.Write("Core/Core.xeproj", Project("Core"));
+        const string core = "namespace Core; public int Read() { return 1; }";
+        string coreUri = DocumentUri.FromPath(directory.Write("Core/src/core.xe", core)).AbsoluteUri;
+        string manifest = directory.Write("Game/Game.xeproj", """
+            [project]
+            name = "Game"
+            type = "executable"
+            [source]
+            root = "src"
+            [references]
+            projects = ["../Core/Core.xeproj"]
+            """);
+        string game = $"using Core; namespace Game; int F({parameterType} other) {{ return {invocation}(); }}";
+        string gameUri = DocumentUri.FromPath(directory.Write("Game/src/game.xe", game)).AbsoluteUri;
+        await using var session = await CreateSessionAsync(gameUri, manifest, game);
+        Task<JsonElement> Rename() => RequestAtAsync(session, "textDocument/rename", coreUri, core,
+            core.IndexOf("Read", StringComparison.Ordinal), newName: "other");
+        if (captured) await Assert.ThrowsAsync<JsonRpcException>(Rename);
+        else Assert.Equal(game.Replace("Read", "other", StringComparison.Ordinal),
+            ApplyEdits(game, (await Rename()).GetProperty("changes").GetProperty(gameUri)));
+    }
 
     private static string[] Labels(JsonElement completion) => completion.GetProperty("items")
         .EnumerateArray().Select(item => item.GetProperty("filterText").GetString()!).ToArray();

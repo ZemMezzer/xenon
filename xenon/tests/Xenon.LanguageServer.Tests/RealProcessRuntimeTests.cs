@@ -108,6 +108,24 @@ public sealed class RealProcessRuntimeTests
                 message.GetProperty("params").GetProperty("version").GetInt32() == 3);
         Assert.Empty(currentDiagnostics.GetProperty("params").GetProperty("diagnostics").EnumerateArray());
 
+        // Closing an unsaved dependency restores disk content without changing the caller's version.
+        await client.NotifyAsync("textDocument/didOpen", new
+        {
+            textDocument = new { uri = coreUri, version = 11, text = coreSource.Replace("Utility", "Other") },
+        });
+        bool IsAppVersionThree(JsonElement message)
+        {
+            var publication = message.GetProperty("params");
+            return publication.GetProperty("uri").GetString() == appUri &&
+                publication.GetProperty("version").GetInt32() == 3;
+        }
+        JsonElement broken = await client.WaitForNotificationAsync("textDocument/publishDiagnostics", IsAppVersionThree);
+        Assert.Contains(broken.GetProperty("params").GetProperty("diagnostics").EnumerateArray(),
+            diagnostic => diagnostic.GetProperty("code").GetString() == "XE2060");
+        await client.NotifyAsync("textDocument/didClose", new { textDocument = new { uri = coreUri } });
+        JsonElement restored = await client.WaitForNotificationAsync("textDocument/publishDiagnostics", IsAppVersionThree);
+        Assert.Empty(restored.GetProperty("params").GetProperty("diagnostics").EnumerateArray());
+
         directory.Write("Core/src/core.xe", coreSource + "\npublic int Added() { return 2; }\n");
         await client.NotifyAsync("workspace/didChangeWatchedFiles", new
         {
@@ -182,6 +200,32 @@ public sealed class RealProcessRuntimeTests
         if (!response.TryGetProperty("error", out JsonElement error)) return;
         Assert.NotEqual(LspErrorCodes.InternalError, error.GetProperty("code").GetInt32());
         Assert.Equal(LspErrorCodes.RequestCancelled, error.GetProperty("code").GetInt32());
+    }
+
+    [Theory]
+    [InlineData("workspace/symbol")]
+    [InlineData("textDocument/inlayHint")]
+    public async Task ActualCliCancelsColdSemanticRequestAndKeepsServing(string method)
+    {
+        using var directory = new TestDirectory();
+        string uri = DocumentUri.FromPath(directory.Write("main.xe", LargeSource())).AbsoluteUri;
+        await using var client = new LspProcessClient(Path.Combine(AppContext.BaseDirectory, "xenon.dll"));
+        await client.RequestAsync("initialize", new { rootUri = uri, capabilities = new { textDocument = new { inlayHint = new { } } } });
+        await client.NotifyAsync("initialized", new { });
+        // Put both frames in one write so cancellation is already on stdin when the
+        // dispatcher starts indexing the cold project.
+        const string requestId = "cold-index";
+        object parameters = method == "workspace/symbol" ? new { query = "" } :
+            new { textDocument = new { uri }, range = new LspRange(new(0, 0), new(1, 0)) };
+        byte[] request = LspTestProtocol.Frame(new { jsonrpc = "2.0", id = requestId, method, @params = parameters });
+        byte[] cancel = LspTestProtocol.Frame(new { jsonrpc = "2.0", method = "$/cancelRequest", @params = new { id = requestId } });
+        await client.SendRawFrameAsync([.. request, .. cancel]);
+        var cancelled = await client.WaitForMessageAsync(message => message.TryGetProperty("id", out var id) &&
+            id.ValueKind == JsonValueKind.String && id.GetString() == requestId);
+        Assert.Equal(LspErrorCodes.RequestCancelled, cancelled.GetProperty("error").GetProperty("code").GetInt32());
+        var documents = Result(await client.RequestAsync("workspace/symbol", new { query = "Function2999" }));
+        Assert.Equal("Function2999", Assert.Single(documents.EnumerateArray()).GetProperty("name").GetString());
+        Assert.Equal((0, string.Empty), await client.ShutdownAsync());
     }
 
     [Fact]

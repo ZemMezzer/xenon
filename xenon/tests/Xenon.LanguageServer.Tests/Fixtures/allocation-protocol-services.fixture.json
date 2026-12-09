@@ -1,0 +1,281 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Lifetime;\nallocator /*@pool*/Pool {\n    public int Calls;\n    +Pool(nuint size, nuint align) { return malloc(size, align); }\n    -Pool(void* memory) { free(memory); }\n}\nstruct Item {\n    public int Count;\n    public /*@allocation-field-key*/allocator Pool* /*@slot*/PoolField;\n    public @Item(Pool* p) { PoolField = p; }\n    public /*@ctor*/Item(int count) { Count = count; }\n    public /*@delegating*/Item() : /*@delegates*/this(1) {}\n    public ~Item() {}\n}\nstruct /*@target*/Target { public int N; }\nstruct Num {\n    public int N;\n    public static Num operator /*@impl*/implicit(int n) { return Num { n }; }\n    public static Target operator /*@expl*/explicit(readonly Num& n) { return Target { n.N }; }\n    public static Num operator /*@addition.start*/+/*@addition.end*/(readonly Num& a, readonly Num& b) { return Num { a.N + b.N }; }\n}\nvoid Run(Pool* /*@parameter*/pool, Num value) {\n    var a = new(/*@provider*/pool) Item(1);\n    var allocations = /*@alloc-receiver*/pool->/*@alloc-members*/Calls;\n    var releases = /*@dealloc-receiver*/pool->/*@dealloc-members*/Calls;\n    var local = a->/*@ctx-members*/Count;\n    var constructed = a->/*@ctor-members*/Count;\n    var destroyed = a->/*@dtor-members*/Count;\n    var sum = value./*@overload-members*/N;\n    var implicitValue = value./*@implicit-members*/N;\n    var explicitValue = value./*@explicit-members*/N;\n    var target = /*@cast*/cast<Target>(value);\n    delete(a);\n}\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-alloc-members",
+          "method": "compiler",
+          "at": "alloc-members",
+          "compilerFacts": true
+        },
+        {
+          "id": "members-alloc-members",
+          "method": "textDocument/completion",
+          "at": "alloc-members",
+          "direct": true
+        },
+        {
+          "id": "compiler-dealloc-members",
+          "method": "compiler",
+          "at": "dealloc-members",
+          "compilerFacts": true
+        },
+        {
+          "id": "members-dealloc-members",
+          "method": "textDocument/completion",
+          "at": "dealloc-members",
+          "direct": true
+        },
+        {
+          "id": "compiler-ctx-members",
+          "method": "compiler",
+          "at": "ctx-members",
+          "compilerFacts": true
+        },
+        {
+          "id": "members-ctx-members",
+          "method": "textDocument/completion",
+          "at": "ctx-members",
+          "direct": true
+        },
+        {
+          "id": "compiler-ctor-members",
+          "method": "compiler",
+          "at": "ctor-members",
+          "compilerFacts": true
+        },
+        {
+          "id": "members-ctor-members",
+          "method": "textDocument/completion",
+          "at": "ctor-members",
+          "direct": true
+        },
+        {
+          "id": "compiler-dtor-members",
+          "method": "compiler",
+          "at": "dtor-members",
+          "compilerFacts": true
+        },
+        {
+          "id": "members-dtor-members",
+          "method": "textDocument/completion",
+          "at": "dtor-members",
+          "direct": true
+        },
+        {
+          "id": "compiler-overload-members",
+          "method": "compiler",
+          "at": "overload-members",
+          "compilerFacts": true
+        },
+        {
+          "id": "members-overload-members",
+          "method": "textDocument/completion",
+          "at": "overload-members",
+          "direct": true
+        },
+        {
+          "id": "compiler-implicit-members",
+          "method": "compiler",
+          "at": "implicit-members",
+          "compilerFacts": true
+        },
+        {
+          "id": "members-implicit-members",
+          "method": "textDocument/completion",
+          "at": "implicit-members",
+          "direct": true
+        },
+        {
+          "id": "compiler-explicit-members",
+          "method": "compiler",
+          "at": "explicit-members",
+          "compilerFacts": true
+        },
+        {
+          "id": "members-explicit-members",
+          "method": "textDocument/completion",
+          "at": "explicit-members",
+          "direct": true
+        },
+        {
+          "id": "compiler-pool",
+          "method": "compiler",
+          "at": "pool",
+          "compilerFacts": true
+        },
+        {
+          "id": "hover-pool",
+          "method": "textDocument/hover",
+          "at": "pool",
+          "direct": true
+        },
+        {
+          "id": "compiler-slot",
+          "method": "compiler",
+          "at": "slot"
+        },
+        {
+          "id": "hover-slot",
+          "method": "textDocument/hover",
+          "at": "slot",
+          "direct": true
+        },
+        {
+          "id": "compiler-ctor",
+          "method": "compiler",
+          "at": "ctor"
+        },
+        {
+          "id": "hover-ctor",
+          "method": "textDocument/hover",
+          "at": "ctor",
+          "direct": true
+        },
+        {
+          "id": "compiler-provider",
+          "method": "compiler",
+          "at": "provider",
+          "compilerFacts": true
+        },
+        {
+          "id": "hover-provider",
+          "method": "textDocument/hover",
+          "at": "provider",
+          "direct": true
+        },
+        {
+          "id": "compiler-delegating",
+          "method": "compiler",
+          "at": "delegating",
+          "compilerFacts": true
+        },
+        {
+          "id": "compiler-delegates",
+          "method": "compiler",
+          "at": "delegates"
+        },
+        {
+          "id": "initializer-keyword",
+          "method": "textDocument/completion",
+          "at": "delegates",
+          "direct": true
+        },
+        {
+          "id": "constructors",
+          "method": "textDocument/documentSymbol",
+          "direct": true
+        },
+        {
+          "id": "find-owner",
+          "method": "workspace/symbol",
+          "search": "Item",
+          "direct": true
+        },
+        {
+          "id": "provider-definition",
+          "method": "textDocument/definition",
+          "at": "provider",
+          "direct": true
+        },
+        {
+          "id": "provider-typeDefinition",
+          "method": "textDocument/typeDefinition",
+          "at": "provider",
+          "direct": true
+        },
+        {
+          "id": "provider-references",
+          "method": "textDocument/references",
+          "at": "provider",
+          "direct": true
+        },
+        {
+          "id": "provider-rename",
+          "method": "textDocument/rename",
+          "at": "provider",
+          "newName": "providerHeap",
+          "direct": true
+        },
+        {
+          "id": "provider-completion",
+          "method": "textDocument/completion",
+          "at": "provider",
+          "direct": true
+        },
+        {
+          "id": "compiler-allocation-field-key",
+          "method": "compiler",
+          "at": "allocation-field-key"
+        },
+        {
+          "id": "compiler-addition",
+          "method": "compiler",
+          "at": "addition.start"
+        },
+        {
+          "id": "compiler-impl",
+          "method": "compiler",
+          "at": "impl"
+        },
+        {
+          "id": "classifications",
+          "method": "textDocument/semanticTokens/full",
+          "direct": true
+        },
+        {
+          "id": "compiler-cast",
+          "method": "compiler",
+          "at": "cast"
+        },
+        {
+          "id": "conversion-result-type",
+          "method": "textDocument/typeDefinition",
+          "at": "cast",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Lifetime;\nstruct Ordinary {}\nallocator Broken : /*@bad-parent*/Ordinary {\n    +/*@bad-allocate*/Broken(int size) { return malloc(1); }\n    -/*@bad-release*/Broken(int memory) {}\n}\nstruct Item { public @/*@bad-context*/Item(int n) {} public ~/*@bad-destroy*/Other() {} }\n",
+      "queries": [
+        {
+          "id": "compiler-bad-parent",
+          "method": "compiler",
+          "at": "bad-parent"
+        },
+        {
+          "id": "invalid-operations",
+          "method": "diagnostics",
+          "direct": true
+        },
+        {
+          "id": "compiler-bad-allocate",
+          "method": "compiler",
+          "at": "bad-allocate"
+        },
+        {
+          "id": "compiler-bad-release",
+          "method": "compiler",
+          "at": "bad-release"
+        },
+        {
+          "id": "compiler-bad-context",
+          "method": "compiler",
+          "at": "bad-context"
+        },
+        {
+          "id": "compiler-bad-destroy",
+          "method": "compiler",
+          "at": "bad-destroy"
+        }
+      ]
+    }
+  ]
+}

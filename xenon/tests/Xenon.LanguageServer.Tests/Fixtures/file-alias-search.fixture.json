@@ -1,0 +1,69 @@
+{
+  "entry": "Aliases.xeproj",
+  "files": {
+    "Aliases.xeproj": "[project]\nname=\"Aliases\"\ntype=\"static-library\"\n[source]\nroot=\".\"\n",
+    "first.xe": "using /*@first*/View = Definitions.One;\nnamespace First;\nint Inspect(/*@use*/View item) { return item.A; }\n",
+    "second.xe": "using /*@second*/View = Definitions.Two;\nnamespace Second;\nint Inspect(/*@use*/View item) { return item.B; }\n",
+    "types.xe": "namespace Definitions;\npublic struct /*@one*/One { public int A; }\npublic struct /*@two*/Two { public int B; }\npublic struct /*@public*/View {}\n"
+  },
+  "steps": [
+    {
+      "file": "first.xe",
+      "queries": [
+        {
+          "id": "first-alias",
+          "at": "first",
+          "method": "compiler"
+        },
+        {
+          "id": "first-use",
+          "at": "use",
+          "method": "compiler"
+        },
+        {
+          "id": "first-definition",
+          "at": "use",
+          "method": "textDocument/definition",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "second.xe",
+      "queries": [
+        {
+          "id": "second-alias",
+          "at": "second",
+          "method": "compiler"
+        },
+        {
+          "id": "second-use",
+          "at": "use",
+          "method": "compiler"
+        },
+        {
+          "id": "second-definition",
+          "at": "use",
+          "method": "textDocument/definition",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "types.xe",
+      "queries": [
+        {
+          "id": "public-declaration",
+          "at": "public",
+          "method": "compiler"
+        },
+        {
+          "id": "indexed",
+          "method": "workspace/symbol",
+          "search": "View",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}

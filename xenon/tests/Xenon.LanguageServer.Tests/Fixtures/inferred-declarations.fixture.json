@@ -1,0 +1,117 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace ContractTypes;\nenum Mode : byte { Active, Idle }\nstruct Unit { public int Value; public Unit(int value) { Value = value; } }\nstruct Parent { protected Unit Content; }\nstruct Derived : Parent { public void Inspect() { var /*@infer-access-modifiers.start*/visible/*@infer-access-modifiers.end*/ = Content; } }\nstruct Gauge { public int Level { get { return 3; } } }\nextern Unit ReadNative(int value);\nexport Unit ReadExport(int value) { return ReadNative(value); }\nUnit Create() { return Unit(1); }\nvoid Observe(Mode mode, Gauge gauge) {\n    var /*@infer-constructors.start*/constructed/*@infer-constructors.end*/ = Unit(3);\n    var /*@infer-enums.start*/enumeration/*@infer-enums.end*/ = mode;\n    var /*@infer-extern-declarations.start*/foreign/*@infer-extern-declarations.end*/ = ReadNative(1);\n    var /*@infer-free-functions.start*/ordinary/*@infer-free-functions.end*/ = Create();\n    var /*@infer-property-accessors.start*/property/*@infer-property-accessors.end*/ = gauge.Level;\n    for (var /*@infer-loops.start*/counter/*@infer-loops.end*/ = 0; counter < 3; counter++) {}\n}\nfunction int() Capture(Unit state) {\n    return [state]() => { var /*@infer-lambda-captures.start*/captured/*@infer-lambda-captures.end*/ = state; return captured.Value; };\n}\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-initializer-constructors",
+          "method": "compiler",
+          "at": "infer-constructors.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-constructors",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-constructors.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-initializer-enums",
+          "method": "compiler",
+          "at": "infer-enums.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-enums",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-enums.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-initializer-free-functions",
+          "method": "compiler",
+          "at": "infer-free-functions.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-free-functions",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-free-functions.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-initializer-access-modifiers",
+          "method": "compiler",
+          "at": "infer-access-modifiers.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-access-modifiers",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-access-modifiers.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-initializer-extern-declarations",
+          "method": "compiler",
+          "at": "infer-extern-declarations.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-extern-declarations",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-extern-declarations.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-initializer-property-accessors",
+          "method": "compiler",
+          "at": "infer-property-accessors.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-property-accessors",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-property-accessors.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-initializer-lambda-captures",
+          "method": "compiler",
+          "at": "infer-lambda-captures.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-lambda-captures",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-lambda-captures.end",
+          "direct": true
+        },
+        {
+          "id": "compiler-initializer-loops",
+          "method": "compiler",
+          "at": "infer-loops.start",
+          "inference": true
+        },
+        {
+          "id": "hint-from-loops",
+          "method": "inlayHints",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "infer-loops.end",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}

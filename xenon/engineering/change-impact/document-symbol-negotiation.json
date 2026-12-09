@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "base": "cdfd8a9465e4c5192523fabf61ee1b9c28c64445",
+  "revision": "a013a594c5861479f8578236a3877ec246c471c3",
+  "changes": [
+    {
+      "path": "xenon/src/Xenon.LanguageServer/Server/LanguageServerSession.cs",
+      "before": "225bc9a90210b2788e17a9d42aa079f2a7e3fdc1",
+      "after": "1166faf37894d2fb89b86dab3150b6e71e8b2dad"
+    },
+    {
+      "path": "xenon/src/Xenon.LanguageServer/Server/LspCoreIntelligence.cs",
+      "before": "682278fbc00f48c68b6f2afef8cec3f79c9f0633",
+      "after": "9f1a1385ef67f92275282871a15bdf5b99cd69eb"
+    }
+  ],
+  "features": [
+    {
+      "id": "instance-fields",
+      "description": "A field keeps its compiler identity and outline range across document-symbol capability negotiation. Hierarchical clients receive the field as a child and flat clients receive a SymbolInformation location with its URI and containing type.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/Semantics/SemanticModelTests.cs",
+          "method": "DeclaredSymbol_MapsTypeMemberParameterAndLocal"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "session",
+          "fixture": "expressions-and-accessors",
+          "query": "ds-document",
+          "assertion": "field-outline"
+        },
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "expressions-and-accessors",
+          "query": "ds-document",
+          "assertion": "field-outline"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/StdioFixtureTests.cs",
+          "method": "DocumentSymbolNegotiatesTheRequestedShape"
+        }
+      ]
+    }
+  ]
+}

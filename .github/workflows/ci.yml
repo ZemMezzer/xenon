@@ -13,9 +13,77 @@ permissions:
   contents: read
 
 jobs:
+  language-impact:
+    name: Language change impact
+    runs-on: ubuntu-latest
+    outputs:
+      test-refs: ${{ steps.impact.outputs.test-refs }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test impact declarations against temporary Git histories
+        shell: pwsh
+        run: |
+          . ./xenon/engineering/check-language-tap.ps1
+          $tap = & node --test --test-reporter=tap 'xenon/engineering/change-impact*.test.mjs'
+          $tap | Write-Output
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Read-LanguageTap ($tap -join "`n") @(
+            'a new pointer-copy rule using existing syntax requires an impact review',
+            'excluded build directories, skipped tests and conditionally compiled test methods cannot supply evidence')
+      - name: Test impact result verification
+        working-directory: xenon/engineering
+        shell: python
+        env:
+          PYTHONPATH: .
+        run: |
+          import unittest
+          import test_impact_results
+          suite = unittest.defaultTestLoader.loadTestsFromModule(test_impact_results)
+          required = {"test_rejects_partial_execution", "test_native_harness_tests_cannot_replace_either_fixture_profile",
+                      "test_full_managed_job_requires_each_suite_even_without_impact_declarations"}
+          passed = set()
+          class Results(unittest.TextTestResult):
+              def addSuccess(self, test):
+                  super().addSuccess(test)
+                  passed.add(test.id())
+          result = unittest.TextTestRunner(verbosity=2, resultclass=Results).run(suite)
+          expected = {"test_impact_results.ImpactResultsTests." + name for name in required}
+          if not expected.issubset(passed) or not result.wasSuccessful() or result.skipped or result.expectedFailures:
+              raise SystemExit("Incomplete impact verifier tests")
+      - name: Verify compiler changes against their impact declarations
+        id: impact
+        env:
+          IMPACT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          IMPACT_HEAD: ${{ github.sha }}
+        run: |
+          refs=$(node xenon/engineering/change-impact.mjs --test-refs "$IMPACT_BASE" "$IMPACT_HEAD")
+          compact=$(jq -ce 'select(type == "array")' <<< "$refs")
+          printf 'test-refs=%s\n' "$compact" >> "$GITHUB_OUTPUT"
+
+  required:
+    name: Required compiler validation
+    if: ${{ always() }}
+    needs: [language-impact, native, managed]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require success from every prerequisite
+        env:
+          IMPACT: ${{ needs.language-impact.result }}
+          NATIVE: ${{ needs.native.result }}
+          MANAGED: ${{ needs.managed.result }}
+        run: |
+          printf 'Language impact=%s, native=%s, managed=%s\n' "$IMPACT" "$NATIVE" "$MANAGED"
+          [[ "$IMPACT" == success && "$NATIVE" == success && "$MANAGED" == success ]]
+
   managed:
     name: Managed and end-to-end tests (${{ matrix.runner }})
-    needs: native
+    needs: [native, language-impact]
     runs-on: ${{ matrix.runner }}
     # MIR ownership regressions compile large cleanup graphs in both profiles.
     timeout-minutes: 90
@@ -34,7 +102,11 @@ jobs:
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
-          global-json-file: xenon/global.json
+          dotnet-version: '10.0.4xx'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
 
       - name: Check platform mapping and XML escaping
         run: cmake -P cmake/tests/BuildSystemChecks.cmake
@@ -46,8 +118,26 @@ jobs:
           path: build/${{ matrix.platform }}/llvm-runtime
 
       - name: Build and test solution
+        id: test
         working-directory: xenon
-        run: dotnet test Xenon.sln --configuration Release
+        shell: pwsh
+        env:
+          IMPACT_TEST_REFS: ${{ needs.language-impact.outputs.test-refs }}
+        run: |
+          $results = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString()))
+          "directory=$($results.FullName)" >> $env:GITHUB_OUTPUT
+          Remove-Item Env:VSTestTestCaseFilter -ErrorAction SilentlyContinue
+          dotnet test Xenon.sln --configuration Release --logger trx --results-directory $results.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python engineering/check_impact_results.py $results.FullName Xenon.Compiler.Tests.dll Xenon.LanguageServer.Tests.dll Xenon.EndToEnd.Tests.dll
+
+      - name: Upload managed test results
+        uses: actions/upload-artifact@v4
+        if: ${{ always() && steps.test.outputs.directory != '' }}
+        with:
+          name: managed-tests-${{ matrix.platform }}
+          path: ${{ steps.test.outputs.directory }}/*.trx
+          if-no-files-found: error
 
       - name: Reject source-local build artifacts
         shell: pwsh
@@ -85,7 +175,7 @@ jobs:
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
-          global-json-file: xenon/global.json
+          dotnet-version: '10.0.4xx'
 
       - name: Resolve pinned LLVM revision
         id: llvm-revision

@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Xenon.Compiler;
+using Xenon.Compiler.Libraries;
 using Xenon.Compiler.Text;
 
 namespace Xenon.ProjectSystem;
@@ -496,6 +497,7 @@ public sealed class Workspace : IDisposable
             .ToImmutableDictionary(pair => pair.Key, pair => pair.Value);
         var built = new Dictionary<ProjectId, ProjectSnapshot>();
         var unchangedCompilationInputs = new HashSet<ProjectId>();
+        var changedDeclarationSurfaces = new HashSet<ProjectId>();
         int invalidated = 0, reused = 0, compilationsRebuilt = 0, compilationsReused = 0;
         int semanticReused = 0, symbolRebuilt = 0, symbolDocumentsReused = 0;
         int referenceRebuilt = 0, referenceDocumentsReused = 0;
@@ -508,10 +510,16 @@ public sealed class Workspace : IDisposable
                 .Select(identity => built[idByIdentity[identity]]).ToImmutableArray();
             bool dependencyChanged = old.ProjectReferences.Length != references.Length ||
                 old.ProjectReferences.Where((reference, index) => !ReferenceEquals(reference, references[index])).Any();
-            bool dependencySurfaceChanged = dependencyChanged && references.Any(reference =>
-                old.ProjectReferences.FirstOrDefault(item => item.Id == reference.Id)?.DeclarationFingerprint !=
-                reference.DeclarationFingerprint);
+            bool dependencySurfaceChanged = dependencyChanged &&
+                (old.ProjectReferences.Length != references.Length || references.Any(reference =>
+                    changedDeclarationSurfaces.Contains(reference.Id) ||
+                    old.ProjectReferences.FirstOrDefault(item => item.Id == reference.Id)?.DeclarationFingerprint !=
+                    reference.DeclarationFingerprint));
             bool directChanged = mutations.TryGetValue(id, out ProjectMutation? mutation);
+            var libraries = directChanged
+                ? XelibReferenceLoader.CaptureMetadata(configuration.XenonLibraries, old.Libraries)
+                : old.Libraries;
+            bool libraryChanged = !ReferenceEquals(old.Libraries, libraries);
             if (!directChanged && !dependencyChanged)
             {
                 built.Add(id, old);
@@ -534,7 +542,7 @@ public sealed class Workspace : IDisposable
                 old.ProjectReferences.Zip(references).All(pair =>
                     pair.First.Id == pair.Second.Id && unchangedCompilationInputs.Contains(pair.Second.Id));
             bool sameCompilationInputs = sameDependencyInputs && mutation is not { ConfigurationChanged: true } &&
-                old.LibraryFingerprint == ProjectSnapshot.CreateLibraryFingerprint(configuration) &&
+                !libraryChanged &&
                 old.Documents.Length == projectDocuments.Length && old.Documents.Zip(projectDocuments)
                     .All(pair => ReferenceEquals(pair.First.SyntaxTree, pair.Second.SyntaxTree));
             if (sameCompilationInputs) unchangedCompilationInputs.Add(id);
@@ -546,31 +554,23 @@ public sealed class Workspace : IDisposable
                 semanticReused += projectDocuments.Length;
             }
 
-            ProjectSymbolIndex? oldSymbols = old.TryGetCachedSymbolIndex();
-            ImmutableHashSet<DocumentId> symbolDocuments = kind is DocumentChangeKind.Declaration or DocumentChangeKind.BodyOnly
-                ? (mutation?.ChangedDocuments ?? []).Intersect(projectDocuments.Select(item => item.Id)).ToImmutableHashSet()
-                : [];
-            if (mutation is { ConfigurationChanged: true })
-                symbolDocuments = projectDocuments.Select(item => item.Id).ToImmutableHashSet();
-            if (oldSymbols is null || !symbolDocuments.IsEmpty) symbolRebuilt++;
-            symbolDocumentsReused += oldSymbols is null ? 0 : projectDocuments.Length - symbolDocuments.Count;
-
-            ProjectReferenceIndex? oldReferences = old.TryGetCachedReferenceIndex();
-            ImmutableHashSet<DocumentId> referenceDocuments = kind switch
-            {
-                DocumentChangeKind.BackingStateOnly or DocumentChangeKind.None => [],
-                DocumentChangeKind.BodyOnly => mutation!.ChangedDocuments,
-                _ => projectDocuments.Select(item => item.Id).ToImmutableHashSet(),
-            };
-            if (mutation is { ConfigurationChanged: true } || dependencySurfaceChanged)
-                referenceDocuments = projectDocuments.Select(item => item.Id).ToImmutableHashSet();
-            if (oldReferences is null || !referenceDocuments.IsEmpty) referenceRebuilt++;
+            // Both index keys and reference targets contain bound signatures. An unchanged
+            // document can acquire new identities through its own project or any dependency.
+            bool rebuildAllIndexes = dependencySurfaceChanged || libraryChanged || mutation is { ConfigurationChanged: true } ||
+                kind == DocumentChangeKind.Declaration;
+            if (rebuildAllIndexes) changedDeclarationSurfaces.Add(id);
+            ImmutableHashSet<DocumentId> indexDocuments = kind == DocumentChangeKind.BodyOnly ? mutation!.ChangedDocuments : [];
+            ProjectSymbolIndex? oldSymbols = rebuildAllIndexes ? null : old.TryGetCachedSymbolIndex();
+            if (oldSymbols is null || !indexDocuments.IsEmpty) symbolRebuilt++;
+            symbolDocumentsReused += oldSymbols is null ? 0 : projectDocuments.Length - indexDocuments.Count;
+            ProjectReferenceIndex? oldReferences = rebuildAllIndexes ? null : old.TryGetCachedReferenceIndex();
+            if (oldReferences is null || !indexDocuments.IsEmpty) referenceRebuilt++;
             referenceDocumentsReused += oldReferences is null ? 0 :
-                projectDocuments.Length - referenceDocuments.Count;
+                projectDocuments.Length - indexDocuments.Count;
 
             built.Add(id, new ProjectSnapshot(id, new ProjectVersion(old.Version.Value + 1),
-                configuration, projectDocuments, references, _profileName, sourceMap,
-                reusableCompilation, oldSymbols, oldReferences, symbolDocuments, referenceDocuments, _targetTriple));
+                configuration, projectDocuments, references, _profileName, sourceMap, libraries,
+                reusableCompilation, oldSymbols, oldReferences, indexDocuments, indexDocuments, _targetTriple));
         }
 
         ImmutableArray<ProjectSnapshot> projects = built.Values.OrderBy(project => project.Id).ToImmutableArray();
@@ -586,19 +586,17 @@ public sealed class Workspace : IDisposable
         var metrics = new IncrementalAnalysisMetrics(changedCount, reparsed, treesReused,
             invalidated, reused, compilationsRebuilt, compilationsReused, semanticReused,
             symbolRebuilt, symbolDocumentsReused, referenceRebuilt, referenceDocumentsReused);
-        bool workspaceSymbolsUnchanged = mutations.Values.All(mutation =>
+        bool workspaceSymbolsUnchanged = changedDeclarationSurfaces.Count == 0 && mutations.Values.All(mutation =>
             mutation.Kind is DocumentChangeKind.BackingStateOnly or DocumentChangeKind.None &&
             !mutation.ConfigurationChanged);
-        bool workspaceReferencesUnchanged = mutations.Values.All(mutation =>
-            mutation.Kind is DocumentChangeKind.BackingStateOnly or DocumentChangeKind.None &&
-            !mutation.ConfigurationChanged) && !built.Values.Any(project =>
+        bool workspaceReferencesUnchanged = workspaceSymbolsUnchanged && !built.Values.Any(project =>
                 current.TryGetProject(project.Id, out ProjectSnapshot? old) &&
                 (old!.ProjectReferences.Length != project.ProjectReferences.Length ||
                 old.ProjectReferences.Where((reference, index) =>
                     !ReferenceEquals(reference, project.ProjectReferences[index])).Any()));
         var snapshot = new WorkspaceSnapshot(current.Id,
             new WorkspaceGeneration(current.Generation.Value + 1),
-            current.RootProjectId, projects, metrics,
+            current.RootProjectId, projects, metrics, sourceMap,
             workspaceSymbolsUnchanged ? current.TryGetCachedSymbolIndex() : null,
             workspaceReferencesUnchanged ? current.TryGetCachedReferenceIndex() : null);
         return snapshot;
@@ -622,13 +620,14 @@ public sealed class Workspace : IDisposable
             ImmutableArray<ProjectSnapshot> references = configuration.ProjectReferences
                 .Select(identity => built[idsByIdentity[identity]]).ToImmutableArray();
             built[id] = new ProjectSnapshot(id, ProjectVersion.Initial, configuration,
-                documents[id], references, profileName, sourceMap, targetTriple: targetTriple);
+                documents[id], references, profileName, sourceMap,
+                XelibReferenceLoader.CaptureMetadata(configuration.XenonLibraries), targetTriple: targetTriple);
         }
         ImmutableArray<ProjectSnapshot> projects = built.Values.OrderBy(project => project.Id).ToImmutableArray();
         int documentCount = projects.Sum(project => project.Documents.Length);
         return new WorkspaceSnapshot(workspaceId, WorkspaceGeneration.Initial,
             idsByIdentity[graph.Root.Identity],
-            projects, IncrementalAnalysisMetrics.Initial(documentCount, projects.Length));
+            projects, IncrementalAnalysisMetrics.Initial(documentCount, projects.Length), sourceMap);
     }
 
     private WorkspaceSnapshot CommitSave(WorkspaceSnapshot candidate, string physicalPath,

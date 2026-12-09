@@ -1,0 +1,125 @@
+{
+  "entry": "Services.xeproj",
+  "files": {
+    "Services.xeproj": "[project]\nname=\"Services\"\ntype=\"static-library\"\n[source]\nroot=\".\"\n",
+    "main.xe": "/*@using*/using /*@importedNamespace*/Tools;\nnamespace ImportUser;\nPaint /*@routine*/Render(Reader api, Paint input) {\n    var /*@bound*/mixed/*@hint*/ = /*@callee*/Blend(/*@argument*/input);\n    return api./*@slot*/Read(mixed);\n}\n",
+    "tools.xe": "namespace Tools;\npublic struct /*@paint*/Paint { public int Value; }\npublic interface Reader { Paint /*@decl-slot*/Read(Paint input); }\npublic struct Brush : Reader { public Paint /*@method*/Read(Paint input) { return input; } }\npublic Paint /*@definition*/Blend(Paint input) { return input; }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "source-callee",
+          "at": "callee",
+          "method": "compiler",
+          "callSite": true
+        },
+        {
+          "id": "hover",
+          "method": "textDocument/hover",
+          "at": "callee",
+          "direct": true
+        },
+        {
+          "id": "complete",
+          "method": "textDocument/completion",
+          "at": "callee",
+          "direct": true,
+          "label": "Blend"
+        },
+        {
+          "id": "definition",
+          "method": "textDocument/definition",
+          "at": "callee",
+          "direct": true
+        },
+        {
+          "id": "type",
+          "method": "textDocument/typeDefinition",
+          "at": "callee",
+          "direct": true
+        },
+        {
+          "id": "references",
+          "method": "textDocument/references",
+          "at": "callee",
+          "direct": true
+        },
+        {
+          "id": "rename",
+          "method": "textDocument/rename",
+          "at": "callee",
+          "direct": true,
+          "newName": "Measured"
+        },
+        {
+          "id": "call",
+          "method": "textDocument/signatureHelp",
+          "at": "argument",
+          "direct": true
+        },
+        {
+          "id": "source-slot",
+          "at": "slot",
+          "method": "compiler"
+        },
+        {
+          "id": "implementation",
+          "method": "textDocument/implementation",
+          "at": "slot",
+          "direct": true
+        },
+        {
+          "id": "source-routine",
+          "at": "routine",
+          "method": "compiler"
+        },
+        {
+          "id": "outline",
+          "method": "textDocument/documentSymbol",
+          "direct": true
+        },
+        {
+          "id": "source-mixed",
+          "at": "bound",
+          "method": "compiler"
+        },
+        {
+          "id": "inference",
+          "method": "inlayHints",
+          "at": "hint",
+          "direct": true
+        },
+        {
+          "id": "compiler-import-target",
+          "method": "compiler",
+          "at": "importedNamespace"
+        },
+        {
+          "id": "import-namespace",
+          "method": "textDocument/completion",
+          "at": "importedNamespace",
+          "label": "Tools",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "tools.xe",
+      "queries": [
+        {
+          "id": "source-export",
+          "at": "definition",
+          "method": "compiler"
+        },
+        {
+          "id": "export-index",
+          "method": "workspace/symbol",
+          "direct": true,
+          "search": "Blend"
+        }
+      ]
+    }
+  ]
+}

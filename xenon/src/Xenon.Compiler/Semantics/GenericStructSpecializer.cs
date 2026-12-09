@@ -60,6 +60,7 @@ internal sealed class GenericStructSpecializer
     }
 
     public IEnumerable<StructTypeSymbol> Specializations => _cache.Values;
+    public bool OwnsSpecialization(StructTypeSymbol type) => _states.ContainsKey(type);
     public IEnumerable<InterfaceTypeSymbol> InterfaceSpecializations => _interfaceCache.Values;
     internal TypeFactory Types => _types;
     public int SpecializationCount => _cache.Count;
@@ -497,7 +498,7 @@ internal sealed class GenericStructSpecializer
         _constantsCompletedCallback?.Invoke(specialized);
     }
 
-    private void EnsureMembers(StructTypeSymbol specialized)
+    internal void EnsureMembers(StructTypeSymbol specialized)
     {
         EnsureFields(specialized);
         GenericStructSpecializationState state = _states[specialized];
@@ -682,10 +683,8 @@ internal sealed class GenericStructSpecializer
                     SubstituteConstraint);
             if (validation.IsValid) continue;
             isValid = false;
-            _diagnostics.Report(_originLocations[specialized],
-                GenericConstraintDiagnostics.Format(definition.TypeParameters[index],
-                    specialized.TypeArguments[index], validation),
-                DiagnosticIds.GenericConstraintNotSatisfied);
+            GenericConstraintDiagnostics.Report(_diagnostics, _originLocations[specialized], definition.TypeParameters[index],
+                specialized.TypeArguments[index], validation);
         }
         if (isValid && specialized.IsConcreteType && _publishSpecializations)
             specialized.ContainingNamespace.TryDeclareType(specialized);

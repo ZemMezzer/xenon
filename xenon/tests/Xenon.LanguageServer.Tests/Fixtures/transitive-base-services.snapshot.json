@@ -1,0 +1,343 @@
+{
+  "compiler-result": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Result",
+    "symbol": "Result",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 26
+  },
+  "compiler-root": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Root",
+    "symbol": "Root",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 58
+  },
+  "compiler-decl": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Inherited",
+    "symbol": "Result Inherited(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 79
+  },
+  "compiler-middle": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Middle",
+    "symbol": "Middle",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 130
+  },
+  "compiler-base": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "NamedType"
+    ],
+    "spelling": "Root",
+    "symbol": "Root",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 139
+  },
+  "compiler-leaf": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Leaf",
+    "symbol": "Leaf",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 154
+  },
+  "compiler-inferred": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "item",
+    "symbol": "Result item",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 275
+  },
+  "compiler-use": {
+    "callArguments": {
+      "end": 298,
+      "start": 297
+    },
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Inherited",
+    "symbol": "Result Inherited(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 287
+  },
+  "compiler-arg": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "LiteralExpression"
+    ],
+    "spelling": "3",
+    "tokenKind": "IntegerLiteralToken",
+    "tokenStart": 297
+  },
+  "hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic Result Inherited(int n)\n```"
+    },
+    "range": "6:40..6:49"
+  },
+  "definition": [
+    {
+      "range": "2:28..2:37",
+      "uri": "main.xe"
+    }
+  ],
+  "type": [
+    {
+      "range": "1:7..1:13",
+      "uri": "main.xe"
+    }
+  ],
+  "references": [
+    {
+      "range": "2:28..2:37",
+      "uri": "main.xe"
+    },
+    {
+      "range": "6:40..6:49",
+      "uri": "main.xe"
+    }
+  ],
+  "tokens": [
+    "6:40-49 Inherited | method"
+  ],
+  "outline": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int N",
+              "kind": 8,
+              "name": "N",
+              "range": "1:16..1:29",
+              "selectionRange": "1:27..1:28"
+            }
+          ],
+          "detail": "Result",
+          "kind": 23,
+          "name": "Result",
+          "range": "1:0..1:31",
+          "selectionRange": "1:7..1:13"
+        },
+        {
+          "children": [
+            {
+              "detail": "Result Inherited(int n)",
+              "kind": 6,
+              "name": "Inherited",
+              "range": "2:14..2:69",
+              "selectionRange": "2:28..2:37"
+            }
+          ],
+          "detail": "Root",
+          "kind": 23,
+          "name": "Root",
+          "range": "2:0..2:71",
+          "selectionRange": "2:7..2:11"
+        },
+        {
+          "detail": "Middle",
+          "kind": 23,
+          "name": "Middle",
+          "range": "3:0..3:23",
+          "selectionRange": "3:7..3:13"
+        },
+        {
+          "detail": "Leaf",
+          "kind": 23,
+          "name": "Leaf",
+          "range": "4:0..4:23",
+          "selectionRange": "4:7..4:11"
+        },
+        {
+          "children": [
+            {
+              "detail": "Result Inherited(int n)",
+              "kind": 6,
+              "name": "Inherited",
+              "range": "5:18..5:73",
+              "selectionRange": "5:32..5:41"
+            }
+          ],
+          "detail": "Stranger",
+          "kind": 23,
+          "name": "Stranger",
+          "range": "5:0..5:75",
+          "selectionRange": "5:7..5:15"
+        },
+        {
+          "detail": "Result Use(Leaf leaf)",
+          "kind": 12,
+          "name": "Use",
+          "range": "6:0..6:68",
+          "selectionRange": "6:7..6:10"
+        }
+      ],
+      "detail": "Fathers",
+      "kind": 3,
+      "name": "Fathers",
+      "range": "0:0..7:0",
+      "selectionRange": "0:10..0:17"
+    }
+  ],
+  "implementation": [
+    {
+      "range": "3:7..3:13",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:7..4:11",
+      "uri": "main.xe"
+    }
+  ],
+  "rename": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "RenamedInherited",
+          "range": "6:40..6:49"
+        },
+        {
+          "newText": "RenamedInherited",
+          "range": "2:28..2:37"
+        }
+      ]
+    }
+  },
+  "completion": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "Result Inherited(int n) · method",
+        "filterText": "Inherited",
+        "insertText": "Inherited",
+        "kind": 3,
+        "label": "Inherited",
+        "sortText": "0_Inherited"
+      }
+    ]
+  },
+  "workspace": [
+    {
+      "containerName": "Fathers.Root",
+      "kind": 6,
+      "location": {
+        "range": "2:28..2:37",
+        "uri": "main.xe"
+      },
+      "name": "Inherited"
+    },
+    {
+      "containerName": "Fathers.Stranger",
+      "kind": 6,
+      "location": {
+        "range": "5:32..5:41",
+        "uri": "main.xe"
+      },
+      "name": "Inherited"
+    }
+  ],
+  "signature": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Result Inherited(int n)",
+        "parameters": [
+          {
+            "label": "int n"
+          }
+        ]
+      }
+    ]
+  },
+  "hints": [
+    {
+      "position": 279,
+      "type": "Result"
+    }
+  ],
+  "compiler-invalid": {
+    "diagnostics": [
+      "XE2062",
+      "XE2065"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "NamedType"
+    ],
+    "spelling": "UnknownBase",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 139
+  },
+  "diagnostics": [
+    {
+      "code": "XE2062",
+      "message": "unknown type 'UnknownBase'",
+      "range": "3:16..3:27",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2065",
+      "message": "struct 'Leaf' does not contain method 'Inherited'",
+      "range": "6:40..6:49",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
+using Xenon.Compiler.Diagnostics;
 using Xenon.Compiler.Semantics.Symbols;
+using Xenon.Compiler.Text;
 
 namespace Xenon.Compiler.Semantics;
 
@@ -40,6 +42,15 @@ public sealed class TemplateConformanceMatcher
         ArgumentNullException.ThrowIfNull(concrete);
         ArgumentNullException.ThrowIfNull(template);
         return _cache.GetOrAdd((concrete, template), static pair => MatchCore(pair.Concrete, pair.Template));
+    }
+
+    /// <summary>Explicit source members satisfying this requirement of a fully conforming type.</summary>
+    public ImmutableArray<Symbol> GetImplementingMembers(StructTypeSymbol concrete, TemplateMemberRequirementSymbol requirement)
+    {
+        if (!Match(concrete, requirement.Template).IsValid) return [];
+        return Candidates(concrete, requirement).Where(member =>
+            HasRequiredShape(requirement, member, requirement.Template, concrete) &&
+            HasRequiredAccessibility(requirement, member)).ToImmutableArray();
     }
 
     public bool Guarantees(TemplateSymbol available, TemplateSymbol required)
@@ -463,6 +474,12 @@ public sealed class GenericConstraintValidationResult
 
 internal static class GenericConstraintDiagnostics
 {
+    internal static void Report(DiagnosticBag diagnostics, TextLocation use, GenericParameterSymbol parameter,
+        TypeSymbol concrete, GenericConstraintValidationResult validation) =>
+        diagnostics.Report(use, Format(parameter, concrete, validation), DiagnosticIds.GenericConstraintNotSatisfied,
+            parameter.Locations.Select(location => new RelatedDiagnosticLocation(location,
+                $"type parameter '{parameter.QualifiedName}' is declared here")));
+
     public static string Format(GenericParameterSymbol parameter, TypeSymbol concrete,
         GenericConstraintValidationResult validation)
     {

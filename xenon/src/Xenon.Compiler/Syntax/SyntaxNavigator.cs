@@ -24,6 +24,35 @@ public static class SyntaxNavigator
                 yield return descendant;
     }
 
+    public static SyntaxToken GetExpressionToken(ExpressionSyntax syntax) => syntax switch
+    {
+        MissingExpressionSyntax missing => missing.MissingToken,
+        LambdaExpressionSyntax lambda => lambda.IntroducerToken,
+        LiteralExpressionSyntax literal => literal.LiteralToken,
+        NameExpressionSyntax name => name.IdentifierToken,
+        ThisExpressionSyntax @this => @this.ThisKeyword,
+        ParenthesizedExpressionSyntax parenthesized => parenthesized.OpenParenthesisToken,
+        AwaitExpressionSyntax awaitExpression => awaitExpression.AwaitKeyword,
+        MoveExpressionSyntax move => move.MoveKeyword,
+        LockExpressionSyntax @lock => @lock.LockKeyword,
+        UnaryExpressionSyntax unary => unary.OperatorToken,
+        PostfixUnaryExpressionSyntax postfix => postfix.OperatorToken,
+        BinaryExpressionSyntax binary => binary.OperatorToken,
+        AssignmentExpressionSyntax assignment => assignment.OperatorToken,
+        CompareExchangeExpressionSyntax compareExchange => compareExchange.ColonToken,
+        SwapExpressionSyntax swap => swap.OperatorToken,
+        CallExpressionSyntax call => call.OpenParenthesisToken,
+        MemberAccessExpressionSyntax member => member.OperatorToken,
+        IndexExpressionSyntax index => index.OpenBracketToken,
+        StructPositionalConstructionExpressionSyntax construction => construction.Type.NameToken,
+        StackArrayCreationExpressionSyntax stackArray => stackArray.OpenBracketToken,
+        NewExpressionSyntax @new => @new.NewKeyword,
+        FreeExpressionSyntax free => free.FreeKeyword,
+        TypeLayoutExpressionSyntax layout => layout.Keyword,
+        CastExpressionSyntax cast => cast.CastKeyword,
+        _ => throw new InvalidOperationException($"Unexpected expression syntax '{syntax.Kind}'."),
+    };
+
     public static IEnumerable<SyntaxToken> GetTokens(SyntaxNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
@@ -88,7 +117,9 @@ public static class SyntaxNavigator
 
         PropertyInfo[] discovered = type
             .GetProperties(BindingFlags.Instance | BindingFlags.Public)
-            .Where(property => property.GetIndexParameters().Length == 0)
+            // Record components and optional parser-owned children have init accessors.
+            // Read-only projections such as StructDeclaration.Methods repeat those same nodes.
+            .Where(property => property.SetMethod is not null && property.GetIndexParameters().Length == 0)
             .ToArray();
         return ChildProperties.GetOrAdd(type, discovered);
     }

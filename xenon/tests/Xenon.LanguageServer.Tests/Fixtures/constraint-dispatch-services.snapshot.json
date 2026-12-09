@@ -1,0 +1,407 @@
+{
+  "compiler-implMethod": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Read",
+    "symbol": "Item Read(int key)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 132
+  },
+  "compiler-result": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Item",
+    "symbol": "Item",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 25
+  },
+  "compiler-interface": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration"
+    ],
+    "spelling": "Reader",
+    "symbol": "Reader<T>",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 58
+  },
+  "compiler-decl": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration",
+      "InterfaceMethodDeclaration"
+    ],
+    "spelling": "Read",
+    "symbol": "T Read(int key)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 72
+  },
+  "compiler-impl": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Stream",
+    "symbol": "Stream",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 96
+  },
+  "compiler-take": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "Take",
+    "symbol": "Item Take<T>(T& source)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 245
+  },
+  "compiler-bound": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "WhereClause",
+      "GenericConstraint",
+      "NamedType"
+    ],
+    "spelling": "Reader",
+    "symbol": "Reader<T>",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 274
+  },
+  "compiler-inferred": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "value",
+    "symbol": "Item value",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 293
+  },
+  "compiler-use": {
+    "callArguments": {
+      "end": 314,
+      "start": 313
+    },
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Read",
+    "symbol": "Item Read(int key)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 308
+  },
+  "compiler-arg": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "LiteralExpression"
+    ],
+    "spelling": "1",
+    "tokenKind": "IntegerLiteralToken",
+    "tokenStart": 313
+  },
+  "hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic abstract Item Read(int key)\n```"
+    },
+    "range": "5:68..5:72"
+  },
+  "definition": [
+    {
+      "range": "2:24..2:28",
+      "uri": "main.xe"
+    }
+  ],
+  "type": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "references": [
+    {
+      "range": "2:24..2:28",
+      "uri": "main.xe"
+    },
+    {
+      "range": "5:68..5:72",
+      "uri": "main.xe"
+    }
+  ],
+  "tokens": [
+    "5:68-72 Read | method abstract"
+  ],
+  "outline": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int N",
+              "kind": 8,
+              "name": "N",
+              "range": "1:14..1:27",
+              "selectionRange": "1:25..1:26"
+            }
+          ],
+          "detail": "Item",
+          "kind": 23,
+          "name": "Item",
+          "range": "1:0..1:29",
+          "selectionRange": "1:7..1:11"
+        },
+        {
+          "children": [
+            {
+              "detail": "T",
+              "kind": 26,
+              "name": "T",
+              "range": "2:17..2:18",
+              "selectionRange": "2:17..2:18"
+            },
+            {
+              "detail": "T Read(int key)",
+              "kind": 6,
+              "name": "Read",
+              "range": "2:22..2:38",
+              "selectionRange": "2:24..2:28"
+            }
+          ],
+          "detail": "Reader<T>",
+          "kind": 11,
+          "name": "Reader<T>",
+          "range": "2:0..2:40",
+          "selectionRange": "2:10..2:16"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item Read(int key)",
+              "kind": 6,
+              "name": "Read",
+              "range": "3:31..3:81",
+              "selectionRange": "3:43..3:47"
+            }
+          ],
+          "detail": "Stream",
+          "kind": 23,
+          "name": "Stream",
+          "range": "3:0..3:83",
+          "selectionRange": "3:7..3:13"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item Read(bool b)",
+              "kind": 6,
+              "name": "Read",
+              "range": "4:17..4:64",
+              "selectionRange": "4:29..4:33"
+            }
+          ],
+          "detail": "Similar",
+          "kind": 23,
+          "name": "Similar",
+          "range": "4:0..4:66",
+          "selectionRange": "4:7..4:14"
+        },
+        {
+          "children": [
+            {
+              "detail": "T",
+              "kind": 26,
+              "name": "T",
+              "range": "5:10..5:11",
+              "selectionRange": "5:10..5:11"
+            }
+          ],
+          "detail": "Item Take<T>(T& source) where T : Reader<Bounds.Item>",
+          "kind": 12,
+          "name": "Take",
+          "range": "5:0..5:92",
+          "selectionRange": "5:5..5:9"
+        },
+        {
+          "detail": "Item Use(Stream stream)",
+          "kind": 12,
+          "name": "Use",
+          "range": "6:0..6:56",
+          "selectionRange": "6:5..6:8"
+        }
+      ],
+      "detail": "Bounds",
+      "kind": 3,
+      "name": "Bounds",
+      "range": "0:0..7:0",
+      "selectionRange": "0:10..0:16"
+    }
+  ],
+  "implementation": [
+    {
+      "range": "3:7..3:13",
+      "uri": "main.xe"
+    }
+  ],
+  "rename": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "RenamedRead",
+          "range": "5:68..5:72"
+        },
+        {
+          "newText": "RenamedRead",
+          "range": "3:43..3:47"
+        },
+        {
+          "newText": "RenamedRead",
+          "range": "2:24..2:28"
+        }
+      ]
+    }
+  },
+  "completion": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "Item Read(int key) · method",
+        "filterText": "Read",
+        "insertText": "Read",
+        "kind": 3,
+        "label": "Read",
+        "sortText": "0_Read"
+      }
+    ]
+  },
+  "workspace": [
+    {
+      "containerName": "Bounds.Reader",
+      "kind": 6,
+      "location": {
+        "range": "2:24..2:28",
+        "uri": "main.xe"
+      },
+      "name": "Read"
+    },
+    {
+      "containerName": "Bounds.Similar",
+      "kind": 6,
+      "location": {
+        "range": "4:29..4:33",
+        "uri": "main.xe"
+      },
+      "name": "Read"
+    },
+    {
+      "containerName": "Bounds.Stream",
+      "kind": 6,
+      "location": {
+        "range": "3:43..3:47",
+        "uri": "main.xe"
+      },
+      "name": "Read"
+    },
+    {
+      "containerName": "Bounds",
+      "kind": 11,
+      "location": {
+        "range": "2:10..2:16",
+        "uri": "main.xe"
+      },
+      "name": "Reader"
+    }
+  ],
+  "signature": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Item Read(int key)",
+        "parameters": [
+          {
+            "label": "int key"
+          }
+        ]
+      }
+    ]
+  },
+  "hints": [
+    {
+      "position": 298,
+      "type": "Item"
+    }
+  ],
+  "compiler-invalid": {
+    "diagnostics": [
+      "XE2142"
+    ],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Take",
+    "symbol": "Item Take<T>(T& source)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 367
+  },
+  "diagnostics": [
+    {
+      "code": "XE2142",
+      "message": "type 'Similar' does not satisfy constraint 'Reader<Bounds.Item>' for 'T'",
+      "range": "6:34..6:38",
+      "relatedInformation": [
+        {
+          "location": {
+            "range": "5:10..5:11",
+            "uri": "main.xe"
+          },
+          "message": "type parameter 'Bounds.Take.T' is declared here"
+        }
+      ],
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

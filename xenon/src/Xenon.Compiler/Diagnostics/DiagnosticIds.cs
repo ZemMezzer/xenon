@@ -24,6 +24,8 @@ public static class DiagnosticIds
     public const string ReservedRuntimeIdentifier = "XE0010";
     public const string InvalidNumericSuffix = "XE0011";
     public const string UnexpectedToken = "XE1001";
+    public const string InvalidConditionalDirective = "XE1100";
+    public const string CompilationTargetMismatch = "XE1101";
     public const string UsingDirectiveOrder = "XE1002";
     public const string DuplicateModifier = "XE1003";
     public const string ExpectedAccessor = "XE1004";

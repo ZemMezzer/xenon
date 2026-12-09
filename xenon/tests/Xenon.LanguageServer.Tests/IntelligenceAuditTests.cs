@@ -31,7 +31,7 @@ public sealed class IntelligenceAuditTests
             """);
         string[] labels = Labels(await document.RequestAsync("textDocument/completion"));
         Assert.Contains("Value", labels);
-        Assert.Contains("Update", labels);
+        Assert.Equal(!declaration.Contains("readonly", StringComparison.Ordinal), labels.Contains("Update"));
         Assert.DoesNotContain("StaticValue", labels);
         Assert.DoesNotContain("Ptr", labels);
     }
@@ -195,6 +195,85 @@ public sealed class IntelligenceAuditTests
             .GetProperty("start").GetProperty("line").GetInt32());
         JsonElement references = await document.RequestAsync("textDocument/references");
         Assert.Single(references.EnumerateArray());
+    }
+
+    [Theory]
+    [InlineData("t.Run($01)", "void Run(int n)", 1, 0)]
+    [InlineData("n.Add($0f(3))", "int Add(int x)", 1, 0)]
+    [InlineData("App.Add(n,$01)", "int Add(this int n, int x)", 2, 1)]
+    [InlineData("n.Add(f($03))", "function int(int)", 1, 0)]
+    [InlineData("p(1,$02)", "function int(int, int)*", 2, 1)]
+    [InlineData("Get(p)(1,$02)", "function int(int, int)*", 2, 1)]
+    [InlineData("t.Copy($0t)", "T Copy(T other)", 1, 0)]
+    public async Task SignatureUsesBoundCallableAndExplicitArguments(string expression, string label, int count, int active)
+    {
+        await using var document = await Document.OpenAsync($$"""
+            namespace App;
+            template C { void Run(int n); C Copy(C other); }
+            function int(int, int)* Get(function int(int, int)* p) { return p; }
+            int Add(this int n, int x) { return n + x; }
+            void Use<T>(T t, int n, function int(int) f, function int(int, int)* p) where T : C { {{expression}}; }
+            """);
+        JsonElement result = await document.RequestAsync("textDocument/signatureHelp");
+        JsonElement signature = Assert.Single(result.GetProperty("signatures").EnumerateArray());
+        Assert.Equal(label, signature.GetProperty("label").GetString());
+        Assert.Equal(count, signature.GetProperty("parameters").GetArrayLength());
+        Assert.Equal(active, result.GetProperty("activeParameter").GetInt32());
+    }
+
+    [Theory]
+    [InlineData("using $0App;", "App", "int")]
+    [InlineData("using X = App.$0Box;", "Box", "Use")]
+    public async Task ImportsOfferOnlyBindableTargets(string directive, string include, string exclude)
+    {
+        await using var document = await Document.OpenAsync(directive + " namespace App; struct Box {} void Use() {}");
+        string[] labels = Labels(await document.RequestAsync("textDocument/completion"));
+        Assert.Contains(include, labels);
+        Assert.DoesNotContain(exclude, labels);
+        Assert.DoesNotContain("return", labels);
+    }
+
+    [Fact]
+    public async Task AllocationOffersTypesInScope()
+    {
+        await using var document = await Document.OpenAsync(
+            "namespace App; struct Box {} void Use(int local) { new $0Box(); }");
+        string[] labels = Labels(await document.RequestAsync("textDocument/completion"));
+        Assert.Contains("Box", labels);
+        Assert.Contains("int", labels);
+        Assert.DoesNotContain("local", labels);
+        Assert.DoesNotContain("return", labels);
+    }
+
+    [Theory]
+    [InlineData("new App.$0Box()", false)]
+    [InlineData("new(heap) $0Box()", true)]
+    public async Task QualifiedAndExplicitAllocatorTypes(string allocation, bool unqualified)
+    {
+        await using var document = await Document.OpenAsync($$"""
+            namespace App; struct Box {} abstract struct Shape {} interface IShape {}
+            void Use(int local, int* heap) { var box = {{allocation}}; }
+            """);
+        string[] labels = Labels(await document.RequestAsync("textDocument/completion"));
+        Assert.Contains("Box", labels);
+        Assert.Equal(unqualified, labels.Contains("int"));
+        Assert.DoesNotContain("Shape", labels);
+        Assert.DoesNotContain("IShape", labels);
+        Assert.DoesNotContain("local", labels);
+        Assert.DoesNotContain("return", labels);
+    }
+
+    [Theory]
+    [InlineData("int Inside() { var b = Box($01); return 1; }", "", 2)]
+    [InlineData("", "void Outside() { var b = new Box($01); }", 1)]
+    [InlineData("", "void Outside() { var b = Box($01); }", 1)]
+    public async Task SignatureOverloadsRespectCallerAccess(string inside, string outside, int count)
+    {
+        await using var document = await Document.OpenAsync($$"""
+            namespace App; struct Box { public Box(int x) {} private Box(bool secret) {} {{inside}} } {{outside}}
+            """);
+        var result = await document.RequestAsync("textDocument/signatureHelp");
+        Assert.Equal(count, result.GetProperty("signatures").GetArrayLength());
     }
 
     private static string[] Labels(JsonElement completion) => completion.GetProperty("items")

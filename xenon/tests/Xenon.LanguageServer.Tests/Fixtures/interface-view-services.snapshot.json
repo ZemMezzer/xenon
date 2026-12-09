@@ -1,0 +1,738 @@
+{
+  "compiler-decl": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration"
+    ],
+    "spelling": "View",
+    "symbol": "View",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 64
+  },
+  "compiler-member": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration",
+      "InterfaceMethodDeclaration"
+    ],
+    "spelling": "Read",
+    "symbol": "Result Read(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 78
+  },
+  "compiler-one": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "One",
+    "symbol": "One",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 100
+  },
+  "compiler-base": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "NamedType"
+    ],
+    "spelling": "View",
+    "symbol": "View",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 106
+  },
+  "compiler-two": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Two",
+    "symbol": "Two",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 173
+  },
+  "compiler-base2": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "NamedType"
+    ],
+    "spelling": "View",
+    "symbol": "View",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 179
+  },
+  "compiler-use": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "Parameter",
+      "NamedType"
+    ],
+    "spelling": "View",
+    "symbol": "View",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 322
+  },
+  "compiler-inferred": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "item",
+    "symbol": "Result item",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 339
+  },
+  "compiler-call": {
+    "callArguments": {
+      "end": 357,
+      "start": 356
+    },
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Read",
+    "symbol": "Result Read(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 351
+  },
+  "compiler-arg": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "LiteralExpression"
+    ],
+    "spelling": "1",
+    "tokenKind": "IntegerLiteralToken",
+    "tokenStart": 356
+  },
+  "hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic interface View\n```"
+    },
+    "range": "6:11..6:15"
+  },
+  "definition": [
+    {
+      "range": "2:10..2:14",
+      "uri": "main.xe"
+    }
+  ],
+  "type": [
+    {
+      "range": "2:10..2:14",
+      "uri": "main.xe"
+    }
+  ],
+  "references": [
+    {
+      "range": "2:10..2:14",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:13..3:17",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:13..4:17",
+      "uri": "main.xe"
+    },
+    {
+      "range": "6:11..6:15",
+      "uri": "main.xe"
+    }
+  ],
+  "tokens": [
+    "6:11-15 View | interface abstract"
+  ],
+  "outline": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Number",
+              "kind": 8,
+              "name": "Number",
+              "range": "1:16..1:34",
+              "selectionRange": "1:27..1:33"
+            }
+          ],
+          "detail": "Result",
+          "kind": 23,
+          "name": "Result",
+          "range": "1:0..1:36",
+          "selectionRange": "1:7..1:13"
+        },
+        {
+          "children": [
+            {
+              "detail": "Result Read(int n)",
+              "kind": 6,
+              "name": "Read",
+              "range": "2:17..2:36",
+              "selectionRange": "2:24..2:28"
+            }
+          ],
+          "detail": "View",
+          "kind": 11,
+          "name": "View",
+          "range": "2:0..2:38",
+          "selectionRange": "2:10..2:14"
+        },
+        {
+          "children": [
+            {
+              "detail": "Result Read(int n)",
+              "kind": 6,
+              "name": "Read",
+              "range": "3:20..3:70",
+              "selectionRange": "3:34..3:38"
+            }
+          ],
+          "detail": "One",
+          "kind": 23,
+          "name": "One",
+          "range": "3:0..3:72",
+          "selectionRange": "3:7..3:10"
+        },
+        {
+          "children": [
+            {
+              "detail": "Result Read(int n)",
+              "kind": 6,
+              "name": "Read",
+              "range": "4:20..4:70",
+              "selectionRange": "4:34..4:38"
+            }
+          ],
+          "detail": "Two",
+          "kind": 23,
+          "name": "Two",
+          "range": "4:0..4:72",
+          "selectionRange": "4:7..4:10"
+        },
+        {
+          "children": [
+            {
+              "detail": "Result Read(int n)",
+              "kind": 6,
+              "name": "Read",
+              "range": "5:19..5:69",
+              "selectionRange": "5:33..5:37"
+            }
+          ],
+          "detail": "Lookalike",
+          "kind": 23,
+          "name": "Lookalike",
+          "range": "5:0..5:71",
+          "selectionRange": "5:7..5:16"
+        },
+        {
+          "detail": "Result Use(View view)",
+          "kind": 12,
+          "name": "Use",
+          "range": "6:0..6:63",
+          "selectionRange": "6:7..6:10"
+        }
+      ],
+      "detail": "Views",
+      "kind": 3,
+      "name": "Views",
+      "range": "0:0..7:0",
+      "selectionRange": "0:10..0:15"
+    }
+  ],
+  "implementation": [
+    {
+      "range": "3:7..3:10",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:7..4:10",
+      "uri": "main.xe"
+    }
+  ],
+  "rename": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "RenamedView",
+          "range": "6:11..6:15"
+        },
+        {
+          "newText": "RenamedView",
+          "range": "4:13..4:17"
+        },
+        {
+          "newText": "RenamedView",
+          "range": "3:13..3:17"
+        },
+        {
+          "newText": "RenamedView",
+          "range": "2:10..2:14"
+        }
+      ]
+    }
+  },
+  "completion": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "Views · namespace",
+        "filterText": "Views",
+        "insertText": "Views",
+        "kind": 9,
+        "label": "Views",
+        "sortText": "0_Views"
+      },
+      {
+        "detail": "Lookalike · struct",
+        "filterText": "Lookalike",
+        "insertText": "Lookalike",
+        "kind": 22,
+        "label": "Lookalike",
+        "sortText": "0_Lookalike"
+      },
+      {
+        "detail": "One · struct",
+        "filterText": "One",
+        "insertText": "One",
+        "kind": 22,
+        "label": "One",
+        "sortText": "0_One"
+      },
+      {
+        "detail": "Result · struct",
+        "filterText": "Result",
+        "insertText": "Result",
+        "kind": 22,
+        "label": "Result",
+        "sortText": "0_Result"
+      },
+      {
+        "detail": "Two · struct",
+        "filterText": "Two",
+        "insertText": "Two",
+        "kind": 22,
+        "label": "Two",
+        "sortText": "0_Two"
+      },
+      {
+        "detail": "Result Use(View view) · function",
+        "filterText": "Use",
+        "insertText": "Use",
+        "kind": 3,
+        "label": "Use",
+        "sortText": "0_Use"
+      },
+      {
+        "detail": "View · interface",
+        "filterText": "View",
+        "insertText": "View",
+        "kind": 8,
+        "label": "View",
+        "sortText": "0_View"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "atomic",
+        "insertText": "atomic",
+        "kind": 14,
+        "label": "atomic",
+        "sortText": "9_atomic"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "bool",
+        "insertText": "bool",
+        "kind": 22,
+        "label": "bool",
+        "sortText": "9_bool"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "byte",
+        "insertText": "byte",
+        "kind": 22,
+        "label": "byte",
+        "sortText": "9_byte"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "char",
+        "insertText": "char",
+        "kind": 22,
+        "label": "char",
+        "sortText": "9_char"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "clong",
+        "insertText": "clong",
+        "kind": 22,
+        "label": "clong",
+        "sortText": "9_clong"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "const",
+        "insertText": "const",
+        "kind": 14,
+        "label": "const",
+        "sortText": "9_const"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "culong",
+        "insertText": "culong",
+        "kind": 22,
+        "label": "culong",
+        "sortText": "9_culong"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "double",
+        "insertText": "double",
+        "kind": 22,
+        "label": "double",
+        "sortText": "9_double"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "float",
+        "insertText": "float",
+        "kind": 22,
+        "label": "float",
+        "sortText": "9_float"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "function",
+        "insertText": "function",
+        "kind": 14,
+        "label": "function",
+        "sortText": "9_function"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "int",
+        "insertText": "int",
+        "kind": 22,
+        "label": "int",
+        "sortText": "9_int"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "long",
+        "insertText": "long",
+        "kind": 22,
+        "label": "long",
+        "sortText": "9_long"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nint",
+        "insertText": "nint",
+        "kind": 22,
+        "label": "nint",
+        "sortText": "9_nint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nuint",
+        "insertText": "nuint",
+        "kind": 22,
+        "label": "nuint",
+        "sortText": "9_nuint"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "pin",
+        "insertText": "pin",
+        "kind": 14,
+        "label": "pin",
+        "sortText": "9_pin"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "readonly",
+        "insertText": "readonly",
+        "kind": 14,
+        "label": "readonly",
+        "sortText": "9_readonly"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "sbyte",
+        "insertText": "sbyte",
+        "kind": 22,
+        "label": "sbyte",
+        "sortText": "9_sbyte"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "shared",
+        "insertText": "shared",
+        "kind": 14,
+        "label": "shared",
+        "sortText": "9_shared"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "short",
+        "insertText": "short",
+        "kind": 22,
+        "label": "short",
+        "sortText": "9_short"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "storage",
+        "insertText": "storage",
+        "kind": 14,
+        "label": "storage",
+        "sortText": "9_storage"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "this",
+        "insertText": "this",
+        "kind": 14,
+        "label": "this",
+        "sortText": "9_this"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "uint",
+        "insertText": "uint",
+        "kind": 22,
+        "label": "uint",
+        "sortText": "9_uint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ulong",
+        "insertText": "ulong",
+        "kind": 22,
+        "label": "ulong",
+        "sortText": "9_ulong"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "unique",
+        "insertText": "unique",
+        "kind": 14,
+        "label": "unique",
+        "sortText": "9_unique"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ushort",
+        "insertText": "ushort",
+        "kind": 22,
+        "label": "ushort",
+        "sortText": "9_ushort"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "void",
+        "insertText": "void",
+        "kind": 22,
+        "label": "void",
+        "sortText": "9_void"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "weak",
+        "insertText": "weak",
+        "kind": 14,
+        "label": "weak",
+        "sortText": "9_weak"
+      }
+    ]
+  },
+  "workspace": [
+    {
+      "containerName": "Views",
+      "kind": 23,
+      "location": {
+        "range": "5:7..5:16",
+        "uri": "main.xe"
+      },
+      "name": "Lookalike"
+    },
+    {
+      "containerName": "Views.Result",
+      "kind": 8,
+      "location": {
+        "range": "1:27..1:33",
+        "uri": "main.xe"
+      },
+      "name": "Number"
+    },
+    {
+      "containerName": "Views",
+      "kind": 23,
+      "location": {
+        "range": "3:7..3:10",
+        "uri": "main.xe"
+      },
+      "name": "One"
+    },
+    {
+      "containerName": "Views.Lookalike",
+      "kind": 6,
+      "location": {
+        "range": "5:33..5:37",
+        "uri": "main.xe"
+      },
+      "name": "Read"
+    },
+    {
+      "containerName": "Views.One",
+      "kind": 6,
+      "location": {
+        "range": "3:34..3:38",
+        "uri": "main.xe"
+      },
+      "name": "Read"
+    },
+    {
+      "containerName": "Views.Two",
+      "kind": 6,
+      "location": {
+        "range": "4:34..4:38",
+        "uri": "main.xe"
+      },
+      "name": "Read"
+    },
+    {
+      "containerName": "Views.View",
+      "kind": 6,
+      "location": {
+        "range": "2:24..2:28",
+        "uri": "main.xe"
+      },
+      "name": "Read"
+    },
+    {
+      "containerName": "Views",
+      "kind": 23,
+      "location": {
+        "range": "1:7..1:13",
+        "uri": "main.xe"
+      },
+      "name": "Result"
+    },
+    {
+      "containerName": "Views",
+      "kind": 23,
+      "location": {
+        "range": "4:7..4:10",
+        "uri": "main.xe"
+      },
+      "name": "Two"
+    },
+    {
+      "containerName": "Views",
+      "kind": 12,
+      "location": {
+        "range": "6:7..6:10",
+        "uri": "main.xe"
+      },
+      "name": "Use"
+    },
+    {
+      "containerName": "Views",
+      "kind": 11,
+      "location": {
+        "range": "2:10..2:14",
+        "uri": "main.xe"
+      },
+      "name": "View"
+    },
+    {
+      "kind": 3,
+      "location": {
+        "range": "0:10..0:15",
+        "uri": "main.xe"
+      },
+      "name": "Views"
+    }
+  ],
+  "signature": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Result Read(int n)",
+        "parameters": [
+          {
+            "label": "int n"
+          }
+        ]
+      }
+    ]
+  },
+  "hints": [
+    {
+      "position": 343,
+      "type": "Result"
+    }
+  ],
+  "compiler-invalid": {
+    "diagnostics": [
+      "XE2041"
+    ],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Two",
+    "symbol": "Two",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 173
+  },
+  "diagnostics": [
+    {
+      "code": "XE2041",
+      "message": "struct 'Two' does not implement interface method 'View.Read'",
+      "range": "4:7..4:10",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

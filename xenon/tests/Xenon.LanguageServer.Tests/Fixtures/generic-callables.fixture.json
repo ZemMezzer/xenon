@@ -1,0 +1,672 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Callables;\nstruct /*@item-type.start*/Item/*@item-type.end*/ { public int Value; }\n/*@template-kw*/template /*@template*/CanRead { Item /*@requirement.start*/Read/*@requirement.end*/(); }\n/*@generic-kw*/struct /*@box-name.start*/Box/*@box-name.end*/</*@generic*/T> { public T Value; }\nItem /*@overload*/Pick(Item v) { return v; }\nItem Pick(int n) { return Item { n }; }\nT /*@first-decl.start*/First/*@first-decl.end*/<T>(/*@this*/this /*@extension*/Box<T> receiver) { return move receiver.Value; }\nItem /*@invoke-decl.start*/Invoke/*@invoke-decl.end*/<T>(T v) /*@where*/where T : /*@constraint*/CanRead { return v./*@req*/Read(/*@rarg*/); }\nstruct Source { public Item Read() { return Item { 1 }; } }\nItem Choose(/*@closed*/Box<Item> box) {\n    var a/*@hint-a*/ = box./*@extcall*/First(/*@extarg*/);\n    var b/*@hint-b*/ = /*@choice*/Pick(/*@pickarg*/a);\n    /*@fun-key*/function Item(int)* /*@ptr*/fn = &Pick;\n    var c/*@hint-c*/ = /*@indirect*/fn(/*@fnarg*/2);\n    var d/*@hint-d*/ = /*@inv*/Invoke(/*@invarg*/Source());\n    return b;\n}\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-generic-functions",
+          "method": "compiler",
+          "at": "inv",
+          "features": [
+            "generic-functions"
+          ]
+        },
+        {
+          "id": "compiler-function-pointers",
+          "method": "compiler",
+          "at": "ptr",
+          "features": [
+            "function-pointers"
+          ]
+        },
+        {
+          "id": "compiler-templates",
+          "method": "compiler",
+          "at": "constraint",
+          "features": [
+            "templates"
+          ]
+        },
+        {
+          "id": "compiler-generic-types",
+          "method": "compiler",
+          "at": "generic",
+          "features": [
+            "generic-types"
+          ]
+        },
+        {
+          "id": "compiler-extensions",
+          "method": "compiler",
+          "at": "extension",
+          "features": [
+            "extensions"
+          ]
+        },
+        {
+          "id": "compiler-overloads",
+          "method": "compiler",
+          "at": "overload",
+          "features": [
+            "overloads"
+          ],
+          "compilerFacts": true
+        },
+        {
+          "id": "st-choice",
+          "method": "textDocument/semanticTokens/full",
+          "at": "choice",
+          "features": [
+            "overloads"
+          ],
+          "direct": true
+        },
+        {
+          "id": "ho-choice",
+          "method": "textDocument/hover",
+          "at": "choice",
+          "features": [
+            "overloads"
+          ],
+          "direct": true
+        },
+        {
+          "id": "df-choice",
+          "method": "textDocument/definition",
+          "at": "choice",
+          "features": [
+            "overloads"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rf-choice",
+          "method": "textDocument/references",
+          "at": "choice",
+          "features": [
+            "overloads"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rn-choiceNewPick",
+          "method": "textDocument/rename",
+          "at": "choice",
+          "features": [
+            "overloads"
+          ],
+          "newName": "NewPick",
+          "direct": true
+        },
+        {
+          "id": "co-choicePick",
+          "method": "textDocument/completion",
+          "at": "choice",
+          "features": [
+            "overloads"
+          ],
+          "label": "Pick"
+        },
+        {
+          "id": "td-choice",
+          "method": "textDocument/typeDefinition",
+          "at": "choice",
+          "direct": true
+        },
+        {
+          "id": "ws-documentPick",
+          "method": "workspace/symbol",
+          "features": [
+            "overloads"
+          ],
+          "search": "Pick"
+        },
+        {
+          "id": "ds-document",
+          "method": "textDocument/documentSymbol",
+          "direct": true
+        },
+        {
+          "id": "ih-document",
+          "method": "inlayHints"
+        },
+        {
+          "id": "sg-pickarg",
+          "method": "textDocument/signatureHelp",
+          "at": "pickarg",
+          "features": [
+            "overloads"
+          ]
+        },
+        {
+          "id": "st-extcall",
+          "method": "textDocument/semanticTokens/full",
+          "at": "extcall",
+          "features": [
+            "extensions"
+          ]
+        },
+        {
+          "id": "ho-extcall",
+          "method": "textDocument/hover",
+          "at": "extcall",
+          "features": [
+            "extensions"
+          ],
+          "direct": true
+        },
+        {
+          "id": "df-extcall",
+          "method": "textDocument/definition",
+          "at": "extcall",
+          "features": [
+            "extensions"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rf-extcall",
+          "method": "textDocument/references",
+          "at": "extcall",
+          "features": [
+            "extensions"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rn-extcallNewFirst",
+          "method": "textDocument/rename",
+          "at": "extcall",
+          "features": [
+            "extensions"
+          ],
+          "newName": "NewFirst",
+          "direct": true
+        },
+        {
+          "id": "co-extcallFirst",
+          "method": "textDocument/completion",
+          "at": "extcall",
+          "features": [
+            "extensions"
+          ],
+          "label": "First"
+        },
+        {
+          "id": "td-extcall",
+          "method": "textDocument/typeDefinition",
+          "at": "extcall",
+          "features": [
+            "extensions"
+          ],
+          "direct": true
+        },
+        {
+          "id": "ws-documentFirst",
+          "method": "workspace/symbol",
+          "features": [
+            "extensions"
+          ],
+          "search": "First"
+        },
+        {
+          "id": "sg-extarg",
+          "method": "textDocument/signatureHelp",
+          "at": "extarg"
+        },
+        {
+          "id": "st-closed",
+          "method": "textDocument/semanticTokens/full",
+          "at": "closed",
+          "features": [
+            "generic-types"
+          ]
+        },
+        {
+          "id": "ho-closed",
+          "method": "textDocument/hover",
+          "at": "closed",
+          "features": [
+            "generic-types"
+          ],
+          "direct": true
+        },
+        {
+          "id": "df-closed",
+          "method": "textDocument/definition",
+          "at": "closed",
+          "features": [
+            "generic-types"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rf-closed",
+          "method": "textDocument/references",
+          "at": "closed",
+          "features": [
+            "generic-types"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rn-closedNewBox",
+          "method": "textDocument/rename",
+          "at": "closed",
+          "features": [
+            "generic-types"
+          ],
+          "newName": "NewBox",
+          "direct": true
+        },
+        {
+          "id": "co-closedBox",
+          "method": "textDocument/completion",
+          "at": "closed",
+          "features": [
+            "generic-types"
+          ],
+          "label": "Box"
+        },
+        {
+          "id": "td-closed",
+          "method": "textDocument/typeDefinition",
+          "at": "closed",
+          "features": [
+            "generic-types"
+          ],
+          "direct": true
+        },
+        {
+          "id": "ws-documentBox",
+          "method": "workspace/symbol",
+          "features": [
+            "generic-types"
+          ],
+          "search": "Box"
+        },
+        {
+          "id": "st-req",
+          "method": "textDocument/semanticTokens/full",
+          "at": "req",
+          "features": [
+            "templates"
+          ]
+        },
+        {
+          "id": "ho-req",
+          "method": "textDocument/hover",
+          "at": "req",
+          "features": [
+            "templates"
+          ],
+          "direct": true
+        },
+        {
+          "id": "df-req",
+          "method": "textDocument/definition",
+          "at": "req",
+          "features": [
+            "templates"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rf-req",
+          "method": "textDocument/references",
+          "at": "req",
+          "features": [
+            "templates"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rn-constraintReadContract",
+          "method": "textDocument/rename",
+          "at": "constraint",
+          "features": [
+            "templates"
+          ],
+          "newName": "ReadContract"
+        },
+        {
+          "id": "co-reqRead",
+          "method": "textDocument/completion",
+          "at": "req",
+          "features": [
+            "templates"
+          ],
+          "label": "Read"
+        },
+        {
+          "id": "td-req",
+          "method": "textDocument/typeDefinition",
+          "at": "req",
+          "features": [
+            "templates"
+          ],
+          "direct": true
+        },
+        {
+          "id": "ws-documentCanRead",
+          "method": "workspace/symbol",
+          "features": [
+            "templates"
+          ],
+          "search": "CanRead"
+        },
+        {
+          "id": "sg-rarg",
+          "method": "textDocument/signatureHelp",
+          "at": "rarg",
+          "features": [
+            "templates"
+          ]
+        },
+        {
+          "id": "st-indirect",
+          "method": "textDocument/semanticTokens/full",
+          "at": "indirect",
+          "features": [
+            "function-pointers"
+          ]
+        },
+        {
+          "id": "ho-indirect",
+          "method": "textDocument/hover",
+          "at": "indirect",
+          "features": [
+            "function-pointers"
+          ],
+          "direct": true
+        },
+        {
+          "id": "df-indirect",
+          "method": "textDocument/definition",
+          "at": "indirect",
+          "features": [
+            "function-pointers"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rf-indirect",
+          "method": "textDocument/references",
+          "at": "indirect",
+          "features": [
+            "function-pointers"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rn-indirectNewfn",
+          "method": "textDocument/rename",
+          "at": "indirect",
+          "features": [
+            "function-pointers"
+          ],
+          "newName": "Newfn",
+          "direct": true
+        },
+        {
+          "id": "co-indirectfn",
+          "method": "textDocument/completion",
+          "at": "indirect",
+          "features": [
+            "function-pointers"
+          ],
+          "label": "fn",
+          "direct": true
+        },
+        {
+          "id": "sg-fnarg",
+          "method": "textDocument/signatureHelp",
+          "at": "fnarg",
+          "features": [
+            "function-pointers"
+          ]
+        },
+        {
+          "id": "st-inv",
+          "method": "textDocument/semanticTokens/full",
+          "at": "inv",
+          "features": [
+            "generic-functions"
+          ]
+        },
+        {
+          "id": "ho-inv",
+          "method": "textDocument/hover",
+          "at": "inv",
+          "features": [
+            "generic-functions"
+          ],
+          "direct": true
+        },
+        {
+          "id": "df-inv",
+          "method": "textDocument/definition",
+          "at": "inv",
+          "features": [
+            "generic-functions"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rf-inv",
+          "method": "textDocument/references",
+          "at": "inv",
+          "features": [
+            "generic-functions"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rn-invNewInvoke",
+          "method": "textDocument/rename",
+          "at": "inv",
+          "features": [
+            "generic-functions"
+          ],
+          "newName": "NewInvoke",
+          "direct": true
+        },
+        {
+          "id": "co-invInvoke",
+          "method": "textDocument/completion",
+          "at": "inv",
+          "features": [
+            "generic-functions"
+          ],
+          "label": "Invoke"
+        },
+        {
+          "id": "td-inv",
+          "method": "textDocument/typeDefinition",
+          "at": "inv",
+          "features": [
+            "generic-functions"
+          ],
+          "direct": true
+        },
+        {
+          "id": "ws-documentInvoke",
+          "method": "workspace/symbol",
+          "features": [
+            "generic-functions"
+          ],
+          "search": "Invoke"
+        },
+        {
+          "id": "sg-invarg",
+          "method": "textDocument/signatureHelp",
+          "at": "invarg",
+          "features": [
+            "generic-functions"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-a-generic-types",
+          "at": "hint-a",
+          "features": [
+            "generic-types"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-a-extensions",
+          "at": "hint-a",
+          "features": [
+            "extensions"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-b-overloads",
+          "at": "hint-b",
+          "features": [
+            "overloads"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-c-function-pointers",
+          "at": "hint-c",
+          "features": [
+            "function-pointers"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-d-templates",
+          "at": "hint-d",
+          "features": [
+            "templates"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-d-generic-functions",
+          "at": "hint-d",
+          "features": [
+            "generic-functions"
+          ]
+        },
+        {
+          "id": "compiler-bound-overloads",
+          "method": "compiler",
+          "at": "choice"
+        },
+        {
+          "id": "compiler-bound-extensions",
+          "method": "compiler",
+          "at": "extcall"
+        },
+        {
+          "id": "compiler-bound-generic-types",
+          "method": "compiler",
+          "at": "closed"
+        },
+        {
+          "id": "compiler-bound-templates",
+          "method": "compiler",
+          "at": "req"
+        },
+        {
+          "id": "compiler-bound-function-pointers",
+          "method": "compiler",
+          "at": "indirect"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Callables;\nstruct Item { public int Value; }\n/*@template-kw*/template /*@template*/CanRead { Item Read(); }\n/*@generic-kw*/struct Box</*@generic*/T> { public T Value; }\nItem /*@overload*/Pick(Item v) { return v; }\nItem Pick(int n) { return Item { n }; }\nT First<T>(/*@this*/this /*@extension*/Box<T> receiver) { return move receiver.Value; }\nItem Invoke<T>(T v) /*@where*/where T : /*@constraint*/CanRead { return v./*@req*/Read(/*@rarg*/); }\nstruct Source { public Item Read() { return Item { 1 }; } }\nItem Choose(/*@closed*/Box<Item> box) {\n    var a = box./*@extcall*/First(/*@extarg*/);\n    var b = /*@choice*//*@rejected-overloads.start*/Pick/*@rejected-overloads.end*/(true);\n    /*@fun-key*/function Item(int)* /*@ptr*/fn = &Pick;\n    var c = /*@indirect*/fn(/*@fnarg*/2);\n    var d = /*@inv*/Invoke(/*@invarg*/Source());\n    return b;\n}\n",
+      "queries": [
+        {
+          "id": "overloads-invalid",
+          "method": "diagnostics",
+          "features": [
+            "overloads"
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-overloads",
+          "method": "compiler",
+          "at": "rejected-overloads.start"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Callables;\nstruct Item { public int Value; }\n/*@template-kw*/template /*@template*/CanRead { Item Read(); }\n/*@generic-kw*/struct Box</*@generic*/T> { public T Value; }\nItem /*@overload*/Pick(Item v) { return v; }\nItem Pick(int n) { return Item { n }; }\nT First<T>(/*@this*/this /*@extension*/Box<T> receiver) { return false; }\nItem Invoke<T>(T v) /*@where*/where T : /*@constraint*/CanRead { return v./*@req*/Read(/*@rarg*/); }\nstruct Source { public Item Read() { return Item { 1 }; } }\nItem Choose(/*@closed*/Box<Item> box) {\n    var a = box./*@extcall*/First(/*@extarg*/);\n    var b = /*@choice*/Pick(/*@pickarg*/a);\n    /*@fun-key*/function Item(int)* /*@ptr*/fn = &Pick;\n    var c = /*@indirect*/fn(/*@fnarg*/2);\n    var d = /*@inv*/Invoke(/*@invarg*/Source());\n    return b;\n}\n",
+      "queries": [
+        {
+          "id": "extensions-invalid",
+          "method": "diagnostics",
+          "features": [
+            "extensions"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Callables;\nstruct Item { public int Value; }\n/*@template-kw*/template /*@template*/CanRead { Item Read(); }\n/*@generic-kw*/struct Box</*@generic*/T> { public T Value; }\nItem /*@overload*/Pick(Item v) { return v; }\nItem Pick(int n) { return Item { n }; }\nT First<T>(/*@this*/this /*@extension*/Box<T> receiver) { return move receiver.Value; }\nItem Invoke<T>(T v) /*@where*/where T : /*@constraint*/CanRead { return v./*@req*/Read(/*@rarg*/); }\nstruct Source { public Item Read() { return Item { 1 }; } }\nItem Choose(/*@closed*/Box<Missing> box) {\n    var a = box./*@extcall*/First(/*@extarg*/);\n    var b = /*@choice*/Pick(/*@pickarg*/a);\n    /*@fun-key*/function Item(int)* /*@ptr*/fn = &Pick;\n    var c = /*@indirect*/fn(/*@fnarg*/2);\n    var d = /*@inv*/Invoke(/*@invarg*/Source());\n    return b;\n}\n",
+      "queries": [
+        {
+          "id": "generic-types-invalid",
+          "method": "diagnostics",
+          "features": [
+            "generic-types"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Callables;\nstruct Item { public int Value; }\n/*@template-kw*/template /*@template*/CanRead { Item Read(); }\n/*@generic-kw*/struct Box</*@generic*/T> { public T Value; }\nItem /*@overload*/Pick(Item v) { return v; }\nItem Pick(int n) { return Item { n }; }\nT First<T>(/*@this*/this /*@extension*/Box<T> receiver) { return move receiver.Value; }\nItem Invoke<T>(T v) /*@where*/where T : /*@constraint*/CanRead { return v./*@req*/Read(/*@rarg*/); }\nstruct Source { public Item Read() { return Item { 1 }; } }\nItem Choose(/*@closed*/Box<Item> box) {\n    var a = box./*@extcall*/First(/*@extarg*/);\n    var b = /*@choice*/Pick(/*@pickarg*/a);\n    /*@fun-key*/function Item(int)* /*@ptr*/fn = &Pick;\n    var c = /*@indirect*/fn(/*@fnarg*/2);\n    var d = /*@inv*/Invoke(1);\n    return b;\n}\n",
+      "queries": [
+        {
+          "id": "templates-invalid",
+          "method": "diagnostics",
+          "features": [
+            "templates"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Callables;\nstruct Item { public int Value; }\n/*@template-kw*/template /*@template*/CanRead { Item Read(); }\n/*@generic-kw*/struct Box</*@generic*/T> { public T Value; }\nItem /*@overload*/Pick(Item v) { return v; }\nItem Pick(int n) { return Item { n }; }\nT First<T>(/*@this*/this /*@extension*/Box<T> receiver) { return move receiver.Value; }\nItem Invoke<T>(T v) /*@where*/where T : /*@constraint*/CanRead { return v./*@req*/Read(/*@rarg*/); }\nstruct Source { public Item Read() { return Item { 1 }; } }\nItem Choose(/*@closed*/Box<Item> box) {\n    var a = box./*@extcall*/First(/*@extarg*/);\n    var b = /*@choice*/Pick(/*@pickarg*/a);\n    /*@fun-key*/function Item(int)* /*@ptr*/fn = &Pick;\n    var c = /*@indirect*/fn(false);\n    var d = /*@inv*/Invoke(/*@invarg*/Source());\n    return b;\n}\n",
+      "queries": [
+        {
+          "id": "function-pointers-invalid",
+          "method": "diagnostics",
+          "features": [
+            "function-pointers"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Callables;\nstruct Item { public int Value; }\n/*@template-kw*/template /*@template*/CanRead { Item Read(); }\n/*@generic-kw*/struct Box</*@generic*/T> { public T Value; }\nItem /*@overload*/Pick(Item v) { return v; }\nItem Pick(int n) { return Item { n }; }\nT First<T>(/*@this*/this /*@extension*/Box<T> receiver) { return move receiver.Value; }\nItem Invoke<T>(T v) /*@where*/where T : /*@constraint*/CanRead { return v./*@req*/Read(/*@rarg*/); }\nstruct Source { public Item Read() { return Item { 1 }; } }\nItem Choose(/*@closed*/Box<Item> box) {\n    var a = box./*@extcall*/First(/*@extarg*/);\n    var b = /*@choice*/Pick(/*@pickarg*/a);\n    /*@fun-key*/function Item(int)* /*@ptr*/fn = &Pick;\n    var c = /*@indirect*/fn(/*@fnarg*/2);\n    var d = /*@inv*/Invoke(true);\n    return b;\n}\n",
+      "queries": [
+        {
+          "id": "generic-functions-invalid",
+          "method": "diagnostics",
+          "features": [
+            "generic-functions"
+          ]
+        }
+      ]
+    }
+  ]
+}

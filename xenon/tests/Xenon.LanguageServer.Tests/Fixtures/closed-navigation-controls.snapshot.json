@@ -1,0 +1,209 @@
+{
+  "c-method": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration",
+      "InterfaceMethodDeclaration"
+    ],
+    "spelling": "Get",
+    "symbol": "T Get()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 42
+  },
+  "impl-method": [
+    {
+      "range": "2:40..2:43",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:40..3:43",
+      "uri": "main.xe"
+    }
+  ],
+  "c-prop": {
+    "diagnostics": [],
+    "editorKind": "Property",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration",
+      "PropertyDeclaration"
+    ],
+    "spelling": "Current",
+    "symbol": "T Current",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 51
+  },
+  "impl-prop": [
+    {
+      "range": "2:71..2:78",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:75..3:82",
+      "uri": "main.xe"
+    }
+  ],
+  "c-index": {
+    "diagnostics": [],
+    "editorKind": "Indexer",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration",
+      "IndexerDeclaration"
+    ],
+    "spelling": "this",
+    "symbol": "T this[int key]",
+    "tokenKind": "ThisKeyword",
+    "tokenStart": 70
+  },
+  "impl-index": [
+    {
+      "range": "2:112..2:116",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:120..3:124",
+      "uri": "main.xe"
+    }
+  ],
+  "c-useMethod": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "BinaryExpression",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Get",
+    "symbol": "int Get()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 441
+  },
+  "impl-useMethod": [
+    {
+      "range": "2:40..2:43",
+      "uri": "main.xe"
+    }
+  ],
+  "c-useProp": {
+    "diagnostics": [],
+    "editorKind": "Property",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "BinaryExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Current",
+    "symbol": "int Current",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 451
+  },
+  "impl-useProp": [
+    {
+      "range": "2:71..2:78",
+      "uri": "main.xe"
+    }
+  ],
+  "c-useIndex.start": {
+    "diagnostics": [],
+    "editorKind": "Indexer",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "BinaryExpression",
+      "IndexExpression"
+    ],
+    "spelling": "[",
+    "symbol": "int this[int key]",
+    "tokenKind": "OpenBracketToken",
+    "tokenStart": 462
+  },
+  "impl-useIndex.start": [
+    {
+      "range": "2:112..2:116",
+      "uri": "main.xe"
+    }
+  ],
+  "c-shape": {
+    "diagnostics": [],
+    "editorKind": "Template",
+    "nodes": [
+      "CompilationUnit",
+      "TemplateDeclaration"
+    ],
+    "spelling": "Shape",
+    "symbol": "Shape",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 478
+  },
+  "impl-shape": [
+    {
+      "range": "6:7..6:12",
+      "uri": "main.xe"
+    },
+    {
+      "range": "7:7..7:10",
+      "uri": "main.xe"
+    }
+  ],
+  "c-req": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "TemplateDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Inspect",
+    "symbol": "int Inspect()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 490
+  },
+  "impl-req": [
+    {
+      "range": "6:26..6:33",
+      "uri": "main.xe"
+    },
+    {
+      "range": "7:41..7:48",
+      "uri": "main.xe"
+    }
+  ],
+  "c-reqUse": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Inspect",
+    "symbol": "int Inspect()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 762
+  },
+  "impl-reqUse": [
+    {
+      "range": "6:26..6:33",
+      "uri": "main.xe"
+    },
+    {
+      "range": "7:41..7:48",
+      "uri": "main.xe"
+    }
+  ]
+}

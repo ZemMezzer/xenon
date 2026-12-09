@@ -10,6 +10,65 @@ namespace Xenon.Compiler.Tests.Semantics;
 
 public sealed class SemanticModelTests
 {
+    [Theory]
+    [InlineData("new int[1, false]")]
+    [InlineData("int[1, false]")]
+    public void NonIntegerArrayDimensionReportsItsSourceRange(string allocation)
+    {
+        string source = $"namespace Probe; void Test() {{ var matrix = {allocation}; }}";
+        var diagnostic = Assert.Single(Create(source).Diagnostics, item => item.Id == DiagnosticIds.ArrayLengthMustBeInteger);
+        Assert.Equal("false", diagnostic.Location.Source.GetText(diagnostic.Location.Span));
+    }
+
+    [Fact]
+    public void NonIntegerArraySubscriptReportsTheFailingDimensionBeforeMirVerification()
+    {
+        const string source = "namespace A; struct S { public int Value; } int F(S[,] items) { return items[0, false].Value; }";
+        Compilation compilation = Create(source);
+        Diagnostic problem = Assert.Single(compilation.Diagnostics, d => d.Id == DiagnosticIds.IndexMustBeInteger);
+        Assert.Equal("false", problem.Location.Source.GetText(problem.Location.Span));
+    }
+
+    [Fact]
+    public void AliasSpellingRetainsItsFileLocalIdentityAcrossDocuments()
+    {
+        const string consumer = "using Name = Lib.Item; namespace App; Name Identity(Name arg) { return arg; }";
+        Compilation compilation = Create("namespace Lib; struct Item {}", consumer,
+            "using Name = App.Other; namespace B; Name Identity(Name arg) { return arg; }",
+            "namespace App; struct Other {}");
+        var model = compilation.SemanticModel;
+        var first = compilation.GetSemanticModel(compilation.SyntaxTrees[1]).GetDeclaredSymbols().OfType<AliasSymbol>().Single();
+        var second = compilation.GetSemanticModel(compilation.SyntaxTrees[2]).GetDeclaredSymbols().OfType<AliasSymbol>().Single();
+        var references = model.GetResolvedReferences();
+        Assert.Equal(2, references.Count(reference => ReferenceEquals(reference.Symbol, first)));
+        Assert.Equal(2, references.Count(reference => ReferenceEquals(reference.Symbol, second)));
+        Assert.All(references.Where(reference => ReferenceEquals(reference.Symbol, first)),
+            reference => Assert.Same(compilation.SyntaxTrees[1].Source, reference.Location.Source));
+        Assert.DoesNotContain(references, reference => reference.Location.Source.GetText(reference.Location.Span) ==
+            "Name" && reference.Symbol is StructTypeSymbol);
+    }
+
+    [Fact]
+    public void IndirectCallRetainsCallableTypeAndFactoryResolvesSeparately()
+    {
+        Compilation compilation = Create("""
+            namespace App;
+            function int(int)* Get(function int(int)* f) { return f; }
+            int Use(function int(int)* f) { return Get(f)(1); }
+            """);
+        SyntaxTree tree = compilation.SyntaxTrees[0];
+        var model = compilation.GetSemanticModel(tree);
+        var outer = SyntaxNavigator.DescendantNodesAndSelf(tree.Root).OfType<CallExpressionSyntax>()
+            .Single(call => call.Target is CallExpressionSyntax);
+        SymbolInfo factory = model.GetSymbolInfo(outer.Target);
+        Assert.Equal("Get", Assert.IsType<FunctionSymbol>(factory.Symbol).Name);
+        Assert.Null(factory.IndirectCallableType);
+        SymbolInfo invocation = model.GetSymbolInfo(outer);
+        Assert.Null(invocation.Symbol);
+        Assert.Same(BuiltinTypes.Int, Assert.Single(
+            Assert.IsType<FunctionPointerTypeSymbol>(invocation.IndirectCallableType).ParameterTypes));
+    }
+
     [Fact]
     public void GeneralCompletionIncludesRootNamespacesAndPreservesNamespaceTypeAmbiguity()
     {

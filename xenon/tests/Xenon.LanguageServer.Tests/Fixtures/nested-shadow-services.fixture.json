@@ -1,0 +1,155 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Shadow;\npublic struct /*@box*/Box { public int Value; }\nint Probe() {\n    var /*@outer*/x/*@outer-end*/ = 7;\n    { var /*@inner*/x/*@inner-end*/ = true; if (/*@inner-use*/x) { } }\n    return /*@outer-use*/x;\n}\nint Typed(Box input) {\n    var x = input;\n    { bool x = false; if (x) { } }\n    return /*@box-use*/x.Value;\n}\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-box",
+          "method": "compiler",
+          "at": "box"
+        },
+        {
+          "id": "compiler-outer",
+          "method": "compiler",
+          "at": "outer"
+        },
+        {
+          "id": "compiler-inner",
+          "method": "compiler",
+          "at": "inner"
+        },
+        {
+          "id": "compiler-inner-use",
+          "method": "compiler",
+          "at": "inner-use"
+        },
+        {
+          "id": "compiler-outer-use",
+          "method": "compiler",
+          "at": "outer-use"
+        },
+        {
+          "id": "compiler-box-use",
+          "method": "compiler",
+          "at": "box-use"
+        },
+        {
+          "id": "hover-outer",
+          "method": "textDocument/hover",
+          "at": "outer-use",
+          "direct": true
+        },
+        {
+          "id": "def-outer",
+          "method": "textDocument/definition",
+          "at": "outer-use",
+          "direct": true
+        },
+        {
+          "id": "ref-outer",
+          "method": "textDocument/references",
+          "at": "outer-use",
+          "direct": true
+        },
+        {
+          "id": "rename-outer",
+          "method": "textDocument/rename",
+          "at": "outer-use",
+          "direct": true,
+          "newName": "Outer"
+        },
+        {
+          "id": "completion-outer",
+          "method": "textDocument/completion",
+          "at": "outer-use",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "token-outer",
+          "method": "textDocument/semanticTokens/full",
+          "at": "outer",
+          "direct": true
+        },
+        {
+          "id": "hint-outer",
+          "method": "inlayHints",
+          "at": "outer-end",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        },
+        {
+          "id": "hover-inner",
+          "method": "textDocument/hover",
+          "at": "inner-use",
+          "direct": true
+        },
+        {
+          "id": "def-inner",
+          "method": "textDocument/definition",
+          "at": "inner-use",
+          "direct": true
+        },
+        {
+          "id": "ref-inner",
+          "method": "textDocument/references",
+          "at": "inner-use",
+          "direct": true
+        },
+        {
+          "id": "rename-inner",
+          "method": "textDocument/rename",
+          "at": "inner-use",
+          "direct": true,
+          "newName": "Inner"
+        },
+        {
+          "id": "completion-inner",
+          "method": "textDocument/completion",
+          "at": "inner-use",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "token-inner",
+          "method": "textDocument/semanticTokens/full",
+          "at": "inner",
+          "direct": true
+        },
+        {
+          "id": "hint-inner",
+          "method": "inlayHints",
+          "at": "inner-end",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        },
+        {
+          "id": "underlying-type",
+          "method": "textDocument/typeDefinition",
+          "at": "box-use",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Shadow;\nint Bad() { int x = 1; { int x = 2; int /*@invalid*/x = 3; return x; } }\n",
+      "queries": [
+        {
+          "id": "compiler-invalid",
+          "method": "compiler",
+          "at": "invalid"
+        },
+        {
+          "id": "invalid",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}

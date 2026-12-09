@@ -1,0 +1,463 @@
+{
+  "compiler-alias": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "UsingDirective"
+    ],
+    "spelling": "View",
+    "symbol": "View",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 6
+  },
+  "compiler-interface": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration"
+    ],
+    "spelling": "I",
+    "symbol": "I",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 54
+  },
+  "compiler-item": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Item",
+    "symbol": "Item",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 86
+  },
+  "compiler-use": {
+    "diagnostics": [],
+    "editorKind": "Interface",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "Parameter",
+      "NamedType"
+    ],
+    "spelling": "View",
+    "symbol": "I",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 139
+  },
+  "compiler-copy": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "copy",
+    "symbol": "I copy",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 161
+  },
+  "semantic": [
+    "4:8-12 View | interface"
+  ],
+  "hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic interface I\n```"
+    },
+    "range": "4:8..4:12"
+  },
+  "complete": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "Demo · namespace",
+        "filterText": "Demo",
+        "insertText": "Demo",
+        "kind": 9,
+        "label": "Demo",
+        "sortText": "0_Demo"
+      },
+      {
+        "detail": "I · interface",
+        "filterText": "I",
+        "insertText": "I",
+        "kind": 8,
+        "label": "I",
+        "sortText": "0_I"
+      },
+      {
+        "detail": "Item · struct",
+        "filterText": "Item",
+        "insertText": "Item",
+        "kind": 22,
+        "label": "Item",
+        "sortText": "0_Item"
+      },
+      {
+        "detail": "int Use(I input) · function",
+        "filterText": "Use",
+        "insertText": "Use",
+        "kind": 3,
+        "label": "Use",
+        "sortText": "0_Use"
+      },
+      {
+        "detail": "View · interface",
+        "filterText": "View",
+        "insertText": "View",
+        "kind": 8,
+        "label": "View",
+        "sortText": "0_View"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "atomic",
+        "insertText": "atomic",
+        "kind": 14,
+        "label": "atomic",
+        "sortText": "9_atomic"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "bool",
+        "insertText": "bool",
+        "kind": 22,
+        "label": "bool",
+        "sortText": "9_bool"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "byte",
+        "insertText": "byte",
+        "kind": 22,
+        "label": "byte",
+        "sortText": "9_byte"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "char",
+        "insertText": "char",
+        "kind": 22,
+        "label": "char",
+        "sortText": "9_char"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "clong",
+        "insertText": "clong",
+        "kind": 22,
+        "label": "clong",
+        "sortText": "9_clong"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "const",
+        "insertText": "const",
+        "kind": 14,
+        "label": "const",
+        "sortText": "9_const"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "culong",
+        "insertText": "culong",
+        "kind": 22,
+        "label": "culong",
+        "sortText": "9_culong"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "double",
+        "insertText": "double",
+        "kind": 22,
+        "label": "double",
+        "sortText": "9_double"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "float",
+        "insertText": "float",
+        "kind": 22,
+        "label": "float",
+        "sortText": "9_float"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "function",
+        "insertText": "function",
+        "kind": 14,
+        "label": "function",
+        "sortText": "9_function"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "int",
+        "insertText": "int",
+        "kind": 22,
+        "label": "int",
+        "sortText": "9_int"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "long",
+        "insertText": "long",
+        "kind": 22,
+        "label": "long",
+        "sortText": "9_long"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nint",
+        "insertText": "nint",
+        "kind": 22,
+        "label": "nint",
+        "sortText": "9_nint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nuint",
+        "insertText": "nuint",
+        "kind": 22,
+        "label": "nuint",
+        "sortText": "9_nuint"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "pin",
+        "insertText": "pin",
+        "kind": 14,
+        "label": "pin",
+        "sortText": "9_pin"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "readonly",
+        "insertText": "readonly",
+        "kind": 14,
+        "label": "readonly",
+        "sortText": "9_readonly"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "sbyte",
+        "insertText": "sbyte",
+        "kind": 22,
+        "label": "sbyte",
+        "sortText": "9_sbyte"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "shared",
+        "insertText": "shared",
+        "kind": 14,
+        "label": "shared",
+        "sortText": "9_shared"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "short",
+        "insertText": "short",
+        "kind": 22,
+        "label": "short",
+        "sortText": "9_short"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "storage",
+        "insertText": "storage",
+        "kind": 14,
+        "label": "storage",
+        "sortText": "9_storage"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "this",
+        "insertText": "this",
+        "kind": 14,
+        "label": "this",
+        "sortText": "9_this"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "uint",
+        "insertText": "uint",
+        "kind": 22,
+        "label": "uint",
+        "sortText": "9_uint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ulong",
+        "insertText": "ulong",
+        "kind": 22,
+        "label": "ulong",
+        "sortText": "9_ulong"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "unique",
+        "insertText": "unique",
+        "kind": 14,
+        "label": "unique",
+        "sortText": "9_unique"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ushort",
+        "insertText": "ushort",
+        "kind": 22,
+        "label": "ushort",
+        "sortText": "9_ushort"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "void",
+        "insertText": "void",
+        "kind": 22,
+        "label": "void",
+        "sortText": "9_void"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "weak",
+        "insertText": "weak",
+        "kind": 14,
+        "label": "weak",
+        "sortText": "9_weak"
+      }
+    ]
+  },
+  "definition": [
+    {
+      "range": "2:17..2:18",
+      "uri": "main.xe"
+    }
+  ],
+  "type": [
+    {
+      "range": "2:17..2:18",
+      "uri": "main.xe"
+    }
+  ],
+  "implement": [
+    {
+      "range": "3:14..3:18",
+      "uri": "main.xe"
+    }
+  ],
+  "references": [
+    {
+      "range": "0:6..0:10",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:8..4:12",
+      "uri": "main.xe"
+    }
+  ],
+  "rename": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "RenamedView",
+          "range": "4:8..4:12"
+        },
+        {
+          "newText": "RenamedView",
+          "range": "0:6..0:10"
+        }
+      ]
+    }
+  },
+  "outline": [
+    {
+      "detail": "View",
+      "kind": 11,
+      "name": "View",
+      "range": "0:0..0:20",
+      "selectionRange": "0:6..0:10"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Read()",
+              "kind": 6,
+              "name": "Read",
+              "range": "2:21..2:32",
+              "selectionRange": "2:25..2:29"
+            }
+          ],
+          "detail": "I",
+          "kind": 11,
+          "name": "I",
+          "range": "2:0..2:34",
+          "selectionRange": "2:17..2:18"
+        },
+        {
+          "children": [
+            {
+              "detail": "int Read()",
+              "kind": 6,
+              "name": "Read",
+              "range": "3:25..3:56",
+              "selectionRange": "3:36..3:40"
+            }
+          ],
+          "detail": "Item",
+          "kind": 23,
+          "name": "Item",
+          "range": "3:0..3:58",
+          "selectionRange": "3:14..3:18"
+        },
+        {
+          "detail": "int Use(I input)",
+          "kind": 12,
+          "name": "Use",
+          "range": "4:0..7:1",
+          "selectionRange": "4:4..4:7"
+        }
+      ],
+      "detail": "Demo",
+      "kind": 3,
+      "name": "Demo",
+      "range": "1:0..8:0",
+      "selectionRange": "1:10..1:14"
+    }
+  ],
+  "hint": [
+    {
+      "position": 165,
+      "type": "I"
+    }
+  ],
+  "compiler-invalid": {
+    "diagnostics": [
+      "XE2059"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "UsingDirective"
+    ],
+    "spelling": "Demo",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 13
+  },
+  "invalid": [
+    {
+      "code": "XE2059",
+      "message": "unknown namespace or type 'Demo.Absent'",
+      "range": "0:13..0:17",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

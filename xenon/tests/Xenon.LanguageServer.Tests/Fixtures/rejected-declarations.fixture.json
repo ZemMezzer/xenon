@@ -1,0 +1,138 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Invalid;\nint Duplicate(int x, int /*@bad-parameters.start*/x/*@bad-parameters.end*/) { return x; }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-parameters",
+          "method": "compiler",
+          "at": "bad-parameters.start"
+        },
+        {
+          "id": "rejected-parameters",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-loops",
+          "method": "compiler",
+          "at": "bad-loops.start"
+        },
+        {
+          "id": "rejected-loops",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ],
+      "text": "namespace Invalid;\nvoid Bad() { /*@bad-loops.start*/continue/*@bad-loops.end*/; }\n"
+    },
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-access-modifiers",
+          "method": "compiler",
+          "at": "bad-access-modifiers.start"
+        },
+        {
+          "id": "rejected-access-modifiers",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ],
+      "text": "namespace Invalid;\nstruct Base { protected int Hidden; } int Bad(Base value) { return value./*@bad-access-modifiers.start*/Hidden/*@bad-access-modifiers.end*/; }\n"
+    },
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-extern-declarations",
+          "method": "compiler",
+          "at": "bad-extern-declarations.start",
+          "compilerFacts": true
+        },
+        {
+          "id": "rejected-extern-declarations",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ],
+      "text": "namespace Invalid;\nstruct Record {} extern /*@bad-extern-declarations.start*/unique/*@bad-extern-declarations.end*/<Record> Acquire();\n"
+    },
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-export-declarations",
+          "method": "compiler",
+          "at": "bad-export-declarations.start",
+          "compilerFacts": true
+        },
+        {
+          "id": "rejected-export-declarations",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ],
+      "text": "namespace Invalid;\nexport /*@bad-export-declarations.start*/function/*@bad-export-declarations.end*/ int() Make() { return []() => { return 0; }; }\n"
+    },
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-instance-fields",
+          "method": "compiler",
+          "at": "bad-instance-fields.start"
+        },
+        {
+          "id": "rejected-instance-fields",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ],
+      "text": "namespace Invalid;\nstruct Cell { public int Size; } int Bad(Cell value) { return value./*@bad-instance-fields.start*/Missing/*@bad-instance-fields.end*/; }\n"
+    },
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-property-accessors",
+          "method": "compiler",
+          "at": "bad-property-accessors.start"
+        },
+        {
+          "id": "rejected-property-accessors",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ],
+      "text": "namespace Invalid;\nstruct Cell { public int Level { get { return 1; } } } void Bad(Cell value) { value./*@bad-property-accessors.start*/Level/*@bad-property-accessors.end*/ = 2; }\n"
+    },
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-function-values",
+          "method": "compiler",
+          "at": "bad-function-values.start",
+          "compilerFacts": true
+        },
+        {
+          "id": "rejected-function-values",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ],
+      "text": "namespace Invalid;\nvoid Bad(function int(bool) callback) { callback(/*@bad-function-values.start*/3/*@bad-function-values.end*/); }\n"
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Types;\nstruct /*@node-decl*/Node { public int Count; public int readonly Read() { return Count; } public int Change() { Count = 1; return Count; } }\nstruct Holder { public /*@form*/unique<Node> /*@field-decl*/Value; }\nint Visit(Holder& bag) { var /*@binding*/observed/*@hint-observed*/ = bag./*@field*/Value->/*@method*/Read(/*@arg*/); return observed; }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-unique-handles",
+          "method": "compiler",
+          "at": "form",
+          "features": [
+            "unique-handles"
+          ]
+        },
+        {
+          "id": "ho",
+          "method": "textDocument/hover",
+          "at": "field",
+          "features": [
+            "unique-handles"
+          ],
+          "direct": true
+        },
+        {
+          "id": "df",
+          "method": "textDocument/definition",
+          "at": "field",
+          "features": [
+            "unique-handles"
+          ],
+          "direct": true
+        },
+        {
+          "id": "td",
+          "method": "textDocument/typeDefinition",
+          "at": "field",
+          "features": [
+            "unique-handles"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rf",
+          "method": "textDocument/references",
+          "at": "field",
+          "features": [
+            "unique-handles"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rn",
+          "method": "textDocument/rename",
+          "at": "field",
+          "features": [
+            "unique-handles"
+          ],
+          "newName": "Payload",
+          "direct": true
+        },
+        {
+          "id": "st",
+          "method": "textDocument/semanticTokens/full",
+          "at": "field",
+          "features": [
+            "unique-handles"
+          ],
+          "direct": true
+        },
+        {
+          "id": "co",
+          "method": "textDocument/completion",
+          "at": "method",
+          "features": [
+            "unique-handles"
+          ],
+          "label": "Read",
+          "direct": true
+        },
+        {
+          "id": "sg",
+          "method": "textDocument/signatureHelp",
+          "at": "arg",
+          "features": [
+            "unique-handles"
+          ],
+          "direct": true
+        },
+        {
+          "id": "ds",
+          "method": "textDocument/documentSymbol",
+          "features": [
+            "unique-handles"
+          ],
+          "outlineItems": {
+            "unique-handles": "Value"
+          },
+          "direct": true
+        },
+        {
+          "id": "ws",
+          "method": "workspace/symbol",
+          "features": [
+            "unique-handles"
+          ],
+          "search": "Value",
+          "direct": true
+        },
+        {
+          "id": "ih",
+          "method": "inlayHints"
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-observed-unique-handles",
+          "at": "hint-observed",
+          "features": [
+            "unique-handles"
+          ],
+          "direct": true
+        },
+        {
+          "id": "witness-field",
+          "method": "compiler",
+          "at": "field"
+        },
+        {
+          "id": "witness-decl",
+          "method": "compiler",
+          "at": "field-decl"
+        },
+        {
+          "id": "witness-binding",
+          "method": "compiler",
+          "at": "binding"
+        },
+        {
+          "id": "witness-call",
+          "method": "compiler",
+          "at": "method",
+          "callSite": true
+        },
+        {
+          "id": "type-head",
+          "method": "textDocument/completion",
+          "at": "form",
+          "label": "unique",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Types;\nstruct Node { public int Count; public int readonly Read() { return Count; } public int Change() { Count = 1; return Count; } }\nstruct Holder { public /*@form*/unique<Node> Value; }\nint Visit(Holder& bag) { var observed = bag.Value/*@fault.start*/./*@fault.end*/NoSuchMember; return observed; }\n",
+      "queries": [
+        {
+          "id": "invalid",
+          "method": "diagnostics",
+          "features": [
+            "unique-handles"
+          ],
+          "direct": true
+        },
+        {
+          "id": "witness-error-form",
+          "method": "compiler",
+          "at": "form"
+        },
+        {
+          "method": "compiler",
+          "id": "witness-symptom",
+          "at": "fault.start",
+          "receiverType": true
+        }
+      ]
+    }
+  ]
+}

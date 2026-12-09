@@ -4,7 +4,7 @@ using Xenon.Compiler.Text;
 
 namespace Xenon.Compiler.Syntax;
 
-internal sealed class Parser
+internal sealed partial class Parser
 {
     private readonly List<SyntaxToken> _tokens;
     private int _position;
@@ -21,9 +21,11 @@ internal sealed class Parser
     public CompilationUnitSyntax ParseCompilationUnit()
     {
         var usings = ImmutableArray.CreateBuilder<UsingDirectiveSyntax>();
+        if (AtKeywordCursor) OfferFileStart();
         while (Current.Kind == SyntaxKind.UsingKeyword)
         {
             usings.Add(ParseUsingDirective());
+            if (AtKeywordCursor) OfferFileStart();
         }
 
         NamespaceDeclarationSyntax @namespace = ParseNamespaceDeclaration();
@@ -57,6 +59,12 @@ internal sealed class Parser
 
     private MemberDeclarationSyntax ParseTopLevelDeclaration(bool namedNamespace)
     {
+        if (AtKeywordCursor) OfferTopLevel(accessibility: true);
+        if (_keywordCursor is not null)
+        {
+            int modifiers = TypeModifierCount();
+            if (modifiers > 0 && ReferenceEquals(Peek(modifiers), _keywordCursor)) Offer("struct", "allocator");
+        }
         if (LooksLikeStructDeclaration())
         {
             var (access, secondaryAccess) = ParseAccessibilityModifiers();
@@ -109,6 +117,7 @@ internal sealed class Parser
         }
 
         var (topAccess, topSecondaryAccess) = ParseAccessibilityModifiers();
+        if (AtKeywordCursor) OfferTopLevel(accessibility: topAccess is null);
         if (Current.Kind == SyntaxKind.AllocatorKeyword) ReportMisplacedAllocatorModifier();
         MemberDeclarationSyntax result = Current.Kind switch
         {
@@ -296,7 +305,7 @@ internal sealed class Parser
         SyntaxToken identifier = MatchToken(SyntaxKind.IdentifierToken);
         GenericParameterListSyntax? typeParameters = ParseGenericParameterList();
         (SyntaxToken? colon, ImmutableArray<TypeSyntax> bases, ImmutableArray<SyntaxToken> baseCommas) = ParseBaseTypeList();
-        ImmutableArray<WhereClauseSyntax> whereClauses = ParseWhereClauses();
+        ImmutableArray<WhereClauseSyntax> whereClauses = ParseWhereClauses(typeParameters is not null);
         SyntaxToken openBrace = MatchToken(SyntaxKind.OpenBraceToken);
         var members = ImmutableArray.CreateBuilder<TypeMemberDeclarationSyntax>();
 
@@ -305,6 +314,7 @@ internal sealed class Parser
             if (TryRecoverNestedType()) continue;
             int start = _position;
             (SyntaxToken? accessModifier, SyntaxToken? secondaryAccess, SyntaxToken? @static, SyntaxToken? threadlocal, SyntaxToken? @virtual, SyntaxToken? @override, SyntaxToken? @abstract, SyntaxToken? @readonly, SyntaxToken? @async) = ParseStructMemberModifiers(out SyntaxToken? allocatorField);
+            if (AtKeywordCursor) OfferStructMembers(accessModifier, @static, threadlocal, @virtual ?? @override ?? @abstract, @readonly, @async, allocatorField);
             SyntaxToken?[] modifiers = [accessModifier, secondaryAccess, @static, threadlocal, @virtual, @override, @abstract, @readonly, @async, allocatorField];
 
             if (Current.Kind == SyntaxKind.ConstKeyword && @static is null && @readonly is null)
@@ -370,9 +380,11 @@ internal sealed class Parser
                         { SecondaryAccessModifierToken = secondaryAccess });
                     continue;
                 }
+                if (AtKeywordCursor) Offer("operator", "this");
                 if (Current.Kind == SyntaxKind.OperatorKeyword)
                 {
                     SyntaxToken operatorKeyword = NextToken();
+                    if (AtKeywordCursor) Offer("await", "resolve", "reject", "implicit", "explicit");
                     SyntaxToken operatorKind = Current.Kind is SyntaxKind.OpenParenthesisToken or SyntaxKind.EndOfFileToken
                         ? MatchToken(SyntaxKind.IdentifierToken) : NextToken();
                     ValidateMemberModifiers("operator", modifiers, SyntaxKind.PublicKeyword,
@@ -392,7 +404,7 @@ internal sealed class Parser
                         SyntaxKind.OverrideKeyword, SyntaxKind.AbstractKeyword, SyntaxKind.ReadonlyKeyword, SyntaxKind.AsyncKeyword);
                     (type, trailingReadonly) = FinishMethodReturnType(type, @readonly, trailingReadonly);
                     members.Add(ParseMethodDeclaration(accessModifier, @static, @virtual, @override, @abstract, trailingReadonly, type, memberIdentifier,
-                        allowTypeParameters: isStatic && @static is not null) with
+                        allowTypeParameters: isStatic && @static is not null, isAsync: @async is not null) with
                         { SecondaryAccessModifierToken = secondaryAccess, AsyncKeyword = @async });
                 }
                 else if (Current.Kind == SyntaxKind.OpenBraceToken)
@@ -463,6 +475,11 @@ internal sealed class Parser
             if (TryRecoverNestedType()) continue;
             int start = _position;
             var (access, secondaryAccess, @static, threadlocal, @virtual, @override, @abstract, @readonly, @async) = ParseStructMemberModifiers(out SyntaxToken? allocatorField);
+            if (AtKeywordCursor)
+            {
+                Offer("public", "private", "static", "readonly");
+                ExcludeUsed(access, @static, @readonly);
+            }
             SyntaxToken?[] modifiers = [access, secondaryAccess, @static, threadlocal, @virtual, @override, @abstract, @readonly, @async, allocatorField];
 
             if (Current.Kind == SyntaxKind.IdentifierToken && Peek(1).Kind == SyntaxKind.OpenParenthesisToken)
@@ -627,14 +644,14 @@ internal sealed class Parser
         SyntaxToken? @readonly,
         TypeSyntax returnType,
         SyntaxToken identifier,
-        bool allowTypeParameters = false)
+        bool allowTypeParameters = false, bool isAsync = false)
     {
         GenericParameterListSyntax? typeParameters = allowTypeParameters ? ParseGenericParameterList() : null;
         SyntaxToken openParenthesis = MatchToken(SyntaxKind.OpenParenthesisToken);
         (ImmutableArray<ParameterSyntax> parameters, ImmutableArray<SyntaxToken> commas) = ParseParameterList();
         SyntaxToken closeParenthesis = MatchToken(SyntaxKind.CloseParenthesisToken);
-        var constraints = typeParameters is null ? ImmutableArray<WhereClauseSyntax>.Empty : ParseWhereClauses();
-        BlockStatementSyntax? body = @abstract is null ? ParseBlockStatement() : null;
+        var constraints = typeParameters is null ? ImmutableArray<WhereClauseSyntax>.Empty : ParseWhereClauses(hasTypeParameters: true);
+        BlockStatementSyntax? body = @abstract is null ? ParseCallableBody(isAsync, @static is null) : null;
         SyntaxToken? semicolon = @abstract is null ? null : MatchToken(SyntaxKind.SemicolonToken);
         return new MethodDeclarationSyntax(
             accessModifier,
@@ -668,6 +685,7 @@ internal sealed class Parser
         while (Current.Kind is not SyntaxKind.CloseBraceToken and not SyntaxKind.EndOfFileToken)
         {
             SyntaxToken keyword;
+            if (AtKeywordCursor) OfferAccessors(accessors);
             if (Current.Kind is SyntaxKind.GetKeyword or SyntaxKind.SetKeyword)
             {
                 keyword = NextToken();
@@ -686,7 +704,7 @@ internal sealed class Parser
             }
             else
             {
-                accessors.Add(new PropertyAccessorDeclarationSyntax(keyword, ParseBlockStatement(), null));
+                accessors.Add(new PropertyAccessorDeclarationSyntax(keyword, ParseCallableBody(false, @static is null), null));
             }
         }
 
@@ -723,14 +741,14 @@ internal sealed class Parser
         var accessors = ImmutableArray.CreateBuilder<PropertyAccessorDeclarationSyntax>();
         while (Current.Kind is not SyntaxKind.CloseBraceToken and not SyntaxKind.EndOfFileToken)
         {
-            if (!ValidateAccessorKeyword()) continue;
+            if (!ValidateAccessorKeyword(accessors)) continue;
             SyntaxToken keyword = Current.Kind is SyntaxKind.GetKeyword or SyntaxKind.SetKeyword
                 ? NextToken()
                 : MatchToken(SyntaxKind.GetKeyword);
             if (Current.Kind == SyntaxKind.SemicolonToken)
                 accessors.Add(new PropertyAccessorDeclarationSyntax(keyword, null, NextToken()));
             else
-                accessors.Add(new PropertyAccessorDeclarationSyntax(keyword, ParseBlockStatement(), null));
+                accessors.Add(new PropertyAccessorDeclarationSyntax(keyword, ParseCallableBody(false, @static is null), null));
         }
         ValidateReadonlyAccessor(@readonly, accessors);
         return new IndexerDeclarationSyntax(
@@ -766,6 +784,11 @@ internal sealed class Parser
         if (Current.Kind == SyntaxKind.ColonToken)
         {
             colon = NextToken();
+            if (AtKeywordCursor)
+            {
+                _keywordsOnly = true;
+                Offer("this", "base");
+            }
             baseKeyword = Current.Kind is SyntaxKind.BaseKeyword or SyntaxKind.ThisKeyword
                 ? NextToken()
                 : MatchToken(SyntaxKind.BaseKeyword);
@@ -773,7 +796,7 @@ internal sealed class Parser
             (baseArguments, baseCommas) = ParseExpressionList(SyntaxKind.CloseParenthesisToken);
             baseClose = MatchToken(SyntaxKind.CloseParenthesisToken);
         }
-        BlockStatementSyntax body = ParseBlockStatement();
+        BlockStatementSyntax body = ParseCallableBody(false, true);
         return new ConstructorDeclarationSyntax(
             accessModifier,
             identifier,
@@ -831,9 +854,10 @@ internal sealed class Parser
             less, parameters.ToImmutable(), commas.ToImmutable(), MatchTypeGreaterToken());
     }
 
-    private ImmutableArray<WhereClauseSyntax> ParseWhereClauses()
+    private ImmutableArray<WhereClauseSyntax> ParseWhereClauses(bool hasTypeParameters = false)
     {
         var clauses = ImmutableArray.CreateBuilder<WhereClauseSyntax>();
+        if (AtKeywordCursor && hasTypeParameters) Offer("where");
         while (Current.Kind == SyntaxKind.WhereKeyword)
         {
             SyntaxToken whereKeyword = NextToken();
@@ -849,6 +873,7 @@ internal sealed class Parser
             } while (Current.Kind != SyntaxKind.EndOfFileToken);
             clauses.Add(new WhereClauseSyntax(
                 whereKeyword, typeParameter, colon, constraints.ToImmutable(), commas.ToImmutable()));
+            if (AtKeywordCursor && hasTypeParameters) Offer("where");
         }
         return clauses.ToImmutable();
     }
@@ -867,6 +892,11 @@ internal sealed class Parser
         {
             if (TryRecoverNestedType()) continue;
             var (access, secondaryAccess, @static, threadlocal, @virtual, @override, @abstract, readonlyKeyword, @async) = ParseStructMemberModifiers(out SyntaxToken? allocatorField);
+            if (AtKeywordCursor)
+            {
+                Offer("readonly", "async");
+                ExcludeUsed(readonlyKeyword, @async);
+            }
             ValidateMemberModifiers("interface member", [access, secondaryAccess, @static, threadlocal, @virtual, @override, @abstract, readonlyKeyword, @async, allocatorField], SyntaxKind.ReadonlyKeyword, SyntaxKind.AsyncKeyword);
             TypeSyntax returnType = ParseType();
             SyntaxToken? trailingReadonly = ParseCallableOrAccessorReadonlyKeyword();
@@ -884,7 +914,7 @@ internal sealed class Parser
                 var indexAccessors = ImmutableArray.CreateBuilder<PropertyAccessorDeclarationSyntax>();
                 while (Current.Kind is not SyntaxKind.CloseBraceToken and not SyntaxKind.EndOfFileToken)
                 {
-                    if (!ValidateAccessorKeyword()) continue;
+                    if (!ValidateAccessorKeyword(indexAccessors)) continue;
                     SyntaxToken accessorKeyword = Current.Kind is SyntaxKind.GetKeyword or SyntaxKind.SetKeyword
                         ? NextToken()
                         : MatchToken(SyntaxKind.GetKeyword);
@@ -926,7 +956,7 @@ internal sealed class Parser
                 var accessors = ImmutableArray.CreateBuilder<PropertyAccessorDeclarationSyntax>();
                 while (Current.Kind is not SyntaxKind.CloseBraceToken and not SyntaxKind.EndOfFileToken)
                 {
-                    if (!ValidateAccessorKeyword()) continue;
+                    if (!ValidateAccessorKeyword(accessors)) continue;
                     SyntaxToken accessorKeyword = Current.Kind is SyntaxKind.GetKeyword or SyntaxKind.SetKeyword
                         ? NextToken()
                         : MatchToken(SyntaxKind.GetKeyword);
@@ -1016,8 +1046,9 @@ internal sealed class Parser
                 DiagnosticIds.ReadonlyAccessorRequiresGetter);
     }
 
-    private bool ValidateAccessorKeyword()
+    private bool ValidateAccessorKeyword(ImmutableArray<PropertyAccessorDeclarationSyntax>.Builder accessors)
     {
+        if (AtKeywordCursor) OfferAccessors(accessors);
         if (Current.Kind is SyntaxKind.GetKeyword or SyntaxKind.SetKeyword) return true;
         Diagnostics.Report(Current.Location, "expected 'get' or 'set' accessor; accessor modifiers are not supported",
             DiagnosticIds.AccessorModifiersNotSupported);
@@ -1033,7 +1064,7 @@ internal sealed class Parser
         if (Current.Kind == SyntaxKind.ThisKeyword)
             ParseParameterList(); // Consume invalid parameters and report the misplaced modifier.
         SyntaxToken closeParenthesis = MatchToken(SyntaxKind.CloseParenthesisToken);
-        BlockStatementSyntax body = ParseBlockStatement();
+        BlockStatementSyntax body = ParseCallableBody(false, true);
         return new DestructorDeclarationSyntax(
             accessModifier,
             @virtual,
@@ -1099,7 +1130,7 @@ internal sealed class Parser
         (ImmutableArray<ParameterSyntax> parameters, ImmutableArray<SyntaxToken> commaTokens) = ParseParameterList(allowExtension: namedNamespace);
         SyntaxToken closeParenthesis = MatchToken(SyntaxKind.CloseParenthesisToken);
         bool isExtension = parameters.FirstOrDefault()?.ThisKeyword is not null && Diagnostics.Count == diagnosticsBeforeParameters;
-        ImmutableArray<WhereClauseSyntax> whereClauses = ParseWhereClauses();
+        ImmutableArray<WhereClauseSyntax> whereClauses = ParseWhereClauses(typeParameters is not null);
         BlockStatementSyntax? body = null;
         SyntaxToken? semicolon = null;
 
@@ -1109,7 +1140,7 @@ internal sealed class Parser
         }
         else
         {
-            body = ParseBlockStatement();
+            body = ParseCallableBody(asyncKeyword is not null, isInstance: false);
         }
 
         return new FunctionDeclarationSyntax(
@@ -1240,6 +1271,7 @@ internal sealed class Parser
         bool seenThis = false;
         while (Current.Kind != closeTokenKind && Current.Kind != SyntaxKind.EndOfFileToken)
         {
+            if (AtKeywordCursor && allowExtension && parameters.Count == 0 && !seenThis) Offer("this");
             SyntaxToken? receiver = null;
             while (Current.Kind == SyntaxKind.ThisKeyword)
             {
@@ -1277,8 +1309,14 @@ internal sealed class Parser
 
     private TypeSyntax ParseType(bool allowArraySuffix = true, bool allowInference = false)
     {
+        if (AtKeywordCursor) OfferTypes(allowInference);
         SyntaxToken? readonlyKeyword = Current.Kind == SyntaxKind.ReadonlyKeyword ? NextToken() : null;
         SyntaxToken? constKeyword = Current.Kind == SyntaxKind.ConstKeyword ? NextToken() : null;
+        if (AtKeywordCursor)
+        {
+            OfferTypeNames();
+            ExcludeUsed(readonlyKeyword, constKeyword);
+        }
         if (Current.Kind == SyntaxKind.VarKeyword)
         {
             SyntaxToken keyword = NextToken();
@@ -1417,7 +1455,7 @@ internal sealed class Parser
         SyntaxToken openBrace = MatchToken(SyntaxKind.OpenBraceToken);
         var statements = ImmutableArray.CreateBuilder<StatementSyntax>();
 
-        while (Current.Kind is not SyntaxKind.CloseBraceToken and not SyntaxKind.EndOfFileToken)
+        while (!AtEndOfStatementBlock())
         {
             int start = _position;
             statements.Add(ParseStatement());
@@ -1432,6 +1470,49 @@ internal sealed class Parser
         return new BlockStatementSyntax(openBrace, statements.ToImmutable(), closeBrace);
     }
 
+    private bool AtEndOfStatementBlock() =>
+        Current.Kind is SyntaxKind.CloseBraceToken or SyntaxKind.EndOfFileToken || StartsEnclosingDeclaration();
+
+    // These forms cannot start a local statement. Leave the tokens for the enclosing
+    // declaration parser; MatchToken records the missing brace at the actual boundary.
+    private bool StartsEnclosingDeclaration()
+    {
+        if (IsAccessibilityModifier(Current.Kind) || Current.Kind is SyntaxKind.ExternKeyword or SyntaxKind.ExportKeyword or
+            SyntaxKind.StructKeyword or SyntaxKind.EnumKeyword or SyntaxKind.InterfaceKeyword or SyntaxKind.TemplateKeyword)
+            return true;
+        int offset = Current.Kind is SyntaxKind.ConstKeyword or SyntaxKind.ReadonlyKeyword or SyntaxKind.AsyncKeyword ? 1 : 0;
+        if (!TryScanDeclarationType(ref offset, out bool continuedAfterDot) || continuedAfterDot) return false;
+        offset = FunctionParameterListOffset(offset + 1);
+        if (offset < 0) return false;
+
+        // A pointer return type and a product such as a * f() have the same
+        // prefix. Require a declaration continuation before leaving the block.
+        int depth = 0;
+        do
+        {
+            SyntaxKind kind = Peek(offset++).Kind;
+            if (kind == SyntaxKind.OpenParenthesisToken) depth++;
+            else if (kind == SyntaxKind.CloseParenthesisToken) depth--;
+            else if (kind is SyntaxKind.EndOfFileToken or SyntaxKind.SemicolonToken or
+                SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken) return false;
+        } while (depth > 0);
+        return Peek(offset).Kind is SyntaxKind.OpenBraceToken or SyntaxKind.WhereKeyword;
+    }
+
+    private int FunctionParameterListOffset(int offset)
+    {
+        if (Peek(offset).Kind == SyntaxKind.LessToken)
+        {
+            do
+            {
+                offset++;
+                if (Peek(offset++).Kind != SyntaxKind.IdentifierToken) return -1;
+            } while (Peek(offset).Kind == SyntaxKind.CommaToken);
+            if (Peek(offset++).Kind != SyntaxKind.GreaterToken) return -1;
+        }
+        return Peek(offset).Kind == SyntaxKind.OpenParenthesisToken ? offset : -1;
+    }
+
     private void ReportMisplacedAllocatorModifier() => Diagnostics.Report(NextToken().Location,
         "the allocator modifier is only allowed on instance fields", DiagnosticIds.InvalidAllocatorField);
 
@@ -1444,6 +1525,14 @@ internal sealed class Parser
 
     private StatementSyntax ParseStatement()
     {
+        if (AtKeywordCursor)
+        {
+            Offer("using", "return", "if", "while", "do", "for", "try", "throw", "switch");
+            OfferTypes(allowInference: true);
+            OfferExpression();
+            if (_loopDepth > 0) Offer("continue");
+            if (_loopDepth > 0 || _switchDepth > 0) Offer("break");
+        }
         RejectLocalAllocatorModifier();
         if (Current.Kind == SyntaxKind.ThreadLocalKeyword ||
             Current.Kind == SyntaxKind.StaticKeyword && Peek(1).Kind == SyntaxKind.ThreadLocalKeyword)
@@ -1510,6 +1599,11 @@ internal sealed class Parser
         SyntaxToken tryKeyword = MatchToken(SyntaxKind.TryKeyword);
         BlockStatementSyntax body = ParseBlockStatement();
         var catches = ImmutableArray.CreateBuilder<CatchClauseSyntax>();
+        if (AtKeywordCursor)
+        {
+            Offer("catch", "finally");
+            throw new CursorReached();
+        }
         while (Current.Kind == SyntaxKind.CatchKeyword)
         {
             SyntaxToken catchKeyword = NextToken();
@@ -1531,6 +1625,7 @@ internal sealed class Parser
             BlockStatementSyntax catchBody = ParseBlockStatement();
             catches.Add(new CatchClauseSyntax(catchKeyword, openParenthesis, type, identifier,
                 ellipsis, closeParenthesis, catchBody));
+            if (AtKeywordCursor) Offer("catch", "finally");
         }
 
         SyntaxToken? finallyKeyword = null;
@@ -1563,16 +1658,19 @@ internal sealed class Parser
         MatchToken(SyntaxKind.CloseParenthesisToken);
         SyntaxToken openBrace = MatchToken(SyntaxKind.OpenBraceToken);
         var sections = ImmutableArray.CreateBuilder<SwitchSectionSyntax>();
-        while (Current.Kind is not SyntaxKind.CloseBraceToken and not SyntaxKind.EndOfFileToken)
+        _switchDepth++;
+        while (!AtEndOfStatementBlock())
         {
             int start = _position;
+            if (AtKeywordCursor) Offer("case", "default");
             SyntaxToken label = Current.Kind == SyntaxKind.DefaultKeyword ? NextToken() : MatchToken(SyntaxKind.CaseKeyword);
             ExpressionSyntax? value = label.Kind == SyntaxKind.DefaultKeyword ? null : ParseExpression(allowTrailingColon: true);
             MatchToken(SyntaxKind.ColonToken);
             var statements = ImmutableArray.CreateBuilder<StatementSyntax>();
-            while (Current.Kind is not SyntaxKind.CaseKeyword and not SyntaxKind.DefaultKeyword and not SyntaxKind.CloseBraceToken and not SyntaxKind.EndOfFileToken)
+            while (Current.Kind is not SyntaxKind.CaseKeyword and not SyntaxKind.DefaultKeyword && !AtEndOfStatementBlock())
             {
                 int statementStart = _position;
+                if (AtKeywordCursor) Offer("case", "default");
                 statements.Add(ParseStatement());
                 if (_position == statementStart) NextToken();
             }
@@ -1580,6 +1678,7 @@ internal sealed class Parser
             if (_position == start) NextToken();
         }
         SyntaxToken closeBrace = MatchToken(SyntaxKind.CloseBraceToken);
+        _switchDepth--;
         return new SwitchStatementSyntax(keyword, expression, sections.ToImmutable())
         {
             OpenBraceToken = openBrace,
@@ -1607,6 +1706,7 @@ internal sealed class Parser
         SyntaxToken? elseKeyword = null;
         StatementSyntax? elseStatement = null;
 
+        if (AtKeywordCursor) Offer("else");
         if (Current.Kind == SyntaxKind.ElseKeyword)
         {
             elseKeyword = NextToken();
@@ -1629,14 +1729,14 @@ internal sealed class Parser
         SyntaxToken openParenthesis = MatchToken(SyntaxKind.OpenParenthesisToken);
         ExpressionSyntax condition = ParseExpression();
         SyntaxToken closeParenthesis = MatchToken(SyntaxKind.CloseParenthesisToken);
-        StatementSyntax body = ParseStatement();
+        StatementSyntax body = ParseLoopBody();
         return new WhileStatementSyntax(whileKeyword, openParenthesis, condition, closeParenthesis, body);
     }
 
     private DoWhileStatementSyntax ParseDoWhileStatement()
     {
         SyntaxToken doKeyword = MatchToken(SyntaxKind.DoKeyword);
-        StatementSyntax body = ParseStatement();
+        StatementSyntax body = ParseLoopBody();
         SyntaxToken whileKeyword = MatchToken(SyntaxKind.WhileKeyword);
         SyntaxToken openParenthesis = MatchToken(SyntaxKind.OpenParenthesisToken);
         ExpressionSyntax condition = ParseExpression();
@@ -1649,6 +1749,7 @@ internal sealed class Parser
     {
         SyntaxToken forKeyword = MatchToken(SyntaxKind.ForKeyword);
         SyntaxToken openParenthesis = MatchToken(SyntaxKind.OpenParenthesisToken);
+        if (AtKeywordCursor) OfferTypes(allowInference: true);
         RejectLocalAllocatorModifier();
         StatementSyntax? initializer = null;
         SyntaxToken firstSemicolon;
@@ -1678,7 +1779,7 @@ internal sealed class Parser
             ? null
             : ParseExpression();
         SyntaxToken closeParenthesis = MatchToken(SyntaxKind.CloseParenthesisToken);
-        StatementSyntax body = ParseStatement();
+        StatementSyntax body = ParseLoopBody();
 
         return new ForStatementSyntax(
             forKeyword,
@@ -1838,6 +1939,7 @@ internal sealed class Parser
 
     private ExpressionSyntax ParseBinaryExpression(int parentPrecedence = 0)
     {
+        if (AtKeywordCursor) OfferExpression();
         ExpressionSyntax left;
         int unaryPrecedence = SyntaxFacts.GetUnaryOperatorPrecedence(Current.Kind);
 
@@ -1908,7 +2010,7 @@ internal sealed class Parser
             {
                 TypeArgumentListSyntax typeArguments = ParseTypeArgumentList();
                 SyntaxToken operatorToken = NextToken();
-                SyntaxToken memberToken = MatchToken(SyntaxKind.IdentifierToken);
+                SyntaxToken memberToken = ParseMemberName();
                 expression = new MemberAccessExpressionSyntax(expression, operatorToken, memberToken)
                 {
                     ReceiverTypeArguments = typeArguments,
@@ -1929,7 +2031,7 @@ internal sealed class Parser
             if (Current.Kind is SyntaxKind.DotToken or SyntaxKind.ArrowToken)
             {
                 SyntaxToken operatorToken = NextToken();
-                SyntaxToken memberToken = MatchToken(SyntaxKind.IdentifierToken);
+                SyntaxToken memberToken = ParseMemberName();
                 expression = new MemberAccessExpressionSyntax(expression, operatorToken, memberToken);
                 continue;
             }
@@ -2033,12 +2135,13 @@ internal sealed class Parser
         return (arguments.ToImmutable(), commaTokens.ToImmutable());
     }
 
-    private ExpressionSyntax ParsePrimaryExpression()
+    private ExpressionSyntax ParsePrimaryExpression(bool asyncLambda = false)
     {
+        if (AtKeywordCursor && asyncLambda) Offer("function");
         if (Current.Kind == SyntaxKind.AsyncKeyword)
         {
             SyntaxToken keyword = NextToken();
-            ExpressionSyntax expression = ParsePrimaryExpression();
+            ExpressionSyntax expression = ParsePrimaryExpression(asyncLambda: true);
             if (expression is LambdaExpressionSyntax lambda) return lambda with { AsyncKeyword = keyword };
             Diagnostics.Report(keyword.Location, "async must modify a function or lambda", DiagnosticIds.InvalidAwaitContext);
             return expression;
@@ -2051,21 +2154,16 @@ internal sealed class Parser
             var (parameters, commas) = ParseParameterList();
             SyntaxToken close = MatchToken(SyntaxKind.CloseParenthesisToken);
             return new LambdaExpressionSyntax(null, [], [], null, keyword, returnType, open,
-                parameters, commas, close, null, ParseBlockStatement());
+                parameters, commas, close, null, ParseCallableBody(asyncLambda, isInstance: false));
         }
 
-        if (IsArrowLambdaStart()) return ParseArrowLambdaExpression();
+        if (IsArrowLambdaStart()) return ParseArrowLambdaExpression(asyncLambda);
 
         if (Current.Kind is SyntaxKind.EndOfFileToken or SyntaxKind.SemicolonToken or
             SyntaxKind.CloseParenthesisToken or SyntaxKind.CloseBracketToken or SyntaxKind.CloseBraceToken or
-            SyntaxKind.CommaToken)
+            SyntaxKind.CommaToken || StartsEnclosingDeclaration())
         {
-            Diagnostics.ReportUnexpectedToken(Current.Location, Current.Kind, SyntaxKind.IdentifierToken);
-            return new MissingExpressionSyntax(new SyntaxToken(
-                SyntaxKind.IdentifierToken,
-                new TextLocation(Current.Location.Source, new TextSpan(Current.Location.Span.Start, 0)),
-                string.Empty,
-                IsMissing: true));
+            return new MissingExpressionSyntax(MissingToken(SyntaxKind.IdentifierToken));
         }
 
         if (Current.Kind == SyntaxKind.CastKeyword)
@@ -2100,13 +2198,16 @@ internal sealed class Parser
         {
             SyntaxToken newKeyword = NextToken();
             ExpressionSyntax? allocator = null;
+            SyntaxToken? allocatorOpen = null, allocatorClose = null;
             if (Current.Kind == SyntaxKind.OpenParenthesisToken)
             {
-                NextToken();
+                allocatorOpen = NextToken();
                 allocator = ParseExpression();
-                MatchToken(SyntaxKind.CloseParenthesisToken);
+                allocatorClose = MatchToken(SyntaxKind.CloseParenthesisToken);
             }
-            TypeSyntax type = ParseType(allowArraySuffix: false);
+            TypeSyntax type = StartsEnclosingDeclaration()
+                ? new NamedTypeSyntax([MissingToken(SyntaxKind.IdentifierToken)], [])
+                : ParseType(allowArraySuffix: false);
 
             if (Current.Kind == SyntaxKind.OpenBracketToken)
             {
@@ -2120,7 +2221,7 @@ internal sealed class Parser
                     openBracket,
                     dimensions,
                     dimensionCommas,
-                    closeBracket) { Allocator = allocator };
+                    closeBracket) { Allocator = allocator, AllocatorOpenParenthesis = allocatorOpen, AllocatorCloseParenthesis = allocatorClose };
             }
 
             SyntaxKind closeKind = Current.Kind switch
@@ -2140,7 +2241,7 @@ internal sealed class Parser
                 openDelimiter,
                 arguments,
                 commas,
-                closeDelimiter) { Allocator = allocator };
+                closeDelimiter) { Allocator = allocator, AllocatorOpenParenthesis = allocatorOpen, AllocatorCloseParenthesis = allocatorClose };
         }
 
         if (Current.Kind == SyntaxKind.FreeKeyword)
@@ -2152,7 +2253,7 @@ internal sealed class Parser
             return new FreeExpressionSyntax(freeKeyword, openParenthesis, pointer, closeParenthesis);
         }
 
-        if ((IsBuiltinTypeKeyword(Current.Kind) &&
+        if ((Current.Kind != SyntaxKind.VoidKeyword && SyntaxFacts.IsPrimitiveTypeKeyword(Current.Kind) &&
              Peek(1).Kind is SyntaxKind.OpenBracketToken or SyntaxKind.StarToken) ||
             Current.Kind == SyntaxKind.AtomicKeyword)
         {
@@ -2251,7 +2352,7 @@ internal sealed class Parser
         return Peek(offset).Kind == SyntaxKind.FatArrowToken;
     }
 
-    private LambdaExpressionSyntax ParseArrowLambdaExpression()
+    private LambdaExpressionSyntax ParseArrowLambdaExpression(bool asyncLambda)
     {
         SyntaxToken? openBracket = null;
         SyntaxToken? closeBracket = null;
@@ -2277,7 +2378,7 @@ internal sealed class Parser
         SyntaxToken close = MatchToken(SyntaxKind.CloseParenthesisToken);
         SyntaxToken arrow = MatchToken(SyntaxKind.FatArrowToken);
         return new LambdaExpressionSyntax(openBracket, captures.ToImmutable(), captureCommas.ToImmutable(),
-            closeBracket, null, null, open, parameters, commas, close, arrow, ParseBlockStatement());
+            closeBracket, null, null, open, parameters, commas, close, arrow, ParseCallableBody(asyncLambda, isInstance: false));
     }
 
     private TypeSyntax ParseAllocationElementSuffixes(TypeSyntax type) =>
@@ -2285,9 +2386,18 @@ internal sealed class Parser
 
     private bool IsVariableDeclaration()
     {
-        int offset = Current.Kind is SyntaxKind.ConstKeyword or SyntaxKind.ReadonlyKeyword ? 1 : 0;
+        int offset = 0;
+        if (Current.Kind is SyntaxKind.ConstKeyword or SyntaxKind.ReadonlyKeyword) offset++;
+        if (Peek(offset).Kind == SyntaxKind.VarKeyword) return true;
+        return TryScanDeclarationType(ref offset, out _) && FunctionParameterListOffset(offset + 1) < 0;
+    }
+
+    // On success offset points to the declarator name. Both local declaration
+    // lookahead and block recovery use the same qualified, generic and pointer forms.
+    private bool TryScanDeclarationType(ref int offset, out bool continuedAfterDot)
+    {
+        continuedAfterDot = false;
         SyntaxKind firstKind = Peek(offset).Kind;
-        if (firstKind == SyntaxKind.VarKeyword) return true;
         if (!SyntaxFacts.IsTypeName(firstKind))
         {
             return false;
@@ -2324,6 +2434,9 @@ internal sealed class Parser
             while (Peek(offset).Kind == SyntaxKind.DotToken &&
                    Peek(offset + 1).Kind == SyntaxKind.IdentifierToken)
             {
+                SyntaxToken dot = Peek(offset);
+                SyntaxToken part = Peek(offset + 1);
+                continuedAfterDot |= HasInterveningLineBreak(dot, part);
                 offset += 2;
             }
         }
@@ -2398,32 +2511,33 @@ internal sealed class Parser
         return Peek(offset).Kind == kind;
     }
 
-    private static bool IsBuiltinTypeKeyword(SyntaxKind kind) => kind is
-        SyntaxKind.BoolKeyword or
-        SyntaxKind.ByteKeyword or
-        SyntaxKind.CharKeyword or
-        SyntaxKind.SByteKeyword or
-        SyntaxKind.ShortKeyword or
-        SyntaxKind.UShortKeyword or
-        SyntaxKind.IntKeyword or
-        SyntaxKind.UIntKeyword or
-        SyntaxKind.LongKeyword or
-        SyntaxKind.ULongKeyword or
-        SyntaxKind.FloatKeyword or
-        SyntaxKind.DoubleKeyword or
-        SyntaxKind.NIntKeyword or
-        SyntaxKind.NUIntKeyword or
-        SyntaxKind.CLongKeyword or
-        SyntaxKind.CULongKeyword;
+    private static bool HasInterveningLineBreak(SyntaxToken left, SyntaxToken right) =>
+        left.Location.Span.End < right.Location.Span.Start &&
+        left.Location.Source.GetLinePosition(left.Location.Span.End).Line !=
+        right.Location.Source.GetLinePosition(right.Location.Span.Start).Line;
 
-    private SyntaxToken MatchToken(SyntaxKind kind)
+    private SyntaxToken ParseMemberName() => Current.Kind == SyntaxKind.IdentifierToken &&
+        HasInterveningLineBreak(Peek(-1), Current) && StartsEnclosingDeclaration()
+        ? MissingToken(SyntaxKind.IdentifierToken) : MatchToken(SyntaxKind.IdentifierToken);
+
+    private SyntaxToken MatchToken(SyntaxKind kind) =>
+        Current.Kind == kind ? NextToken() : MissingToken(kind);
+
+    private SyntaxToken MissingToken(SyntaxKind kind)
     {
-        if (Current.Kind == kind)
+        if (AtKeywordCursor)
         {
-            return NextToken();
+            if (SyntaxFacts.IsKeyword(kind)) Offer(SyntaxFacts.GetKeywordTexts().Single(word => SyntaxFacts.GetKeywordKind(word) == kind));
+            throw new CursorReached();
         }
-
-        Diagnostics.ReportUnexpectedToken(Current.Location, Current.Kind, kind);
+        if (_position > 0 && (Current.Kind == kind ||
+            HasInterveningLineBreak(Peek(-1), Current) && StartsEnclosingDeclaration()))
+        {
+            var previous = Peek(-1).Location;
+            var insertion = new TextLocation(previous.Source, new TextSpan(previous.Span.End, 0));
+            Diagnostics.Report(insertion, $"expected '{kind}' before the following declaration", DiagnosticIds.UnexpectedToken);
+        }
+        else Diagnostics.ReportUnexpectedToken(Current.Location, Current.Kind, kind);
         return new SyntaxToken(
             kind,
             new TextLocation(Current.Location.Source, new TextSpan(Current.Location.Span.Start, 0)),
@@ -2433,6 +2547,8 @@ internal sealed class Parser
 
     private SyntaxToken NextToken()
     {
+        if (AtKeywordCursor) throw new CursorReached();
+        if (_keywordCursor is not null) _completionCancellation.ThrowIfCancellationRequested();
         SyntaxToken current = Current;
         _position++;
         return current;

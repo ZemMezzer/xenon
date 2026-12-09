@@ -11,6 +11,8 @@ public enum SymbolDisplayFormat
     Declaration,
     /// <summary>Qualified member name and parameter types, without return type or parameter names.</summary>
     Diagnostic,
+    /// <summary>Member signature followed by its declared generic constraints.</summary>
+    ConstrainedSignature,
 }
 
 /// <summary>Compiler-owned formatting for symbols. Embedded types always use the type display API.</summary>
@@ -20,6 +22,20 @@ public static class SymbolDisplay
     {
         ArgumentNullException.ThrowIfNull(symbol);
         if (!Enum.IsDefined(format)) throw new ArgumentOutOfRangeException(nameof(format));
+        if (format == SymbolDisplayFormat.ConstrainedSignature)
+        {
+            IEnumerable<GenericParameterSymbol> parameters = symbol switch
+            {
+                FunctionSymbol function => function.TypeParameters,
+                StructTypeSymbol structure => structure.TypeParameters,
+                InterfaceTypeSymbol contract => contract.TypeParameters,
+                _ => [],
+            };
+            return ToDisplayString(symbol, SymbolDisplayFormat.Signature) + string.Concat(parameters
+                .Where(parameter => !parameter.Constraints.IsEmpty)
+                .Select(parameter => $" where {parameter.Name} : {string.Join(", ", parameter.Constraints.Select(
+                    constraint => ToDisplayString(constraint.Target, SymbolDisplayFormat.ShortName)))}"));
+        }
 
         bool qualified = format is SymbolDisplayFormat.QualifiedName or SymbolDisplayFormat.QualifiedSignature or SymbolDisplayFormat.Diagnostic;
         TypeDisplayFormat typeFormat = format is SymbolDisplayFormat.QualifiedName or SymbolDisplayFormat.QualifiedSignature
@@ -90,12 +106,33 @@ public static class SymbolDisplay
         return string.Join('.', parts);
     }
 
-    private static string Function(FunctionSymbol function, string name, TypeDisplayFormat format, bool diagnostic)
+    /// <summary>A member-style extension call supplies its receiver before the visible argument list.</summary>
+    public static string CallSignature(Symbol symbol, bool receiverSupplied = false,
+        GenericParameterSymbol? templateReceiver = null) => symbol switch
+    {
+        FunctionSymbol { IsExtension: true } function when receiverSupplied =>
+            Function(function, GetName(function, false), TypeDisplayFormat.Short, diagnostic: false, receiverSupplied: true),
+        TemplateMethodRequirementSymbol method => TemplateMethod(method, method.Name, TypeDisplayFormat.Short, false, templateReceiver),
+        TemplateIndexerRequirementSymbol indexer => Indexer(indexer.Type, indexer.Parameters, indexer.IsReadonly,
+            indexer.Name, TypeDisplayFormat.Short, false, templateReceiver),
+        TemplatePropertyRequirementSymbol property => Accessor(property.Type, property.IsReadonly, property.Name,
+            TypeDisplayFormat.Short, templateReceiver),
+        TemplateConstructorRequirementSymbol constructor when templateReceiver is not null =>
+            $"{templateReceiver.Name}({Parameters(constructor.Parameters, TypeDisplayFormat.Short, true, templateReceiver)})",
+        _ => symbol.ToDisplayString(SymbolDisplayFormat.Signature),
+    };
+
+    public static string ParameterDisplay(ParameterSymbol parameter, GenericParameterSymbol? templateReceiver = null) =>
+        $"{VariableType(parameter.Type, parameter.IsReadonly, TypeDisplayFormat.Short, templateReceiver)} {parameter.Name}";
+
+    private static string Function(FunctionSymbol function, string name, TypeDisplayFormat format, bool diagnostic,
+        bool receiverSupplied = false)
     {
         if (!function.TypeParameters.IsEmpty)
             name += $"<{string.Join(", ", function.TypeParameters.Select(parameter => parameter.Name))}>";
-        string receiverModifier = function.IsExtension && !diagnostic ? "this " : "";
-        string signature = $"{name}({receiverModifier}{Parameters(function.Parameters, format, !diagnostic)})";
+        string receiverModifier = function.IsExtension && !receiverSupplied && !diagnostic ? "this " : "";
+        var parameters = receiverSupplied ? function.Parameters.RemoveAt(0) : function.Parameters;
+        string signature = $"{name}({receiverModifier}{Parameters(parameters, format, !diagnostic)})";
         if (diagnostic) return signature;
         if (function.FunctionKind is FunctionKind.Constructor or FunctionKind.Destructor ||
             function.AllocationOperation != AllocationOperation.None)
@@ -104,14 +141,15 @@ public static class SymbolDisplay
                (function.IsReadonly ? "readonly " : "") + signature;
     }
 
-    private static string Accessor(TypeSymbol type, bool isReadonly, string name, TypeDisplayFormat format) =>
-        $"{type.ToDisplayString(format)} {(isReadonly ? "readonly " : "")}{name}";
+    private static string Accessor(TypeSymbol type, bool isReadonly, string name, TypeDisplayFormat format,
+        GenericParameterSymbol? templateReceiver = null) =>
+        $"{type.ToDisplayString(format, templateReceiver)} {(isReadonly ? "readonly " : "")}{name}";
 
     private static string Indexer(TypeSymbol type, ImmutableArray<ParameterSymbol> parameters, bool isReadonly,
-        string name, TypeDisplayFormat format, bool diagnostic)
+        string name, TypeDisplayFormat format, bool diagnostic, GenericParameterSymbol? templateReceiver = null)
     {
-        string signature = $"{name}[{Parameters(parameters, format, !diagnostic)}]";
-        return diagnostic ? signature : Accessor(type, isReadonly, signature, format);
+        string signature = $"{name}[{Parameters(parameters, format, !diagnostic, templateReceiver)}]";
+        return diagnostic ? signature : Accessor(type, isReadonly, signature, format, templateReceiver);
     }
 
     private static string SyntheticMethod(SyntheticMemberSymbol member, string name,
@@ -122,21 +160,23 @@ public static class SymbolDisplay
     }
 
     private static string TemplateMethod(TemplateMethodRequirementSymbol method, string name,
-        TypeDisplayFormat format, bool diagnostic)
+        TypeDisplayFormat format, bool diagnostic, GenericParameterSymbol? templateReceiver = null)
     {
-        string signature = $"{name}({Parameters(method.Parameters, format, !diagnostic)})";
-        return diagnostic ? signature : $"{method.ReturnType.ToDisplayString(format)} " +
+        string signature = $"{name}({Parameters(method.Parameters, format, !diagnostic, templateReceiver)})";
+        return diagnostic ? signature : $"{method.ReturnType.ToDisplayString(format, templateReceiver)} " +
             (method.IsReadonly ? "readonly " : "") + signature;
     }
 
-    private static string Parameters(ImmutableArray<ParameterSymbol> parameters, TypeDisplayFormat format, bool includeNames) =>
+    private static string Parameters(ImmutableArray<ParameterSymbol> parameters, TypeDisplayFormat format, bool includeNames,
+        GenericParameterSymbol? templateReceiver = null) =>
         string.Join(", ", parameters.Select(parameter => includeNames
-            ? $"{VariableType(parameter.Type, parameter.IsReadonly, format)} {parameter.Name}"
-            : parameter.Type.ToDisplayString(format)));
+            ? $"{VariableType(parameter.Type, parameter.IsReadonly, format, templateReceiver)} {parameter.Name}"
+            : parameter.Type.ToDisplayString(format, templateReceiver)));
 
-    private static string VariableType(TypeSymbol type, bool isReadonly, TypeDisplayFormat format)
+    private static string VariableType(TypeSymbol type, bool isReadonly, TypeDisplayFormat format,
+        GenericParameterSymbol? templateReceiver = null)
     {
-        string display = type.ToDisplayString(format);
+        string display = type.ToDisplayString(format, templateReceiver);
         if (!isReadonly) return display;
         // Pointer binding readonly and pointee readonly are independent qualifiers.
         if (type is PointerTypeSymbol) return display + " readonly";

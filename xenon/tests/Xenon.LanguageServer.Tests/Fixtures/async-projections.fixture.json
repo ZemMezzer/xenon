@@ -1,0 +1,430 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Jobs;\nstruct /*@item*/Item { public int N; }\nstruct /*@fault*/Fault { public int Code; }\nstruct /*@task*/Task {\n    public static void operator /*@resolve*/resolve(Task& self, Item value) {}\n    public static void operator /*@reject*/reject(Task& self, Fault error) {}\n    public static bool operator /*@awaiter*/await(readonly Task& self, storage<Item>& outValue, function void() next) { outValue = Item { 1 }; return true; }\n}\nstruct Holder { public Task Task; }\nasync Task /*@make*/Make() { return Item { 1 }; }\nstruct Parent { public virtual async Task /*@asyncSlot*/Run() { return Item { 1 }; } }\nstruct Leaf : Parent { public override async Task /*@asyncImpl*/Run() { return Item { 2 }; } }\nasync Task Work(Holder holder) {\n    var /*@asyncLocal*/created/*@asyncEnd*/ = /*@makeCall*/Make(/*@makeArg*/);\n    var /*@taskLocal*/queued/*@taskEnd*/ = holder./*@taskField*/Task;\n    var /*@awaitLocal*/result/*@awaitEnd*/ = /*@await*/await /*@operand*/created;\n    var /*@opLocal*/queuedResult/*@opEnd*/ = /*@secondAwait*/await /*@opOperand*/queued;\n    return result;\n}\nvoid Reset(Task pending, Item payload) { /*@taskResolve*/resolve(pending, /*@taskArg*/payload); }\nint Plain(int value) { return /*@plain*/value; }\nvoid Complete(Task job, Item value, Fault error) {\n    /*@resolveCall*/resolve(job, /*@resolveArg*/value);\n    /*@rejectCall*/reject(job, /*@rejectArg*/error);\n}\nint Inspect(Fault value) {\n    try { throw value; }\n    catch (readonly Fault& /*@err*/error) { var /*@catchLocal*/copy/*@catchEnd*/ = /*@errUse*/error; return copy.Code; }\n    return 0;\n}\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "c-opOperand",
+          "method": "compiler",
+          "at": "opOperand"
+        },
+        {
+          "id": "co-opOperand",
+          "method": "textDocument/completion",
+          "at": "opOperand",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "c-plain",
+          "at": "plain",
+          "method": "compiler"
+        },
+        {
+          "id": "c-taskArg",
+          "at": "taskArg",
+          "method": "compiler"
+        },
+        {
+          "id": "c-taskResolve",
+          "at": "taskResolve",
+          "method": "compiler",
+          "callSite": true
+        },
+        {
+          "id": "c-fault",
+          "at": "fault",
+          "method": "compiler"
+        },
+        {
+          "id": "c-item",
+          "method": "compiler",
+          "at": "item"
+        },
+        {
+          "id": "c-task",
+          "method": "compiler",
+          "at": "task",
+          "compilerFacts": true
+        },
+        {
+          "id": "c-resolve",
+          "method": "compiler",
+          "at": "resolve"
+        },
+        {
+          "id": "c-reject",
+          "method": "compiler",
+          "at": "reject"
+        },
+        {
+          "id": "c-awaiter",
+          "method": "compiler",
+          "at": "awaiter"
+        },
+        {
+          "id": "c-make",
+          "method": "compiler",
+          "at": "make"
+        },
+        {
+          "id": "c-asyncSlot",
+          "method": "compiler",
+          "at": "asyncSlot"
+        },
+        {
+          "id": "c-asyncImpl",
+          "method": "compiler",
+          "at": "asyncImpl"
+        },
+        {
+          "id": "c-asyncLocal",
+          "method": "compiler",
+          "at": "asyncLocal"
+        },
+        {
+          "id": "c-makeCall",
+          "method": "compiler",
+          "at": "makeCall",
+          "callSite": true
+        },
+        {
+          "id": "c-makeArg",
+          "method": "compiler",
+          "at": "makeArg"
+        },
+        {
+          "id": "c-taskLocal",
+          "method": "compiler",
+          "at": "taskLocal"
+        },
+        {
+          "id": "c-taskField",
+          "method": "compiler",
+          "at": "taskField"
+        },
+        {
+          "id": "c-awaitLocal",
+          "method": "compiler",
+          "at": "awaitLocal"
+        },
+        {
+          "id": "c-await",
+          "method": "compiler",
+          "at": "await"
+        },
+        {
+          "id": "c-operand",
+          "method": "compiler",
+          "at": "operand"
+        },
+        {
+          "id": "c-opLocal",
+          "method": "compiler",
+          "at": "opLocal"
+        },
+        {
+          "id": "c-secondAwait",
+          "method": "compiler",
+          "at": "secondAwait"
+        },
+        {
+          "id": "c-resolveCall",
+          "method": "compiler",
+          "at": "resolveCall",
+          "callSite": true
+        },
+        {
+          "id": "c-resolveArg",
+          "method": "compiler",
+          "at": "resolveArg"
+        },
+        {
+          "id": "c-rejectCall",
+          "method": "compiler",
+          "at": "rejectCall",
+          "callSite": true
+        },
+        {
+          "id": "c-rejectArg",
+          "method": "compiler",
+          "at": "rejectArg"
+        },
+        {
+          "id": "c-err",
+          "method": "compiler",
+          "at": "err"
+        },
+        {
+          "id": "c-catchLocal",
+          "method": "compiler",
+          "at": "catchLocal"
+        },
+        {
+          "id": "c-errUse",
+          "method": "compiler",
+          "at": "errUse"
+        },
+        {
+          "id": "co-makeCall",
+          "method": "textDocument/completion",
+          "at": "makeCall",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "co-taskField",
+          "method": "textDocument/completion",
+          "at": "taskField",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "co-resolveCall",
+          "method": "textDocument/completion",
+          "at": "resolveCall",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "co-rejectCall",
+          "method": "textDocument/completion",
+          "at": "rejectCall",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "co-operand",
+          "method": "textDocument/completion",
+          "at": "operand",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "sig-makeCall",
+          "method": "textDocument/signatureHelp",
+          "at": "makeArg",
+          "direct": true
+        },
+        {
+          "id": "sig-resolveCall",
+          "method": "textDocument/signatureHelp",
+          "at": "resolveArg",
+          "direct": true
+        },
+        {
+          "id": "sig-rejectCall",
+          "method": "textDocument/signatureHelp",
+          "at": "rejectArg",
+          "direct": true
+        },
+        {
+          "id": "typeDefinition-await",
+          "method": "textDocument/typeDefinition",
+          "at": "await",
+          "direct": true
+        },
+        {
+          "id": "typeDefinition-errUse",
+          "method": "textDocument/typeDefinition",
+          "at": "errUse",
+          "direct": true
+        },
+        {
+          "id": "impl-asyncSlot",
+          "method": "textDocument/implementation",
+          "at": "asyncSlot",
+          "direct": true
+        },
+        {
+          "id": "rename-resolve",
+          "method": "textDocument/rename",
+          "at": "resolve",
+          "newName": "Changed",
+          "direct": true,
+          "errorCode": -32602
+        },
+        {
+          "id": "rename-reject",
+          "method": "textDocument/rename",
+          "at": "reject",
+          "newName": "Changed",
+          "direct": true,
+          "errorCode": -32602
+        },
+        {
+          "id": "rename-awaiter",
+          "method": "textDocument/rename",
+          "at": "awaiter",
+          "newName": "Changed",
+          "direct": true,
+          "errorCode": -32602
+        },
+        {
+          "id": "rename-await",
+          "method": "textDocument/rename",
+          "at": "await",
+          "newName": "Changed",
+          "direct": true,
+          "errorCode": -32602
+        },
+        {
+          "id": "ws-Make",
+          "method": "workspace/symbol",
+          "search": "Make",
+          "direct": true
+        },
+        {
+          "id": "ws-Task",
+          "method": "workspace/symbol",
+          "search": "Task",
+          "direct": true
+        },
+        {
+          "id": "ws-operator-resolve",
+          "method": "workspace/symbol",
+          "search": "operator resolve",
+          "direct": true
+        },
+        {
+          "id": "ws-operator-reject",
+          "method": "workspace/symbol",
+          "search": "operator reject",
+          "direct": true
+        },
+        {
+          "id": "ws-operator-await",
+          "method": "workspace/symbol",
+          "search": "operator await",
+          "direct": true
+        },
+        {
+          "id": "outline",
+          "method": "textDocument/documentSymbol",
+          "direct": true
+        },
+        {
+          "id": "tokens",
+          "method": "textDocument/semanticTokens/full",
+          "direct": true
+        },
+        {
+          "id": "hint-asyncEnd",
+          "method": "inlayHints",
+          "at": "asyncEnd",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        },
+        {
+          "id": "hint-taskEnd",
+          "method": "inlayHints",
+          "at": "taskEnd",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        },
+        {
+          "id": "hint-awaitEnd",
+          "method": "inlayHints",
+          "at": "awaitEnd",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        },
+        {
+          "id": "hint-opEnd",
+          "method": "inlayHints",
+          "at": "opEnd",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        },
+        {
+          "id": "hint-catchEnd",
+          "method": "inlayHints",
+          "at": "catchEnd",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        },
+        {
+          "id": "co-plain",
+          "at": "plain",
+          "method": "textDocument/completion",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "sig-taskResolve",
+          "method": "textDocument/signatureHelp",
+          "at": "taskArg",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Jobs;\nstruct /*@item*/Item { public int N; }\nstruct /*@fault*/Fault { public int Code; }\nstruct /*@task*/Task {\n    public static void operator /*@resolve*/resolve(Task& self, Item value) {}\n    public static void operator /*@reject*/reject(Task& self, Fault error) {}\n    public static bool operator /*@awaiter*/await(readonly Task& self, storage<Item>& outValue, function void() next) { outValue = Item { 1 }; return true; }\n}\nstruct Holder { public Task Task; }\nTask /*@make*/Make() { return /*@bad*/Item { 1 }; }\nstruct Parent { public virtual async Task /*@asyncSlot*/Run() { return Item { 1 }; } }\nstruct Leaf : Parent { public override async Task /*@asyncImpl*/Run() { return Item { 2 }; } }\nasync Task Work(Holder holder) {\n    var /*@asyncLocal*/created/*@asyncEnd*/ = /*@makeCall*/Make(/*@makeArg*/);\n    var /*@taskLocal*/queued/*@taskEnd*/ = holder./*@taskField*/Task;\n    var /*@awaitLocal*/result/*@awaitEnd*/ = /*@await*/await /*@operand*/created;\n    var /*@opLocal*/queuedResult/*@opEnd*/ = /*@secondAwait*/await queued;\n    return result;\n}\nvoid Reset(Task pending, Item payload) { /*@taskResolve*/resolve(pending, /*@taskArg*/payload); }\nint Plain(int value) { return /*@plain*/value; }\nvoid Complete(Task job, Item value, Fault error) {\n    /*@resolveCall*/resolve(job, /*@resolveArg*/value);\n    /*@rejectCall*/reject(job, /*@rejectArg*/error);\n}\nint Inspect(Fault value) {\n    try { throw value; }\n    catch (readonly Fault& /*@err*/error) { var /*@catchLocal*/copy/*@catchEnd*/ = /*@errUse*/error; return copy.Code; }\n    return 0;\n}\n",
+      "queries": [
+        {
+          "id": "c-invalid-async",
+          "method": "compiler",
+          "at": "bad"
+        },
+        {
+          "id": "invalid-async",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Jobs;\nstruct /*@item*/Item { public int N; }\nstruct /*@fault*/Fault { public int Code; }\nstruct /*@task*/Task {\n    public static void operator /*@resolve*/resolve(Task& self, Item value) {}\n    public static void operator /*@reject*/reject(Task& self, Fault error) {}\n    public static bool operator /*@awaiter*/await(readonly Task& self, storage<Item>& outValue, function void() next) { outValue = Item { 1 }; return true; }\n}\nstruct Holder { public Task Task; }\nasync /*@bad*/Fault /*@make*/Make() { /*@badReturn*/return Item { 1 }; }\nstruct Parent { public virtual async Task /*@asyncSlot*/Run() { return Item { 1 }; } }\nstruct Leaf : Parent { public override async Task /*@asyncImpl*/Run() { return Item { 2 }; } }\nasync Task Work(Holder holder) {\n    var /*@asyncLocal*/created/*@asyncEnd*/ = /*@makeCall*/Make(/*@makeArg*/);\n    var /*@taskLocal*/queued/*@taskEnd*/ = holder./*@taskField*/Task;\n    var /*@awaitLocal*/result/*@awaitEnd*/ = /*@await*/await /*@operand*/created;\n    var /*@opLocal*/queuedResult/*@opEnd*/ = /*@secondAwait*/await queued;\n    return result;\n}\nvoid Reset(Task pending, Item payload) { /*@taskResolve*/resolve(pending, /*@taskArg*/payload); }\nint Plain(int value) { return /*@plain*/value; }\nvoid Complete(Task job, Item value, Fault error) {\n    /*@resolveCall*/resolve(job, /*@resolveArg*/value);\n    /*@rejectCall*/reject(job, /*@rejectArg*/error);\n}\nint Inspect(Fault value) {\n    try { throw value; }\n    catch (readonly Fault& /*@err*/error) { var /*@catchLocal*/copy/*@catchEnd*/ = /*@errUse*/error; return copy.Code; }\n    return 0;\n}\n",
+      "queries": [
+        {
+          "id": "c-invalid-task",
+          "method": "compiler",
+          "at": "badReturn"
+        },
+        {
+          "id": "invalid-task",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Jobs;\nstruct /*@item*/Item { public int N; }\nstruct /*@fault*/Fault { public int Code; }\nstruct /*@task*/Task {\n    public static void operator /*@resolve*/resolve(Task& self, Item value) {}\n    public static void operator /*@reject*/reject(Task& self, Fault error) {}\n    public static bool operator /*@awaiter*/await(readonly Task& self, storage<Item>& outValue, function void() next) { outValue = Item { 1 }; return true; }\n}\nstruct Holder { public Task Task; }\nasync Task /*@make*/Make() { return Item { 1 }; }\nstruct Parent { public virtual async Task /*@asyncSlot*/Run() { return Item { 1 }; } }\nstruct Leaf : Parent { public override async Task /*@asyncImpl*/Run() { return Item { 2 }; } }\nasync Task Work(Holder holder) {\n    var /*@asyncLocal*/created/*@asyncEnd*/ = /*@makeCall*/Make(/*@makeArg*/);\n    var /*@taskLocal*/queued/*@taskEnd*/ = holder./*@taskField*/Task;\n    var /*@awaitLocal*/result/*@awaitEnd*/ = /*@await*/await /*@operand*/created;\n    var /*@opLocal*/queuedResult/*@opEnd*/ = /*@secondAwait*/await queued;\n    return result;\n}\nvoid Reset(Task pending, Item payload) { /*@taskResolve*/resolve(pending, /*@taskArg*/payload); }\nint Plain(int value) { return /*@plain*/value; }\nvoid Complete(Task job, Item value, Fault error) {\n    /*@resolveCall*/resolve(job, /*@bad*/error);\n    /*@rejectCall*/reject(job, /*@rejectArg*/error);\n}\nint Inspect(Fault value) {\n    try { throw value; }\n    catch (readonly Fault& /*@err*/error) { var /*@catchLocal*/copy/*@catchEnd*/ = /*@errUse*/error; return copy.Code; }\n    return 0;\n}\n",
+      "queries": [
+        {
+          "id": "c-invalid-resolve",
+          "method": "compiler",
+          "at": "bad"
+        },
+        {
+          "id": "invalid-resolve",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Jobs;\nstruct /*@item*/Item { public int N; }\nstruct /*@fault*/Fault { public int Code; }\nstruct /*@task*/Task {\n    public static void operator /*@resolve*/resolve(Task& self, Item value) {}\n    public static void operator /*@reject*/reject(Task& self, Fault error) {}\n    public static bool operator /*@awaiter*/await(readonly Task& self, storage<Item>& outValue, function void() next) { outValue = Item { 1 }; return true; }\n}\nstruct Holder { public Task Task; }\nasync Task /*@make*/Make() { return Item { 1 }; }\nstruct Parent { public virtual async Task /*@asyncSlot*/Run() { return Item { 1 }; } }\nstruct Leaf : Parent { public override async Task /*@asyncImpl*/Run() { return Item { 2 }; } }\nasync Task Work(Holder holder) {\n    var /*@asyncLocal*/created/*@asyncEnd*/ = /*@makeCall*/Make(/*@makeArg*/);\n    var /*@taskLocal*/queued/*@taskEnd*/ = holder./*@taskField*/Task;\n    var /*@awaitLocal*/result/*@awaitEnd*/ = /*@await*/await /*@operand*/created;\n    var /*@opLocal*/queuedResult/*@opEnd*/ = /*@secondAwait*/await queued;\n    return result;\n}\nvoid Reset(Task pending, Item payload) { /*@taskResolve*/resolve(pending, /*@taskArg*/payload); }\nint Plain(int value) { return /*@plain*/value; }\nvoid Complete(Task job, Item value, Fault error) {\n    /*@resolveCall*/resolve(job, /*@resolveArg*/value);\n    /*@rejectCall*/reject(job, /*@bad*/value);\n}\nint Inspect(Fault value) {\n    try { throw value; }\n    catch (readonly Fault& /*@err*/error) { var /*@catchLocal*/copy/*@catchEnd*/ = /*@errUse*/error; return copy.Code; }\n    return 0;\n}\n",
+      "queries": [
+        {
+          "id": "c-invalid-reject",
+          "method": "compiler",
+          "at": "bad"
+        },
+        {
+          "id": "invalid-reject",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}

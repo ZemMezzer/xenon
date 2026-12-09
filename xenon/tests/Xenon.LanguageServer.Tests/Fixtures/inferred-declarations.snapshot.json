@@ -1,0 +1,205 @@
+{
+  "compiler-initializer-constructors": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "CallExpression",
+      "symbol": "Unit(int value)",
+      "text": "Unit(3)"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "constructed",
+    "symbol": "Unit constructed",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 490
+  },
+  "hint-from-constructors": [
+    {
+      "position": 501,
+      "type": "Unit"
+    }
+  ],
+  "compiler-initializer-enums": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "NameExpression",
+      "symbol": "Mode mode",
+      "text": "mode"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "enumeration",
+    "symbol": "Mode enumeration",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 521
+  },
+  "hint-from-enums": [
+    {
+      "position": 532,
+      "type": "Mode"
+    }
+  ],
+  "compiler-initializer-free-functions": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "CallExpression",
+      "symbol": "Unit Create()",
+      "text": "Create()"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "ordinary",
+    "symbol": "Unit ordinary",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 582
+  },
+  "hint-from-free-functions": [
+    {
+      "position": 590,
+      "type": "Unit"
+    }
+  ],
+  "compiler-initializer-access-modifiers": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "NameExpression",
+      "symbol": "Unit Content",
+      "text": "Content"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "visible",
+    "symbol": "Unit visible",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 231
+  },
+  "hint-from-access-modifiers": [
+    {
+      "position": 238,
+      "type": "Unit"
+    }
+  ],
+  "compiler-initializer-extern-declarations": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "CallExpression",
+      "symbol": "Unit ReadNative(int value)",
+      "text": "ReadNative(1)"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "foreign",
+    "symbol": "Unit foreign",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 549
+  },
+  "hint-from-extern-declarations": [
+    {
+      "position": 556,
+      "type": "Unit"
+    }
+  ],
+  "compiler-initializer-property-accessors": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "MemberAccessExpression",
+      "symbol": "int Level",
+      "text": "gauge.Level"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "property",
+    "symbol": "int property",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 611
+  },
+  "hint-from-property-accessors": [
+    {
+      "position": 619,
+      "type": "int"
+    }
+  ],
+  "compiler-initializer-lambda-captures": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "NameExpression",
+      "symbol": "Unit state",
+      "text": "state"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "LambdaExpression",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "captured",
+    "symbol": "Unit captured",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 757
+  },
+  "hint-from-lambda-captures": [
+    {
+      "position": 765,
+      "type": "Unit"
+    }
+  ],
+  "compiler-initializer-loops": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "LiteralExpression",
+      "text": "0"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ForStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "counter",
+    "symbol": "int counter",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 648
+  },
+  "hint-from-loops": [
+    {
+      "position": 655,
+      "type": "int"
+    }
+  ]
+}

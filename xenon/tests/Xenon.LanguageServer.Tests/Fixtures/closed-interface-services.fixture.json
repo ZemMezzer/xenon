@@ -1,0 +1,165 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace GenericViews;\nstruct /*@result*/Item { public int N; }\ninterface /*@decl*/Reader<T> { T /*@member*/Read(int key); }\nstruct /*@impl*/Items : /*@bound*/Reader<Item> { public Item Read(int key) { return Item { key }; } }\nstruct /*@numbers*/Numbers : /*@intBound*/Reader<int> { public int Read(int key) { return key; } }\nItem Use(/*@use*/Reader<Item>& source) { var /*@inferred*/value/*@hint*/ = source./*@call*/Read(/*@arg*/0); return value; }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-numbers",
+          "method": "compiler",
+          "at": "numbers"
+        },
+        {
+          "id": "compiler-result",
+          "method": "compiler",
+          "at": "result"
+        },
+        {
+          "id": "compiler-decl",
+          "method": "compiler",
+          "at": "decl"
+        },
+        {
+          "id": "compiler-member",
+          "method": "compiler",
+          "at": "member"
+        },
+        {
+          "id": "compiler-impl",
+          "method": "compiler",
+          "at": "impl"
+        },
+        {
+          "id": "compiler-bound",
+          "method": "compiler",
+          "at": "bound"
+        },
+        {
+          "id": "compiler-intBound",
+          "method": "compiler",
+          "at": "intBound"
+        },
+        {
+          "id": "compiler-use",
+          "method": "compiler",
+          "at": "use"
+        },
+        {
+          "id": "compiler-inferred",
+          "method": "compiler",
+          "at": "inferred"
+        },
+        {
+          "id": "compiler-call",
+          "method": "compiler",
+          "at": "call",
+          "callSite": true
+        },
+        {
+          "id": "compiler-arg",
+          "method": "compiler",
+          "at": "arg"
+        },
+        {
+          "id": "hover",
+          "method": "textDocument/hover",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "definition",
+          "method": "textDocument/definition",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "type",
+          "method": "textDocument/typeDefinition",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "references",
+          "method": "textDocument/references",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "tokens",
+          "method": "textDocument/semanticTokens/full",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "outline",
+          "method": "textDocument/documentSymbol",
+          "direct": true
+        },
+        {
+          "id": "implementation",
+          "method": "textDocument/implementation",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "rename",
+          "method": "textDocument/rename",
+          "at": "use",
+          "direct": true,
+          "newName": "RenamedReader"
+        },
+        {
+          "id": "completion",
+          "method": "textDocument/completion",
+          "at": "use",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "workspace",
+          "method": "workspace/symbol",
+          "direct": true,
+          "search": "Reader"
+        },
+        {
+          "id": "signature",
+          "method": "textDocument/signatureHelp",
+          "at": "arg",
+          "direct": true
+        },
+        {
+          "id": "hints",
+          "method": "inlayHints",
+          "at": "hint",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        },
+        {
+          "id": "open-implementations",
+          "method": "textDocument/implementation",
+          "at": "decl",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace GenericViews;\nstruct /*@result*/Item { public int N; }\ninterface /*@decl*/Reader<T> { T /*@member*/Read(int key); }\nstruct /*@impl*/Items : /*@bound*/Reader<Item> { public Item Read(int key) { return Item { key }; } }\nstruct /*@numbers*/Numbers : /*@intBound*/Reader<int> { public int Read(int key) { return key; } }\nItem Use(/*@use*/Reader</*@invalid*/Missing>& source) { var /*@inferred*/value/*@hint*/ = source./*@call*/Read(/*@arg*/0); return value; }\n",
+      "queries": [
+        {
+          "id": "compiler-invalid",
+          "method": "compiler",
+          "at": "invalid"
+        },
+        {
+          "id": "diagnostics",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}

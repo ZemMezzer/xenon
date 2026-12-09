@@ -1,0 +1,125 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Members;\nstruct Item { public int Value; }\n/*@abstract*/abstract struct /*@generic*/Parent<T> {\n    /*@visibility*/protected internal Item stored;\n    public virtual Item /*@virtual*/Read(int i) { return stored; }\n    public Item /*@overload*/Read() { return stored; }\n    public /*@static*/static Item Create(int i) { return Item { i }; }\n}\n/*@sealed*/sealed struct Child : /*@parent*/Parent<Item> {\n    public override Item Read(int i) { var inherited/*@hint-field*/ = /*@protected-use*/stored; return inherited; }\n}\nItem Use(Parent<Item>& parent) { return parent./*@dispatch*/Read(/*@overarg*/2); }\nItem Build() { return Parent<Item>./*@factory*/Create(/*@staticarg*/3); }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "method": "compiler",
+          "id": "compiler-generic",
+          "at": "generic",
+          "features": [
+            "generic-types"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-static",
+          "at": "static",
+          "features": [
+            "static-members"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-overload",
+          "at": "overload",
+          "features": [
+            "overloads"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-visibility",
+          "at": "visibility",
+          "features": [
+            "access-modifiers"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-abstract",
+          "at": "abstract",
+          "features": [
+            "inheritance"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-sealed",
+          "at": "sealed",
+          "features": [
+            "inheritance"
+          ]
+        },
+        {
+          "id": "i-parent",
+          "method": "textDocument/implementation",
+          "at": "parent",
+          "features": [
+            "generic-types"
+          ]
+        },
+        {
+          "id": "i-virtual",
+          "method": "textDocument/implementation",
+          "at": "virtual",
+          "features": [
+            "overloads"
+          ]
+        },
+        {
+          "id": "s-staticarg",
+          "method": "textDocument/signatureHelp",
+          "at": "staticarg",
+          "features": [
+            "static-members"
+          ]
+        },
+        {
+          "id": "n-hint-field",
+          "method": "inlayHints",
+          "at": "hint-field",
+          "features": [
+            "access-modifiers"
+          ]
+        },
+        {
+          "id": "h-protected-use",
+          "method": "textDocument/hover",
+          "at": "protected-use",
+          "features": [
+            "access-modifiers"
+          ]
+        },
+        {
+          "id": "s-overarg",
+          "method": "textDocument/signatureHelp",
+          "at": "overarg",
+          "features": [
+            "overloads"
+          ]
+        },
+        {
+          "id": "t-abstract",
+          "method": "textDocument/semanticTokens/full",
+          "at": "abstract",
+          "features": [
+            "inheritance"
+          ]
+        },
+        {
+          "id": "t-sealed",
+          "method": "textDocument/semanticTokens/full",
+          "at": "sealed",
+          "features": [
+            "inheritance"
+          ]
+        }
+      ]
+    }
+  ]
+}

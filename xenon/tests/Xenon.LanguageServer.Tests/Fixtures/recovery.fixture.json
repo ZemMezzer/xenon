@@ -1,0 +1,37 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Solo;\r\nstruct Thing { public int One; public int Two; }\r\nint F(Thing x) { return x./*@cursor*/"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "members",
+          "method": "textDocument/completion",
+          "at": "cursor"
+        },
+        {
+          "id": "errors",
+          "method": "diagnostics"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Solo;\r\nstruct Thing { public int One; public int Two; }\r\nint F(Thing x) { return x./*@cursor*/Two; }",
+      "queries": [
+        {
+          "id": "clean",
+          "method": "diagnostics"
+        },
+        {
+          "id": "field",
+          "method": "textDocument/hover",
+          "at": "cursor"
+        }
+      ]
+    }
+  ]
+}

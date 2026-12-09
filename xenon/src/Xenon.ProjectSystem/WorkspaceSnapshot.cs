@@ -1,4 +1,6 @@
 using System.Collections.Immutable;
+using Xenon.Compiler.Semantics.Symbols;
+using Xenon.Compiler.Text;
 
 namespace Xenon.ProjectSystem;
 
@@ -7,6 +9,7 @@ public sealed class WorkspaceSnapshot
 {
     private readonly ImmutableDictionary<ProjectId, ProjectSnapshot> _projectsById;
     private readonly ImmutableDictionary<DocumentId, DocumentSnapshot> _documentsById;
+    private readonly ImmutableDictionary<SourceFileId, (ProjectId ProjectId, DocumentId DocumentId)> _sourceMap;
     private WorkspaceSymbolIndex? _symbolIndex;
     private WorkspaceReferenceIndex? _referenceIndex;
     private WorkspaceTypeRelationshipIndex? _typeRelationshipIndex;
@@ -14,6 +17,7 @@ public sealed class WorkspaceSnapshot
 
     internal WorkspaceSnapshot(WorkspaceId id, WorkspaceGeneration generation, ProjectId rootProjectId,
         ImmutableArray<ProjectSnapshot> projects, IncrementalAnalysisMetrics metrics,
+        ImmutableDictionary<SourceFileId, (ProjectId ProjectId, DocumentId DocumentId)> sourceMap,
         WorkspaceSymbolIndex? reusableSymbolIndex = null,
         WorkspaceReferenceIndex? reusableReferenceIndex = null)
     {
@@ -22,6 +26,7 @@ public sealed class WorkspaceSnapshot
         RootProjectId = rootProjectId;
         Projects = projects;
         Metrics = metrics;
+        _sourceMap = sourceMap;
         _projectsById = projects.ToImmutableDictionary(project => project.Id);
         _documentsById = projects.SelectMany(project => project.Documents)
             .ToImmutableDictionary(document => document.Id);
@@ -85,19 +90,17 @@ public sealed class WorkspaceSnapshot
     public bool TryGetSymbolId(Xenon.Compiler.Semantics.Symbols.Symbol symbol, out WorkspaceSymbolId id)
     {
         ArgumentNullException.ThrowIfNull(symbol);
-        var sourceMap = Documents.ToDictionary(document => document.SourceFileId,
-            document => (document.ProjectId, document.Id));
-        return WorkspaceIndexBuilder.TryCreateSymbolId(symbol, sourceMap, out id);
+        return WorkspaceIndexBuilder.TryCreateSymbolId(symbol, _sourceMap, out id);
     }
 
     public SourceReference? GetDeclaration(Xenon.Compiler.Semantics.Symbols.Symbol symbol)
     {
         ArgumentNullException.ThrowIfNull(symbol);
-        var sourceMap = Documents.ToDictionary(document => document.SourceFileId,
-            document => (document.ProjectId, document.Id));
-        return symbol.DeclaringSyntaxReferences.Any(reference => sourceMap.ContainsKey(reference.Source.FileId))
-            ? WorkspaceIndexBuilder.CreateDeclarationReference(symbol, sourceMap) : null;
+        return WorkspaceIndexBuilder.FindDeclaration(symbol, _sourceMap);
     }
+
+    internal bool TryGetRelationshipId(Symbol symbol, out WorkspaceSymbolId id) =>
+        TryGetSymbolId(symbol, out id) || WorkspaceIndexBuilder.TryCreateLibraryReferenceId(symbol, out id);
 
     public async Task<WorkspaceTypeRelationshipIndex> GetTypeRelationshipIndexAsync(
         CancellationToken cancellationToken = default)
@@ -130,7 +133,7 @@ public sealed class WorkspaceSnapshot
                 void Add(Xenon.Compiler.Semantics.Symbols.DeclaredTypeSymbol? baseType,
                     TypeRelationshipKind kind)
                 {
-                    if (baseType is not null && TryGetSymbolId(baseType, out WorkspaceSymbolId target))
+                    if (baseType is not null && TryGetRelationshipId(baseType, out WorkspaceSymbolId target))
                         entries.Add(new TypeRelationshipIndexEntry(target, derived, declaration.Value, kind));
                 }
             }
@@ -162,38 +165,22 @@ public sealed class WorkspaceSnapshot
                 SourceReference? declaration = GetDeclaration(structure);
                 if (declaration is null || declaration.Value.ProjectId != project.Id) continue;
 
-                foreach (Xenon.Compiler.Semantics.Symbols.FunctionSymbol method in structure.Methods.Where(
-                             method => ReferenceEquals(method.ContainingSymbol, structure) && method.IsOverride))
+                if (structure.BaseType is { } baseType)
                 {
-                    Xenon.Compiler.Semantics.Symbols.FunctionSymbol? inherited = structure.BaseType?
-                        .VirtualMethods.FirstOrDefault(method.HasSameSignature);
-                    if (inherited is not null) Add(inherited, method, MemberRelationshipKind.Override);
-                }
-                foreach (Xenon.Compiler.Semantics.Symbols.PropertySymbol property in
-                         structure.Properties.Where(property => property.IsOverride))
-                {
-                    Xenon.Compiler.Semantics.Symbols.PropertySymbol? inherited =
-                        structure.BaseType?.FindProperty(property.Name);
-                    if (inherited is not null && Xenon.Compiler.Semantics.Symbols.TypeIdentity.AreSame(
-                            inherited.Type, property.Type))
-                        Add(inherited, property, MemberRelationshipKind.Override);
-                }
-
-                foreach (Xenon.Compiler.Semantics.Symbols.InterfaceTypeSymbol @interface in
-                         structure.ImplementedInterfaces)
-                {
-                    foreach (Xenon.Compiler.Semantics.Symbols.FunctionSymbol required in @interface.Methods)
-                        if (structure.FindInterfaceImplementation(required) is { } implementation)
-                            Add(required, implementation, MemberRelationshipKind.InterfaceImplementation);
-                    foreach (Xenon.Compiler.Semantics.Symbols.InterfacePropertySymbol required in
-                             @interface.Properties)
+                    foreach (FunctionSymbol method in structure.VirtualMethods)
                     {
-                        foreach (Xenon.Compiler.Semantics.Symbols.FunctionSymbol accessor in
-                                 new[] { required.Getter, required.Setter }.OfType<Xenon.Compiler.Semantics.Symbols.FunctionSymbol>())
-                            if (structure.FindInterfaceImplementation(accessor)?.ContainingProperty is { } implementation)
-                                Add(required, implementation, MemberRelationshipKind.InterfaceImplementation);
+                        if (!method.IsOverride || method.ContainingStruct != structure ||
+                            method.VTableSlot is not int slot || slot >= baseType.VirtualMethods.Length) continue;
+                        Add(baseType.VirtualMethods[slot].AssociatedMember, method.AssociatedMember,
+                            MemberRelationshipKind.Override);
                     }
                 }
+
+                foreach (InterfaceTypeSymbol contract in structure.ImplementedInterfaces)
+                    foreach (FunctionSymbol required in contract.AllMethods)
+                        if (structure.FindInterfaceImplementation(required) is { } implementation)
+                            Add(required.AssociatedMember, implementation.AssociatedMember,
+                                MemberRelationshipKind.InterfaceImplementation);
             }
         }
 
@@ -205,10 +192,13 @@ public sealed class WorkspaceSnapshot
         void Add(Xenon.Compiler.Semantics.Symbols.Symbol contract,
             Xenon.Compiler.Semantics.Symbols.Symbol implementation, MemberRelationshipKind kind)
         {
-            bool hasContract = TryGetSymbolId(contract, out WorkspaceSymbolId contractId);
+            bool hasContract = TryGetRelationshipId(contract, out WorkspaceSymbolId contractId);
             bool hasImplementation = TryGetSymbolId(implementation, out WorkspaceSymbolId implementationId);
             if (hasContract && hasImplementation)
+            {
                 entries.Add(new MemberRelationshipIndexEntry(contractId, implementationId, kind));
+                if (!contract.GetOriginalDefinition().IsSourceDefined) nonEditable.Add(implementationId);
+            }
             else if (hasContract)
                 nonEditable.Add(contractId);
             else if (hasImplementation)
@@ -241,7 +231,7 @@ public sealed class WorkspaceSnapshot
     internal WorkspaceSymbolIndex? TryGetCachedSymbolIndex() => Volatile.Read(ref _symbolIndex);
     internal WorkspaceReferenceIndex? TryGetCachedReferenceIndex() => Volatile.Read(ref _referenceIndex);
 
-    private static IEnumerable<Xenon.Compiler.Semantics.Symbols.DeclaredTypeSymbol> EnumerateTypes(
+    internal static IEnumerable<Xenon.Compiler.Semantics.Symbols.DeclaredTypeSymbol> EnumerateTypes(
         Xenon.Compiler.Semantics.Symbols.NamespaceSymbol root)
     {
         foreach (Xenon.Compiler.Semantics.Symbols.DeclaredTypeSymbol type in root.Types)

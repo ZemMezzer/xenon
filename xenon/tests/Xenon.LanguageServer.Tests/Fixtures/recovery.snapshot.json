@@ -1,0 +1,54 @@
+{
+  "members": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "int One · field",
+        "filterText": "One",
+        "insertText": "One",
+        "kind": 5,
+        "label": "One",
+        "sortText": "0_One"
+      },
+      {
+        "detail": "int Two · field",
+        "filterText": "Two",
+        "insertText": "Two",
+        "kind": 5,
+        "label": "Two",
+        "sortText": "0_Two"
+      }
+    ]
+  },
+  "errors": [
+    {
+      "code": "XE1001",
+      "message": "unexpected token 'EndOfFileToken', expected 'CloseBraceToken'",
+      "range": "2:26..2:26",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE1001",
+      "message": "unexpected token 'EndOfFileToken', expected 'IdentifierToken'",
+      "range": "2:26..2:26",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE1001",
+      "message": "unexpected token 'EndOfFileToken', expected 'SemicolonToken'",
+      "range": "2:26..2:26",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "clean": [],
+  "field": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic int Two\n```"
+    },
+    "range": "2:26..2:29"
+  }
+}

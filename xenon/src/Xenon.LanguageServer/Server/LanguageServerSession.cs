@@ -5,6 +5,7 @@ using Xenon.Compiler.Text;
 using Xenon.LanguageServer.Protocol;
 using Xenon.LanguageServer.Text;
 using Xenon.ProjectSystem;
+using static Xenon.LanguageServer.LspParameters;
 
 namespace Xenon.LanguageServer;
 
@@ -47,6 +48,8 @@ public sealed class LanguageServerSession : IAsyncDisposable
     private long _workspaceSetGeneration;
     private long _reloadSequence;
     private bool _pendingSourceReconciliation;
+    private bool _hierarchicalDocumentSymbols;
+    private bool _inlayHints;
     private bool _pendingConfigurationReconciliation;
     private Dictionary<string, XelibFileStamp> _referencedXelibStamps =
         new(DocumentUri.PathComparer);
@@ -131,6 +134,8 @@ public sealed class LanguageServerSession : IAsyncDisposable
                 throw new JsonRpcException(LspErrorCodes.InvalidRequest,
                     "The language server is shutting down."),
             "workspace/symbol" => ExecuteWorkspaceSymbolRequestAsync(RequireParams(parameters), cancellationToken),
+            "textDocument/inlayHint" when _inlayHints =>
+                ExecuteCoreDocumentRequestAsync(method, RequireParams(parameters), cancellationToken),
             "textDocument/hover" or "textDocument/definition" or "textDocument/typeDefinition" or
             "textDocument/references" or "textDocument/implementation" or
             "textDocument/documentSymbol" or "textDocument/completion" or
@@ -146,9 +151,9 @@ public sealed class LanguageServerSession : IAsyncDisposable
         CancellationToken cancellationToken)
     {
         await RefreshChangedXelibReferencesAsync(cancellationToken).ConfigureAwait(false);
-        string uri = RequireString(RequireObject(parameters, "textDocument"), "uri");
+        string uri = RequireDocumentUri(RequireObject(parameters, "textDocument"));
         return await ExecuteSemanticRequestAsync(uri,
-            context => LspCoreIntelligence.HandleDocumentRequestAsync(context, method, parameters),
+            context => LspCoreIntelligence.HandleDocumentRequestAsync(context, method, parameters, _hierarchicalDocumentSymbols),
             cancellationToken).ConfigureAwait(false);
     }
 
@@ -314,6 +319,19 @@ public sealed class LanguageServerSession : IAsyncDisposable
         if (State != LanguageServerLifecycleState.Uninitialized)
             throw new JsonRpcException(LspErrorCodes.InvalidRequest, "Initialize may only be requested once.");
         JsonElement value = RequireParams(parameters);
+        if (value.TryGetProperty("capabilities", out var capabilities) && capabilities.ValueKind == JsonValueKind.Object &&
+            capabilities.TryGetProperty("textDocument", out var textDocument) && textDocument.ValueKind == JsonValueKind.Object)
+        {
+            _hierarchicalDocumentSymbols = textDocument.TryGetProperty("documentSymbol", out var documentSymbol) &&
+                documentSymbol.ValueKind == JsonValueKind.Object && documentSymbol.TryGetProperty("hierarchicalDocumentSymbolSupport", out var support) &&
+                support.ValueKind == JsonValueKind.True;
+            _inlayHints = textDocument.TryGetProperty("inlayHint", out var inlayHint) && inlayHint.ValueKind == JsonValueKind.Object;
+        }
+        else
+        {
+            _hierarchicalDocumentSymbols = false;
+            _inlayHints = false;
+        }
         string? rootUri = GetOptionalString(value, "rootUri");
         string? rootPath = GetOptionalString(value, "rootPath");
         if (string.IsNullOrWhiteSpace(rootUri))
@@ -369,7 +387,7 @@ public sealed class LanguageServerSession : IAsyncDisposable
             }
         }
         State = LanguageServerLifecycleState.InitializeResponded;
-        return new LspInitializeResult(ServerCapabilities.CreateTyped(),
+        return new LspInitializeResult(ServerCapabilities.CreateTyped(_inlayHints),
             new LspServerInfo("Xenon Language Server", XenonBuildInfo.Version));
     }
 
@@ -397,20 +415,20 @@ public sealed class LanguageServerSession : IAsyncDisposable
             Dictionary<string, XelibFileStamp> current = CaptureReferencedXelibStamps(primary);
             if (XelibFileStampsEqual(previous, current)) return;
 
-            bool reloaded = await TryReloadPrimaryWorkspaceAsync(cancellationToken)
-                .ConfigureAwait(false);
-            if (!reloaded) return;
-
-            Xenon.ProjectSystem.Workspace? refreshed;
-            Dictionary<string, XelibFileStamp> loaded;
-            lock (_publicationGate)
+            // A build may replace a library while its snapshot is being prepared. Retry
+            // once for this request; continuous writes must not starve editor queries.
+            for (int attempt = 0; attempt < 2; attempt++)
             {
-                refreshed = _primaryWorkspace;
-                loaded = _referencedXelibStamps;
+                if (!await TryReloadPrimaryWorkspaceAsync(cancellationToken).ConfigureAwait(false)) return;
+                lock (_publicationGate)
+                {
+                    primary = _primaryWorkspace;
+                    previous = _referencedXelibStamps;
+                }
+                if (primary is null || XelibFileStampsEqual(previous, CaptureReferencedXelibStamps(primary)))
+                    return;
             }
-            if (refreshed is not null &&
-                !XelibFileStampsEqual(loaded, CaptureReferencedXelibStamps(refreshed)))
-                Volatile.Write(ref _nextXelibScanTimestamp, 0);
+            Volatile.Write(ref _nextXelibScanTimestamp, 0);
         }
         finally
         {
@@ -498,7 +516,7 @@ public sealed class LanguageServerSession : IAsyncDisposable
     private void DidOpen(JsonElement parameters, CancellationToken cancellationToken)
     {
         JsonElement document = RequireObject(parameters, "textDocument");
-        string uri = RequireString(document, "uri");
+        string uri = RequireDocumentUri(document);
         string text = RequireString(document, "text");
         DocumentVersion version = ReadVersion(document);
         List<(Xenon.ProjectSystem.Workspace Workspace, DocumentContext Context)> contexts =
@@ -534,7 +552,7 @@ public sealed class LanguageServerSession : IAsyncDisposable
     private void DidChange(JsonElement parameters, CancellationToken cancellationToken)
     {
         JsonElement identifier = RequireObject(parameters, "textDocument");
-        string uri = RequireString(identifier, "uri");
+        string uri = RequireDocumentUri(identifier);
         DocumentVersion newVersion = ReadVersion(identifier);
         if (!parameters.TryGetProperty("contentChanges", out JsonElement contentChanges) ||
             contentChanges.ValueKind != JsonValueKind.Array || contentChanges.GetArrayLength() == 0)
@@ -564,7 +582,7 @@ public sealed class LanguageServerSession : IAsyncDisposable
     private void DidSave(JsonElement parameters, CancellationToken cancellationToken)
     {
         JsonElement identifier = RequireObject(parameters, "textDocument");
-        string uri = RequireString(identifier, "uri");
+        string uri = RequireDocumentUri(identifier);
         List<(Xenon.ProjectSystem.Workspace Workspace, DocumentContext Context)> contexts =
             ResolveContexts(uri);
         foreach (IGrouping<Xenon.ProjectSystem.Workspace,
@@ -582,7 +600,7 @@ public sealed class LanguageServerSession : IAsyncDisposable
     private async Task DidCloseAsync(JsonElement parameters, CancellationToken cancellationToken)
     {
         JsonElement identifier = RequireObject(parameters, "textDocument");
-        string uri = RequireString(identifier, "uri");
+        string uri = RequireDocumentUri(identifier);
         List<(Xenon.ProjectSystem.Workspace Workspace, DocumentContext Context)> contexts =
             ResolveContexts(uri);
         foreach (var item in contexts)
@@ -598,6 +616,7 @@ public sealed class LanguageServerSession : IAsyncDisposable
         await _sendNotification("textDocument/publishDiagnostics",
             new LspPublishDiagnostics(uri, null, [])).ConfigureAwait(false);
         PruneClosedAuxiliaryWorkspaces();
+        ScheduleAffectedOpenDiagnostics(contexts.Select(item => item.Workspace));
     }
 
     private async Task DidChangeWatchedFilesAsync(JsonElement parameters,
@@ -612,7 +631,7 @@ public sealed class LanguageServerSession : IAsyncDisposable
         {
             if (change.ValueKind != JsonValueKind.Object)
                 throw InvalidParams("A watched file change must be an object.");
-            string uri = RequireString(change, "uri");
+            string uri = RequireDocumentUri(change);
             int type = RequireInt32(change, "type");
             if (type is < 1 or > 3) throw InvalidParams("A watched file change type must be 1, 2, or 3.");
             events.Add((uri, DocumentUri.ToNormalizedPath(uri), type));
@@ -944,9 +963,7 @@ public sealed class LanguageServerSession : IAsyncDisposable
             TextSpan span;
             try { span = LspTextCoordinates.ToTextSpan(current, range); }
             catch (ArgumentOutOfRangeException exception) { throw InvalidParams(exception.Message); }
-            if (change.TryGetProperty("rangeLength", out JsonElement length) &&
-                length.ValueKind == JsonValueKind.Number && length.TryGetInt32(out int supplied) &&
-                supplied != span.Length)
+            if (change.TryGetProperty("rangeLength", out _) && RequireInt32(change, "rangeLength") != span.Length)
                 throw InvalidParams("rangeLength does not match the UTF-16 range length.");
             string text = string.Concat(current.Text.AsSpan(0, span.Start), replacement,
                 current.Text.AsSpan(span.End));
@@ -954,16 +971,6 @@ public sealed class LanguageServerSession : IAsyncDisposable
         }
         return current.Text;
     }
-
-    private static LspRange ReadRange(JsonElement value)
-    {
-        if (value.ValueKind != JsonValueKind.Object) throw InvalidParams("range must be an object.");
-        return new LspRange(ReadPosition(RequireObject(value, "start")),
-            ReadPosition(RequireObject(value, "end")));
-    }
-
-    private static LspPosition ReadPosition(JsonElement value) =>
-        new(RequireInt32(value, "line"), RequireInt32(value, "character"));
 
     private static void ValidateVersion(
         IEnumerable<(Xenon.ProjectSystem.Workspace Workspace, DocumentContext Context)> contexts,
@@ -999,25 +1006,14 @@ public sealed class LanguageServerSession : IAsyncDisposable
 
     private static JsonElement RequireParams(JsonElement? value) => value is { ValueKind: JsonValueKind.Object }
         ? value.Value : throw InvalidParams("params must be an object.");
-    private static JsonElement RequireObject(JsonElement value, string name) =>
-        value.TryGetProperty(name, out JsonElement property) && property.ValueKind == JsonValueKind.Object
-            ? property : throw InvalidParams($"'{name}' must be an object.");
-    private static string RequireString(JsonElement value, string name) =>
-        value.TryGetProperty(name, out JsonElement property) && property.ValueKind == JsonValueKind.String
-            ? property.GetString()! : throw InvalidParams($"'{name}' must be a string.");
     private static string? GetOptionalString(JsonElement value, string name) =>
         value.TryGetProperty(name, out JsonElement property) && property.ValueKind == JsonValueKind.String
             ? property.GetString() : null;
-    private static int RequireInt32(JsonElement value, string name) =>
-        value.TryGetProperty(name, out JsonElement property) && property.TryGetInt32(out int result)
-            ? result : throw InvalidParams($"'{name}' must be a 32-bit integer.");
     private static DocumentVersion ReadVersion(JsonElement value)
     {
         int raw = RequireInt32(value, "version");
         return LspDocumentVersions.FromLsp(raw);
     }
-    private static JsonRpcException InvalidParams(string message) =>
-        new(LspErrorCodes.InvalidParams, message);
 
     public async ValueTask DisposeAsync()
     {

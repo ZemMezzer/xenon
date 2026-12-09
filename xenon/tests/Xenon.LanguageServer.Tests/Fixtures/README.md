@@ -1,0 +1,21 @@
+# Language service fixtures
+
+Add a named `*.fixture.json` beside its reviewed `*.snapshot.json`. The runner opens `entry` as a standalone source, project or workspace. The `files` object holds the relative paths and contents of the project manifests and source files. A step opens its file on first use. Subsequent steps send an unsaved change. Supply `text` to replace the contents and set new markers.
+
+Each query has a unique result ID and a protocol method. Use `diagnostics` to snapshot the publication for the edited version. Use a named marker such as `/*@call*/` and `"at": "call"` for a cursor. For a hover or prepare-rename range, put `/*@word.start*/` and `/*@word.end*/` around the spelling and supply `"selection": "word"`. Markers are removed before the compiler sees the text. Positions count UTF-16 code units. The public-api example covers cross-project definitions, references, rename edits, signature help and a change that introduces and clears a diagnostic.
+
+Run `dotnet test xenon/tests/Xenon.LanguageServer.Tests --filter FullyQualifiedName~LanguageFixtureTests` from the compiler repository. A mismatch writes a sibling `*.actual.json` in the **test binary's Fixtures directory**. Review each difference against the source and expected semantics before editing a checked-in snapshot. The runner only reads the checked-in expectations. Array order is preserved for ranked results, signatures and edits. Locations use fixture-relative paths. Semantic tokens show source spelling, UTF-16 line and columns, classification and modifiers.
+
+## Feature coverage
+
+Every cell has a `layers` object. Check the feature's compiler prerequisite, direct Language Services call, optional in-process session and real stdio response. The stdio collector starts the CLI, negotiates capabilities, follows the fixture's edits and verifies responses at the corresponding document version.
+
+Inspect `cell.evidence` for the assertion IDs and observed layer. A layer marked `MISSING` needs a reviewed contract. A registered assertion whose producer did not return a current observation is `NOT_RUN`. The outer cell requires all mandatory layers. Each prerequisite in the layer totals refers to an existing compiler cell.
+
+Register a feature ID and display name in `engineering/language-feature-registry.json`. Each operation in the coverage report is required by default. Record a specific language-level reason for every exception in `notApplicable`. Link an individual query to the feature with `"features": ["free-functions"]`. A compiler query records bound symbol display and compilation diagnostics. A completion query may specify an exact `label` for a focused assertion. Use `inlayHints` for the direct Workspace service. The full completion snapshot keeps ranking visible when the order matters.
+
+Client-specific expectations can reference the shared fixture by name, source marker and step. Keep the source and edit sequence here and the rendering assertions in the client repository.
+
+Every credited feature needs a reviewed compiler anchor. Specify its fixture and compiler query, enclosing syntax node and editor symbol category or lexer token kind. A spelling can distinguish constructs on the same node. The validator compares those requirements with the current compiler observation. For other operations, author a contract in `engineering/language-service-contracts.json` that identifies the feature, capability, layer, fixture, query and required assertions. Feature tags describe the scenario. For example, the destructor workspace-symbol assertion checks the symbol kind, name, container and location of the marked declaration.
+
+From the managed solution directory (`xenon/`), run `node engineering/feature-coverage.mjs ../build/language-feature-coverage.json`. Use `--snapshots`, `--contracts` or `--coverage` to check one category. To approve one reviewed presentation change, run `node engineering/feature-coverage.mjs --update-snapshot public-api` and inspect the diff. Each run collects fresh observations. Run the validator's regression tests with `node --test "engineering/*.test.mjs"`. Feature variants that share compiler entity kinds require explicit registration during review.

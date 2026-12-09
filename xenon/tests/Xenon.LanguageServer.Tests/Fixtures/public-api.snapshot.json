@@ -1,0 +1,240 @@
+{
+  "valid": [],
+  "tokens": [
+    "0:0-5 using | declarationKeyword",
+    "0:6-10 Core | namespace",
+    "1:0-9 namespace | declarationKeyword",
+    "1:10-13 App | namespace declaration",
+    "2:0-3 int | baseTypeKeyword defaultLibrary",
+    "2:4-8 Read | function declaration definition",
+    "2:9-12 Box | type",
+    "2:13-17 item | parameter declaration",
+    "3:13-19 return | controlKeyword",
+    "3:20-25 Twice | function",
+    "3:26-30 item | parameter",
+    "3:31-35 Size | field"
+  ],
+  "field-completion": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "int Size · field",
+        "filterText": "Size",
+        "insertText": "Size",
+        "kind": 5,
+        "label": "Size",
+        "sortText": "0_Size"
+      }
+    ]
+  },
+  "hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic int Twice(int n)\n```"
+    },
+    "range": "3:20..3:25"
+  },
+  "signature": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "int Twice(int n)",
+        "parameters": [
+          {
+            "label": "int n"
+          }
+        ]
+      }
+    ]
+  },
+  "definition": [
+    {
+      "range": "2:11..2:16",
+      "uri": "Core/src/lib.xe"
+    }
+  ],
+  "type-definition": [
+    {
+      "range": "1:14..1:17",
+      "uri": "Core/src/lib.xe"
+    }
+  ],
+  "references": [
+    {
+      "range": "2:11..2:16",
+      "uri": "Core/src/lib.xe"
+    },
+    {
+      "range": "3:20..3:25",
+      "uri": "App/src/main.xe"
+    }
+  ],
+  "rename": {
+    "changes": {
+      "App/src/main.xe": [
+        {
+          "newText": "DoubleValue",
+          "range": "3:20..3:25"
+        }
+      ],
+      "Core/src/lib.xe": [
+        {
+          "newText": "DoubleValue",
+          "range": "2:11..2:16"
+        }
+      ]
+    }
+  },
+  "prepare": {
+    "placeholder": "Twice",
+    "range": "3:20..3:25"
+  },
+  "outline": [
+    {
+      "children": [
+        {
+          "detail": "int Read(Box item)",
+          "kind": 12,
+          "name": "Read",
+          "range": "2:0..4:1",
+          "selectionRange": "2:4..2:8"
+        }
+      ],
+      "detail": "App",
+      "kind": 3,
+      "name": "App",
+      "range": "1:0..5:0",
+      "selectionRange": "1:10..1:13"
+    }
+  ],
+  "workspace": [
+    {
+      "containerName": "Core",
+      "kind": 12,
+      "location": {
+        "range": "2:11..2:16",
+        "uri": "Core/src/lib.xe"
+      },
+      "name": "Twice"
+    }
+  ],
+  "compiler-function": {
+    "callArguments": {
+      "end": 83,
+      "start": 74
+    },
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Twice",
+    "symbol": "int Twice(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 68
+  },
+  "function-completion": [
+    {
+      "detail": "int Twice(int n) · function",
+      "filterText": "Twice",
+      "insertText": "Twice",
+      "kind": 3,
+      "label": "Twice",
+      "sortText": "0_Twice"
+    }
+  ],
+  "changed-diagnostics": [
+    {
+      "code": "XE2064",
+      "message": "struct 'Box' does not contain field 'Length'",
+      "range": "3:31..3:37",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "restored": [],
+  "core-outline": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Size",
+              "kind": 8,
+              "name": "Size",
+              "range": "1:20..1:36",
+              "selectionRange": "1:31..1:35"
+            }
+          ],
+          "detail": "Box",
+          "kind": 23,
+          "name": "Box",
+          "range": "1:0..1:38",
+          "selectionRange": "1:14..1:17"
+        },
+        {
+          "detail": "int Twice(int n)",
+          "kind": 12,
+          "name": "Twice",
+          "range": "2:0..2:39",
+          "selectionRange": "2:11..2:16"
+        },
+        {
+          "detail": "Box Identity(Box value)",
+          "kind": 12,
+          "name": "Identity",
+          "range": "3:0..3:48",
+          "selectionRange": "3:11..3:19"
+        }
+      ],
+      "detail": "Core",
+      "kind": 3,
+      "name": "Core",
+      "range": "0:0..4:0",
+      "selectionRange": "0:10..0:14"
+    }
+  ],
+  "function-result-type": [
+    {
+      "range": "1:14..1:17",
+      "uri": "Core/src/lib.xe"
+    }
+  ],
+  "unresolved-function": [
+    {
+      "code": "XE2060",
+      "message": "unknown function 'Absent'",
+      "range": "3:20..3:26",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "compiler-rejected-free-functions": {
+    "diagnostics": [
+      "XE2060"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Absent",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 68
+  },
+  "inferred-call-result": [
+    {
+      "position": 49,
+      "type": "int"
+    }
+  ]
+}

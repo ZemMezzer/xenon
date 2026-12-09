@@ -1,0 +1,261 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Spellings;\n#if OFF\ninvalid skipped;\n#elif !OFF\nvoid Active() {\n    var hexValue = /*@hex*/0xFFu;\n    var binValue = /*@bin*/0b1010L;\n    var expValue = /*@exp*/1e3;\n    var signedExpValue = /*@signedExp*/2.5E-2F;\n    var nativeValue = /*@native*/4n;\n    var unsignedNativeValue = /*@unsignedNative*/5UN;\n    var dblValue = /*@dbl*/6d;\n    var escape = /*@char*/'/*@char-escape*/\\n';\n    var message = /*@str*/\"A/*@str-escape*/\\tB\";\n}\n#else\nalso skipped;\n#endif\nvoid Use() { /*@active*/Active(); }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "method": "compiler",
+          "id": "compiler-hex",
+          "at": "hex",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-bin",
+          "at": "bin",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-exp",
+          "at": "exp",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-signedExp",
+          "at": "signedExp",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-native",
+          "at": "native",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-unsignedNative",
+          "at": "unsignedNative",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-dbl",
+          "at": "dbl",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-active",
+          "at": "active",
+          "features": [
+            "conditional-source"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-str",
+          "at": "str",
+          "features": [
+            "strings"
+          ]
+        },
+        {
+          "method": "compiler",
+          "id": "compiler-char",
+          "at": "char",
+          "features": [
+            "unicode-characters"
+          ]
+        },
+        {
+          "id": "t-hex",
+          "method": "textDocument/semanticTokens/full",
+          "at": "hex",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "id": "h-hex",
+          "method": "textDocument/hover",
+          "at": "hex",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "id": "t-bin",
+          "method": "textDocument/semanticTokens/full",
+          "at": "bin",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "id": "h-bin",
+          "method": "textDocument/hover",
+          "at": "bin",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "id": "t-exp",
+          "method": "textDocument/semanticTokens/full",
+          "at": "exp",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "id": "h-exp",
+          "method": "textDocument/hover",
+          "at": "exp",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "id": "t-signedExp",
+          "method": "textDocument/semanticTokens/full",
+          "at": "signedExp",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "id": "h-signedExp",
+          "method": "textDocument/hover",
+          "at": "signedExp",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "id": "t-native",
+          "method": "textDocument/semanticTokens/full",
+          "at": "native",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "id": "h-native",
+          "method": "textDocument/hover",
+          "at": "native",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "id": "t-unsignedNative",
+          "method": "textDocument/semanticTokens/full",
+          "at": "unsignedNative",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "id": "h-unsignedNative",
+          "method": "textDocument/hover",
+          "at": "unsignedNative",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "id": "t-dbl",
+          "method": "textDocument/semanticTokens/full",
+          "at": "dbl",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "id": "h-dbl",
+          "method": "textDocument/hover",
+          "at": "dbl",
+          "features": [
+            "numeric-suffixes"
+          ]
+        },
+        {
+          "id": "t-active",
+          "method": "textDocument/semanticTokens/full",
+          "at": "active",
+          "features": [
+            "conditional-source"
+          ]
+        },
+        {
+          "id": "h-active",
+          "method": "textDocument/hover",
+          "at": "active",
+          "features": [
+            "conditional-source"
+          ]
+        },
+        {
+          "id": "t-str",
+          "method": "textDocument/semanticTokens/full",
+          "at": "str",
+          "features": [
+            "strings"
+          ]
+        },
+        {
+          "id": "h-str",
+          "method": "textDocument/hover",
+          "at": "str",
+          "features": [
+            "strings"
+          ]
+        },
+        {
+          "id": "t-char",
+          "method": "textDocument/semanticTokens/full",
+          "at": "char",
+          "features": [
+            "unicode-characters"
+          ]
+        },
+        {
+          "id": "h-char",
+          "method": "textDocument/hover",
+          "at": "char",
+          "features": [
+            "unicode-characters"
+          ]
+        },
+        {
+          "id": "d-active",
+          "method": "textDocument/definition",
+          "at": "active",
+          "features": [
+            "conditional-source"
+          ]
+        }
+      ]
+    }
+  ]
+}

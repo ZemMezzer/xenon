@@ -171,6 +171,8 @@ public sealed record NewExpressionSyntax(
     SyntaxToken CloseDelimiterToken) : ExpressionSyntax
 {
     public ExpressionSyntax? Allocator { get; init; }
+    public SyntaxToken? AllocatorOpenParenthesis { get; init; }
+    public SyntaxToken? AllocatorCloseParenthesis { get; init; }
     public override SyntaxKind Kind => SyntaxKind.NewExpression;
 
     public bool IsArrayAllocation => OpenDelimiterToken.Kind == SyntaxKind.OpenBracketToken;

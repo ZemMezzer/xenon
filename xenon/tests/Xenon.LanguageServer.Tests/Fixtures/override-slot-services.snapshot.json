@@ -1,0 +1,357 @@
+{
+  "compiler-result": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Result",
+    "symbol": "Result",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 24
+  },
+  "compiler-base": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Pick",
+    "symbol": "Result Pick(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 87
+  },
+  "compiler-sibling": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Pick",
+    "symbol": "Result Pick(bool b)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 138
+  },
+  "compiler-decl": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Pick",
+    "symbol": "Result Pick(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 224
+  },
+  "compiler-inferred": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "item",
+    "symbol": "Result item",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 359
+  },
+  "compiler-use": {
+    "callArguments": {
+      "end": 377,
+      "start": 376
+    },
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Pick",
+    "symbol": "Result Pick(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 371
+  },
+  "compiler-arg": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "LiteralExpression"
+    ],
+    "spelling": "1",
+    "tokenKind": "IntegerLiteralToken",
+    "tokenStart": 376
+  },
+  "hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic override Result Pick(int n)\n```"
+    },
+    "range": "5:40..5:44"
+  },
+  "definition": [
+    {
+      "range": "3:46..3:50",
+      "uri": "main.xe"
+    }
+  ],
+  "type": [
+    {
+      "range": "1:7..1:13",
+      "uri": "main.xe"
+    }
+  ],
+  "references": [
+    {
+      "range": "3:46..3:50",
+      "uri": "main.xe"
+    },
+    {
+      "range": "5:40..5:44",
+      "uri": "main.xe"
+    }
+  ],
+  "tokens": [
+    "5:40-44 Pick | method"
+  ],
+  "outline": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int N",
+              "kind": 8,
+              "name": "N",
+              "range": "1:16..1:29",
+              "selectionRange": "1:27..1:28"
+            }
+          ],
+          "detail": "Result",
+          "kind": 23,
+          "name": "Result",
+          "range": "1:0..1:31",
+          "selectionRange": "1:7..1:13"
+        },
+        {
+          "children": [
+            {
+              "detail": "Result Pick(int n)",
+              "kind": 6,
+              "name": "Pick",
+              "range": "2:16..2:74",
+              "selectionRange": "2:38..2:42"
+            },
+            {
+              "detail": "Result Pick(bool b)",
+              "kind": 6,
+              "name": "Pick",
+              "range": "2:75..2:126",
+              "selectionRange": "2:89..2:93"
+            }
+          ],
+          "detail": "Parent",
+          "kind": 23,
+          "name": "Parent",
+          "range": "2:0..2:128",
+          "selectionRange": "2:7..2:13"
+        },
+        {
+          "children": [
+            {
+              "detail": "Result Pick(int n)",
+              "kind": 6,
+              "name": "Pick",
+              "range": "3:23..3:82",
+              "selectionRange": "3:46..3:50"
+            }
+          ],
+          "detail": "Leaf",
+          "kind": 23,
+          "name": "Leaf",
+          "range": "3:0..3:84",
+          "selectionRange": "3:7..3:11"
+        },
+        {
+          "children": [
+            {
+              "detail": "Result Pick(int n)",
+              "kind": 6,
+              "name": "Pick",
+              "range": "4:15..4:65",
+              "selectionRange": "4:29..4:33"
+            }
+          ],
+          "detail": "Other",
+          "kind": 23,
+          "name": "Other",
+          "range": "4:0..4:67",
+          "selectionRange": "4:7..4:12"
+        },
+        {
+          "detail": "Result Use(Leaf leaf)",
+          "kind": 12,
+          "name": "Use",
+          "range": "5:0..5:63",
+          "selectionRange": "5:7..5:10"
+        }
+      ],
+      "detail": "Slots",
+      "kind": 3,
+      "name": "Slots",
+      "range": "0:0..6:0",
+      "selectionRange": "0:10..0:15"
+    }
+  ],
+  "implementation": [
+    {
+      "range": "3:46..3:50",
+      "uri": "main.xe"
+    }
+  ],
+  "rename": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "RenamedPick",
+          "range": "5:40..5:44"
+        },
+        {
+          "newText": "RenamedPick",
+          "range": "3:46..3:50"
+        },
+        {
+          "newText": "RenamedPick",
+          "range": "2:38..2:42"
+        }
+      ]
+    }
+  },
+  "completion": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "Result Pick(bool b) · method",
+        "filterText": "Pick",
+        "insertText": "Pick",
+        "kind": 3,
+        "label": "Pick",
+        "sortText": "0_Pick"
+      },
+      {
+        "detail": "Result Pick(int n) · method",
+        "filterText": "Pick",
+        "insertText": "Pick",
+        "kind": 3,
+        "label": "Pick",
+        "sortText": "0_Pick"
+      }
+    ]
+  },
+  "workspace": [
+    {
+      "containerName": "Slots.Leaf",
+      "kind": 6,
+      "location": {
+        "range": "3:46..3:50",
+        "uri": "main.xe"
+      },
+      "name": "Pick"
+    },
+    {
+      "containerName": "Slots.Other",
+      "kind": 6,
+      "location": {
+        "range": "4:29..4:33",
+        "uri": "main.xe"
+      },
+      "name": "Pick"
+    },
+    {
+      "containerName": "Slots.Parent",
+      "kind": 6,
+      "location": {
+        "range": "2:38..2:42",
+        "uri": "main.xe"
+      },
+      "name": "Pick"
+    },
+    {
+      "containerName": "Slots.Parent",
+      "kind": 6,
+      "location": {
+        "range": "2:89..2:93",
+        "uri": "main.xe"
+      },
+      "name": "Pick"
+    }
+  ],
+  "signature": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Result Pick(int n)",
+        "parameters": [
+          {
+            "label": "int n"
+          }
+        ]
+      },
+      {
+        "label": "Result Pick(bool b)",
+        "parameters": [
+          {
+            "label": "bool b"
+          }
+        ]
+      }
+    ]
+  },
+  "hints": [
+    {
+      "position": 363,
+      "type": "Result"
+    }
+  ],
+  "compiler-invalid": {
+    "diagnostics": [
+      "XE2042"
+    ],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "NoSlot",
+    "symbol": "Result NoSlot(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 224
+  },
+  "diagnostics": [
+    {
+      "code": "XE2042",
+      "message": "method 'Slots.Leaf.NoSlot(int)' does not override a compatible virtual or abstract base method",
+      "range": "3:46..3:52",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

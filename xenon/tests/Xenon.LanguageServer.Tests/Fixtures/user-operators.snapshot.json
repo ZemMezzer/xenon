@@ -1,0 +1,473 @@
+{
+  "compiler-explicit-conversions": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CastExpression"
+    ],
+    "spelling": "cast",
+    "symbol": "int operator explicit(readonly Number& n)",
+    "tokenKind": "CastKeyword",
+    "tokenStart": 467
+  },
+  "compiler-implicit-conversions": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "1",
+    "symbol": "Number operator implicit(int n)",
+    "tokenKind": "IntegerLiteralToken",
+    "tokenStart": 386
+  },
+  "compiler-operator-overloads": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "BinaryExpression"
+    ],
+    "spelling": "+",
+    "symbol": "Number operator +(readonly Number& left, readonly Number& right)",
+    "tokenKind": "PlusToken",
+    "tokenStart": 410
+  },
+  "st-op": [
+    "9:21-22 + | operator"
+  ],
+  "ho-op": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic static Number operator +(readonly Number& left, readonly Number& right)\n```"
+    },
+    "range": "9:21..9:22"
+  },
+  "df-op": [
+    {
+      "range": "5:34..5:35",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-op": [
+    {
+      "range": "10:25..10:26",
+      "uri": "main.xe"
+    },
+    {
+      "range": "5:34..5:35",
+      "uri": "main.xe"
+    },
+    {
+      "range": "9:21..9:22",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-opUpdated": {
+    "error": -32602,
+    "message": "The symbol has no safe user-editable identifier."
+  },
+  "co-castargnext": [
+    {
+      "detail": "Number next · local",
+      "filterText": "next",
+      "insertText": "next",
+      "kind": 6,
+      "label": "next",
+      "sortText": "0_next"
+    }
+  ],
+  "td-op": [
+    {
+      "range": "1:7..1:13",
+      "uri": "main.xe"
+    }
+  ],
+  "ws-documentoperator +": [
+    {
+      "containerName": "Arithmetic.Number",
+      "kind": 6,
+      "location": {
+        "range": "5:34..5:35",
+        "uri": "main.xe"
+      },
+      "name": "operator +"
+    }
+  ],
+  "ds-document": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Value",
+              "kind": 8,
+              "name": "Value",
+              "range": "2:4..2:21",
+              "selectionRange": "2:15..2:20"
+            },
+            {
+              "detail": "Number operator implicit(int n)",
+              "kind": 6,
+              "name": "operator implicit",
+              "range": "3:4..3:74",
+              "selectionRange": "3:34..3:42"
+            },
+            {
+              "detail": "int operator explicit(readonly Number& n)",
+              "kind": 6,
+              "name": "operator explicit",
+              "range": "4:4..4:79",
+              "selectionRange": "4:31..4:39"
+            },
+            {
+              "detail": "Number operator +(readonly Number& left, readonly Number& right)",
+              "kind": 6,
+              "name": "operator +",
+              "range": "5:4..5:130",
+              "selectionRange": "5:34..5:35"
+            }
+          ],
+          "detail": "Number",
+          "kind": 23,
+          "name": "Number",
+          "range": "1:0..6:1",
+          "selectionRange": "1:7..1:13"
+        },
+        {
+          "detail": "int Run(int raw)",
+          "kind": 12,
+          "name": "Run",
+          "range": "7:0..13:1",
+          "selectionRange": "7:4..7:7"
+        }
+      ],
+      "detail": "Arithmetic",
+      "kind": 3,
+      "name": "Arithmetic",
+      "range": "0:0..14:0",
+      "selectionRange": "0:10..0:20"
+    }
+  ],
+  "ih-document": [
+    {
+      "position": 401,
+      "type": "Number"
+    },
+    {
+      "position": 435,
+      "type": "Number"
+    },
+    {
+      "position": 464,
+      "type": "int"
+    }
+  ],
+  "st-input": [
+    "8:19-20 1 | number"
+  ],
+  "ho-input": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic static Number operator implicit(int n)\n```"
+    },
+    "range": "8:19..8:20"
+  },
+  "df-input": [
+    {
+      "range": "3:34..3:42",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-input": [
+    {
+      "range": "10:27..10:28",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:34..3:42",
+      "uri": "main.xe"
+    },
+    {
+      "range": "8:19..8:20",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-inputUpdated": {
+    "error": -32602,
+    "message": "The symbol has no safe user-editable identifier."
+  },
+  "td-input": [
+    {
+      "range": "1:7..1:13",
+      "uri": "main.xe"
+    }
+  ],
+  "ws-documentoperator implicit": [
+    {
+      "containerName": "Arithmetic.Number",
+      "kind": 6,
+      "location": {
+        "range": "3:34..3:42",
+        "uri": "main.xe"
+      },
+      "name": "operator implicit"
+    }
+  ],
+  "st-cast": [
+    "11:18-22 cast | expressionKeyword"
+  ],
+  "ho-cast": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic static int operator explicit(readonly Number& n)\n```"
+    },
+    "range": "11:18..11:22"
+  },
+  "df-cast": [
+    {
+      "range": "4:31..4:39",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-cast": [
+    {
+      "range": "11:18..11:22",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:31..4:39",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-castUpdated": {
+    "error": -32602,
+    "message": "The symbol has no safe user-editable identifier."
+  },
+  "ws-documentoperator explicit": [
+    {
+      "containerName": "Arithmetic.Number",
+      "kind": 6,
+      "location": {
+        "range": "4:31..4:39",
+        "uri": "main.xe"
+      },
+      "name": "operator explicit"
+    }
+  ],
+  "check-n-hint-next-operator-overloads": [
+    {
+      "position": 401,
+      "type": "Number"
+    }
+  ],
+  "check-n-hint-integer-explicit-conversions": [
+    {
+      "position": 464,
+      "type": "int"
+    }
+  ],
+  "check-n-hint-combined-implicit-conversions": [
+    {
+      "position": 435,
+      "type": "Number"
+    }
+  ],
+  "compiler-operator-plus-declaration": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "+",
+    "symbol": "Number operator +(readonly Number& left, readonly Number& right)",
+    "tokenKind": "PlusToken",
+    "tokenStart": 249
+  },
+  "compiler-operator-implicit-declaration": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "implicit",
+    "symbol": "Number operator implicit(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 94
+  },
+  "compiler-operator-explicit-declaration": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "explicit",
+    "symbol": "int operator explicit(readonly Number& n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 166
+  },
+  "compiler-initializer-operator-overloads": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "BinaryExpression",
+      "symbol": "Number operator +(readonly Number& left, readonly Number& right)",
+      "text": "first + first"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "next",
+    "symbol": "Number next",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 397
+  },
+  "hint-from-operator-overloads": [
+    {
+      "position": 401,
+      "type": "Number"
+    }
+  ],
+  "compiler-initializer-implicit-conversions": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "BinaryExpression",
+      "symbol": "Number operator +(readonly Number& left, readonly Number& right)",
+      "text": "first + 1"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "combined",
+    "symbol": "Number combined",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 427
+  },
+  "hint-from-implicit-conversions": [
+    {
+      "position": 435,
+      "type": "Number"
+    }
+  ],
+  "compiler-initializer-explicit-conversions": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "CastExpression",
+      "symbol": "int operator explicit(readonly Number& n)",
+      "text": "cast<int>(next)"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "integer",
+    "symbol": "int integer",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 457
+  },
+  "hint-from-explicit-conversions": [
+    {
+      "position": 464,
+      "type": "int"
+    }
+  ],
+  "operator-overloads-invalid": [
+    {
+      "code": "XE2050",
+      "message": "binary operator '-' is not defined for types 'Number' and 'bool'",
+      "range": "9:21..9:22",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "compiler-rejected-operator-overloads": {
+    "diagnostics": [
+      "XE2050"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "BinaryExpression"
+    ],
+    "spelling": "-",
+    "tokenKind": "MinusToken",
+    "tokenStart": 410
+  },
+  "implicit-conversions-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'Number'",
+      "range": "8:19..8:23",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "compiler-rejected-implicit-conversions": {
+    "diagnostics": [
+      "XE2003"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "true",
+    "tokenKind": "TrueKeyword",
+    "tokenStart": 386
+  },
+  "explicit-conversions-invalid": [
+    {
+      "code": "XE2028",
+      "message": "cast from 'Number' to 'bool' is not a valid primitive cast",
+      "range": "10:18..10:22",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "compiler-rejected-explicit-conversions": {
+    "diagnostics": [
+      "XE2028"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CastExpression"
+    ],
+    "spelling": "cast",
+    "tokenKind": "CastKeyword",
+    "tokenStart": 437
+  }
+}

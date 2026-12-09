@@ -1,0 +1,174 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Types;\nstruct /*@node-decl*/Node { public int Count; public int readonly Read() { return Count; } public int Change() { Count = 1; return Count; } }\nstruct Holder { public Node/*@form*/& /*@field-decl*/Value; }\nint Visit(Holder& bag) { var /*@binding*/observed/*@hint-observed*/ = bag./*@field*/Value./*@method*/Read(/*@arg*/); return observed; }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-references",
+          "method": "compiler",
+          "at": "form",
+          "features": [
+            "references"
+          ]
+        },
+        {
+          "id": "ho",
+          "method": "textDocument/hover",
+          "at": "field",
+          "features": [
+            "references"
+          ],
+          "direct": true
+        },
+        {
+          "id": "df",
+          "method": "textDocument/definition",
+          "at": "field",
+          "features": [
+            "references"
+          ],
+          "direct": true
+        },
+        {
+          "id": "td",
+          "method": "textDocument/typeDefinition",
+          "at": "field",
+          "features": [
+            "references"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rf",
+          "method": "textDocument/references",
+          "at": "field",
+          "features": [
+            "references"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rn",
+          "method": "textDocument/rename",
+          "at": "field",
+          "features": [
+            "references"
+          ],
+          "newName": "Payload",
+          "direct": true
+        },
+        {
+          "id": "st",
+          "method": "textDocument/semanticTokens/full",
+          "at": "field",
+          "features": [
+            "references"
+          ],
+          "direct": true
+        },
+        {
+          "id": "co",
+          "method": "textDocument/completion",
+          "at": "method",
+          "features": [
+            "references"
+          ],
+          "label": "Read",
+          "direct": true
+        },
+        {
+          "id": "sg",
+          "method": "textDocument/signatureHelp",
+          "at": "arg",
+          "features": [
+            "references"
+          ],
+          "direct": true
+        },
+        {
+          "id": "ds",
+          "method": "textDocument/documentSymbol",
+          "features": [
+            "references"
+          ],
+          "outlineItems": {
+            "references": "Value"
+          },
+          "direct": true
+        },
+        {
+          "id": "ws",
+          "method": "workspace/symbol",
+          "features": [
+            "references"
+          ],
+          "search": "Value",
+          "direct": true
+        },
+        {
+          "id": "ih",
+          "method": "inlayHints"
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-observed-references",
+          "at": "hint-observed",
+          "features": [
+            "references"
+          ],
+          "direct": true
+        },
+        {
+          "id": "witness-field",
+          "method": "compiler",
+          "at": "field"
+        },
+        {
+          "id": "witness-decl",
+          "method": "compiler",
+          "at": "field-decl"
+        },
+        {
+          "id": "witness-binding",
+          "method": "compiler",
+          "at": "binding"
+        },
+        {
+          "id": "witness-call",
+          "method": "compiler",
+          "at": "method",
+          "callSite": true
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Types;\nstruct Node { public int Count; public int readonly Read() { return Count; } public int Change() { Count = 1; return Count; } }\nstruct Holder { public Node/*@form*/& Value; }\nint Visit(Holder& bag) { var observed = bag.Value/*@fault.start*/->/*@fault.end*/Count; return observed; }\n",
+      "queries": [
+        {
+          "id": "invalid",
+          "method": "diagnostics",
+          "features": [
+            "references"
+          ],
+          "direct": true
+        },
+        {
+          "id": "witness-error-form",
+          "method": "compiler",
+          "at": "form"
+        },
+        {
+          "method": "compiler",
+          "id": "witness-symptom",
+          "at": "fault.start",
+          "receiverType": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "source-doc": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "public",
+    "tokenKind": "PublicKeyword",
+    "tokenStart": 182,
+    "trivia": {
+      "kind": "documentation",
+      "spelling": "///",
+      "start": 61
+    }
+  },
+  "source-decl": {
+    "diagnostics": [],
+    "documentedSummary": "Returns the exact reply supplied by the caller.",
+    "editorKind": "Function",
+    "facts": [
+      "documented:Returns the exact reply supplied by the caller."
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "Keep",
+    "symbol": "Reply Keep(Reply item)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 195
+  },
+  "tokens": [
+    "4:13-17 Keep | function declaration definition"
+  ],
+  "index": [
+    {
+      "containerName": "Catalog",
+      "kind": 12,
+      "location": {
+        "range": "4:13..4:17",
+        "uri": "catalog.xe"
+      },
+      "name": "Keep"
+    }
+  ],
+  "source-callee": {
+    "callArguments": {
+      "end": 72,
+      "start": 67
+    },
+    "diagnostics": [],
+    "documentedSummary": "Returns the exact reply supplied by the caller.",
+    "editorKind": "Function",
+    "facts": [
+      "documented:Returns the exact reply supplied by the caller."
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Keep",
+    "symbol": "Reply Keep(Reply item)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 62
+  },
+  "hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic Reply Keep(Reply item)\n```\n\nReturns the exact reply supplied by the caller."
+    },
+    "range": "2:32..2:36"
+  },
+  "complete": [
+    {
+      "detail": "Reply Keep(Reply item) · function",
+      "documentation": {
+        "kind": "markdown",
+        "value": "Returns the exact reply supplied by the caller."
+      },
+      "filterText": "Keep",
+      "insertText": "Keep",
+      "kind": 3,
+      "label": "Keep",
+      "sortText": "0_Keep"
+    }
+  ],
+  "definition": [
+    {
+      "range": "4:13..4:17",
+      "uri": "catalog.xe"
+    }
+  ],
+  "type": [
+    {
+      "range": "1:14..1:19",
+      "uri": "catalog.xe"
+    }
+  ],
+  "references": [
+    {
+      "range": "2:32..2:36",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:13..4:17",
+      "uri": "catalog.xe"
+    }
+  ],
+  "rename": {
+    "changes": {
+      "catalog.xe": [
+        {
+          "newText": "Measured",
+          "range": "4:13..4:17"
+        }
+      ],
+      "main.xe": [
+        {
+          "newText": "Measured",
+          "range": "2:32..2:36"
+        }
+      ]
+    }
+  },
+  "call": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "documentation": {
+          "kind": "markdown",
+          "value": "Returns the exact reply supplied by the caller."
+        },
+        "label": "Reply Keep(Reply item)",
+        "parameters": [
+          {
+            "documentation": {
+              "kind": "markdown",
+              "value": "Reply to preserve."
+            },
+            "label": "Reply item"
+          }
+        ]
+      }
+    ]
+  },
+  "lenient-documentation": {
+    "diagnostics": [],
+    "documentedSummary": "Still callable across an unfinished XML tag",
+    "editorKind": "Function",
+    "facts": [
+      "documented:Still callable across an unfinished XML tag"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "Keep",
+    "symbol": "Reply Keep(Reply item)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 131
+  },
+  "malformed-comment": []
+}

@@ -1,0 +1,1768 @@
+{
+  "compiler-explicit-delete": {
+    "callArguments": {
+      "end": 886,
+      "start": 885
+    },
+    "diagnostics": [],
+    "intrinsicForms": [
+      "void delete(Value* pointer)"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "delete",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 878
+  },
+  "compiler-custom-allocation": {
+    "diagnostics": [],
+    "facts": [
+      "explicit-allocator"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NewExpression"
+    ],
+    "spelling": "new",
+    "tokenKind": "NewKeyword",
+    "tokenStart": 778
+  },
+  "compiler-destructors": {
+    "diagnostics": [],
+    "editorKind": "Destructor",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "DestructorDeclaration"
+    ],
+    "spelling": "Value",
+    "symbol": "~Value()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 556
+  },
+  "compiler-constructor-delegation": {
+    "callArguments": {
+      "end": 531,
+      "start": 530
+    },
+    "diagnostics": [],
+    "editorKind": "Constructor",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "ConstructorDeclaration"
+    ],
+    "spelling": "this",
+    "symbol": "Value(int n)",
+    "tokenKind": "ThisKeyword",
+    "tokenStart": 525
+  },
+  "compiler-constructors": {
+    "diagnostics": [],
+    "editorKind": "Constructor",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "ConstructorDeclaration"
+    ],
+    "spelling": "Value",
+    "symbol": "Value(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 476
+  },
+  "compiler-allocator-fields": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "context",
+    "symbol": "Heap* context",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 376
+  },
+  "compiler-context-constructors": {
+    "diagnostics": [],
+    "editorKind": "Constructor",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Value",
+    "symbol": "@Value(Heap* provider)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 419
+  },
+  "compiler-allocator-deallocation": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Heap",
+    "symbol": "-Heap(void* block)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 141
+  },
+  "compiler-allocator-allocation": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Heap",
+    "symbol": "+Heap(nuint size, nuint alignment)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 66
+  },
+  "compiler-allocator-types": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "facts": [
+      "allocator-type"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Heap",
+    "symbol": "Heap",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 32
+  },
+  "st-newheap": [
+    "21:19-23 Heap | type"
+  ],
+  "ho-newheap": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic allocator Heap\n```"
+    },
+    "range": "21:19..21:23"
+  },
+  "df-newheap": [
+    {
+      "range": "1:10..1:14",
+      "uri": "main.xe"
+    }
+  ],
+  "td-newheap": [
+    {
+      "range": "1:10..1:14",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-newheap": [
+    {
+      "range": "11:21..11:25",
+      "uri": "main.xe"
+    },
+    {
+      "range": "13:18..13:22",
+      "uri": "main.xe"
+    },
+    {
+      "range": "1:10..1:14",
+      "uri": "main.xe"
+    },
+    {
+      "range": "21:19..21:23",
+      "uri": "main.xe"
+    },
+    {
+      "range": "6:22..6:26",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-newheapPool": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "Pool",
+          "range": "21:19..21:23"
+        },
+        {
+          "newText": "Pool",
+          "range": "13:18..13:22"
+        },
+        {
+          "newText": "Pool",
+          "range": "11:21..11:25"
+        },
+        {
+          "newText": "Pool",
+          "range": "6:22..6:26"
+        },
+        {
+          "newText": "Pool",
+          "range": "4:5..4:9"
+        },
+        {
+          "newText": "Pool",
+          "range": "3:5..3:9"
+        },
+        {
+          "newText": "Pool",
+          "range": "1:10..1:14"
+        }
+      ]
+    }
+  },
+  "co-newheapHeap": [
+    {
+      "detail": "Heap · struct",
+      "filterText": "Heap",
+      "insertText": "Heap",
+      "kind": 22,
+      "label": "Heap",
+      "sortText": "0_Heap"
+    }
+  ],
+  "ih-document": [
+    {
+      "position": 751,
+      "type": "Heap*"
+    },
+    {
+      "position": 775,
+      "type": "Value*"
+    },
+    {
+      "position": 813,
+      "type": "int"
+    },
+    {
+      "position": 852,
+      "type": "int"
+    }
+  ],
+  "ds-document": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Count",
+              "kind": 8,
+              "name": "Count",
+              "range": "2:4..2:21",
+              "selectionRange": "2:15..2:20"
+            },
+            {
+              "detail": "+Heap(nuint size, nuint alignment)",
+              "kind": 6,
+              "name": "+Heap",
+              "range": "3:4..3:74",
+              "selectionRange": "3:5..3:9"
+            },
+            {
+              "detail": "-Heap(void* block)",
+              "kind": 6,
+              "name": "-Heap",
+              "range": "4:4..4:39",
+              "selectionRange": "4:5..4:9"
+            }
+          ],
+          "detail": "Heap",
+          "kind": 23,
+          "name": "Heap",
+          "range": "1:0..5:1",
+          "selectionRange": "1:10..1:14"
+        },
+        {
+          "children": [
+            {
+              "detail": "+ChildHeap(nuint size, nuint alignment)",
+              "kind": 6,
+              "name": "+ChildHeap",
+              "range": "7:4..7:79",
+              "selectionRange": "7:5..7:14"
+            },
+            {
+              "detail": "-ChildHeap(void* block)",
+              "kind": 6,
+              "name": "-ChildHeap",
+              "range": "8:4..8:44",
+              "selectionRange": "8:5..8:14"
+            }
+          ],
+          "detail": "ChildHeap",
+          "kind": 23,
+          "name": "ChildHeap",
+          "range": "6:0..9:1",
+          "selectionRange": "6:10..6:19"
+        },
+        {
+          "children": [
+            {
+              "detail": "Heap* context",
+              "kind": 8,
+              "name": "context",
+              "range": "11:4..11:35",
+              "selectionRange": "11:27..11:34"
+            },
+            {
+              "detail": "int Count",
+              "kind": 8,
+              "name": "Count",
+              "range": "12:4..12:21",
+              "selectionRange": "12:15..12:20"
+            },
+            {
+              "detail": "@Value(Heap* provider)",
+              "kind": 9,
+              "name": "@Value",
+              "range": "13:4..13:57",
+              "selectionRange": "13:12..13:17"
+            },
+            {
+              "detail": "Value(int n)",
+              "kind": 9,
+              "name": "Value",
+              "range": "14:4..14:38",
+              "selectionRange": "14:11..14:16"
+            },
+            {
+              "detail": "Value()",
+              "kind": 9,
+              "name": "Value",
+              "range": "15:4..15:31",
+              "selectionRange": "15:11..15:16"
+            },
+            {
+              "detail": "~Value()",
+              "kind": 12,
+              "name": "~Value",
+              "range": "16:4..16:49",
+              "selectionRange": "16:20..16:25"
+            }
+          ],
+          "detail": "Value",
+          "kind": 23,
+          "name": "Value",
+          "range": "10:0..17:1",
+          "selectionRange": "10:7..10:12"
+        },
+        {
+          "children": [
+            {
+              "detail": "~ChildValue()",
+              "kind": 12,
+              "name": "~ChildValue",
+              "range": "18:28..18:60",
+              "selectionRange": "18:45..18:55"
+            }
+          ],
+          "detail": "ChildValue",
+          "kind": 23,
+          "name": "ChildValue",
+          "range": "18:0..18:62",
+          "selectionRange": "18:7..18:17"
+        },
+        {
+          "children": [
+            {
+              "detail": "T",
+              "kind": 26,
+              "name": "T",
+              "range": "19:16..19:17",
+              "selectionRange": "19:16..19:17"
+            }
+          ],
+          "detail": "int ReadContext<T>(T* ptr) where T : Value",
+          "kind": 12,
+          "name": "ReadContext",
+          "range": "19:0..19:74",
+          "selectionRange": "19:4..19:15"
+        },
+        {
+          "detail": "void Run()",
+          "kind": 12,
+          "name": "Run",
+          "range": "20:0..27:1",
+          "selectionRange": "20:5..20:8"
+        }
+      ],
+      "detail": "Allocation",
+      "kind": 3,
+      "name": "Allocation",
+      "range": "0:0..28:0",
+      "selectionRange": "0:10..0:20"
+    }
+  ],
+  "direct-destructor-outline": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Count",
+              "kind": 8,
+              "name": "Count",
+              "range": "2:4..2:21",
+              "selectionRange": "2:15..2:20"
+            },
+            {
+              "detail": "+Heap(nuint size, nuint alignment)",
+              "kind": 6,
+              "name": "+Heap",
+              "range": "3:4..3:74",
+              "selectionRange": "3:5..3:9"
+            },
+            {
+              "detail": "-Heap(void* block)",
+              "kind": 6,
+              "name": "-Heap",
+              "range": "4:4..4:39",
+              "selectionRange": "4:5..4:9"
+            }
+          ],
+          "detail": "Heap",
+          "kind": 23,
+          "name": "Heap",
+          "range": "1:0..5:1",
+          "selectionRange": "1:10..1:14"
+        },
+        {
+          "children": [
+            {
+              "detail": "+ChildHeap(nuint size, nuint alignment)",
+              "kind": 6,
+              "name": "+ChildHeap",
+              "range": "7:4..7:79",
+              "selectionRange": "7:5..7:14"
+            },
+            {
+              "detail": "-ChildHeap(void* block)",
+              "kind": 6,
+              "name": "-ChildHeap",
+              "range": "8:4..8:44",
+              "selectionRange": "8:5..8:14"
+            }
+          ],
+          "detail": "ChildHeap",
+          "kind": 23,
+          "name": "ChildHeap",
+          "range": "6:0..9:1",
+          "selectionRange": "6:10..6:19"
+        },
+        {
+          "children": [
+            {
+              "detail": "Heap* context",
+              "kind": 8,
+              "name": "context",
+              "range": "11:4..11:35",
+              "selectionRange": "11:27..11:34"
+            },
+            {
+              "detail": "int Count",
+              "kind": 8,
+              "name": "Count",
+              "range": "12:4..12:21",
+              "selectionRange": "12:15..12:20"
+            },
+            {
+              "detail": "@Value(Heap* provider)",
+              "kind": 9,
+              "name": "@Value",
+              "range": "13:4..13:57",
+              "selectionRange": "13:12..13:17"
+            },
+            {
+              "detail": "Value(int n)",
+              "kind": 9,
+              "name": "Value",
+              "range": "14:4..14:38",
+              "selectionRange": "14:11..14:16"
+            },
+            {
+              "detail": "Value()",
+              "kind": 9,
+              "name": "Value",
+              "range": "15:4..15:31",
+              "selectionRange": "15:11..15:16"
+            },
+            {
+              "detail": "~Value()",
+              "kind": 12,
+              "name": "~Value",
+              "range": "16:4..16:49",
+              "selectionRange": "16:20..16:25"
+            }
+          ],
+          "detail": "Value",
+          "kind": 23,
+          "name": "Value",
+          "range": "10:0..17:1",
+          "selectionRange": "10:7..10:12"
+        },
+        {
+          "children": [
+            {
+              "detail": "~ChildValue()",
+              "kind": 12,
+              "name": "~ChildValue",
+              "range": "18:28..18:60",
+              "selectionRange": "18:45..18:55"
+            }
+          ],
+          "detail": "ChildValue",
+          "kind": 23,
+          "name": "ChildValue",
+          "range": "18:0..18:62",
+          "selectionRange": "18:7..18:17"
+        },
+        {
+          "children": [
+            {
+              "detail": "T",
+              "kind": 26,
+              "name": "T",
+              "range": "19:16..19:17",
+              "selectionRange": "19:16..19:17"
+            }
+          ],
+          "detail": "int ReadContext<T>(T* ptr) where T : Value",
+          "kind": 12,
+          "name": "ReadContext",
+          "range": "19:0..19:74",
+          "selectionRange": "19:4..19:15"
+        },
+        {
+          "detail": "void Run()",
+          "kind": 12,
+          "name": "Run",
+          "range": "20:0..27:1",
+          "selectionRange": "20:5..20:8"
+        }
+      ],
+      "detail": "Allocation",
+      "kind": 3,
+      "name": "Allocation",
+      "range": "0:0..28:0",
+      "selectionRange": "0:10..0:20"
+    }
+  ],
+  "ws-documentHeap": [
+    {
+      "containerName": "Allocation",
+      "kind": 23,
+      "location": {
+        "range": "1:10..1:14",
+        "uri": "main.xe"
+      },
+      "name": "Heap"
+    },
+    {
+      "containerName": "Allocation.ChildHeap",
+      "kind": 6,
+      "location": {
+        "range": "7:5..7:14",
+        "uri": "main.xe"
+      },
+      "name": "+ChildHeap"
+    },
+    {
+      "containerName": "Allocation.Heap",
+      "kind": 6,
+      "location": {
+        "range": "3:5..3:9",
+        "uri": "main.xe"
+      },
+      "name": "+Heap"
+    },
+    {
+      "containerName": "Allocation.ChildHeap",
+      "kind": 6,
+      "location": {
+        "range": "8:5..8:14",
+        "uri": "main.xe"
+      },
+      "name": "-ChildHeap"
+    },
+    {
+      "containerName": "Allocation.Heap",
+      "kind": 6,
+      "location": {
+        "range": "4:5..4:9",
+        "uri": "main.xe"
+      },
+      "name": "-Heap"
+    },
+    {
+      "containerName": "Allocation",
+      "kind": 23,
+      "location": {
+        "range": "6:10..6:19",
+        "uri": "main.xe"
+      },
+      "name": "ChildHeap"
+    },
+    {
+      "containerName": "Allocation.Heap",
+      "kind": 8,
+      "location": {
+        "range": "2:15..2:20",
+        "uri": "main.xe"
+      },
+      "name": "Count"
+    }
+  ],
+  "im-parent": [
+    {
+      "range": "6:10..6:19",
+      "uri": "main.xe"
+    }
+  ],
+  "sg-arg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Value(int n)",
+        "parameters": [
+          {
+            "label": "int n"
+          }
+        ]
+      },
+      {
+        "label": "Value()",
+        "parameters": []
+      }
+    ]
+  },
+  "st-plus": [
+    "3:5-9 Heap | method declaration definition"
+  ],
+  "ho-plus": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic virtual +Heap(nuint size, nuint alignment)\n```"
+    },
+    "range": "3:5..3:9"
+  },
+  "df-plus": [
+    {
+      "range": "3:5..3:9",
+      "uri": "main.xe"
+    }
+  ],
+  "td-plus": [
+    {
+      "range": "1:10..1:14",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-plus": [
+    {
+      "range": "3:5..3:9",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-plusPool": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "Pool",
+          "range": "21:19..21:23"
+        },
+        {
+          "newText": "Pool",
+          "range": "13:18..13:22"
+        },
+        {
+          "newText": "Pool",
+          "range": "11:21..11:25"
+        },
+        {
+          "newText": "Pool",
+          "range": "6:22..6:26"
+        },
+        {
+          "newText": "Pool",
+          "range": "4:5..4:9"
+        },
+        {
+          "newText": "Pool",
+          "range": "3:5..3:9"
+        },
+        {
+          "newText": "Pool",
+          "range": "1:10..1:14"
+        }
+      ]
+    }
+  },
+  "co-providerheap": [
+    {
+      "detail": "Heap* heap · local",
+      "filterText": "heap",
+      "insertText": "heap",
+      "kind": 6,
+      "label": "heap",
+      "sortText": "0_heap"
+    }
+  ],
+  "ws-document+Heap": [
+    {
+      "containerName": "Allocation.Heap",
+      "kind": 6,
+      "location": {
+        "range": "3:5..3:9",
+        "uri": "main.xe"
+      },
+      "name": "+Heap"
+    }
+  ],
+  "im-plus": [
+    {
+      "range": "7:5..7:14",
+      "uri": "main.xe"
+    }
+  ],
+  "st-minus": [
+    "4:5-9 Heap | method declaration definition"
+  ],
+  "ho-minus": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic virtual -Heap(void* block)\n```"
+    },
+    "range": "4:5..4:9"
+  },
+  "df-minus": [
+    {
+      "range": "4:5..4:9",
+      "uri": "main.xe"
+    }
+  ],
+  "td-minus": [
+    {
+      "range": "1:10..1:14",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-minus": [
+    {
+      "range": "4:5..4:9",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-minusPool": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "Pool",
+          "range": "21:19..21:23"
+        },
+        {
+          "newText": "Pool",
+          "range": "13:18..13:22"
+        },
+        {
+          "newText": "Pool",
+          "range": "11:21..11:25"
+        },
+        {
+          "newText": "Pool",
+          "range": "6:22..6:26"
+        },
+        {
+          "newText": "Pool",
+          "range": "4:5..4:9"
+        },
+        {
+          "newText": "Pool",
+          "range": "3:5..3:9"
+        },
+        {
+          "newText": "Pool",
+          "range": "1:10..1:14"
+        }
+      ]
+    }
+  },
+  "ws-document-Heap": [
+    {
+      "containerName": "Allocation.Heap",
+      "kind": 6,
+      "location": {
+        "range": "4:5..4:9",
+        "uri": "main.xe"
+      },
+      "name": "-Heap"
+    }
+  ],
+  "im-minus": [
+    {
+      "range": "8:5..8:14",
+      "uri": "main.xe"
+    }
+  ],
+  "st-ctx": [
+    "13:12-17 Value | type declaration definition"
+  ],
+  "ho-ctx": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic @Value(Heap* provider)\n```"
+    },
+    "range": "13:12..13:17"
+  },
+  "df-ctx": [
+    {
+      "range": "13:12..13:17",
+      "uri": "main.xe"
+    }
+  ],
+  "td-ctx": [
+    {
+      "range": "10:7..10:12",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-ctx": [
+    {
+      "range": "13:12..13:17",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-ctxResource": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "Resource",
+          "range": "23:30..23:35"
+        },
+        {
+          "newText": "Resource",
+          "range": "22:22..22:27"
+        },
+        {
+          "newText": "Resource",
+          "range": "19:37..19:42"
+        },
+        {
+          "newText": "Resource",
+          "range": "18:20..18:25"
+        },
+        {
+          "newText": "Resource",
+          "range": "16:20..16:25"
+        },
+        {
+          "newText": "Resource",
+          "range": "15:11..15:16"
+        },
+        {
+          "newText": "Resource",
+          "range": "14:11..14:16"
+        },
+        {
+          "newText": "Resource",
+          "range": "13:12..13:17"
+        },
+        {
+          "newText": "Resource",
+          "range": "10:7..10:12"
+        }
+      ]
+    }
+  },
+  "ws-document@Value": [
+    {
+      "containerName": "Allocation.Value",
+      "kind": 9,
+      "location": {
+        "range": "13:12..13:17",
+        "uri": "main.xe"
+      },
+      "name": "@Value"
+    }
+  ],
+  "st-getctx": [
+    "24:19-26 context | field"
+  ],
+  "ho-getctx": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic allocator Heap* context\n```"
+    },
+    "range": "24:19..24:26"
+  },
+  "df-getctx": [
+    {
+      "range": "11:27..11:34",
+      "uri": "main.xe"
+    }
+  ],
+  "td-getctx": [
+    {
+      "range": "1:10..1:14",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-getctx": [
+    {
+      "range": "11:27..11:34",
+      "uri": "main.xe"
+    },
+    {
+      "range": "13:36..13:43",
+      "uri": "main.xe"
+    },
+    {
+      "range": "16:30..16:37",
+      "uri": "main.xe"
+    },
+    {
+      "range": "19:57..19:64",
+      "uri": "main.xe"
+    },
+    {
+      "range": "24:19..24:26",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-getctxstorageContext": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "storageContext",
+          "range": "24:19..24:26"
+        },
+        {
+          "newText": "storageContext",
+          "range": "19:57..19:64"
+        },
+        {
+          "newText": "storageContext",
+          "range": "16:30..16:37"
+        },
+        {
+          "newText": "storageContext",
+          "range": "13:36..13:43"
+        },
+        {
+          "newText": "storageContext",
+          "range": "11:27..11:34"
+        }
+      ]
+    }
+  },
+  "co-getctxcontext": [
+    {
+      "detail": "Heap* context · field",
+      "filterText": "context",
+      "insertText": "context",
+      "kind": 5,
+      "label": "context",
+      "sortText": "0_context"
+    }
+  ],
+  "ws-documentcontext": [
+    {
+      "containerName": "Allocation.Value",
+      "kind": 8,
+      "location": {
+        "range": "11:27..11:34",
+        "uri": "main.xe"
+      },
+      "name": "context"
+    },
+    {
+      "containerName": "Allocation",
+      "kind": 12,
+      "location": {
+        "range": "19:4..19:15",
+        "uri": "main.xe"
+      },
+      "name": "ReadContext"
+    }
+  ],
+  "st-newvalue": [
+    "22:22-27 Value | type"
+  ],
+  "ho-newvalue": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic Value(int n)\n```"
+    },
+    "range": "22:22..22:27"
+  },
+  "df-newvalue": [
+    {
+      "range": "14:11..14:16",
+      "uri": "main.xe"
+    }
+  ],
+  "td-newvalue": [
+    {
+      "range": "10:7..10:12",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-newvalue": [
+    {
+      "range": "14:11..14:16",
+      "uri": "main.xe"
+    },
+    {
+      "range": "15:21..15:25",
+      "uri": "main.xe"
+    },
+    {
+      "range": "22:22..22:27",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-newvalueResource": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "Resource",
+          "range": "23:30..23:35"
+        },
+        {
+          "newText": "Resource",
+          "range": "22:22..22:27"
+        },
+        {
+          "newText": "Resource",
+          "range": "19:37..19:42"
+        },
+        {
+          "newText": "Resource",
+          "range": "18:20..18:25"
+        },
+        {
+          "newText": "Resource",
+          "range": "16:20..16:25"
+        },
+        {
+          "newText": "Resource",
+          "range": "15:11..15:16"
+        },
+        {
+          "newText": "Resource",
+          "range": "14:11..14:16"
+        },
+        {
+          "newText": "Resource",
+          "range": "13:12..13:17"
+        },
+        {
+          "newText": "Resource",
+          "range": "10:7..10:12"
+        }
+      ]
+    }
+  },
+  "co-newvalueValue": [
+    {
+      "detail": "Value · struct",
+      "filterText": "Value",
+      "insertText": "Value",
+      "kind": 22,
+      "label": "Value",
+      "sortText": "0_Value"
+    }
+  ],
+  "ws-documentValue": [
+    {
+      "containerName": "Allocation",
+      "kind": 23,
+      "location": {
+        "range": "10:7..10:12",
+        "uri": "main.xe"
+      },
+      "name": "Value"
+    },
+    {
+      "containerName": "Allocation.Value",
+      "kind": 9,
+      "location": {
+        "range": "14:11..14:16",
+        "uri": "main.xe"
+      },
+      "name": "Value"
+    },
+    {
+      "containerName": "Allocation.Value",
+      "kind": 9,
+      "location": {
+        "range": "15:11..15:16",
+        "uri": "main.xe"
+      },
+      "name": "Value"
+    },
+    {
+      "containerName": "Allocation.Value",
+      "kind": 9,
+      "location": {
+        "range": "13:12..13:17",
+        "uri": "main.xe"
+      },
+      "name": "@Value"
+    },
+    {
+      "containerName": "Allocation",
+      "kind": 23,
+      "location": {
+        "range": "18:7..18:17",
+        "uri": "main.xe"
+      },
+      "name": "ChildValue"
+    },
+    {
+      "containerName": "Allocation.Value",
+      "kind": 8,
+      "location": {
+        "range": "12:15..12:20",
+        "uri": "main.xe"
+      },
+      "name": "Count"
+    },
+    {
+      "containerName": "Allocation.Value",
+      "kind": 8,
+      "location": {
+        "range": "11:27..11:34",
+        "uri": "main.xe"
+      },
+      "name": "context"
+    },
+    {
+      "containerName": "Allocation.ChildValue",
+      "kind": 12,
+      "location": {
+        "range": "18:45..18:55",
+        "uri": "main.xe"
+      },
+      "name": "~ChildValue"
+    },
+    {
+      "containerName": "Allocation.Value",
+      "kind": 12,
+      "location": {
+        "range": "16:20..16:25",
+        "uri": "main.xe"
+      },
+      "name": "~Value"
+    }
+  ],
+  "st-delegate": [
+    "15:21-25 this | type"
+  ],
+  "ho-delegate": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic Value(int n)\n```"
+    },
+    "range": "15:21..15:25"
+  },
+  "df-delegate": [
+    {
+      "range": "14:11..14:16",
+      "uri": "main.xe"
+    }
+  ],
+  "td-delegate": [
+    {
+      "range": "10:7..10:12",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-delegate": [
+    {
+      "range": "14:11..14:16",
+      "uri": "main.xe"
+    },
+    {
+      "range": "15:21..15:25",
+      "uri": "main.xe"
+    },
+    {
+      "range": "22:22..22:27",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-delegateResource": {
+    "error": -32602,
+    "message": "This occurrence does not spell an editable identifier."
+  },
+  "sg-delarg": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Value(int n)",
+        "parameters": [
+          {
+            "label": "int n"
+          }
+        ]
+      }
+    ]
+  },
+  "st-dtor": [
+    "16:20-25 Value | type declaration definition"
+  ],
+  "ho-dtor": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic virtual ~Value()\n```"
+    },
+    "range": "16:20..16:25"
+  },
+  "df-dtor": [
+    {
+      "range": "16:20..16:25",
+      "uri": "main.xe"
+    }
+  ],
+  "td-dtor": [
+    {
+      "range": "10:7..10:12",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-dtor": [
+    {
+      "range": "16:20..16:25",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-dtorResource": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "Resource",
+          "range": "23:30..23:35"
+        },
+        {
+          "newText": "Resource",
+          "range": "22:22..22:27"
+        },
+        {
+          "newText": "Resource",
+          "range": "19:37..19:42"
+        },
+        {
+          "newText": "Resource",
+          "range": "18:20..18:25"
+        },
+        {
+          "newText": "Resource",
+          "range": "16:20..16:25"
+        },
+        {
+          "newText": "Resource",
+          "range": "15:11..15:16"
+        },
+        {
+          "newText": "Resource",
+          "range": "14:11..14:16"
+        },
+        {
+          "newText": "Resource",
+          "range": "13:12..13:17"
+        },
+        {
+          "newText": "Resource",
+          "range": "10:7..10:12"
+        }
+      ]
+    }
+  },
+  "im-dtor": [
+    {
+      "range": "18:45..18:55",
+      "uri": "main.xe"
+    }
+  ],
+  "st-victim": [
+    "25:11-12 p | variable"
+  ],
+  "ho-victim": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nValue* p\n```"
+    },
+    "range": "25:11..25:12"
+  },
+  "df-victim": [
+    {
+      "range": "22:8..22:9",
+      "uri": "main.xe"
+    }
+  ],
+  "td-victim": [
+    {
+      "range": "10:7..10:12",
+      "uri": "main.xe"
+    }
+  ],
+  "rf-victim": [
+    {
+      "range": "22:8..22:9",
+      "uri": "main.xe"
+    },
+    {
+      "range": "23:37..23:38",
+      "uri": "main.xe"
+    },
+    {
+      "range": "24:16..24:17",
+      "uri": "main.xe"
+    },
+    {
+      "range": "25:11..25:12",
+      "uri": "main.xe"
+    }
+  ],
+  "rn-victimallocated": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "allocated",
+          "range": "25:11..25:12"
+        },
+        {
+          "newText": "allocated",
+          "range": "24:16..24:17"
+        },
+        {
+          "newText": "allocated",
+          "range": "23:37..23:38"
+        },
+        {
+          "newText": "allocated",
+          "range": "22:8..22:9"
+        }
+      ]
+    }
+  },
+  "co-deletedelete": [
+    {
+      "detail": "lifetime operation keyword",
+      "filterText": "delete",
+      "insertText": "delete",
+      "kind": 14,
+      "label": "delete",
+      "sortText": "9_delete"
+    }
+  ],
+  "sg-victim": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "void delete(Value* pointer)",
+        "parameters": [
+          {
+            "label": "Value* pointer"
+          }
+        ]
+      }
+    ]
+  },
+  "explicit-delete-no-definition": null,
+  "explicit-delete-no-references": [],
+  "explicit-delete-rename-rejected": {
+    "error": -32602,
+    "message": "No resolved symbol exists at the requested position."
+  },
+  "check-h-delete-explicit-delete": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nvoid delete(Value* pointer)\n```"
+    },
+    "range": "25:4..25:10"
+  },
+  "check-o-delete-explicit-delete": [
+    {
+      "detail": "lifetime operation keyword",
+      "filterText": "delete",
+      "insertText": "delete",
+      "kind": 14,
+      "label": "delete",
+      "sortText": "9_delete"
+    }
+  ],
+  "check-n-hint-heap-allocator-types": [
+    {
+      "position": 751,
+      "type": "Heap*"
+    }
+  ],
+  "check-n-hint-p-constructors": [
+    {
+      "position": 775,
+      "type": "Value*"
+    }
+  ],
+  "check-n-hint-p-custom-allocation": [
+    {
+      "position": 775,
+      "type": "Value*"
+    }
+  ],
+  "check-n-hint-count-allocator-fields": [
+    {
+      "position": 852,
+      "type": "int"
+    }
+  ],
+  "compiler-default-constructor": {
+    "diagnostics": [],
+    "editorKind": "Constructor",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "ConstructorDeclaration"
+    ],
+    "spelling": "Value",
+    "symbol": "Value()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 515
+  },
+  "compiler-child-destructor": {
+    "diagnostics": [],
+    "editorKind": "Destructor",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "DestructorDeclaration"
+    ],
+    "spelling": "ChildValue",
+    "symbol": "~ChildValue()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 633
+  },
+  "compiler-allocator-use": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NewExpression",
+      "NamedType"
+    ],
+    "spelling": "Heap",
+    "symbol": "Heap",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 758
+  },
+  "compiler-inherited-allocator": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "NamedType"
+    ],
+    "spelling": "Heap",
+    "symbol": "Heap",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 200
+  },
+  "compiler-access-context": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "MemberAccessExpression"
+    ],
+    "spelling": "context",
+    "symbol": "Heap* context",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 858
+  },
+  "compiler-allocated-constructor": {
+    "callArguments": {
+      "end": 795,
+      "start": 794
+    },
+    "diagnostics": [],
+    "editorKind": "Constructor",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NewExpression",
+      "NamedType"
+    ],
+    "spelling": "Value",
+    "symbol": "Value(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 788
+  },
+  "compiler-initializer-allocator-types": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "NewExpression",
+      "symbol": "Heap",
+      "text": "new Heap()"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "heap",
+    "symbol": "Heap* heap",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 747
+  },
+  "hint-from-allocator-types": [
+    {
+      "position": 751,
+      "type": "Heap*"
+    }
+  ],
+  "compiler-initializer-allocator-fields": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "MemberAccessExpression",
+      "symbol": "int Count",
+      "text": "p->context->Count"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "count",
+    "symbol": "int count",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 847
+  },
+  "hint-from-allocator-fields": [
+    {
+      "position": 852,
+      "type": "int"
+    }
+  ],
+  "compiler-initializer-custom-allocation": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "initializer": {
+      "kind": "NewExpression",
+      "symbol": "Value(int n)",
+      "text": "new(heap) Value(2)"
+    },
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "p",
+    "symbol": "Value* p",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 774
+  },
+  "hint-from-custom-allocation": [
+    {
+      "position": 775,
+      "type": "Value*"
+    }
+  ],
+  "allocator-types-invalid": [
+    {
+      "code": "XE2062",
+      "message": "unknown type 'Unknown'",
+      "range": "6:22..6:29",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "allocator-allocation-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'void*'",
+      "range": "3:48..3:53",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "allocator-deallocation-invalid": [
+    {
+      "code": "XE2098",
+      "message": "'free' requires a heap pointer or heap array, but has type 'bool'",
+      "range": "4:25..4:29",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "context-constructors-invalid": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'Heap*'",
+      "range": "13:46..13:51",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "allocator-fields-invalid": [
+    {
+      "code": "XE0806",
+      "message": "allocator field 'context' can only be assigned by its owning @Type constructor",
+      "range": "24:5..24:7",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "compiler-rejected-allocator-fields": {
+    "diagnostics": [
+      "XE0806"
+    ],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "AssignmentExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "->",
+    "symbol": "Value* p",
+    "tokenKind": "ArrowToken",
+    "tokenStart": 844
+  },
+  "constructors-invalid": [
+    {
+      "code": "XE2212",
+      "message": "no constructor of struct 'Value' matches the provided arguments",
+      "range": "22:12..22:15",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "compiler-rejected-constructors": {
+    "diagnostics": [
+      "XE2212"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NewExpression"
+    ],
+    "spelling": "new",
+    "tokenKind": "NewKeyword",
+    "tokenStart": 778
+  },
+  "constructor-delegation-invalid": [
+    {
+      "code": "XE2212",
+      "message": "no constructor of struct 'Value' matches the provided arguments",
+      "range": "15:21..15:25",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "compiler-rejected-constructor-delegation": {
+    "diagnostics": [
+      "XE2212"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "ConstructorDeclaration"
+    ],
+    "spelling": "this",
+    "tokenKind": "ThisKeyword",
+    "tokenStart": 525
+  },
+  "destructors-invalid": [
+    {
+      "code": "XE2064",
+      "message": "struct 'Heap' does not contain field 'Missing'",
+      "range": "16:39..16:46",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "custom-allocation-invalid": [
+    {
+      "code": "XE0801",
+      "message": "new(allocator) requires a mutable pointer to an allocator type",
+      "range": "22:16..22:21",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "compiler-rejected-custom-allocation": {
+    "diagnostics": [
+      "XE0801"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NewExpression",
+      "LiteralExpression"
+    ],
+    "spelling": "false",
+    "tokenKind": "FalseKeyword",
+    "tokenStart": 782
+  },
+  "explicit-delete-invalid": [
+    {
+      "code": "XE2098",
+      "message": "'delete' requires a heap pointer or heap array, but has type 'bool'",
+      "range": "25:4..25:10",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "compiler-rejected-explicit-delete": {
+    "diagnostics": [
+      "XE2098"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "delete",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 878
+  }
+}

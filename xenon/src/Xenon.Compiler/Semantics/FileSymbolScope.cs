@@ -64,6 +64,41 @@ internal sealed class FileSymbolScope
     internal NamespaceSymbol? ResolveNamespaceForTooling(IReadOnlyList<string> parts) =>
         ResolveNamespacePath(parts);
 
+    internal AliasSymbol? GetTypeAlias(SyntaxToken token, Symbol boundSymbol)
+    {
+        if (!_aliases.TryGetValue(token.Text, out var alias) || alias.Type is null) return null;
+        Symbol? definition = boundSymbol switch
+        {
+            DeclaredTypeSymbol type => type.GetOriginalDefinition(),
+            FunctionSymbol { FunctionKind: FunctionKind.Constructor, ContainingType: { } owner } => owner.GetOriginalDefinition(),
+            _ => null,
+        };
+        return ReferenceEquals(alias.Type.GetOriginalDefinition(), definition) ? alias.Symbol : null;
+    }
+
+    internal IEnumerable<Symbol> GetUsingTargets(UsingDirectiveSyntax directive, int position)
+    {
+        int depth = directive.DotTokens.Count(token => token.Location.Span.End <= position);
+        string[] prefix = directive.NameParts.Take(depth).Select(part => part.Text).ToArray();
+        NamespaceSymbol? parent = depth == 0 ? GlobalNamespace : ResolveNamespacePath(prefix);
+        if (parent is null) return [];
+        IEnumerable<Symbol> namespaces = parent.Namespaces;
+        if (depth == 0)
+            namespaces = namespaces.Concat(_aliasSymbols.Where(alias => alias.Target is NamespaceSymbol));
+        if (!directive.HasAlias) return namespaces;
+        IEnumerable<DeclaredTypeSymbol> types = parent.Types;
+        if (depth == 0)
+            types = types.Concat(ContainingNamespace.Types).Concat(_importedNamespaces.SelectMany(ns => ns.Types));
+        return namespaces.Concat(types).Distinct().Where(symbol =>
+        {
+            string[] path = [..prefix, symbol.Name];
+            var typeCandidates = ResolveTypeDefinitionPath(path);
+            return symbol is DeclaredTypeSymbol
+                ? typeCandidates.Count == 1 && ReferenceEquals(typeCandidates[0], symbol) && ResolveNamespacePath(path) is null
+                : typeCandidates.Count == 0;
+        });
+    }
+
     internal TypeSymbol? ResolveTypeForTooling(IReadOnlyList<string> parts)
     {
         if (parts.Count != 1) return ResolveUniqueTypeDefinitionPath(parts);
@@ -117,7 +152,7 @@ internal sealed class FileSymbolScope
                 {
                     _importedNamespaces.Add(namespaceTarget);
                 }
-
+                RecordUsingPath(directive, namespaceTarget);
                 continue;
             }
 
@@ -161,15 +196,20 @@ internal sealed class FileSymbolScope
                 continue;
             }
 
-            _aliases.Add(alias, new UsingAliasTarget(namespaceTarget, typeTarget));
             Symbol target = (Symbol?)typeTarget ?? namespaceTarget!;
-            _aliasSymbols.Add(new AliasSymbol(alias, target, directive));
+            var aliasSymbol = new AliasSymbol(alias, target, directive);
+            _aliases.Add(alias, new UsingAliasTarget(namespaceTarget, typeTarget, aliasSymbol));
+            _aliasSymbols.Add(aliasSymbol);
             SemanticInfo?.Declarations[directive] = _aliasSymbols[^1];
-            SemanticInfo?.ExplicitReferences.Add(new ResolvedSymbolReference(
-                target,
-                directive.NameParts[^1].Location,
-                typeTarget is not null ? ResolvedReferenceKind.Type : ResolvedReferenceKind.Reference));
+            RecordUsingPath(directive, target);
         }
+    }
+
+    private void RecordUsingPath(UsingDirectiveSyntax directive, Symbol target)
+    {
+        SemanticInfo?.ExplicitReferences.Add(new ResolvedSymbolReference(target, directive.NameParts[^1].Location,
+            target is TypeSymbol ? ResolvedReferenceKind.Type : ResolvedReferenceKind.Reference));
+        SemanticInfo?.RecordNamespaceQualifiers(directive.NameParts, target);
     }
 
     public TypeSymbol? ResolveType(string name, TextLocation location, DiagnosticBag diagnostics)
@@ -510,11 +550,14 @@ internal sealed class FileSymbolScope
     private bool IsNamespaceAccessible(Symbol symbol) =>
         AccessibilityRules.IsAccessible(symbol, ContainingNamespace);
 
-    public IReadOnlyList<FunctionSymbol> ResolveQualifiedFunctions(IReadOnlyList<string> parts)
+    public IReadOnlyList<FunctionSymbol> ResolveQualifiedFunctions(ImmutableArray<SyntaxToken> parts)
     {
-        if (parts.Count < 2) return [];
-        NamespaceSymbol? containingNamespace = ResolveNamespacePrefix(parts, parts.Count - 1);
-        return containingNamespace?.FindFunctions(parts[^1]) ?? [];
+        if (parts.Length < 2) return [];
+        NamespaceSymbol? containingNamespace = ResolveNamespacePrefix(parts.Select(part => part.Text).ToArray(), parts.Length - 1);
+        if (containingNamespace is null) return [];
+        var functions = containingNamespace.FindFunctions(parts[^1].Text);
+        if (functions.Count > 0) SemanticInfo?.RecordNamespaceQualifiers(parts, functions[0]);
+        return functions;
     }
 
     public bool CanStartQualifiedName(string name) =>
@@ -634,5 +677,5 @@ internal sealed class FileSymbolScope
             " and ",
             functions.Select(function => $"'{function.ToDisplayString(SymbolDisplayFormat.QualifiedName)}'"));
 
-    private sealed record UsingAliasTarget(NamespaceSymbol? Namespace, TypeSymbol? Type);
+    private sealed record UsingAliasTarget(NamespaceSymbol? Namespace, TypeSymbol? Type, AliasSymbol Symbol);
 }

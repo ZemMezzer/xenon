@@ -22,8 +22,7 @@ internal static class MirSemanticDiagnostics
             error.Location.Span.Start >= pair.Value.Span.Start && error.Location.Span.End <= pair.Value.Span.End))
             .Select(pair => pair.Key).ToHashSet<BoundExpression>(ReferenceEqualityComparer.Instance);
         var bodies = functions.DistinctBy(function => function.Symbol)
-            .Where(function => !TypeIdentity.AreSame(function.Symbol.ReturnType, BuiltinTypes.Error) &&
-                !function.Symbol.Parameters.Any(parameter => TypeIdentity.AreSame(parameter.Type, BuiltinTypes.Error) || TypeIdentity.AreSame(parameter.Type, BuiltinTypes.Void)))
+            .Where(function => function.HasValidSignature)
             .Select(function => MirLowerer.Lower(function, types, locations, cancellation, diagnosticRecovery: true, invalidExpressions: invalid)).ToArray();
         // Calls conservatively accept ownership before unwinding. Cleanup edges can
         // use destructor effects so a nonthrowing replacement does not poison a catch.
@@ -128,9 +127,7 @@ internal static class MirSemanticDiagnostics
             .Select(pair => pair.Key).ToHashSet<BoundExpression>(ReferenceEqualityComparer.Instance);
         foreach (BoundFunction function in functions.DistinctBy(function => function.Symbol))
         {
-            if (!function.Symbol.HasImplicitThis || TypeIdentity.AreSame(function.Symbol.ReturnType, BuiltinTypes.Error) ||
-                function.Symbol.Parameters.Any(parameter => TypeIdentity.AreSame(parameter.Type, BuiltinTypes.Error) ||
-                    TypeIdentity.AreSame(parameter.Type, BuiltinTypes.Void))) continue;
+            if (!function.Symbol.HasImplicitThis || !function.HasValidSignature) continue;
             MirFunction mir = MirLowerer.Lower(function, types, locations, cancellation, diagnosticRecovery: true, invalidExpressions: invalid);
             MirReceiverMoveSummary summary = MirReceiverMoveEffects.Analyze(mir, cancellation);
             function.Symbol.SetReceiverMoveEffects([.. summary.Moved

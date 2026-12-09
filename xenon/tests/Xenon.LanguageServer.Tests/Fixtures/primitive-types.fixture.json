@@ -1,0 +1,485 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Primitive;\n/*@void*/void /*@routine*/Types(/*@bool*/bool vbool, /*@byte*/byte vbyte, /*@char*/char vchar, /*@sbyte*/sbyte vsbyte, /*@short*/short vshort, /*@ushort*/ushort vushort, /*@int*/int vint, /*@uint*/uint vuint, /*@long*/long vlong, /*@ulong*/ulong vulong, /*@float*/float vfloat, /*@double*/double vdouble, /*@nint*/nint vnint, /*@nuint*/nuint vnuint, /*@clong*/clong vclong, /*@culong*/culong vculong) {}\nint Read(int input) { var /*@binding*/answer/*@hint-answer*/ = input; return answer; }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-primitive-types",
+          "method": "compiler",
+          "at": "clong",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "bool-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "bool",
+          "features": [
+            "primitive-types"
+          ],
+          "direct": true
+        },
+        {
+          "id": "bool-hover",
+          "method": "textDocument/hover",
+          "at": "bool",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "bool-completion",
+          "method": "textDocument/completion",
+          "at": "bool",
+          "features": [
+            "primitive-types"
+          ],
+          "label": "bool"
+        },
+        {
+          "id": "byte-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "byte",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "byte-hover",
+          "method": "textDocument/hover",
+          "at": "byte",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "byte-completion",
+          "method": "textDocument/completion",
+          "at": "byte",
+          "features": [
+            "primitive-types"
+          ],
+          "label": "byte"
+        },
+        {
+          "id": "char-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "char",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "char-hover",
+          "method": "textDocument/hover",
+          "at": "char",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "char-completion",
+          "method": "textDocument/completion",
+          "at": "char",
+          "features": [
+            "primitive-types"
+          ],
+          "label": "char"
+        },
+        {
+          "id": "sbyte-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "sbyte",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "sbyte-hover",
+          "method": "textDocument/hover",
+          "at": "sbyte",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "sbyte-completion",
+          "method": "textDocument/completion",
+          "at": "sbyte",
+          "features": [
+            "primitive-types"
+          ],
+          "label": "sbyte"
+        },
+        {
+          "id": "short-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "short",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "short-hover",
+          "method": "textDocument/hover",
+          "at": "short",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "short-completion",
+          "method": "textDocument/completion",
+          "at": "short",
+          "features": [
+            "primitive-types"
+          ],
+          "label": "short"
+        },
+        {
+          "id": "ushort-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "ushort",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "ushort-hover",
+          "method": "textDocument/hover",
+          "at": "ushort",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "ushort-completion",
+          "method": "textDocument/completion",
+          "at": "ushort",
+          "features": [
+            "primitive-types"
+          ],
+          "label": "ushort"
+        },
+        {
+          "id": "int-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "int",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "int-hover",
+          "method": "textDocument/hover",
+          "at": "int",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "int-completion",
+          "method": "textDocument/completion",
+          "at": "int",
+          "features": [
+            "primitive-types"
+          ],
+          "label": "int"
+        },
+        {
+          "id": "uint-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "uint",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "uint-hover",
+          "method": "textDocument/hover",
+          "at": "uint",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "uint-completion",
+          "method": "textDocument/completion",
+          "at": "uint",
+          "features": [
+            "primitive-types"
+          ],
+          "label": "uint"
+        },
+        {
+          "id": "long-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "long",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "long-hover",
+          "method": "textDocument/hover",
+          "at": "long",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "long-completion",
+          "method": "textDocument/completion",
+          "at": "long",
+          "features": [
+            "primitive-types"
+          ],
+          "label": "long"
+        },
+        {
+          "id": "ulong-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "ulong",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "ulong-hover",
+          "method": "textDocument/hover",
+          "at": "ulong",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "ulong-completion",
+          "method": "textDocument/completion",
+          "at": "ulong",
+          "features": [
+            "primitive-types"
+          ],
+          "label": "ulong"
+        },
+        {
+          "id": "float-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "float",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "float-hover",
+          "method": "textDocument/hover",
+          "at": "float",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "float-completion",
+          "method": "textDocument/completion",
+          "at": "float",
+          "features": [
+            "primitive-types"
+          ],
+          "label": "float"
+        },
+        {
+          "id": "double-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "double",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "double-hover",
+          "method": "textDocument/hover",
+          "at": "double",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "double-completion",
+          "method": "textDocument/completion",
+          "at": "double",
+          "features": [
+            "primitive-types"
+          ],
+          "label": "double"
+        },
+        {
+          "id": "nint-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "nint",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "nint-hover",
+          "method": "textDocument/hover",
+          "at": "nint",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "nint-completion",
+          "method": "textDocument/completion",
+          "at": "nint",
+          "features": [
+            "primitive-types"
+          ],
+          "label": "nint"
+        },
+        {
+          "id": "nuint-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "nuint",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "nuint-hover",
+          "method": "textDocument/hover",
+          "at": "nuint",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "nuint-completion",
+          "method": "textDocument/completion",
+          "at": "nuint",
+          "features": [
+            "primitive-types"
+          ],
+          "label": "nuint"
+        },
+        {
+          "id": "clong-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "clong",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "clong-hover",
+          "method": "textDocument/hover",
+          "at": "clong",
+          "features": [
+            "primitive-types"
+          ],
+          "direct": true
+        },
+        {
+          "id": "clong-completion",
+          "method": "textDocument/completion",
+          "at": "clong",
+          "features": [
+            "primitive-types"
+          ],
+          "label": "clong",
+          "direct": true
+        },
+        {
+          "id": "culong-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "culong",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "culong-hover",
+          "method": "textDocument/hover",
+          "at": "culong",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "culong-completion",
+          "method": "textDocument/completion",
+          "at": "culong",
+          "features": [
+            "primitive-types"
+          ],
+          "label": "culong"
+        },
+        {
+          "id": "void-token",
+          "method": "textDocument/semanticTokens/full",
+          "at": "void",
+          "features": [
+            "primitive-types"
+          ]
+        },
+        {
+          "id": "infer-int",
+          "method": "inlayHints"
+        },
+        {
+          "id": "outline",
+          "method": "textDocument/documentSymbol",
+          "features": [
+            "primitive-types"
+          ],
+          "outlineItems": {
+            "primitive-types": "Types"
+          },
+          "direct": true
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-answer-primitive-types",
+          "at": "hint-answer",
+          "features": [
+            "primitive-types"
+          ],
+          "direct": true
+        },
+        {
+          "id": "witness-binding",
+          "method": "compiler",
+          "at": "binding"
+        },
+        {
+          "id": "witness-routine",
+          "method": "compiler",
+          "at": "routine"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Primitive;\n/*@void*/void Types(/*@bool*/bool vbool, /*@byte*/byte vbyte, /*@char*/char vchar, /*@sbyte*/sbyte vsbyte, /*@short*/short vshort, /*@ushort*/ushort vushort, /*@int*/int vint, /*@uint*/uint vuint, /*@long*/long vlong, /*@ulong*/ulong vulong, /*@float*/float vfloat, /*@double*/double vdouble, /*@nint*/nint vnint, /*@nuint*/nuint vnuint, /*@clong*/clong vclong, /*@culong*/culong vculong) {}\nint Read(int input) { var answer = input; return /*@fault.start*//*@invalid-bool*/false/*@fault.end*/; }\n",
+      "queries": [
+        {
+          "id": "wrong-scalar-return",
+          "method": "diagnostics",
+          "features": [
+            "primitive-types"
+          ],
+          "direct": true
+        },
+        {
+          "id": "witness-invalid-bool",
+          "method": "compiler",
+          "at": "invalid-bool"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace ValueTypes;\nstruct /*@result-type.start*/Item/*@result-type.end*/ { public int Number; }\nenum /*@enum-type.start*/Choice/*@enum-type.end*/ { First, Second }\nconst Choice Default = Choice.Second;\nstruct Box { public Item Field; public function Item(int) /*@value-field.start*/Callback/*@value-field.end*/; }\ninterface Reader { Item /*@interface-decl.start*/Current/*@interface-decl.end*/ { get; } }\nstruct View : Reader { public Item /*@property-decl.start*/Current/*@property-decl.end*/ { get { return Item { 1 }; } } }\nextern Item Native(int number);\nexport Item Published(int number) { return /*@read-native-param.start*/Native/*@read-native-param.end*/(/*@supplied-number.start*/number/*@supplied-number.end*/); }\nItem /*@make.start*/Make/*@make.end*/(int number) { return Item { number }; }\nItem /*@combine.start*/Combine/*@combine.end*/(Item initial, Item other) {\n    function Item(int, bool) closure = [initial, other](int number, bool first) => {\n        if (first) return initial; return other;\n    };\n    return /*@closure-call.start*/closure/*@closure-call.end*/(0, /*@closure-arg.start*/true/*@closure-arg.end*/);\n}\nvoid Inspect(Item* input, Box box, Reader& reader) {\n    var ordinary = /*@typed-free-functions.start*/Make/*@typed-free-functions.end*/(3);\n    var imported = /*@typed-extern-declarations.start*/Native/*@typed-extern-declarations.end*/(4);\n    var exported = /*@typed-export-declarations.start*/Published/*@typed-export-declarations.end*/(5);\n    var selected = /*@typed-constants.start*/Default/*@typed-constants.end*/;\n    var field = box./*@typed-instance-fields.start*/Field/*@typed-instance-fields.end*/;\n    var property = reader./*@typed-property-accessors.start*/Current/*@typed-property-accessors.end*/;\n    var called = box./*@typed-function-values.start*/Callback/*@typed-function-values.end*/(1);\n    for (var current = input; current != null; current++) { var copy = /*@typed-loops.start*/current/*@typed-loops.end*/; break; }\n    var address = /*@typed-address-of.start*/&/*@typed-address-of.end*/box.Field;\n    var next = input /*@typed-arithmetic-operators.start*/+/*@typed-arithmetic-operators.end*/ 1;\n    input /*@typed-compound-assignments.start*/+=/*@typed-compound-assignments.end*/ 1;\n    var old = input/*@typed-increments.start*/++/*@typed-increments.end*/;\n}\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-typed-free-functions",
+          "method": "compiler",
+          "at": "typed-free-functions.start"
+        },
+        {
+          "id": "typeDefinition-free-functions",
+          "method": "textDocument/typeDefinition",
+          "at": "typed-free-functions.start",
+          "direct": true
+        },
+        {
+          "id": "compiler-typed-extern-declarations",
+          "method": "compiler",
+          "at": "typed-extern-declarations.start",
+          "compilerFacts": true
+        },
+        {
+          "id": "typeDefinition-extern-declarations",
+          "method": "textDocument/typeDefinition",
+          "at": "typed-extern-declarations.start",
+          "direct": true
+        },
+        {
+          "id": "compiler-typed-export-declarations",
+          "method": "compiler",
+          "at": "typed-export-declarations.start",
+          "compilerFacts": true
+        },
+        {
+          "id": "typeDefinition-export-declarations",
+          "method": "textDocument/typeDefinition",
+          "at": "typed-export-declarations.start",
+          "direct": true
+        },
+        {
+          "id": "compiler-typed-constants",
+          "method": "compiler",
+          "at": "typed-constants.start"
+        },
+        {
+          "id": "typeDefinition-constants",
+          "method": "textDocument/typeDefinition",
+          "at": "typed-constants.start",
+          "direct": true
+        },
+        {
+          "id": "compiler-typed-instance-fields",
+          "method": "compiler",
+          "at": "typed-instance-fields.start"
+        },
+        {
+          "id": "typeDefinition-instance-fields",
+          "method": "textDocument/typeDefinition",
+          "at": "typed-instance-fields.start",
+          "direct": true
+        },
+        {
+          "id": "compiler-typed-property-accessors",
+          "method": "compiler",
+          "at": "typed-property-accessors.start"
+        },
+        {
+          "id": "typeDefinition-property-accessors",
+          "method": "textDocument/typeDefinition",
+          "at": "typed-property-accessors.start",
+          "direct": true
+        },
+        {
+          "id": "implementation-property-accessors",
+          "method": "textDocument/implementation",
+          "at": "typed-property-accessors.start",
+          "direct": true
+        },
+        {
+          "id": "compiler-typed-function-values",
+          "method": "compiler",
+          "at": "typed-function-values.start"
+        },
+        {
+          "id": "typeDefinition-function-values",
+          "method": "textDocument/typeDefinition",
+          "at": "typed-function-values.start",
+          "direct": true
+        },
+        {
+          "id": "compiler-typed-loops",
+          "method": "compiler",
+          "at": "typed-loops.start"
+        },
+        {
+          "id": "typeDefinition-loops",
+          "method": "textDocument/typeDefinition",
+          "at": "typed-loops.start",
+          "direct": true
+        },
+        {
+          "id": "compiler-typed-address-of",
+          "method": "compiler",
+          "at": "typed-address-of.start"
+        },
+        {
+          "id": "typeDefinition-address-of",
+          "method": "textDocument/typeDefinition",
+          "at": "typed-address-of.start",
+          "direct": true
+        },
+        {
+          "id": "compiler-typed-arithmetic-operators",
+          "method": "compiler",
+          "at": "typed-arithmetic-operators.start"
+        },
+        {
+          "id": "typeDefinition-arithmetic-operators",
+          "method": "textDocument/typeDefinition",
+          "at": "typed-arithmetic-operators.start",
+          "direct": true
+        },
+        {
+          "id": "compiler-typed-compound-assignments",
+          "method": "compiler",
+          "at": "typed-compound-assignments.start"
+        },
+        {
+          "id": "typeDefinition-compound-assignments",
+          "method": "textDocument/typeDefinition",
+          "at": "typed-compound-assignments.start",
+          "direct": true
+        },
+        {
+          "id": "compiler-typed-increments",
+          "method": "compiler",
+          "at": "typed-increments.start"
+        },
+        {
+          "id": "typeDefinition-increments",
+          "method": "textDocument/typeDefinition",
+          "at": "typed-increments.start",
+          "direct": true
+        },
+        {
+          "id": "compiler-make",
+          "method": "compiler",
+          "at": "make.start"
+        },
+        {
+          "id": "documentSymbols-free-functions",
+          "method": "textDocument/documentSymbol",
+          "direct": true
+        },
+        {
+          "id": "workspaceSymbols-free-functions",
+          "method": "workspace/symbol",
+          "search": "Make",
+          "direct": true
+        },
+        {
+          "id": "compiler-value-field",
+          "method": "compiler",
+          "at": "value-field.start"
+        },
+        {
+          "id": "documentSymbols-function-values",
+          "method": "textDocument/documentSymbol",
+          "direct": true
+        },
+        {
+          "id": "workspaceSymbols-function-values",
+          "method": "workspace/symbol",
+          "search": "Callback",
+          "direct": true
+        },
+        {
+          "id": "compiler-combine",
+          "method": "compiler",
+          "at": "combine.start"
+        },
+        {
+          "id": "documentSymbols-parameters",
+          "method": "textDocument/documentSymbol",
+          "direct": true
+        },
+        {
+          "id": "compiler-closure-call",
+          "method": "compiler",
+          "at": "closure-call.start",
+          "callSite": true,
+          "compilerFacts": true
+        },
+        {
+          "id": "signatureHelp-lambda-captures",
+          "method": "textDocument/signatureHelp",
+          "at": "closure-arg.start",
+          "direct": true
+        },
+        {
+          "id": "compiler-read-native-param",
+          "method": "compiler",
+          "at": "read-native-param.start",
+          "callSite": true
+        },
+        {
+          "id": "signatureHelp-parameters",
+          "method": "textDocument/signatureHelp",
+          "at": "supplied-number.start",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,517 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Values;\nstruct /*@data-type.start*/Data/*@data-type.end*/ { public int Count; }\n/*@const-key*/const int /*@const-decl*/Limit = 2;\nint Read(/*@parameter-type*/Data /*@parameter*/seed) {\n    /*@local-type*/Data /*@local*/sample = /*@seed-use*/seed;\n    /*@infer*/var /*@result*/result/*@hint-result*/ = /*@sample-use*/sample;\n    int first = /*@limit-use*/Limit;\n    { /*@inner-type*/Data /*@shadow*/sample = /*@nested-result.start*/result/*@nested-result.end*/; first += /*@inner-use*/sample.Count; }\n    return /*@result-use*/result.Count + first;\n}\nint Caller(Data value) { return Read(/*@read-args*/value); }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-constants",
+          "method": "compiler",
+          "at": "const-decl",
+          "features": [
+            "constants"
+          ]
+        },
+        {
+          "id": "compiler-shadowing",
+          "method": "compiler",
+          "at": "shadow",
+          "features": [
+            "shadowing"
+          ]
+        },
+        {
+          "id": "compiler-parameters",
+          "method": "compiler",
+          "at": "parameter",
+          "features": [
+            "parameters"
+          ]
+        },
+        {
+          "id": "compiler-type-inference",
+          "method": "compiler",
+          "at": "infer",
+          "features": [
+            "type-inference"
+          ]
+        },
+        {
+          "id": "compiler-locals",
+          "method": "compiler",
+          "at": "local",
+          "features": [
+            "locals"
+          ]
+        },
+        {
+          "id": "locals-ho",
+          "method": "textDocument/hover",
+          "at": "sample-use",
+          "features": [
+            "locals"
+          ],
+          "direct": true
+        },
+        {
+          "id": "locals-df",
+          "method": "textDocument/definition",
+          "at": "sample-use",
+          "features": [
+            "locals"
+          ],
+          "direct": true
+        },
+        {
+          "id": "locals-rf",
+          "method": "textDocument/references",
+          "at": "sample-use",
+          "features": [
+            "locals"
+          ],
+          "direct": true
+        },
+        {
+          "id": "locals-st",
+          "method": "textDocument/semanticTokens/full",
+          "at": "sample-use",
+          "features": [
+            "locals"
+          ],
+          "direct": true
+        },
+        {
+          "id": "locals-td",
+          "method": "textDocument/typeDefinition",
+          "at": "sample-use",
+          "features": [
+            "locals"
+          ],
+          "direct": true
+        },
+        {
+          "id": "locals-rn",
+          "method": "textDocument/rename",
+          "at": "sample-use",
+          "features": [
+            "locals"
+          ],
+          "newName": "OuterValue",
+          "direct": true
+        },
+        {
+          "id": "locals-co",
+          "method": "textDocument/completion",
+          "at": "sample-use",
+          "features": [
+            "locals"
+          ],
+          "label": "sample",
+          "direct": true
+        },
+        {
+          "id": "parameters-ho",
+          "method": "textDocument/hover",
+          "at": "seed-use",
+          "features": [
+            "parameters"
+          ],
+          "direct": true
+        },
+        {
+          "id": "parameters-df",
+          "method": "textDocument/definition",
+          "at": "seed-use",
+          "features": [
+            "parameters"
+          ],
+          "direct": true
+        },
+        {
+          "id": "parameters-rf",
+          "method": "textDocument/references",
+          "at": "seed-use",
+          "features": [
+            "parameters"
+          ],
+          "direct": true
+        },
+        {
+          "id": "parameters-st",
+          "method": "textDocument/semanticTokens/full",
+          "at": "seed-use",
+          "features": [
+            "parameters"
+          ]
+        },
+        {
+          "id": "parameters-td",
+          "method": "textDocument/typeDefinition",
+          "at": "seed-use",
+          "features": [
+            "parameters"
+          ],
+          "direct": true
+        },
+        {
+          "id": "parameters-rn",
+          "method": "textDocument/rename",
+          "at": "seed-use",
+          "features": [
+            "parameters"
+          ],
+          "newName": "input",
+          "direct": true
+        },
+        {
+          "id": "parameters-co",
+          "method": "textDocument/completion",
+          "at": "seed-use",
+          "features": [
+            "parameters"
+          ],
+          "label": "seed",
+          "direct": true
+        },
+        {
+          "id": "type-inference-ho",
+          "method": "textDocument/hover",
+          "at": "result-use",
+          "features": [
+            "type-inference"
+          ],
+          "direct": true
+        },
+        {
+          "id": "type-inference-df",
+          "method": "textDocument/definition",
+          "at": "result-use",
+          "features": [
+            "type-inference"
+          ],
+          "direct": true
+        },
+        {
+          "id": "type-inference-rf",
+          "method": "textDocument/references",
+          "at": "result-use",
+          "features": [
+            "type-inference"
+          ],
+          "direct": true
+        },
+        {
+          "id": "type-inference-st",
+          "method": "textDocument/semanticTokens/full",
+          "at": "result-use",
+          "features": [
+            "type-inference"
+          ]
+        },
+        {
+          "id": "type-inference-td",
+          "method": "textDocument/typeDefinition",
+          "at": "result-use",
+          "features": [
+            "type-inference"
+          ],
+          "direct": true
+        },
+        {
+          "id": "type-inference-rn",
+          "method": "textDocument/rename",
+          "at": "result-use",
+          "features": [
+            "type-inference"
+          ],
+          "newName": "inferred",
+          "direct": true
+        },
+        {
+          "id": "type-inference-co",
+          "method": "textDocument/completion",
+          "at": "result-use",
+          "features": [
+            "type-inference"
+          ],
+          "label": "result",
+          "direct": true
+        },
+        {
+          "id": "shadowing-ho",
+          "method": "textDocument/hover",
+          "at": "inner-use",
+          "features": [
+            "shadowing"
+          ]
+        },
+        {
+          "id": "shadowing-df",
+          "method": "textDocument/definition",
+          "at": "inner-use",
+          "features": [
+            "shadowing"
+          ]
+        },
+        {
+          "id": "shadowing-rf",
+          "method": "textDocument/references",
+          "at": "inner-use",
+          "features": [
+            "shadowing"
+          ]
+        },
+        {
+          "id": "shadowing-st",
+          "method": "textDocument/semanticTokens/full",
+          "at": "inner-use",
+          "features": [
+            "shadowing"
+          ]
+        },
+        {
+          "id": "shadowing-td",
+          "method": "textDocument/typeDefinition",
+          "at": "inner-use",
+          "features": [
+            "shadowing"
+          ]
+        },
+        {
+          "id": "shadowing-rn",
+          "method": "textDocument/rename",
+          "at": "inner-use",
+          "features": [
+            "shadowing"
+          ],
+          "newName": "inner"
+        },
+        {
+          "id": "shadowing-co",
+          "method": "textDocument/completion",
+          "at": "inner-use",
+          "features": [
+            "shadowing"
+          ],
+          "label": "sample"
+        },
+        {
+          "id": "constants-ho",
+          "method": "textDocument/hover",
+          "at": "limit-use",
+          "features": [
+            "constants"
+          ],
+          "direct": true
+        },
+        {
+          "id": "constants-df",
+          "method": "textDocument/definition",
+          "at": "limit-use",
+          "features": [
+            "constants"
+          ],
+          "direct": true
+        },
+        {
+          "id": "constants-rf",
+          "method": "textDocument/references",
+          "at": "limit-use",
+          "features": [
+            "constants"
+          ],
+          "direct": true
+        },
+        {
+          "id": "constants-st",
+          "method": "textDocument/semanticTokens/full",
+          "at": "limit-use",
+          "features": [
+            "constants"
+          ]
+        },
+        {
+          "id": "constants-rn",
+          "method": "textDocument/rename",
+          "at": "limit-use",
+          "features": [
+            "constants"
+          ],
+          "newName": "Maximum",
+          "direct": true
+        },
+        {
+          "id": "constants-co",
+          "method": "textDocument/completion",
+          "at": "limit-use",
+          "features": [
+            "constants"
+          ],
+          "label": "Limit",
+          "direct": true
+        },
+        {
+          "id": "inferred-types",
+          "method": "inlayHints"
+        },
+        {
+          "id": "declared-constants",
+          "method": "textDocument/documentSymbol",
+          "direct": true
+        },
+        {
+          "id": "find-constant",
+          "method": "workspace/symbol",
+          "features": [
+            "constants"
+          ],
+          "search": "Limit",
+          "direct": true
+        },
+        {
+          "id": "signature-parameter",
+          "method": "textDocument/signatureHelp",
+          "at": "read-args",
+          "features": [
+            "parameters"
+          ]
+        },
+        {
+          "method": "inlayHints",
+          "id": "check-n-hint-result-type-inference",
+          "wireMethod": "textDocument/inlayHint",
+          "at": "hint-result",
+          "features": [
+            "type-inference"
+          ]
+        },
+        {
+          "id": "compiler-inferred-result",
+          "method": "compiler",
+          "at": "result"
+        },
+        {
+          "id": "compiler-bound-locals",
+          "method": "compiler",
+          "at": "sample-use"
+        },
+        {
+          "id": "compiler-bound-parameters",
+          "method": "compiler",
+          "at": "seed-use"
+        },
+        {
+          "id": "compiler-bound-type-inference",
+          "method": "compiler",
+          "at": "result-use"
+        },
+        {
+          "id": "compiler-bound-constants",
+          "method": "compiler",
+          "at": "limit-use"
+        },
+        {
+          "id": "compiler-lexical-locals",
+          "method": "compiler",
+          "at": "local-type"
+        },
+        {
+          "id": "compiler-lexical-parameters",
+          "method": "compiler",
+          "at": "parameter-type"
+        },
+        {
+          "id": "compiler-lexical-constants",
+          "method": "compiler",
+          "at": "const-key"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Values;\nstruct Data { public int Count; }\n/*@const-key*/const int /*@const-decl*/Limit = 2;\nint Read(/*@parameter-type*/Data /*@parameter*/seed) {\n    /*@local-type*/Data /*@local*/sample = /*@rejected-locals.start*/false/*@rejected-locals.end*/;\n    /*@infer*/var /*@result*/result = /*@sample-use*/sample;\n    int first = /*@limit-use*/Limit;\n    { /*@inner-type*/Data /*@shadow*/sample = result; first += /*@inner-use*/sample.Count; }\n    return /*@result-use*/result.Count + first;\n}\nint Caller(Data value) { return Read(/*@read-args*/value); }\n",
+      "queries": [
+        {
+          "id": "locals-invalid",
+          "method": "diagnostics",
+          "features": [
+            "locals"
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-locals",
+          "method": "compiler",
+          "at": "rejected-locals.start"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Values;\nstruct Data { public int Count; }\n/*@const-key*/const int /*@const-decl*/Limit = 2;\nint Read(/*@parameter-type*/Unknown /*@parameter*/seed) {\n    /*@local-type*/Data /*@local*/sample = /*@seed-use*/seed;\n    /*@infer*/var /*@result*/result = /*@sample-use*/sample;\n    int first = /*@limit-use*/Limit;\n    { /*@inner-type*/Data /*@shadow*/sample = result; first += /*@inner-use*/sample.Count; }\n    return /*@result-use*/result.Count + first;\n}\nint Caller(Data value) { return Read(/*@read-args*/value); }\n",
+      "queries": [
+        {
+          "id": "parameters-invalid",
+          "method": "diagnostics",
+          "features": [
+            "parameters"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Values;\nstruct Data { public int Count; }\n/*@const-key*/const int /*@const-decl*/Limit = 2;\nint Read(/*@parameter-type*/Data /*@parameter*/seed) {\n    /*@local-type*/Data /*@local*/sample = /*@seed-use*/seed;\n    /*@infer*//*@rejected-type-inference.start*/var/*@rejected-type-inference.end*/ result;\n    int first = /*@limit-use*/Limit;\n    { /*@inner-type*/Data /*@shadow*/sample = result; first += /*@inner-use*/sample.Count; }\n    return /*@result-use*/result.Count + first;\n}\nint Caller(Data value) { return Read(/*@read-args*/value); }\n",
+      "queries": [
+        {
+          "id": "type-inference-invalid",
+          "method": "diagnostics",
+          "features": [
+            "type-inference"
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-type-inference",
+          "method": "compiler",
+          "at": "rejected-type-inference.start"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Values;\nstruct Data { public int Count; }\n/*@const-key*/const int /*@const-decl*/Limit = 2;\nint Read(/*@parameter-type*/Data /*@parameter*/seed) {\n    /*@local-type*/Data /*@local*/sample = /*@seed-use*/seed;\n    /*@infer*/var /*@result*/result = /*@sample-use*/sample;\n    int first = /*@limit-use*/Limit;\n    { /*@inner-type*/Data sample = result; Data sample = result; first += /*@inner-use*/sample.Count; }\n    return /*@result-use*/result.Count + first;\n}\nint Caller(Data value) { return Read(/*@read-args*/value); }\n",
+      "queries": [
+        {
+          "id": "shadowing-invalid",
+          "method": "diagnostics",
+          "features": [
+            "shadowing"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Values;\nstruct Data { public int Count; }\n/*@const-key*/const int /*@rejected-constants.start*/Limit/*@rejected-constants.end*/ = false;\nint Read(/*@parameter-type*/Data /*@parameter*/seed) {\n    /*@local-type*/Data /*@local*/sample = /*@seed-use*/seed;\n    /*@infer*/var /*@result*/result = /*@sample-use*/sample;\n    int first = /*@limit-use*/Limit;\n    { /*@inner-type*/Data /*@shadow*/sample = result; first += /*@inner-use*/sample.Count; }\n    return /*@result-use*/result.Count + first;\n}\nint Caller(Data value) { return Read(/*@read-args*/value); }\n",
+      "queries": [
+        {
+          "id": "constants-invalid",
+          "method": "diagnostics",
+          "features": [
+            "constants"
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-constants",
+          "method": "compiler",
+          "at": "rejected-constants.start"
+        }
+      ]
+    }
+  ]
+}

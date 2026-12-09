@@ -182,17 +182,20 @@ public sealed class AccessibilityAndStructModifierTests
     [Fact]
     public void ProtectedReceiverMustBeDerivedTyped()
     {
-        Compilation compilation = Create("""
+        const string source = """
             namespace Example;
             struct Base { protected int Value; }
             struct Derived : Base
             {
+                public int Valid(Derived peer) { return peer.Value; }
                 public int Invalid(Base other) { return other.Value; }
             }
-            """);
-        Assert.Contains(compilation.Diagnostics,
-            diagnostic => diagnostic.Message.Contains("private", StringComparison.Ordinal) ||
-                          diagnostic.Message.Contains("accessible", StringComparison.Ordinal));
+            """;
+        var diagnostic = Assert.Single(Create(source).Diagnostics);
+        Assert.Equal("XE2004", diagnostic.Id);
+        Assert.Equal("field 'Value' is protected in struct 'Base'", diagnostic.Message);
+        int memberStart = source.IndexOf("other.Value", StringComparison.Ordinal) + "other.".Length;
+        Assert.Equal(new TextSpan(memberStart, "Value".Length), diagnostic.Location.Span);
     }
 
     [Fact]
@@ -487,6 +490,23 @@ public sealed class AccessibilityAndStructModifierTests
             FunctionSymbol inherited = derived.BaseType!.VirtualMethods.Single(method => method.Name == "Read");
             Assert.Equal(inherited.VTableSlot, overriding.VTableSlot);
         }
+    }
+
+    [Fact]
+    public void OverrideOfClosedGenericBaseUsesTheSpecializedDispatchSlot()
+    {
+        Compilation compilation = Create("""
+            namespace Cases;
+            struct Leaf : Middle<int> { public override int Read(int input) { return input; } }
+            struct Middle<T> : Root<T> {}
+            struct Root<T> { public virtual T Read(T input) { return move input; } }
+            """);
+        Assert.Empty(compilation.Diagnostics);
+        StructTypeSymbol leaf = compilation.SemanticModel.GlobalNamespace.FindNamespace("Cases")!
+            .Structs.Single(type => type.Name == "Leaf");
+        FunctionSymbol implementation = Assert.Single(leaf.VirtualMethods);
+        Assert.Same(leaf, implementation.ContainingType);
+        Assert.Equal(Assert.Single(leaf.BaseType!.VirtualMethods).VTableSlot, implementation.VTableSlot);
     }
 
     [Fact]

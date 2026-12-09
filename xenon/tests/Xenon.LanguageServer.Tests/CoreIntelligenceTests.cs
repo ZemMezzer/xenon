@@ -3,6 +3,7 @@ using System.Text.Json;
 using Xenon.Compiler.Text;
 using Xenon.Compiler;
 using Xenon.Compiler.Libraries;
+using Xenon.Compiler.Diagnostics;
 using Xenon.ProjectSystem;
 using Xenon.LanguageServer.Protocol;
 using Xenon.LanguageServer.Text;
@@ -186,12 +187,15 @@ public sealed class CoreIntelligenceTests
         JsonElement definition = await RequestAtAsync(session, "textDocument/definition", uri, source, fieldType);
         Assert.Single(definition.EnumerateArray());
 
-        int completionPosition = source.IndexOf("{ }", StringComparison.Ordinal) + 1;
-        JsonElement completion = await RequestAtAsync(session, "textDocument/completion", uri, source, completionPosition);
-        string[] labels = completion.GetProperty("items").EnumerateArray()
-            .Select(item => item.GetProperty("filterText").GetString() ?? string.Empty).ToArray();
-        Assert.Contains("template", labels);
-        Assert.Contains("where", labels);
+        foreach (var (token, forbidden) in new[] { ("template", "where"), ("where", "template") })
+        {
+            int position = source.IndexOf(token, StringComparison.Ordinal);
+            JsonElement completion = await RequestAtAsync(session, "textDocument/completion", uri, source, position);
+            var labels = completion.GetProperty("items").EnumerateArray()
+                .Select(item => item.GetProperty("filterText").GetString()).ToArray();
+            Assert.Contains(token, labels);
+            Assert.DoesNotContain(forbidden, labels);
+        }
 
         int genericMemberPosition = source.LastIndexOf("value.", StringComparison.Ordinal) + "value.".Length;
         JsonElement genericMemberCompletion = await RequestAtAsync(session, "textDocument/completion", uri,
@@ -322,6 +326,7 @@ public sealed class CoreIntelligenceTests
 
         JsonElement hover = await RequestAtAsync(session, "textDocument/hover", uri, source, aliasUse);
         Assert.Contains("Box<T>", hover.GetProperty("contents").GetProperty("value").GetString());
+        Assert.Contains("Box<int>", hover.GetProperty("contents").GetProperty("value").GetString());
     }
 
     [Fact]
@@ -348,7 +353,7 @@ public sealed class CoreIntelligenceTests
         await using var session = new LanguageServerSession((_, _) => Task.CompletedTask,
             diagnosticDebounce: TimeSpan.Zero);
         JsonElement initialize = Result(await session.HandleRequestAsync("initialize",
-            LspTestProtocol.Json(new { rootUri = uri }), default));
+            LspTestProtocol.Json(new { rootUri = uri, capabilities = new { textDocument = LspTestProtocol.HierarchicalDocumentSymbols } }), default));
         Assert.True(initialize.GetProperty("capabilities").GetProperty("hoverProvider").GetBoolean());
         string? informationalVersion = typeof(LanguageServerSession).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
@@ -499,8 +504,13 @@ public sealed class CoreIntelligenceTests
             Assert.False((await session.Workspaces[0].CurrentSnapshot.RootProject.GetCompilationAsync()).HasErrors);
         }
         else
+        {
             Assert.Contains(result.GetProperty("diagnostics").EnumerateArray(), diagnostic =>
                 diagnostic.GetProperty("code").GetString() == "XE1101");
+            JsonElement definition = await RequestAtAsync(session, "textDocument/definition", uri, source,
+                source.IndexOf("Main", StringComparison.Ordinal));
+            Assert.Equal(JsonValueKind.Null, definition.ValueKind);
+        }
     }
 
     [Fact]
@@ -837,6 +847,75 @@ public sealed class CoreIntelligenceTests
             "textDocument/rename", uri, source, source.LastIndexOf("Visible()", StringComparison.Ordinal),
             newName: "__xenon_forged"));
         Assert.Equal(LspErrorCodes.InvalidParams, error.Code);
+    }
+
+    [Theory]
+    [InlineData("void F(){ if (", DiagnosticIds.UnexpectedToken)]
+    [InlineData("int F(){return missing + missing;}", DiagnosticIds.UnknownIdentifier)]
+    [InlineData("void F(){ int x = true; }", DiagnosticIds.TypeMismatch)]
+    [InlineData("void Observe(readonly int& x) {} void F(){int x=1; readonly int& r=x; x=2; Observe(r);}", DiagnosticIds.BorrowedPlaceMutation)]
+    [InlineData("void F(){ § }", DiagnosticIds.InvalidCharacter)]
+    [InlineData("int F(bool v) { if(v) return 1; }", DiagnosticIds.MissingReturn)]
+    [InlineData("struct S { private int V; } int F(S s) {return s.V;}", DiagnosticIds.InaccessibleSymbol)]
+    [InlineData("void F<T>(int v) { int a=move v; int b=move v; }", DiagnosticIds.UseAfterMove)]
+    [InlineData("struct S{} void F(int x) { var p=new(x) S(); }", DiagnosticIds.InvalidAllocatorOperand)]
+    [InlineData("struct S { public int Read(){return 1;} } void Kill(S* s){delete(s);} int F(){S* s=new S(); Kill(s); return s->Read();}", DiagnosticIds.PointerUseAfterFree)]
+    [InlineData("int F(){S* s=new S(); Kill(s); return s->Read();}", DiagnosticIds.PointerUseAfterFree,
+        "namespace App; struct S { public int Read(){return 1;} } void Kill(S* s){delete(s);}")]
+    public async Task PublishedDiagnosticsMatchCompilationAndClearAfterEdit(string body, string requiredCode,
+        string? otherSource = null)
+    {
+        string source = "namespace App; // 🌗\r\n" + body;
+        using var directory = new TestDirectory();
+        string path = directory.Write("src/parity.xe", source);
+        string uri = DocumentUri.FromPath(path).AbsoluteUri;
+        var text = SourceText.From(source, path);
+        string projectPath = directory.Write("App.xeproj", "[project]\nname=\"App\"\ntype=\"executable\"\n[source]\nroot=\"src\"");
+        SourceText[] inputs = otherSource is null ? [text] :
+            [text, SourceText.From(otherSource, directory.Write("src/helper.xe", otherSource))];
+        var expected = Compilation.Create(inputs).Diagnostics.Where(d => d.Location.Source == text).ToArray();
+        Assert.Contains(expected, diagnostic => diagnostic.Id == requiredCode);
+        if (otherSource is not null) Assert.Contains(expected.SelectMany(d => d.RelatedLocations),
+            related => related.Location.Source == inputs[1]);
+        var versions = Enumerable.Range(0, 2).Select(_ =>
+            new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously)).ToArray();
+        await using var session = new LanguageServerSession((method, value) =>
+        {
+            if (method == "textDocument/publishDiagnostics")
+            {
+                var notification = Result(value);
+                if (notification.GetProperty("version").TryGetInt32(out int v) && v is 1 or 2)
+                    versions[v - 1].TrySetResult(notification.GetProperty("diagnostics"));
+            }
+            return Task.CompletedTask;
+        }, diagnosticDebounce: TimeSpan.Zero);
+        await session.HandleRequestAsync("initialize", LspTestProtocol.Json(new
+            { initializationOptions = new { workspacePath = projectPath } }), default);
+        await session.HandleNotificationAsync("initialized", LspTestProtocol.Json(new { }), default);
+        await session.HandleNotificationAsync("textDocument/didOpen", LspTestProtocol.Json(new
+            { textDocument = new { uri, version = 1, text = source } }), default);
+        var actual = (await versions[0].Task.WaitAsync(TimeSpan.FromSeconds(10))).EnumerateArray().ToArray();
+        Assert.Equal(expected.Length, actual.Length);
+        foreach (var (diagnostic, wire) in expected.Zip(actual))
+        {
+            Assert.Equal(diagnostic.Id, wire.GetProperty("code").GetString());
+            Assert.Equal(diagnostic.Message, wire.GetProperty("message").GetString());
+            Assert.Equal(diagnostic.Severity == DiagnosticSeverity.Error ? 1 : 2, wire.GetProperty("severity").GetInt32());
+            Assert.Equal(Result(LspTextCoordinates.ToRange(text, diagnostic.Location.Span)).GetRawText(), wire.GetProperty("range").GetRawText());
+            var related = wire.TryGetProperty("relatedInformation", out var info) && info.ValueKind == JsonValueKind.Array
+                ? info.EnumerateArray().ToArray() : [];
+            Assert.Equal(diagnostic.RelatedLocations.Length, related.Length);
+            foreach (var (item, location) in diagnostic.RelatedLocations.Zip(related))
+            {
+                Assert.Equal(item.Message ?? diagnostic.Message, location.GetProperty("message").GetString());
+                Assert.Equal(DocumentUri.FromPath(item.Location.Path).AbsoluteUri, location.GetProperty("location").GetProperty("uri").GetString());
+                Assert.Equal(Result(LspTextCoordinates.ToRange(item.Location.Source, item.Location.Span)).GetRawText(),
+                    location.GetProperty("location").GetProperty("range").GetRawText());
+            }
+        }
+        await session.HandleNotificationAsync("textDocument/didChange", LspTestProtocol.Json(new
+            { textDocument = new { uri, version = 2 }, contentChanges = new[] { new { text = "namespace App; void F() {}" } } }), default);
+        Assert.Empty((await versions[1].Task.WaitAsync(TimeSpan.FromSeconds(10))).EnumerateArray());
     }
 
     private static async Task<JsonElement> RequestAtAsync(LanguageServerSession session, string method,

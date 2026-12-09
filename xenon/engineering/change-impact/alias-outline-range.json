@@ -1,0 +1,277 @@
+{
+  "version": 1,
+  "base": "f2e852d8ed908e95aed1fb9558f7451799834b3f",
+  "revision": "4c83dd0ea7d80df13d761334d19ad9213a4ee9e1",
+  "changes": [
+    {
+      "path": "xenon/src/Xenon.ProjectSystem/LanguageServices/DocumentLanguageServices.Navigation.cs",
+      "before": "0a3164444bf11dacaaca19dc5f25d532e4a93086",
+      "after": "f768c010109c7a3ee1642fa9593d9becc3f99920"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/Symbols/SymbolDisplay.cs",
+      "before": "e28d06053d35bfaef3e48ae57f1653b0b17094e8",
+      "after": "9cf22faa41c595d891ac4d90a7937d60c3d346a5"
+    },
+    {
+      "path": "xenon/src/Xenon.ProjectSystem/LanguageServices/DocumentLanguageServices.cs",
+      "before": "ff0a7b136964aead4073767d6fc308082b5343cb",
+      "after": "e36447fcc364a94bd13c5773b7a73b0396da368b"
+    },
+    {
+      "path": "xenon/src/Xenon.LanguageServer/Server/LspCoreIntelligence.cs",
+      "before": "3f2839d40f9f6aade25bd70bce3f5827f4a3e9e1",
+      "after": "fb8819f8df4adda1c28c4b3a366da1bc13647c70"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/TemplateConformance.cs",
+      "before": "697d942640e5d172b6f258020fb54ddeb5a53413",
+      "after": "236f87bfa059eafa959ff75b0edfabe4c55924ce"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/SemanticModel.cs",
+      "before": "b734b5ae92e3089ccc1e0bb549f9eadcb9f02041",
+      "after": "ee2c179ac29feeacd88361db8d045933cd9b42be"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Semantics/FunctionBodyBinder.Operators.cs",
+      "before": "48d30b576070e44b1495fb00cd3a78f6b2218a93",
+      "after": "50323f70fe9dc5ef0c73a9273aac03a63902b70b"
+    },
+    {
+      "path": "xenon/src/Xenon.ProjectSystem/WorkspaceSnapshot.cs",
+      "before": "e83fe7aec6570e12ef766f355c222e4bd8a4ae3e",
+      "after": "9bbe67c18349befa8efc37aecc4fb6f58e43dfa3"
+    }
+  ],
+  "features": [
+    {
+      "id": "aliases",
+      "description": "A file-scoped using alias preceding its target namespace remains a separate outline root. Each nested document symbol has a parent whose source range contains it.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/DocumentLanguageServicesTests.cs",
+          "method": "FileAliasBeforeItsTargetNamespaceRetainsAnIndependentOutlineRange"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "documentSymbols",
+          "layer": "languageServices",
+          "fixture": "alias-interface-services",
+          "query": "outline",
+          "assertion": "file-alias-before-namespace"
+        },
+        {
+          "capability": "documentSymbols",
+          "layer": "lsp",
+          "fixture": "alias-interface-services",
+          "query": "outline",
+          "assertion": "file-alias-before-namespace"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/DirectFixtureTests.cs",
+          "method": "FileAliasIsATopLevelSymbolWhenItPrecedesTheTargetNamespace"
+        }
+      ]
+    },
+    {
+      "id": "generic-interfaces",
+      "description": "Go to Implementation on a closed interface type or a member selected on a closed receiver filters implementations by its substituted type arguments. Open declarations retain implementations for all specializations.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/DocumentLanguageServicesTests.cs",
+          "method": "ClosedInterfaceImplementationMatchesRepeatedAndNestedTypeArguments"
+        },
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/DocumentLanguageServicesTests.cs",
+          "method": "MemberImplementationsRespectClosedReceiverForMethodPropertyAndIndexer"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "fixture": "closed-interface-services",
+          "layer": "languageServices",
+          "capability": "implementation",
+          "query": "implementation",
+          "assertion": "matching-implementations"
+        },
+        {
+          "fixture": "closed-interface-services",
+          "layer": "lsp",
+          "capability": "implementation",
+          "query": "implementation",
+          "assertion": "matching-implementations"
+        },
+        {
+          "fixture": "closed-navigation-controls",
+          "layer": "languageServices",
+          "capability": "implementation",
+          "query": "impl-useMethod",
+          "assertion": "only-matching-source-declarations"
+        },
+        {
+          "fixture": "closed-navigation-controls",
+          "layer": "lsp",
+          "capability": "implementation",
+          "query": "impl-useMethod",
+          "assertion": "only-matching-source-declarations"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/DirectFixtureTests.cs",
+          "method": "ClosedInterfaceImplementationsExcludeOtherInstantiationsOnTheWire"
+        },
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/DirectFixtureTests.cs",
+          "method": "ClosedInterfaceMemberImplementationsUseTheReceiverOnStdio"
+        }
+      ]
+    },
+    {
+      "id": "generic-constraints",
+      "description": "Hierarchical document symbols display compiler-resolved generic bounds following function and type signatures, preserving the qualification of constructed constraint arguments.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/DocumentLanguageServicesTests.cs",
+          "method": "ClosedInterfaceImplementationMatchesRepeatedAndNestedTypeArguments"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "fixture": "constraint-dispatch-services",
+          "layer": "languageServices",
+          "capability": "documentSymbols",
+          "query": "outline",
+          "assertion": "constrained-generic-signature"
+        },
+        {
+          "fixture": "constraint-dispatch-services",
+          "layer": "lsp",
+          "capability": "documentSymbols",
+          "query": "outline",
+          "assertion": "constrained-generic-signature"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/DirectFixtureTests.cs",
+          "method": "GenericConstraintsAreIncludedInDocumentSymbolDetail"
+        }
+      ]
+    },
+    {
+      "id": "templates",
+      "description": "Go to Implementation on a structural template or requirement includes concrete source types and compiler-realized generic specializations satisfying the full contract and normalizes their members to their single original source declaration.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/DocumentLanguageServicesTests.cs",
+          "method": "StructuralImplementationsRequireTheEntireTemplateAndItsMemberAccess"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "fixture": "callable-projections",
+          "layer": "languageServices",
+          "capability": "implementation",
+          "query": "impl-requirement",
+          "assertion": "selected-targets"
+        },
+        {
+          "fixture": "callable-projections",
+          "layer": "lsp",
+          "capability": "implementation",
+          "query": "impl-requirement",
+          "assertion": "selected-targets"
+        },
+        {
+          "fixture": "closed-navigation-controls",
+          "layer": "languageServices",
+          "capability": "implementation",
+          "query": "impl-reqUse",
+          "assertion": "only-matching-source-declarations"
+        },
+        {
+          "fixture": "closed-navigation-controls",
+          "layer": "lsp",
+          "capability": "implementation",
+          "query": "impl-reqUse",
+          "assertion": "only-matching-source-declarations"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/DirectFixtureTests.cs",
+          "method": "StructuralTemplateImplementationsReturnTheMatchingSourceMemberOnStdio"
+        }
+      ]
+    },
+    {
+      "id": "resolve-operators",
+      "description": "Expression completion offers the resolve operation with the concrete protocol signature only when a suitable writable task value and accessible operator are in scope. A same-named local or parameter, including a callable value, remains separately available.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/DocumentLanguageServicesTests.cs",
+          "method": "TaskCompletionOperationsDependOnAccessibleWritableValuesInScope"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "fixture": "async-projections",
+          "layer": "languageServices",
+          "capability": "completion",
+          "query": "co-resolveCall",
+          "assertion": "typed-candidate"
+        },
+        {
+          "fixture": "async-projections",
+          "layer": "lsp",
+          "capability": "completion",
+          "query": "co-resolveCall",
+          "assertion": "typed-candidate"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/DirectFixtureTests.cs",
+          "method": "TaskCompletionOperationsExposeTypedCandidatesOnStdio"
+        }
+      ]
+    },
+    {
+      "id": "reject-operators",
+      "description": "Expression completion offers the reject operation with the concrete protocol signature only when a suitable writable task value and accessible operator are in scope. A same-named local or parameter, including a callable value, remains separately available.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/DocumentLanguageServicesTests.cs",
+          "method": "TaskCompletionOperationsDependOnAccessibleWritableValuesInScope"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "fixture": "async-projections",
+          "layer": "languageServices",
+          "capability": "completion",
+          "query": "co-rejectCall",
+          "assertion": "typed-candidate"
+        },
+        {
+          "fixture": "async-projections",
+          "layer": "lsp",
+          "capability": "completion",
+          "query": "co-rejectCall",
+          "assertion": "typed-candidate"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/DirectFixtureTests.cs",
+          "method": "TaskCompletionOperationsExposeTypedCandidatesOnStdio"
+        }
+      ]
+    }
+  ]
+}

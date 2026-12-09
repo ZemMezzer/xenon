@@ -13,6 +13,9 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <None Include="../../engineering/language-entities.json" Link="language-entities.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../engineering/language-feature-registry.json" Link="language-feature-registry.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/**/*.json" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../../src/Xenon.Cli/Xenon.Cli.csproj" />
     <ProjectReference Include="../../src/Xenon.LanguageServer/Xenon.LanguageServer.csproj" />
   </ItemGroup>

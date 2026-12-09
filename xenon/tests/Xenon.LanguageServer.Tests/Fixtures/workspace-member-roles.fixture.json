@@ -1,0 +1,88 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Owners;\ninterface /*@reader*/Reader {}\nstruct Static { public static int /*@static*/Count; }\nstruct Instance { public int /*@instance*/Count; }\nvoid /*@take*/Take<T>(T& item) where T : /*@first*/Reader {}\nvoid Next<U>(U& item) where U : /*@second*/Reader {}\nint Calls(Instance item) { return Static./*@static-use*/Count + item./*@instance-use*/Count; }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-reader-0",
+          "method": "compiler",
+          "at": "reader"
+        },
+        {
+          "id": "compiler-static-0",
+          "method": "compiler",
+          "at": "static"
+        },
+        {
+          "id": "compiler-instance-0",
+          "method": "compiler",
+          "at": "instance"
+        },
+        {
+          "id": "compiler-take-0",
+          "method": "compiler",
+          "at": "take"
+        },
+        {
+          "id": "compiler-first-0",
+          "method": "compiler",
+          "at": "first"
+        },
+        {
+          "id": "compiler-second-0",
+          "method": "compiler",
+          "at": "second"
+        },
+        {
+          "id": "compiler-static-use-0",
+          "method": "compiler",
+          "at": "static-use"
+        },
+        {
+          "id": "compiler-instance-use-0",
+          "method": "compiler",
+          "at": "instance-use"
+        },
+        {
+          "id": "workspace-Count-0",
+          "method": "workspace/symbol",
+          "search": "Count",
+          "direct": true
+        },
+        {
+          "id": "workspace-Reader-0",
+          "method": "workspace/symbol",
+          "search": "Reader",
+          "direct": true
+        },
+        {
+          "id": "workspace-Take-0",
+          "method": "workspace/symbol",
+          "search": "Take",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Owners;\ninterface Other {}\nstruct Static { public static int /*@static*/Count; }\nstruct Instance { public int /*@instance*/Count; }\nvoid /*@take*/Take<T>(T& item) where T : /*@first*/Reader {}\nvoid Next<U>(U& item) where U : /*@second*/Reader {}\nint Calls(Instance item) { return Static./*@static-use*/Count + item./*@instance-use*/Count; }\n",
+      "queries": [
+        {
+          "id": "compiler-first-1",
+          "method": "compiler",
+          "at": "first"
+        },
+        {
+          "id": "workspace-Reader-1",
+          "method": "workspace/symbol",
+          "search": "Reader",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}

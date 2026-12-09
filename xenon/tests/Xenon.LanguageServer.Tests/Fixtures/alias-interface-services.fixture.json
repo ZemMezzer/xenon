@@ -1,0 +1,116 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "using /*@alias*/View = Demo.I;\nnamespace Demo;\npublic interface /*@interface*/I { int Read(); }\npublic struct /*@item*/Item : I { public int Read() { return 1; } }\nint Use(/*@use*/View input) {\n    var /*@copy*/copy/*@hint-end*/ = input;\n    return copy.Read();\n}\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-alias",
+          "method": "compiler",
+          "at": "alias"
+        },
+        {
+          "id": "compiler-interface",
+          "method": "compiler",
+          "at": "interface"
+        },
+        {
+          "id": "compiler-item",
+          "method": "compiler",
+          "at": "item"
+        },
+        {
+          "id": "compiler-use",
+          "method": "compiler",
+          "at": "use"
+        },
+        {
+          "id": "compiler-copy",
+          "method": "compiler",
+          "at": "copy"
+        },
+        {
+          "id": "semantic",
+          "method": "textDocument/semanticTokens/full",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "hover",
+          "method": "textDocument/hover",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "complete",
+          "method": "textDocument/completion",
+          "at": "use",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "definition",
+          "method": "textDocument/definition",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "type",
+          "method": "textDocument/typeDefinition",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "implement",
+          "method": "textDocument/implementation",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "references",
+          "method": "textDocument/references",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "rename",
+          "method": "textDocument/rename",
+          "at": "use",
+          "direct": true,
+          "newName": "RenamedView"
+        },
+        {
+          "id": "outline",
+          "method": "textDocument/documentSymbol",
+          "direct": true
+        },
+        {
+          "id": "hint",
+          "method": "inlayHints",
+          "at": "hint-end",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "using View = /*@invalid*/Demo.Absent;\nnamespace Demo;\npublic struct Item {}\n",
+      "queries": [
+        {
+          "id": "compiler-invalid",
+          "method": "compiler",
+          "at": "invalid"
+        },
+        {
+          "id": "invalid",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}

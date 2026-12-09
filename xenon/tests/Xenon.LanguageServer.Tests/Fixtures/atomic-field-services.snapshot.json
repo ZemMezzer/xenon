@@ -1,0 +1,38 @@
+{
+  "atomic-field": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "Current",
+    "symbol": "atomic<Item> Current",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 87
+  },
+  "atom": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration",
+      "NamedType"
+    ],
+    "spelling": "atomic",
+    "tokenKind": "AtomicKeyword",
+    "tokenStart": 74
+  },
+  "indexed-field": [
+    {
+      "containerName": "Cache.Shared",
+      "kind": 8,
+      "location": {
+        "range": "2:36..2:43",
+        "uri": "main.xe"
+      },
+      "name": "Current"
+    }
+  ]
+}

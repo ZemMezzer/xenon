@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "base": "825b9fc9f823243400843448d985f384da70377a",
+  "revision": "4671eb3e49274d4973fb867682f6282497c595bd",
+  "changes": [
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/ConditionalSource.cs",
+      "before": "5ef98ba89513e2a5e726686e476bf6316f5fa9db",
+      "after": "c222d4b6968b62fca0ce2ce4b881e8d894ddb580"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/LexedSource.cs",
+      "before": "8fd582f5004b4900302dbf4fffe97696021b347a",
+      "after": "3f12c79dd2180d27b04272a97cdaf60c3aa884e6"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/Lexer.cs",
+      "before": "669039fb376e8257be98a28fb890001bdf6d534d",
+      "after": "a61efc678e1a6b79db48ad27463506e050db709f"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/Parser.KeywordCompletion.cs",
+      "before": null,
+      "after": "2cda633bb333d75abccf463da75f4afc01202221"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/Parser.cs",
+      "before": "9e88778e3432269ca873e7dad104e892aa1f7dcc",
+      "after": "2cc6afd1cdcf40a12c674733fa427c7cebe7d53b"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/SyntaxTree.cs",
+      "before": "6cd6f1b24ea3388af7009904c422bb2f570aee52",
+      "after": "1e0dffd66b90c5745ca3c4ed55f75ec62b09fe08"
+    },
+    {
+      "path": "xenon/src/Xenon.ProjectSystem/LanguageServices/DocumentLanguageServices.Intelligence.cs",
+      "before": "70b422b602f6323b33ac992247a9e2a50fb73c66",
+      "after": "53e73efdfbffce979c9fae62ecec4a780d1a6d35"
+    }
+  ],
+  "features": [
+    {
+      "id": "locals",
+      "description": "Completion for a local variable in a return operand offers expression keywords and the bound local, and excludes declaration and statement keywords. Editing the same location into a statement changes the candidates.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/ContextualKeywordTests.cs",
+          "method": "KeywordsFollowTheParserAndSurfaceThroughTypedCompletion"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "completion",
+          "layer": "languageServices",
+          "fixture": "completion-return-operand",
+          "query": "direct-return-operand",
+          "assertion": "allocation-keyword"
+        },
+        {
+          "capability": "completion",
+          "layer": "languageServices",
+          "fixture": "completion-return-operand",
+          "query": "direct-return-operand",
+          "assertion": "no-namespace"
+        },
+        {
+          "capability": "completion",
+          "layer": "lsp",
+          "fixture": "completion-return-operand",
+          "query": "complete-return-operand",
+          "assertion": "allocation-keyword"
+        },
+        {
+          "capability": "completion",
+          "layer": "lsp",
+          "fixture": "completion-return-operand",
+          "query": "complete-return-operand",
+          "assertion": "no-namespace"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/ProcessProtocolParityTests.cs",
+          "method": "ReturnOperandAndEditedStatementOfferContextualCompletionsOnStdio"
+        }
+      ]
+    }
+  ]
+}

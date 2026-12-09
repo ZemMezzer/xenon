@@ -1,0 +1,839 @@
+{
+  "compiler-typed-free-functions": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Make",
+    "symbol": "Item Make(int number)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 742
+  },
+  "typeDefinition-free-functions": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "compiler-typed-extern-declarations": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "facts": [
+      "external-function"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Native",
+    "symbol": "Item Native(int number)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 770
+  },
+  "typeDefinition-extern-declarations": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "compiler-typed-export-declarations": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "facts": [
+      "exported-function"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Published",
+    "symbol": "Item Published(int number)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 800
+  },
+  "typeDefinition-export-declarations": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "compiler-typed-constants": {
+    "diagnostics": [],
+    "editorKind": "Constant",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NameExpression"
+    ],
+    "spelling": "Default",
+    "symbol": "const Choice Default",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 833
+  },
+  "typeDefinition-constants": [
+    {
+      "range": "2:5..2:11",
+      "uri": "main.xe"
+    }
+  ],
+  "compiler-typed-instance-fields": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Field",
+    "symbol": "Item Field",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 862
+  },
+  "typeDefinition-instance-fields": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "compiler-typed-property-accessors": {
+    "diagnostics": [],
+    "editorKind": "Property",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Current",
+    "symbol": "Item Current",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 895
+  },
+  "typeDefinition-property-accessors": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "implementation-property-accessors": [
+    {
+      "range": "6:35..6:42",
+      "uri": "main.xe"
+    }
+  ],
+  "compiler-typed-function-values": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Callback",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 925
+  },
+  "typeDefinition-function-values": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "compiler-typed-loops": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ForStatement",
+      "VariableDeclarationStatement",
+      "NameExpression"
+    ],
+    "spelling": "current",
+    "symbol": "Item* current",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 1009
+  },
+  "typeDefinition-loops": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "compiler-typed-address-of": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "UnaryExpression"
+    ],
+    "spelling": "&",
+    "tokenKind": "AmpersandToken",
+    "tokenStart": 1045
+  },
+  "typeDefinition-address-of": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "compiler-typed-arithmetic-operators": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "BinaryExpression"
+    ],
+    "spelling": "+",
+    "tokenKind": "PlusToken",
+    "tokenStart": 1078
+  },
+  "typeDefinition-arithmetic-operators": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "compiler-typed-compound-assignments": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ExpressionStatement",
+      "AssignmentExpression"
+    ],
+    "spelling": "+=",
+    "tokenKind": "PlusEqualsToken",
+    "tokenStart": 1093
+  },
+  "typeDefinition-compound-assignments": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "compiler-typed-increments": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "PostfixUnaryExpression"
+    ],
+    "spelling": "++",
+    "tokenKind": "PlusPlusToken",
+    "tokenStart": 1118
+  },
+  "typeDefinition-increments": [
+    {
+      "range": "1:7..1:11",
+      "uri": "main.xe"
+    }
+  ],
+  "compiler-make": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "Make",
+    "symbol": "Item Make(int number)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 412
+  },
+  "documentSymbols-free-functions": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Number",
+              "kind": 8,
+              "name": "Number",
+              "range": "1:14..1:32",
+              "selectionRange": "1:25..1:31"
+            }
+          ],
+          "detail": "Item",
+          "kind": 23,
+          "name": "Item",
+          "range": "1:0..1:34",
+          "selectionRange": "1:7..1:11"
+        },
+        {
+          "children": [
+            {
+              "detail": "const Choice First",
+              "kind": 22,
+              "name": "First",
+              "range": "2:14..2:19",
+              "selectionRange": "2:14..2:19"
+            },
+            {
+              "detail": "const Choice Second",
+              "kind": 22,
+              "name": "Second",
+              "range": "2:21..2:27",
+              "selectionRange": "2:21..2:27"
+            }
+          ],
+          "detail": "Choice",
+          "kind": 10,
+          "name": "Choice",
+          "range": "2:0..2:27",
+          "selectionRange": "2:5..2:11"
+        },
+        {
+          "detail": "const Choice Default",
+          "kind": 14,
+          "name": "Default",
+          "range": "3:0..3:37",
+          "selectionRange": "3:13..3:20"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item Field",
+              "kind": 8,
+              "name": "Field",
+              "range": "4:13..4:31",
+              "selectionRange": "4:25..4:30"
+            },
+            {
+              "detail": "function Item(int) Callback",
+              "kind": 8,
+              "name": "Callback",
+              "range": "4:32..4:67",
+              "selectionRange": "4:58..4:66"
+            }
+          ],
+          "detail": "Box",
+          "kind": 23,
+          "name": "Box",
+          "range": "4:0..4:69",
+          "selectionRange": "4:7..4:10"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item Current",
+              "kind": 7,
+              "name": "Current",
+              "range": "5:19..5:40",
+              "selectionRange": "5:24..5:31"
+            }
+          ],
+          "detail": "Reader",
+          "kind": 11,
+          "name": "Reader",
+          "range": "5:0..5:42",
+          "selectionRange": "5:10..5:16"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item Current",
+              "kind": 7,
+              "name": "Current",
+              "range": "6:23..6:73",
+              "selectionRange": "6:35..6:42"
+            }
+          ],
+          "detail": "View",
+          "kind": 23,
+          "name": "View",
+          "range": "6:0..6:75",
+          "selectionRange": "6:7..6:11"
+        },
+        {
+          "detail": "Item Native(int number)",
+          "kind": 12,
+          "name": "Native",
+          "range": "7:0..7:31",
+          "selectionRange": "7:12..7:18"
+        },
+        {
+          "detail": "Item Published(int number)",
+          "kind": 12,
+          "name": "Published",
+          "range": "8:0..8:60",
+          "selectionRange": "8:12..8:21"
+        },
+        {
+          "detail": "Item Make(int number)",
+          "kind": 12,
+          "name": "Make",
+          "range": "9:0..9:49",
+          "selectionRange": "9:5..9:9"
+        },
+        {
+          "detail": "Item Combine(Item initial, Item other)",
+          "kind": 12,
+          "name": "Combine",
+          "range": "10:0..15:1",
+          "selectionRange": "10:5..10:12"
+        },
+        {
+          "detail": "void Inspect(Item* input, Box box, Reader& reader)",
+          "kind": 12,
+          "name": "Inspect",
+          "range": "16:0..29:1",
+          "selectionRange": "16:5..16:12"
+        }
+      ],
+      "detail": "ValueTypes",
+      "kind": 3,
+      "name": "ValueTypes",
+      "range": "0:0..30:0",
+      "selectionRange": "0:10..0:20"
+    }
+  ],
+  "workspaceSymbols-free-functions": [
+    {
+      "containerName": "ValueTypes",
+      "kind": 12,
+      "location": {
+        "range": "9:5..9:9",
+        "uri": "main.xe"
+      },
+      "name": "Make"
+    }
+  ],
+  "compiler-value-field": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "Callback",
+    "symbol": "function Item(int) Callback",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 183
+  },
+  "documentSymbols-function-values": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Number",
+              "kind": 8,
+              "name": "Number",
+              "range": "1:14..1:32",
+              "selectionRange": "1:25..1:31"
+            }
+          ],
+          "detail": "Item",
+          "kind": 23,
+          "name": "Item",
+          "range": "1:0..1:34",
+          "selectionRange": "1:7..1:11"
+        },
+        {
+          "children": [
+            {
+              "detail": "const Choice First",
+              "kind": 22,
+              "name": "First",
+              "range": "2:14..2:19",
+              "selectionRange": "2:14..2:19"
+            },
+            {
+              "detail": "const Choice Second",
+              "kind": 22,
+              "name": "Second",
+              "range": "2:21..2:27",
+              "selectionRange": "2:21..2:27"
+            }
+          ],
+          "detail": "Choice",
+          "kind": 10,
+          "name": "Choice",
+          "range": "2:0..2:27",
+          "selectionRange": "2:5..2:11"
+        },
+        {
+          "detail": "const Choice Default",
+          "kind": 14,
+          "name": "Default",
+          "range": "3:0..3:37",
+          "selectionRange": "3:13..3:20"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item Field",
+              "kind": 8,
+              "name": "Field",
+              "range": "4:13..4:31",
+              "selectionRange": "4:25..4:30"
+            },
+            {
+              "detail": "function Item(int) Callback",
+              "kind": 8,
+              "name": "Callback",
+              "range": "4:32..4:67",
+              "selectionRange": "4:58..4:66"
+            }
+          ],
+          "detail": "Box",
+          "kind": 23,
+          "name": "Box",
+          "range": "4:0..4:69",
+          "selectionRange": "4:7..4:10"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item Current",
+              "kind": 7,
+              "name": "Current",
+              "range": "5:19..5:40",
+              "selectionRange": "5:24..5:31"
+            }
+          ],
+          "detail": "Reader",
+          "kind": 11,
+          "name": "Reader",
+          "range": "5:0..5:42",
+          "selectionRange": "5:10..5:16"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item Current",
+              "kind": 7,
+              "name": "Current",
+              "range": "6:23..6:73",
+              "selectionRange": "6:35..6:42"
+            }
+          ],
+          "detail": "View",
+          "kind": 23,
+          "name": "View",
+          "range": "6:0..6:75",
+          "selectionRange": "6:7..6:11"
+        },
+        {
+          "detail": "Item Native(int number)",
+          "kind": 12,
+          "name": "Native",
+          "range": "7:0..7:31",
+          "selectionRange": "7:12..7:18"
+        },
+        {
+          "detail": "Item Published(int number)",
+          "kind": 12,
+          "name": "Published",
+          "range": "8:0..8:60",
+          "selectionRange": "8:12..8:21"
+        },
+        {
+          "detail": "Item Make(int number)",
+          "kind": 12,
+          "name": "Make",
+          "range": "9:0..9:49",
+          "selectionRange": "9:5..9:9"
+        },
+        {
+          "detail": "Item Combine(Item initial, Item other)",
+          "kind": 12,
+          "name": "Combine",
+          "range": "10:0..15:1",
+          "selectionRange": "10:5..10:12"
+        },
+        {
+          "detail": "void Inspect(Item* input, Box box, Reader& reader)",
+          "kind": 12,
+          "name": "Inspect",
+          "range": "16:0..29:1",
+          "selectionRange": "16:5..16:12"
+        }
+      ],
+      "detail": "ValueTypes",
+      "kind": 3,
+      "name": "ValueTypes",
+      "range": "0:0..30:0",
+      "selectionRange": "0:10..0:20"
+    }
+  ],
+  "workspaceSymbols-function-values": [
+    {
+      "containerName": "ValueTypes.Box",
+      "kind": 8,
+      "location": {
+        "range": "4:58..4:66",
+        "uri": "main.xe"
+      },
+      "name": "Callback"
+    }
+  ],
+  "compiler-combine": {
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration"
+    ],
+    "spelling": "Combine",
+    "symbol": "Item Combine(Item initial, Item other)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 462
+  },
+  "documentSymbols-parameters": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Number",
+              "kind": 8,
+              "name": "Number",
+              "range": "1:14..1:32",
+              "selectionRange": "1:25..1:31"
+            }
+          ],
+          "detail": "Item",
+          "kind": 23,
+          "name": "Item",
+          "range": "1:0..1:34",
+          "selectionRange": "1:7..1:11"
+        },
+        {
+          "children": [
+            {
+              "detail": "const Choice First",
+              "kind": 22,
+              "name": "First",
+              "range": "2:14..2:19",
+              "selectionRange": "2:14..2:19"
+            },
+            {
+              "detail": "const Choice Second",
+              "kind": 22,
+              "name": "Second",
+              "range": "2:21..2:27",
+              "selectionRange": "2:21..2:27"
+            }
+          ],
+          "detail": "Choice",
+          "kind": 10,
+          "name": "Choice",
+          "range": "2:0..2:27",
+          "selectionRange": "2:5..2:11"
+        },
+        {
+          "detail": "const Choice Default",
+          "kind": 14,
+          "name": "Default",
+          "range": "3:0..3:37",
+          "selectionRange": "3:13..3:20"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item Field",
+              "kind": 8,
+              "name": "Field",
+              "range": "4:13..4:31",
+              "selectionRange": "4:25..4:30"
+            },
+            {
+              "detail": "function Item(int) Callback",
+              "kind": 8,
+              "name": "Callback",
+              "range": "4:32..4:67",
+              "selectionRange": "4:58..4:66"
+            }
+          ],
+          "detail": "Box",
+          "kind": 23,
+          "name": "Box",
+          "range": "4:0..4:69",
+          "selectionRange": "4:7..4:10"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item Current",
+              "kind": 7,
+              "name": "Current",
+              "range": "5:19..5:40",
+              "selectionRange": "5:24..5:31"
+            }
+          ],
+          "detail": "Reader",
+          "kind": 11,
+          "name": "Reader",
+          "range": "5:0..5:42",
+          "selectionRange": "5:10..5:16"
+        },
+        {
+          "children": [
+            {
+              "detail": "Item Current",
+              "kind": 7,
+              "name": "Current",
+              "range": "6:23..6:73",
+              "selectionRange": "6:35..6:42"
+            }
+          ],
+          "detail": "View",
+          "kind": 23,
+          "name": "View",
+          "range": "6:0..6:75",
+          "selectionRange": "6:7..6:11"
+        },
+        {
+          "detail": "Item Native(int number)",
+          "kind": 12,
+          "name": "Native",
+          "range": "7:0..7:31",
+          "selectionRange": "7:12..7:18"
+        },
+        {
+          "detail": "Item Published(int number)",
+          "kind": 12,
+          "name": "Published",
+          "range": "8:0..8:60",
+          "selectionRange": "8:12..8:21"
+        },
+        {
+          "detail": "Item Make(int number)",
+          "kind": 12,
+          "name": "Make",
+          "range": "9:0..9:49",
+          "selectionRange": "9:5..9:9"
+        },
+        {
+          "detail": "Item Combine(Item initial, Item other)",
+          "kind": 12,
+          "name": "Combine",
+          "range": "10:0..15:1",
+          "selectionRange": "10:5..10:12"
+        },
+        {
+          "detail": "void Inspect(Item* input, Box box, Reader& reader)",
+          "kind": 12,
+          "name": "Inspect",
+          "range": "16:0..29:1",
+          "selectionRange": "16:5..16:12"
+        }
+      ],
+      "detail": "ValueTypes",
+      "kind": 3,
+      "name": "ValueTypes",
+      "range": "0:0..30:0",
+      "selectionRange": "0:10..0:20"
+    }
+  ],
+  "compiler-closure-call": {
+    "callArguments": {
+      "end": 665,
+      "start": 658
+    },
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "facts": [
+      "indirect-function-value-call",
+      "bound-capturing-lambda"
+    ],
+    "intrinsicForms": [
+      "function Item(int, bool)"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "closure",
+    "symbol": "function Item(int, bool) closure",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 650
+  },
+  "signatureHelp-lambda-captures": {
+    "activeParameter": 1,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "function Item(int, bool)",
+        "parameters": [
+          {
+            "label": "int"
+          },
+          {
+            "label": "bool"
+          }
+        ]
+      }
+    ]
+  },
+  "compiler-read-native-param": {
+    "callArguments": {
+      "end": 402,
+      "start": 396
+    },
+    "diagnostics": [],
+    "editorKind": "Function",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "CallExpression",
+      "NameExpression"
+    ],
+    "spelling": "Native",
+    "symbol": "Item Native(int number)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 389
+  },
+  "signatureHelp-parameters": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Item Native(int number)",
+        "parameters": [
+          {
+            "label": "int number"
+          }
+        ]
+      }
+    ]
+  }
+}

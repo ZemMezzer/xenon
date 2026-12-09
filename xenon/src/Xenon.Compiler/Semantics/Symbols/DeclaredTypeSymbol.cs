@@ -19,7 +19,7 @@ public abstract class DeclaredTypeSymbol : TypeSymbol
 
     public NamespaceSymbol ContainingNamespace => GetContainingSymbol<NamespaceSymbol>()!;
     public string FullName => QualifiedName;
-    public override string ToDisplayString(TypeDisplayFormat format = TypeDisplayFormat.Short) =>
+    internal override string ToDisplayString(TypeDisplayFormat format, GenericParameterSymbol? templateReceiver) =>
         format == TypeDisplayFormat.FullyQualified ? FullName : Name;
     public string DeclarationKind { get; }
     /// <summary>The number of generic parameters in this nominal declaration.</summary>

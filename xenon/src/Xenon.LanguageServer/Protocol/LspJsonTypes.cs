@@ -112,6 +112,7 @@ internal sealed record LspServerCapabilities(
     [property: JsonPropertyName("implementationProvider")] bool ImplementationProvider,
     [property: JsonPropertyName("documentSymbolProvider")] bool DocumentSymbolProvider,
     [property: JsonPropertyName("workspaceSymbolProvider")] bool WorkspaceSymbolProvider,
+    [property: JsonPropertyName("inlayHintProvider"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LspInlayHintOptions? InlayHintProvider,
     [property: JsonPropertyName("completionProvider")] LspCompletionOptions CompletionProvider,
     [property: JsonPropertyName("signatureHelpProvider")] LspSignatureHelpOptions SignatureHelpProvider,
     [property: JsonPropertyName("semanticTokensProvider")] LspSemanticTokensOptions SemanticTokensProvider,
@@ -124,6 +125,13 @@ internal sealed record LspTextDocumentSyncOptions(
 
 internal sealed record LspSaveOptions(
     [property: JsonPropertyName("includeText")] bool IncludeText);
+
+internal sealed record LspInlayHintOptions([property: JsonPropertyName("resolveProvider")] bool ResolveProvider);
+
+internal sealed record LspInlayHint(
+    [property: JsonPropertyName("position")] LspPosition Position,
+    [property: JsonPropertyName("label")] string Label,
+    [property: JsonPropertyName("kind")] int Kind);
 
 internal sealed record LspCompletionOptions(
     [property: JsonPropertyName("triggerCharacters")] string[] TriggerCharacters,
@@ -155,6 +163,7 @@ internal sealed record LspRenameOptions(
 [JsonSerializable(typeof(LspWorkspaceSymbol[]))]
 [JsonSerializable(typeof(LspDiagnostic[]))]
 [JsonSerializable(typeof(LspHover))]
+[JsonSerializable(typeof(LspInlayHint[]))]
 [JsonSerializable(typeof(LspLocation[]))]
 [JsonSerializable(typeof(List<LspDocumentSymbol>))]
 [JsonSerializable(typeof(LspCompletionList))]

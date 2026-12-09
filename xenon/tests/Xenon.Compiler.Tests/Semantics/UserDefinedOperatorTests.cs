@@ -11,6 +11,16 @@ namespace Xenon.Compiler.Tests.Semantics;
 public sealed class UserDefinedOperatorTests
 {
     [Fact]
+    public void MixedIntegerCompoundAssignmentsReportTheOperatorDiagnosticOnLocalsAndProperties()
+    {
+        Compilation compilation = Create("""
+            struct Counter { int field; public int Value { get { return field; } set { field = value; } } }
+            void Use(Counter& counter, int n) { n += 2u; counter.Value += 2u; }
+            """);
+        Assert.Equal(2, compilation.Diagnostics.Count(diagnostic => diagnostic.Id == DiagnosticIds.InvalidOperatorOperands));
+    }
+
+    [Fact]
     public void StandardNullConversionBeatsUserConversion()
     {
         Compilation compilation = Create("""

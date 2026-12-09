@@ -2,10 +2,28 @@ using System.Collections.Frozen;
 
 namespace Xenon.Compiler.Syntax;
 
-public static class SyntaxFacts
+public static partial class SyntaxFacts
 {
+    public static IReadOnlyDictionary<string, NumericLiteralSuffix> NumericSuffixes { get; } =
+        new Dictionary<string, NumericLiteralSuffix>(StringComparer.OrdinalIgnoreCase)
+        {
+            [""] = NumericLiteralSuffix.None,
+            ["f"] = NumericLiteralSuffix.Float,
+            ["d"] = NumericLiteralSuffix.Double,
+            ["u"] = NumericLiteralSuffix.UInt,
+            ["l"] = NumericLiteralSuffix.Long,
+            ["ul"] = NumericLiteralSuffix.ULong,
+            ["n"] = NumericLiteralSuffix.NInt,
+            ["un"] = NumericLiteralSuffix.NUInt,
+        }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Whether a source identifier belongs to the reserved compiler/runtime namespace.</summary>
     public static bool IsReservedIdentifier(string text) => RuntimeAbiNames.IsReservedIdentifier(text);
+    public const string ReservedIdentifierPrefix = RuntimeAbiNames.Prefix;
+
+    /// <summary>Whether the lexer can read the entire spelling as one user-declarable name.</summary>
+    public static bool IsUserIdentifier(string text) => IdentifierFacts.IsIdentifier(text) &&
+        GetKeywordKind(text) == SyntaxKind.IdentifierToken && !IsReservedIdentifier(text);
 
     private static readonly FrozenDictionary<string, SyntaxKind> Keywords =
         new Dictionary<string, SyntaxKind>(StringComparer.Ordinal)
@@ -109,6 +127,9 @@ public static class SyntaxFacts
 
     public static bool IsKeyword(SyntaxKind kind) => KeywordKinds.Contains(kind);
 
+    public static bool IsContextualOperation(string name) =>
+        Array.IndexOf(ContextualEditorKeywords, name) >= 0;
+
     public static bool IsPrimitiveTypeKeyword(SyntaxKind kind) => kind is
         SyntaxKind.VoidKeyword or
         SyntaxKind.BoolKeyword or
@@ -128,24 +149,7 @@ public static class SyntaxFacts
         SyntaxKind.CLongKeyword or
         SyntaxKind.CULongKeyword;
 
-    public static bool IsTypeName(SyntaxKind kind) => kind is
-        SyntaxKind.VoidKeyword or
-        SyntaxKind.BoolKeyword or
-        SyntaxKind.ByteKeyword or
-        SyntaxKind.CharKeyword or
-        SyntaxKind.SByteKeyword or
-        SyntaxKind.ShortKeyword or
-        SyntaxKind.UShortKeyword or
-        SyntaxKind.IntKeyword or
-        SyntaxKind.UIntKeyword or
-        SyntaxKind.LongKeyword or
-        SyntaxKind.ULongKeyword or
-        SyntaxKind.FloatKeyword or
-        SyntaxKind.DoubleKeyword or
-        SyntaxKind.NIntKeyword or
-        SyntaxKind.NUIntKeyword or
-        SyntaxKind.CLongKeyword or
-        SyntaxKind.CULongKeyword or
+    public static bool IsTypeName(SyntaxKind kind) => IsPrimitiveTypeKeyword(kind) || kind is
         SyntaxKind.UniqueKeyword or
         SyntaxKind.SharedKeyword or
         SyntaxKind.WeakKeyword or

@@ -1,0 +1,1416 @@
+{
+  "compiler-alloc-members": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "facts": [
+      "owner-member:+Pool(nuint size, nuint align)",
+      "owner-member:-Pool(void* memory)"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Calls",
+    "symbol": "int Calls",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 801
+  },
+  "members-alloc-members": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "int Calls · field",
+        "filterText": "Calls",
+        "insertText": "Calls",
+        "kind": 5,
+        "label": "Calls",
+        "sortText": "0_Calls"
+      }
+    ]
+  },
+  "compiler-dealloc-members": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "facts": [
+      "owner-member:+Pool(nuint size, nuint align)",
+      "owner-member:-Pool(void* memory)"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Calls",
+    "symbol": "int Calls",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 833
+  },
+  "members-dealloc-members": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "int Calls · field",
+        "filterText": "Calls",
+        "insertText": "Calls",
+        "kind": 5,
+        "label": "Calls",
+        "sortText": "0_Calls"
+      }
+    ]
+  },
+  "compiler-ctx-members": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "facts": [
+      "owner-member:@Item(Pool* p)",
+      "owner-member:Item(int count)",
+      "owner-member:Item()",
+      "owner-member:~Item()"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Count",
+    "symbol": "int Count",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 859
+  },
+  "members-ctx-members": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "int Count · field",
+        "filterText": "Count",
+        "insertText": "Count",
+        "kind": 5,
+        "label": "Count",
+        "sortText": "0_Count"
+      },
+      {
+        "detail": "Pool* PoolField · field",
+        "filterText": "PoolField",
+        "insertText": "PoolField",
+        "kind": 5,
+        "label": "PoolField",
+        "sortText": "0_PoolField"
+      }
+    ]
+  },
+  "compiler-ctor-members": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "facts": [
+      "owner-member:@Item(Pool* p)",
+      "owner-member:Item(int count)",
+      "owner-member:Item()",
+      "owner-member:~Item()"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Count",
+    "symbol": "int Count",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 891
+  },
+  "members-ctor-members": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "int Count · field",
+        "filterText": "Count",
+        "insertText": "Count",
+        "kind": 5,
+        "label": "Count",
+        "sortText": "0_Count"
+      },
+      {
+        "detail": "Pool* PoolField · field",
+        "filterText": "PoolField",
+        "insertText": "PoolField",
+        "kind": 5,
+        "label": "PoolField",
+        "sortText": "0_PoolField"
+      }
+    ]
+  },
+  "compiler-dtor-members": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "facts": [
+      "owner-member:@Item(Pool* p)",
+      "owner-member:Item(int count)",
+      "owner-member:Item()",
+      "owner-member:~Item()"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Count",
+    "symbol": "int Count",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 921
+  },
+  "members-dtor-members": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "int Count · field",
+        "filterText": "Count",
+        "insertText": "Count",
+        "kind": 5,
+        "label": "Count",
+        "sortText": "0_Count"
+      },
+      {
+        "detail": "Pool* PoolField · field",
+        "filterText": "PoolField",
+        "insertText": "PoolField",
+        "kind": 5,
+        "label": "PoolField",
+        "sortText": "0_PoolField"
+      }
+    ]
+  },
+  "compiler-overload-members": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "facts": [
+      "owner-member:Num operator implicit(int n)",
+      "owner-member:Target operator explicit(readonly Num& n)",
+      "owner-member:Num operator +(readonly Num& a, readonly Num& b)"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "MemberAccessExpression"
+    ],
+    "spelling": "N",
+    "symbol": "int N",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 948
+  },
+  "members-overload-members": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "int N · field",
+        "filterText": "N",
+        "insertText": "N",
+        "kind": 5,
+        "label": "N",
+        "sortText": "0_N"
+      }
+    ]
+  },
+  "compiler-implicit-members": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "facts": [
+      "owner-member:Num operator implicit(int n)",
+      "owner-member:Target operator explicit(readonly Num& n)",
+      "owner-member:Num operator +(readonly Num& a, readonly Num& b)"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "MemberAccessExpression"
+    ],
+    "spelling": "N",
+    "symbol": "int N",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 981
+  },
+  "members-implicit-members": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "int N · field",
+        "filterText": "N",
+        "insertText": "N",
+        "kind": 5,
+        "label": "N",
+        "sortText": "0_N"
+      }
+    ]
+  },
+  "compiler-explicit-members": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "facts": [
+      "owner-member:Num operator implicit(int n)",
+      "owner-member:Target operator explicit(readonly Num& n)",
+      "owner-member:Num operator +(readonly Num& a, readonly Num& b)"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "MemberAccessExpression"
+    ],
+    "spelling": "N",
+    "symbol": "int N",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 1014
+  },
+  "members-explicit-members": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "int N · field",
+        "filterText": "N",
+        "insertText": "N",
+        "kind": 5,
+        "label": "N",
+        "sortText": "0_N"
+      }
+    ]
+  },
+  "compiler-pool": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "facts": [
+      "allocator-type"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Pool",
+    "symbol": "Pool",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 30
+  },
+  "hover-pool": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic allocator Pool\n```"
+    },
+    "range": "1:10..1:14"
+  },
+  "compiler-slot": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "PoolField",
+    "symbol": "Pool* PoolField",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 233
+  },
+  "hover-slot": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic allocator Pool* PoolField\n```"
+    },
+    "range": "8:27..8:36"
+  },
+  "compiler-ctor": {
+    "diagnostics": [],
+    "editorKind": "Constructor",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "ConstructorDeclaration"
+    ],
+    "spelling": "Item",
+    "symbol": "Item(int count)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 300
+  },
+  "hover-ctor": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic Item(int count)\n```"
+    },
+    "range": "10:11..10:15"
+  },
+  "compiler-provider": {
+    "diagnostics": [],
+    "editorKind": "Parameter",
+    "facts": [
+      "explicit-allocator"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NewExpression",
+      "NameExpression"
+    ],
+    "spelling": "pool",
+    "symbol": "Pool* pool",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 758
+  },
+  "hover-provider": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\nPool* pool\n```"
+    },
+    "range": "22:16..22:20"
+  },
+  "compiler-delegating": {
+    "diagnostics": [],
+    "editorKind": "Constructor",
+    "facts": [
+      "delegates-to-this"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "ConstructorDeclaration"
+    ],
+    "spelling": "Item",
+    "symbol": "Item()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 346
+  },
+  "compiler-delegates": {
+    "diagnostics": [],
+    "editorKind": "Constructor",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "ConstructorDeclaration"
+    ],
+    "spelling": "this",
+    "symbol": "Item(int count)",
+    "tokenKind": "ThisKeyword",
+    "tokenStart": 355
+  },
+  "initializer-keyword": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "keyword",
+        "filterText": "base",
+        "insertText": "base",
+        "kind": 14,
+        "label": "base",
+        "sortText": "9_base"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "this",
+        "insertText": "this",
+        "kind": 14,
+        "label": "this",
+        "sortText": "9_this"
+      }
+    ]
+  },
+  "constructors": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int Calls",
+              "kind": 8,
+              "name": "Calls",
+              "range": "2:4..2:21",
+              "selectionRange": "2:15..2:20"
+            },
+            {
+              "detail": "+Pool(nuint size, nuint align)",
+              "kind": 6,
+              "name": "+Pool",
+              "range": "3:4..3:66",
+              "selectionRange": "3:5..3:9"
+            },
+            {
+              "detail": "-Pool(void* memory)",
+              "kind": 6,
+              "name": "-Pool",
+              "range": "4:4..4:41",
+              "selectionRange": "4:5..4:9"
+            }
+          ],
+          "detail": "Pool",
+          "kind": 23,
+          "name": "Pool",
+          "range": "1:0..5:1",
+          "selectionRange": "1:10..1:14"
+        },
+        {
+          "children": [
+            {
+              "detail": "int Count",
+              "kind": 8,
+              "name": "Count",
+              "range": "7:4..7:21",
+              "selectionRange": "7:15..7:20"
+            },
+            {
+              "detail": "Pool* PoolField",
+              "kind": 8,
+              "name": "PoolField",
+              "range": "8:4..8:37",
+              "selectionRange": "8:27..8:36"
+            },
+            {
+              "detail": "@Item(Pool* p)",
+              "kind": 9,
+              "name": "@Item",
+              "range": "9:4..9:44",
+              "selectionRange": "9:12..9:16"
+            },
+            {
+              "detail": "Item(int count)",
+              "kind": 9,
+              "name": "Item",
+              "range": "10:4..10:45",
+              "selectionRange": "10:11..10:15"
+            },
+            {
+              "detail": "Item()",
+              "kind": 9,
+              "name": "Item",
+              "range": "11:4..11:30",
+              "selectionRange": "11:11..11:15"
+            },
+            {
+              "detail": "~Item()",
+              "kind": 12,
+              "name": "~Item",
+              "range": "12:4..12:21",
+              "selectionRange": "12:12..12:16"
+            }
+          ],
+          "detail": "Item",
+          "kind": 23,
+          "name": "Item",
+          "range": "6:0..13:1",
+          "selectionRange": "6:7..6:11"
+        },
+        {
+          "children": [
+            {
+              "detail": "int N",
+              "kind": 8,
+              "name": "N",
+              "range": "14:16..14:29",
+              "selectionRange": "14:27..14:28"
+            }
+          ],
+          "detail": "Target",
+          "kind": 23,
+          "name": "Target",
+          "range": "14:0..14:31",
+          "selectionRange": "14:7..14:13"
+        },
+        {
+          "children": [
+            {
+              "detail": "int N",
+              "kind": 8,
+              "name": "N",
+              "range": "16:4..16:17",
+              "selectionRange": "16:15..16:16"
+            },
+            {
+              "detail": "Num operator implicit(int n)",
+              "kind": 6,
+              "name": "operator implicit",
+              "range": "17:4..17:68",
+              "selectionRange": "17:31..17:39"
+            },
+            {
+              "detail": "Target operator explicit(readonly Num& n)",
+              "kind": 6,
+              "name": "operator explicit",
+              "range": "18:4..18:86",
+              "selectionRange": "18:34..18:42"
+            },
+            {
+              "detail": "Num operator +(readonly Num& a, readonly Num& b)",
+              "kind": 6,
+              "name": "operator +",
+              "range": "19:4..19:96",
+              "selectionRange": "19:31..19:32"
+            }
+          ],
+          "detail": "Num",
+          "kind": 23,
+          "name": "Num",
+          "range": "15:0..20:1",
+          "selectionRange": "15:7..15:10"
+        },
+        {
+          "detail": "void Run(Pool* pool, Num value)",
+          "kind": 12,
+          "name": "Run",
+          "range": "21:0..33:1",
+          "selectionRange": "21:5..21:8"
+        }
+      ],
+      "detail": "Lifetime",
+      "kind": 3,
+      "name": "Lifetime",
+      "range": "0:0..34:0",
+      "selectionRange": "0:10..0:18"
+    }
+  ],
+  "find-owner": [
+    {
+      "containerName": "Lifetime",
+      "kind": 23,
+      "location": {
+        "range": "6:7..6:11",
+        "uri": "main.xe"
+      },
+      "name": "Item"
+    },
+    {
+      "containerName": "Lifetime.Item",
+      "kind": 9,
+      "location": {
+        "range": "10:11..10:15",
+        "uri": "main.xe"
+      },
+      "name": "Item"
+    },
+    {
+      "containerName": "Lifetime.Item",
+      "kind": 9,
+      "location": {
+        "range": "11:11..11:15",
+        "uri": "main.xe"
+      },
+      "name": "Item"
+    },
+    {
+      "containerName": "Lifetime.Item",
+      "kind": 9,
+      "location": {
+        "range": "9:12..9:16",
+        "uri": "main.xe"
+      },
+      "name": "@Item"
+    },
+    {
+      "containerName": "Lifetime.Item",
+      "kind": 8,
+      "location": {
+        "range": "7:15..7:20",
+        "uri": "main.xe"
+      },
+      "name": "Count"
+    },
+    {
+      "containerName": "Lifetime.Item",
+      "kind": 8,
+      "location": {
+        "range": "8:27..8:36",
+        "uri": "main.xe"
+      },
+      "name": "PoolField"
+    },
+    {
+      "containerName": "Lifetime.Item",
+      "kind": 12,
+      "location": {
+        "range": "12:12..12:16",
+        "uri": "main.xe"
+      },
+      "name": "~Item"
+    }
+  ],
+  "provider-definition": [
+    {
+      "range": "21:15..21:19",
+      "uri": "main.xe"
+    }
+  ],
+  "provider-typeDefinition": [
+    {
+      "range": "1:10..1:14",
+      "uri": "main.xe"
+    }
+  ],
+  "provider-references": [
+    {
+      "range": "21:15..21:19",
+      "uri": "main.xe"
+    },
+    {
+      "range": "22:16..22:20",
+      "uri": "main.xe"
+    },
+    {
+      "range": "23:22..23:26",
+      "uri": "main.xe"
+    },
+    {
+      "range": "24:19..24:23",
+      "uri": "main.xe"
+    }
+  ],
+  "provider-rename": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "providerHeap",
+          "range": "24:19..24:23"
+        },
+        {
+          "newText": "providerHeap",
+          "range": "23:22..23:26"
+        },
+        {
+          "newText": "providerHeap",
+          "range": "22:16..22:20"
+        },
+        {
+          "newText": "providerHeap",
+          "range": "21:15..21:19"
+        }
+      ]
+    }
+  },
+  "provider-completion": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "Pool* pool · parameter",
+        "filterText": "pool",
+        "insertText": "pool",
+        "kind": 12,
+        "label": "pool",
+        "sortText": "0_pool"
+      },
+      {
+        "detail": "Num value · parameter",
+        "filterText": "value",
+        "insertText": "value",
+        "kind": 12,
+        "label": "value",
+        "sortText": "0_value"
+      },
+      {
+        "detail": "Item* a · local",
+        "filterText": "a",
+        "insertText": "a",
+        "kind": 6,
+        "label": "a",
+        "sortText": "0_a"
+      },
+      {
+        "detail": "Lifetime · namespace",
+        "filterText": "Lifetime",
+        "insertText": "Lifetime",
+        "kind": 9,
+        "label": "Lifetime",
+        "sortText": "0_Lifetime"
+      },
+      {
+        "detail": "Item · struct",
+        "filterText": "Item",
+        "insertText": "Item",
+        "kind": 22,
+        "label": "Item",
+        "sortText": "0_Item"
+      },
+      {
+        "detail": "Num · struct",
+        "filterText": "Num",
+        "insertText": "Num",
+        "kind": 22,
+        "label": "Num",
+        "sortText": "0_Num"
+      },
+      {
+        "detail": "Pool · struct",
+        "filterText": "Pool",
+        "insertText": "Pool",
+        "kind": 22,
+        "label": "Pool",
+        "sortText": "0_Pool"
+      },
+      {
+        "detail": "void Run(Pool* pool, Num value) · function",
+        "filterText": "Run",
+        "insertText": "Run",
+        "kind": 3,
+        "label": "Run",
+        "sortText": "0_Run"
+      },
+      {
+        "detail": "Target · struct",
+        "filterText": "Target",
+        "insertText": "Target",
+        "kind": 22,
+        "label": "Target",
+        "sortText": "0_Target"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "alignof",
+        "insertText": "alignof",
+        "kind": 14,
+        "label": "alignof",
+        "sortText": "9_alignof"
+      },
+      {
+        "detail": "function completion modifier",
+        "filterText": "async",
+        "insertText": "async",
+        "kind": 14,
+        "label": "async",
+        "sortText": "9_async"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "atomic",
+        "insertText": "atomic",
+        "kind": 14,
+        "label": "atomic",
+        "sortText": "9_atomic"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "bool",
+        "insertText": "bool",
+        "kind": 22,
+        "label": "bool",
+        "sortText": "9_bool"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "byte",
+        "insertText": "byte",
+        "kind": 22,
+        "label": "byte",
+        "sortText": "9_byte"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "calloc",
+        "insertText": "calloc",
+        "kind": 14,
+        "label": "calloc",
+        "sortText": "9_calloc"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "cast",
+        "insertText": "cast",
+        "kind": 14,
+        "label": "cast",
+        "sortText": "9_cast"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "char",
+        "insertText": "char",
+        "kind": 22,
+        "label": "char",
+        "sortText": "9_char"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "clong",
+        "insertText": "clong",
+        "kind": 22,
+        "label": "clong",
+        "sortText": "9_clong"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "culong",
+        "insertText": "culong",
+        "kind": 22,
+        "label": "culong",
+        "sortText": "9_culong"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "delete",
+        "insertText": "delete",
+        "kind": 14,
+        "label": "delete",
+        "sortText": "9_delete"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "destruct",
+        "insertText": "destruct",
+        "kind": 14,
+        "label": "destruct",
+        "sortText": "9_destruct"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "double",
+        "insertText": "double",
+        "kind": 22,
+        "label": "double",
+        "sortText": "9_double"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "false",
+        "insertText": "false",
+        "kind": 14,
+        "label": "false",
+        "sortText": "9_false"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "float",
+        "insertText": "float",
+        "kind": 22,
+        "label": "float",
+        "sortText": "9_float"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "free",
+        "insertText": "free",
+        "kind": 14,
+        "label": "free",
+        "sortText": "9_free"
+      },
+      {
+        "detail": "type-forming keyword",
+        "filterText": "function",
+        "insertText": "function",
+        "kind": 14,
+        "label": "function",
+        "sortText": "9_function"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "int",
+        "insertText": "int",
+        "kind": 22,
+        "label": "int",
+        "sortText": "9_int"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "lock",
+        "insertText": "lock",
+        "kind": 14,
+        "label": "lock",
+        "sortText": "9_lock"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "long",
+        "insertText": "long",
+        "kind": 22,
+        "label": "long",
+        "sortText": "9_long"
+      },
+      {
+        "detail": "lifetime operation keyword",
+        "filterText": "malloc",
+        "insertText": "malloc",
+        "kind": 14,
+        "label": "malloc",
+        "sortText": "9_malloc"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "move",
+        "insertText": "move",
+        "kind": 14,
+        "label": "move",
+        "sortText": "9_move"
+      },
+      {
+        "detail": "value-forming keyword",
+        "filterText": "new",
+        "insertText": "new",
+        "kind": 14,
+        "label": "new",
+        "sortText": "9_new"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nint",
+        "insertText": "nint",
+        "kind": 22,
+        "label": "nint",
+        "sortText": "9_nint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "nuint",
+        "insertText": "nuint",
+        "kind": 22,
+        "label": "nuint",
+        "sortText": "9_nuint"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "null",
+        "insertText": "null",
+        "kind": 14,
+        "label": "null",
+        "sortText": "9_null"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "offsetof",
+        "insertText": "offsetof",
+        "kind": 14,
+        "label": "offsetof",
+        "sortText": "9_offsetof"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "sbyte",
+        "insertText": "sbyte",
+        "kind": 22,
+        "label": "sbyte",
+        "sortText": "9_sbyte"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "short",
+        "insertText": "short",
+        "kind": 22,
+        "label": "short",
+        "sortText": "9_short"
+      },
+      {
+        "detail": "keyword",
+        "filterText": "sizeof",
+        "insertText": "sizeof",
+        "kind": 14,
+        "label": "sizeof",
+        "sortText": "9_sizeof"
+      },
+      {
+        "detail": "literal keyword",
+        "filterText": "true",
+        "insertText": "true",
+        "kind": 14,
+        "label": "true",
+        "sortText": "9_true"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "uint",
+        "insertText": "uint",
+        "kind": 22,
+        "label": "uint",
+        "sortText": "9_uint"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ulong",
+        "insertText": "ulong",
+        "kind": 22,
+        "label": "ulong",
+        "sortText": "9_ulong"
+      },
+      {
+        "detail": "primitive type",
+        "filterText": "ushort",
+        "insertText": "ushort",
+        "kind": 22,
+        "label": "ushort",
+        "sortText": "9_ushort"
+      }
+    ]
+  },
+  "compiler-allocation-field-key": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "allocator",
+    "tokenKind": "AllocatorKeyword",
+    "tokenStart": 217
+  },
+  "compiler-addition": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "+",
+    "symbol": "Num operator +(readonly Num& a, readonly Num& b)",
+    "tokenKind": "PlusToken",
+    "tokenStart": 640
+  },
+  "compiler-impl": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "implicit",
+    "symbol": "Num operator implicit(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 484
+  },
+  "classifications": [
+    "0:0-9 namespace | declarationKeyword",
+    "0:10-18 Lifetime | namespace declaration",
+    "1:0-9 allocator | declarationKeyword",
+    "1:10-14 Pool | type declaration definition",
+    "2:4-10 public | modifier",
+    "2:11-14 int | baseTypeKeyword defaultLibrary",
+    "2:15-20 Calls | field declaration definition",
+    "3:4-5 + | operator",
+    "3:5-9 Pool | method declaration definition",
+    "3:10-15 nuint | baseTypeKeyword defaultLibrary",
+    "3:16-20 size | parameter declaration",
+    "3:22-27 nuint | baseTypeKeyword defaultLibrary",
+    "3:28-33 align | parameter declaration",
+    "3:37-43 return | controlKeyword",
+    "3:44-50 malloc | lifetimeOperation defaultLibrary",
+    "3:51-55 size | parameter",
+    "3:57-62 align | parameter",
+    "4:4-5 - | operator",
+    "4:5-9 Pool | method declaration definition",
+    "4:10-14 void | baseTypeKeyword defaultLibrary",
+    "4:14-15 * | operator",
+    "4:16-22 memory | parameter declaration",
+    "4:26-30 free | lifetimeOperation",
+    "4:31-37 memory | parameter",
+    "6:0-6 struct | declarationKeyword",
+    "6:7-11 Item | type declaration definition",
+    "7:4-10 public | modifier",
+    "7:11-14 int | baseTypeKeyword defaultLibrary",
+    "7:15-20 Count | field declaration definition",
+    "8:4-10 public | modifier",
+    "8:11-20 allocator | declarationKeyword",
+    "8:21-25 Pool | type",
+    "8:25-26 * | operator",
+    "8:27-36 PoolField | field declaration definition",
+    "9:4-10 public | modifier",
+    "9:11-12 @ | operator",
+    "9:12-16 Item | type declaration definition",
+    "9:17-21 Pool | type",
+    "9:21-22 * | operator",
+    "9:23-24 p | parameter declaration",
+    "9:28-37 PoolField | field modification",
+    "9:38-39 = | operator",
+    "9:40-41 p | parameter",
+    "10:4-10 public | modifier",
+    "10:11-15 Item | type declaration definition",
+    "10:16-19 int | baseTypeKeyword defaultLibrary",
+    "10:20-25 count | parameter declaration",
+    "10:29-34 Count | field modification",
+    "10:35-36 = | operator",
+    "10:37-42 count | parameter",
+    "11:4-10 public | modifier",
+    "11:11-15 Item | type declaration definition",
+    "11:20-24 this | type",
+    "11:25-26 1 | number",
+    "12:4-10 public | modifier",
+    "12:11-12 ~ | operator",
+    "12:12-16 Item | type declaration definition",
+    "14:0-6 struct | declarationKeyword",
+    "14:7-13 Target | type declaration definition",
+    "14:16-22 public | modifier",
+    "14:23-26 int | baseTypeKeyword defaultLibrary",
+    "14:27-28 N | field declaration definition",
+    "15:0-6 struct | declarationKeyword",
+    "15:7-10 Num | type declaration definition",
+    "16:4-10 public | modifier",
+    "16:11-14 int | baseTypeKeyword defaultLibrary",
+    "16:15-16 N | field declaration definition",
+    "17:4-10 public | modifier",
+    "17:11-17 static | modifier",
+    "17:18-21 Num | type",
+    "17:22-30 operator | modifier",
+    "17:31-39 implicit | method declaration definition static",
+    "17:40-43 int | baseTypeKeyword defaultLibrary",
+    "17:44-45 n | parameter declaration",
+    "17:49-55 return | controlKeyword",
+    "17:56-59 Num | type",
+    "17:62-63 n | parameter",
+    "18:4-10 public | modifier",
+    "18:11-17 static | modifier",
+    "18:18-24 Target | type",
+    "18:25-33 operator | modifier",
+    "18:34-42 explicit | method declaration definition static",
+    "18:43-51 readonly | modifier",
+    "18:52-55 Num | type",
+    "18:55-56 & | operator",
+    "18:57-58 n | parameter declaration readonly",
+    "18:62-68 return | controlKeyword",
+    "18:69-75 Target | type",
+    "18:78-79 n | parameter readonly",
+    "18:80-81 N | field",
+    "19:4-10 public | modifier",
+    "19:11-17 static | modifier",
+    "19:18-21 Num | type",
+    "19:22-30 operator | modifier",
+    "19:31-32 + | operator",
+    "19:33-41 readonly | modifier",
+    "19:42-45 Num | type",
+    "19:45-46 & | operator",
+    "19:47-48 a | parameter declaration readonly",
+    "19:50-58 readonly | modifier",
+    "19:59-62 Num | type",
+    "19:62-63 & | operator",
+    "19:64-65 b | parameter declaration readonly",
+    "19:69-75 return | controlKeyword",
+    "19:76-79 Num | type",
+    "19:82-83 a | parameter readonly",
+    "19:84-85 N | field",
+    "19:86-87 + | operator",
+    "19:88-89 b | parameter readonly",
+    "19:90-91 N | field",
+    "21:0-4 void | baseTypeKeyword defaultLibrary",
+    "21:5-8 Run | function declaration definition",
+    "21:9-13 Pool | type",
+    "21:13-14 * | operator",
+    "21:15-19 pool | parameter declaration",
+    "21:21-24 Num | type",
+    "21:25-30 value | parameter declaration",
+    "22:4-7 var | declarationKeyword",
+    "22:8-9 a | variable declaration definition",
+    "22:10-11 = | operator",
+    "22:12-15 new | valueKeyword",
+    "22:16-20 pool | parameter",
+    "22:22-26 Item | type",
+    "22:27-28 1 | number",
+    "23:4-7 var | declarationKeyword",
+    "23:8-19 allocations | variable declaration definition",
+    "23:20-21 = | operator",
+    "23:22-26 pool | parameter",
+    "23:26-28 -> | operator",
+    "23:28-33 Calls | field",
+    "24:4-7 var | declarationKeyword",
+    "24:8-16 releases | variable declaration definition",
+    "24:17-18 = | operator",
+    "24:19-23 pool | parameter",
+    "24:23-25 -> | operator",
+    "24:25-30 Calls | field",
+    "25:4-7 var | declarationKeyword",
+    "25:8-13 local | variable declaration definition",
+    "25:14-15 = | operator",
+    "25:16-17 a | variable",
+    "25:17-19 -> | operator",
+    "25:19-24 Count | field",
+    "26:4-7 var | declarationKeyword",
+    "26:8-19 constructed | variable declaration definition",
+    "26:20-21 = | operator",
+    "26:22-23 a | variable",
+    "26:23-25 -> | operator",
+    "26:25-30 Count | field",
+    "27:4-7 var | declarationKeyword",
+    "27:8-17 destroyed | variable declaration definition",
+    "27:18-19 = | operator",
+    "27:20-21 a | variable",
+    "27:21-23 -> | operator",
+    "27:23-28 Count | field",
+    "28:4-7 var | declarationKeyword",
+    "28:8-11 sum | variable declaration definition",
+    "28:12-13 = | operator",
+    "28:14-19 value | parameter",
+    "28:20-21 N | field",
+    "29:4-7 var | declarationKeyword",
+    "29:8-21 implicitValue | variable declaration definition",
+    "29:22-23 = | operator",
+    "29:24-29 value | parameter",
+    "29:30-31 N | field",
+    "30:4-7 var | declarationKeyword",
+    "30:8-21 explicitValue | variable declaration definition",
+    "30:22-23 = | operator",
+    "30:24-29 value | parameter",
+    "30:30-31 N | field",
+    "31:4-7 var | declarationKeyword",
+    "31:8-14 target | variable declaration definition",
+    "31:15-16 = | operator",
+    "31:17-21 cast | expressionKeyword",
+    "31:22-28 Target | type",
+    "31:30-35 value | parameter",
+    "32:4-10 delete | lifetimeOperation defaultLibrary",
+    "32:11-12 a | variable"
+  ],
+  "compiler-cast": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CastExpression"
+    ],
+    "spelling": "cast",
+    "symbol": "Target operator explicit(readonly Num& n)",
+    "tokenKind": "CastKeyword",
+    "tokenStart": 1034
+  },
+  "conversion-result-type": [
+    {
+      "range": "14:7..14:13",
+      "uri": "main.xe"
+    }
+  ],
+  "compiler-bad-parent": {
+    "diagnostics": [
+      "XE0800",
+      "XE0800",
+      "XE0800",
+      "XE0800",
+      "XE2096"
+    ],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "NamedType"
+    ],
+    "spelling": "Ordinary",
+    "symbol": "Ordinary",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 58
+  },
+  "invalid-operations": [
+    {
+      "code": "XE0800",
+      "message": "allocation context constructor @Type requires zero parameters or one mutable allocator pointer and cannot be virtual, override, or abstract",
+      "range": "6:22..6:26",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE0800",
+      "message": "allocator and struct types cannot inherit from one another",
+      "range": "2:19..2:27",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE0800",
+      "message": "allocator operators require +Allocator(nuint size, nuint alignment) returning void* and -Allocator(void* ptr) returning void",
+      "range": "3:5..3:11",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE0800",
+      "message": "allocator operators require +Allocator(nuint size, nuint alignment) returning void* and -Allocator(void* ptr) returning void",
+      "range": "4:5..4:11",
+      "severity": 1,
+      "source": "xenon"
+    },
+    {
+      "code": "XE2096",
+      "message": "destructor name must match containing struct 'Item'",
+      "range": "6:45..6:50",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ],
+  "compiler-bad-allocate": {
+    "diagnostics": [
+      "XE0800",
+      "XE0800",
+      "XE0800",
+      "XE0800",
+      "XE2096"
+    ],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Broken",
+    "symbol": "+Broken(int size)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 74
+  },
+  "compiler-bad-release": {
+    "diagnostics": [
+      "XE0800",
+      "XE0800",
+      "XE0800",
+      "XE0800",
+      "XE2096"
+    ],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Broken",
+    "symbol": "-Broken(int memory)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 118
+  },
+  "compiler-bad-context": {
+    "diagnostics": [
+      "XE0800",
+      "XE0800",
+      "XE0800",
+      "XE0800",
+      "XE2096"
+    ],
+    "editorKind": "Constructor",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Item",
+    "symbol": "@Item(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 164
+  },
+  "compiler-bad-destroy": {
+    "diagnostics": [
+      "XE0800",
+      "XE0800",
+      "XE0800",
+      "XE0800",
+      "XE2096"
+    ],
+    "editorKind": "Destructor",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "DestructorDeclaration"
+    ],
+    "spelling": "Other",
+    "symbol": "~Item()",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 187
+  }
+}

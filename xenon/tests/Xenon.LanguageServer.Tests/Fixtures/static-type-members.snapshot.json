@@ -1,0 +1,303 @@
+{
+  "compiler-result": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Result",
+    "symbol": "Result",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 26
+  },
+  "compiler-static": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "static",
+    "tokenKind": "StaticKeyword",
+    "tokenStart": 74
+  },
+  "compiler-decl": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "Default",
+    "symbol": "Result Default",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 88
+  },
+  "compiler-factory": {
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "MethodDeclaration"
+    ],
+    "spelling": "Make",
+    "symbol": "Result Make(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 142
+  },
+  "compiler-inferred": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "item",
+    "symbol": "Result item",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 213
+  },
+  "compiler-use": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Default",
+    "symbol": "Result Default",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 227
+  },
+  "compiler-call": {
+    "callArguments": {
+      "end": 261,
+      "start": 255
+    },
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "CallExpression",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Make",
+    "symbol": "Result Make(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 250
+  },
+  "compiler-arg": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "CallExpression",
+      "MemberAccessExpression",
+      "NameExpression"
+    ],
+    "spelling": "item",
+    "symbol": "Result item",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 255
+  },
+  "hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic static Result Default\n```"
+    },
+    "range": "3:46..3:53"
+  },
+  "definition": [
+    {
+      "range": "2:37..2:44",
+      "uri": "main.xe"
+    }
+  ],
+  "type": [
+    {
+      "range": "1:7..1:13",
+      "uri": "main.xe"
+    }
+  ],
+  "references": [
+    {
+      "range": "2:37..2:44",
+      "uri": "main.xe"
+    },
+    {
+      "range": "3:46..3:53",
+      "uri": "main.xe"
+    }
+  ],
+  "tokens": [
+    "3:46-53 Default | field static"
+  ],
+  "outline": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int N",
+              "kind": 8,
+              "name": "N",
+              "range": "1:16..1:29",
+              "selectionRange": "1:27..1:28"
+            }
+          ],
+          "detail": "Result",
+          "kind": 23,
+          "name": "Result",
+          "range": "1:0..1:31",
+          "selectionRange": "1:7..1:13"
+        },
+        {
+          "children": [
+            {
+              "detail": "Result Default",
+              "kind": 8,
+              "name": "Default",
+              "range": "2:16..2:45",
+              "selectionRange": "2:37..2:44"
+            },
+            {
+              "detail": "Result Instance",
+              "kind": 8,
+              "name": "Instance",
+              "range": "2:46..2:69",
+              "selectionRange": "2:60..2:68"
+            },
+            {
+              "detail": "Result Make(int n)",
+              "kind": 6,
+              "name": "Make",
+              "range": "2:70..2:127",
+              "selectionRange": "2:91..2:95"
+            }
+          ],
+          "detail": "Holder",
+          "kind": 23,
+          "name": "Holder",
+          "range": "2:0..2:129",
+          "selectionRange": "2:7..2:13"
+        },
+        {
+          "detail": "Result Use(Holder holder)",
+          "kind": 12,
+          "name": "Use",
+          "range": "3:0..3:84",
+          "selectionRange": "3:7..3:10"
+        }
+      ],
+      "detail": "Statics",
+      "kind": 3,
+      "name": "Statics",
+      "range": "0:0..4:0",
+      "selectionRange": "0:10..0:17"
+    }
+  ],
+  "rename": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "RenamedDefault",
+          "range": "3:46..3:53"
+        },
+        {
+          "newText": "RenamedDefault",
+          "range": "2:37..2:44"
+        }
+      ]
+    }
+  },
+  "completion": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "Result Default · field",
+        "filterText": "Default",
+        "insertText": "Default",
+        "kind": 5,
+        "label": "Default",
+        "sortText": "0_Default"
+      },
+      {
+        "detail": "Result Make(int n) · method",
+        "filterText": "Make",
+        "insertText": "Make",
+        "kind": 3,
+        "label": "Make",
+        "sortText": "0_Make"
+      }
+    ]
+  },
+  "workspace": [
+    {
+      "containerName": "Statics.Holder",
+      "kind": 8,
+      "location": {
+        "range": "2:37..2:44",
+        "uri": "main.xe"
+      },
+      "name": "Default"
+    }
+  ],
+  "signature": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Result Make(int n)",
+        "parameters": [
+          {
+            "label": "int n"
+          }
+        ]
+      }
+    ]
+  },
+  "hints": [
+    {
+      "position": 217,
+      "type": "Result"
+    }
+  ],
+  "compiler-invalid": {
+    "diagnostics": [
+      "XE2064"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Default",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 227
+  },
+  "diagnostics": [
+    {
+      "code": "XE2064",
+      "message": "struct 'Holder' does not contain field 'Default'",
+      "range": "3:46..3:53",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

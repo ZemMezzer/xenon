@@ -1,0 +1,162 @@
+name: Language services
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    name: Core language services contracts
+    runs-on: windows-2022
+    timeout-minutes: 300
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: 3
+    steps:
+      - name: Check out compiler and LLVM
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.4xx'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify source revision and identify native inputs
+        id: native
+        shell: pwsh
+        env:
+          EXPECTED_COMPILER: ${{ github.sha }}
+        run: |
+          $compiler = git rev-parse HEAD
+          $locked = git rev-parse HEAD:llvm/llvm-project
+          $llvm = git -C llvm/llvm-project rev-parse HEAD
+          if ($compiler -cne $env:EXPECTED_COMPILER -or
+              $llvm -cne $locked -or $llvm -cnotmatch '^[0-9a-f]{40}$') { throw 'Unexpected source revision' }
+          if (!$env:ImageOS -or !$env:ImageVersion) { throw 'Missing hosted runner image identity' }
+          $cmake = (cmake --version)[0]
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $identity = "$env:ImageOS-$env:ImageVersion-$($cmake -replace '^cmake version ', '')-$llvm"
+          "identity=$identity" >> $env:GITHUB_OUTPUT
+          $logs = New-Item -ItemType Directory -Path build/language-services-ci -Force
+          [ordered]@{ compiler = $compiler; llvm = $llvm; nativeEnvironment = $identity } |
+            ConvertTo-Json | Set-Content (Join-Path $logs.FullName 'revisions.json')
+
+      - name: Restore patched LLVM runtime
+        id: runtime
+        uses: actions/cache/restore@v4
+        with:
+          path: build/win_x64/llvm-runtime/libLLVM.dll
+          key: llvm-runtime-v1-windows-2022-vs17-win_x64-${{ steps.native.outputs.identity }}-${{ hashFiles('CMakeLists.txt', 'cmake/**', 'pipelines/win_x64/**', '.github/workflows/language-services.yml') }}
+
+      - name: Build patched LLVM C API
+        if: steps.runtime.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          cmake -S . -B build/win_x64/cmake -G "Visual Studio 17 2022" -A x64 -DXENON_PLATFORM=win_x64 2>&1 |
+            Tee-Object build/language-services-ci/llvm-configure.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build/win_x64/cmake --config Release --target xenon-llvm-runtime 2>&1 |
+            Tee-Object build/language-services-ci/llvm-build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Make patched runtime available to compiler and server subprocesses
+        shell: pwsh
+        run: |
+          $dll = Get-Item -LiteralPath build/win_x64/llvm-runtime/libLLVM.dll -ErrorAction Stop
+          if ($dll.Length -eq 0) { throw 'Empty patched LLVM runtime' }
+          $dll.DirectoryName >> $env:GITHUB_PATH
+          (Get-FileHash -LiteralPath $dll.FullName -Algorithm SHA256).Hash |
+            Set-Content build/language-services-ci/libLLVM.sha256
+
+      - name: Save patched LLVM runtime
+        if: steps.runtime.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: build/win_x64/llvm-runtime/libLLVM.dll
+          key: ${{ steps.runtime.outputs.cache-primary-key }}
+
+      - name: Run language service checks
+        shell: pwsh
+        env:
+          IMPACT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          IMPACT_HEAD: ${{ github.sha }}
+        run: |
+          if (Test-Path -LiteralPath build/language-services) { throw 'Evidence directory already exists before this run' }
+          ./xenon/engineering/check-language-services.ps1 -ImpactBase $env:IMPACT_BASE -ImpactHead $env:IMPACT_HEAD
+
+      - name: Require complete evidence from this run
+        shell: pwsh
+        run: |
+          $runs = @(Get-ChildItem -LiteralPath build/language-services -Directory -ErrorAction Stop)
+          if ($runs.Count -ne 1) { throw "Expected one fresh evidence directory; found $($runs.Count)" }
+          foreach ($name in 'summary.json', 'coverage.json', 'protocol-mutations.json', 'validator-mutations.json',
+                            'compiler.trx', 'lsp.trx', 'frontend.trx', 'vocabulary.json') {
+            $file = Get-Item -LiteralPath (Join-Path $runs[0].FullName $name) -ErrorAction Stop
+            if ($file.Length -eq 0) { throw "Empty evidence file: $name" }
+          }
+          . ./xenon/engineering/check-language-summary.ps1
+          $summary = Get-Content -LiteralPath (Join-Path $runs[0].FullName 'summary.json') -Raw | ConvertFrom-Json -AsHashtable
+          Assert-LanguageServiceSummary $summary $runs[0].FullName
+          $started = ([DateTimeOffset]$summary.gates.coverage.started).ToString('o')
+          node ./xenon/engineering/check-language-report.mjs (Join-Path $runs[0].FullName 'coverage.json') $started $summary.gates.coverage.result.id
+          if ($LASTEXITCODE -ne 0) { throw 'Published coverage differs from the verified producer run' }
+
+      - name: Publish gate and layer outcomes
+        if: always()
+        shell: pwsh
+        run: |
+          $runs = @(Get-ChildItem build/language-services -Directory -ErrorAction SilentlyContinue)
+          if ($runs.Count -ne 1) {
+            'Language services evidence is unavailable for this job.' >> $env:GITHUB_STEP_SUMMARY
+            return
+          }
+          $summary = Get-Content (Join-Path $runs[0].FullName 'summary.json') -Raw | ConvertFrom-Json
+          @('### Language services checks', '', '| Check | Outcome |', '| --- | --- |') >> $env:GITHUB_STEP_SUMMARY
+          foreach ($gate in $summary.gates.PSObject.Properties) {
+            "| $($gate.Name) | $($gate.Value.state) |" >> $env:GITHUB_STEP_SUMMARY
+          }
+          $coverage = Join-Path $runs[0].FullName 'coverage.json'
+          if (Test-Path -LiteralPath $coverage) {
+            $counts = (Get-Content $coverage -Raw | ConvertFrom-Json).layerCounts
+            if ($counts) {
+              @('', '### Feature coverage by layer', '', '| Layer | PASS | FAIL | MISSING | NOT_RUN | N/A | Prerequisite |',
+                '| --- | ---: | ---: | ---: | ---: | ---: | ---: |') >> $env:GITHUB_STEP_SUMMARY
+              foreach ($layer in $counts.PSObject.Properties) {
+                $row = $layer.Value
+                "| $($layer.Name) | $($row.PASS) | $($row.FAIL) | $($row.MISSING) | $($row.NOT_RUN) | $($row.NOT_APPLICABLE) | $($row.PREREQUISITE) |" >> $env:GITHUB_STEP_SUMMARY
+              }
+              'The session layer is optional. Prerequisites refer back to the independent compiler check.' >> $env:GITHUB_STEP_SUMMARY
+            }
+          }
+
+      - name: Upload reports, test results and diagnostic logs
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: language-services-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            build/language-services/
+            build/language-services-ci/
+          if-no-files-found: error
+          retention-days: 14
+
+  required:
+    name: Required language services validation
+    needs: core
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require successful core contracts
+        env:
+          CONTRACTS: ${{ needs.core.result }}
+        run: test "$CONTRACTS" = success

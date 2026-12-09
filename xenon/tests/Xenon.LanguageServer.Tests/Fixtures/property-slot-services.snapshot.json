@@ -1,0 +1,293 @@
+{
+  "compiler-getter": {
+    "diagnostics": [],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "PropertyDeclaration",
+      "PropertyAccessorDeclaration"
+    ],
+    "spelling": "get",
+    "tokenKind": "GetKeyword",
+    "tokenStart": 144
+  },
+  "compiler-result": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Result",
+    "symbol": "Result",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 29
+  },
+  "compiler-base": {
+    "diagnostics": [],
+    "editorKind": "Property",
+    "nodes": [
+      "CompilationUnit",
+      "InterfaceDeclaration",
+      "PropertyDeclaration"
+    ],
+    "spelling": "Current",
+    "symbol": "Result Current",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 78
+  },
+  "compiler-decl": {
+    "diagnostics": [],
+    "editorKind": "Property",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "PropertyDeclaration"
+    ],
+    "spelling": "Current",
+    "symbol": "Result Current",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 134
+  },
+  "compiler-inferred": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "item",
+    "symbol": "Result item",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 279
+  },
+  "compiler-use": {
+    "diagnostics": [],
+    "editorKind": "Property",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "MemberAccessExpression"
+    ],
+    "spelling": "Current",
+    "symbol": "Result Current",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 293
+  },
+  "hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic Result Current\n```"
+    },
+    "range": "5:46..5:53"
+  },
+  "definition": [
+    {
+      "range": "3:37..3:44",
+      "uri": "main.xe"
+    }
+  ],
+  "type": [
+    {
+      "range": "1:7..1:13",
+      "uri": "main.xe"
+    }
+  ],
+  "references": [
+    {
+      "range": "3:37..3:44",
+      "uri": "main.xe"
+    },
+    {
+      "range": "5:46..5:53",
+      "uri": "main.xe"
+    }
+  ],
+  "tokens": [
+    "5:46-53 Current | property"
+  ],
+  "outline": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int N",
+              "kind": 8,
+              "name": "N",
+              "range": "1:16..1:29",
+              "selectionRange": "1:27..1:28"
+            }
+          ],
+          "detail": "Result",
+          "kind": 23,
+          "name": "Result",
+          "range": "1:0..1:31",
+          "selectionRange": "1:7..1:13"
+        },
+        {
+          "children": [
+            {
+              "detail": "Result Current",
+              "kind": 7,
+              "name": "Current",
+              "range": "2:17..2:40",
+              "selectionRange": "2:24..2:31"
+            }
+          ],
+          "detail": "View",
+          "kind": 11,
+          "name": "View",
+          "range": "2:0..2:42",
+          "selectionRange": "2:10..2:14"
+        },
+        {
+          "children": [
+            {
+              "detail": "Result Current",
+              "kind": 7,
+              "name": "Current",
+              "range": "3:23..3:107",
+              "selectionRange": "3:37..3:44"
+            }
+          ],
+          "detail": "Holder",
+          "kind": 23,
+          "name": "Holder",
+          "range": "3:0..3:109",
+          "selectionRange": "3:7..3:13"
+        },
+        {
+          "children": [
+            {
+              "detail": "Result Current",
+              "kind": 8,
+              "name": "Current",
+              "range": "4:15..4:37",
+              "selectionRange": "4:29..4:36"
+            }
+          ],
+          "detail": "Other",
+          "kind": 23,
+          "name": "Other",
+          "range": "4:0..4:39",
+          "selectionRange": "4:7..4:12"
+        },
+        {
+          "detail": "Result Use(Holder holder)",
+          "kind": 12,
+          "name": "Use",
+          "range": "5:0..5:69",
+          "selectionRange": "5:7..5:10"
+        }
+      ],
+      "detail": "Properties",
+      "kind": 3,
+      "name": "Properties",
+      "range": "0:0..6:0",
+      "selectionRange": "0:10..0:20"
+    }
+  ],
+  "implementation": [
+    {
+      "range": "3:37..3:44",
+      "uri": "main.xe"
+    }
+  ],
+  "rename": {
+    "changes": {
+      "main.xe": [
+        {
+          "newText": "RenamedCurrent",
+          "range": "5:46..5:53"
+        },
+        {
+          "newText": "RenamedCurrent",
+          "range": "3:37..3:44"
+        },
+        {
+          "newText": "RenamedCurrent",
+          "range": "2:24..2:31"
+        }
+      ]
+    }
+  },
+  "completion": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "Result Current · property",
+        "filterText": "Current",
+        "insertText": "Current",
+        "kind": 10,
+        "label": "Current",
+        "sortText": "0_Current"
+      }
+    ]
+  },
+  "workspace": [
+    {
+      "containerName": "Properties.Holder",
+      "kind": 7,
+      "location": {
+        "range": "3:37..3:44",
+        "uri": "main.xe"
+      },
+      "name": "Current"
+    },
+    {
+      "containerName": "Properties.Other",
+      "kind": 8,
+      "location": {
+        "range": "4:29..4:36",
+        "uri": "main.xe"
+      },
+      "name": "Current"
+    },
+    {
+      "containerName": "Properties.View",
+      "kind": 7,
+      "location": {
+        "range": "2:24..2:31",
+        "uri": "main.xe"
+      },
+      "name": "Current"
+    }
+  ],
+  "hints": [
+    {
+      "position": 283,
+      "type": "Result"
+    }
+  ],
+  "compiler-invalid": {
+    "diagnostics": [
+      "XE2003"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "PropertyDeclaration",
+      "PropertyAccessorDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "LiteralExpression"
+    ],
+    "spelling": "false",
+    "tokenKind": "FalseKeyword",
+    "tokenStart": 157
+  },
+  "diagnostics": [
+    {
+      "code": "XE2003",
+      "message": "cannot implicitly convert 'bool' to 'Result'",
+      "range": "3:60..3:65",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

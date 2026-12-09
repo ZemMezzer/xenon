@@ -1,0 +1,198 @@
+{
+  "entry": "App/App.xeproj",
+  "files": {
+    "Core/Core.xeproj": "[project]\nname=\"Core\"\ntype=\"static-library\"\n[source]\nroot=\"src\"\n",
+    "Core/src/lib.xe": "namespace Core;\npublic struct Box { public int Size; }\npublic int /*@decl*/Twice(int n) { return n+n; }\npublic Box /*@identity*/Identity(Box value) { return value; }\n",
+    "App/App.xeproj": "[project]\nname=\"App\"\ntype=\"executable\"\n[source]\nroot=\"src\"\n[references]\nprojects=[\"../Core/Core.xeproj\"]\n",
+    "App/src/main.xe": "using Core;\nnamespace App;\nint Read(Box item) {\n    /* 🌒 */ return /*@fn.start*/Twice/*@fn.end*/(/*@arg*/item./*@field*/Size);\n}\n"
+  },
+  "steps": [
+    {
+      "file": "App/src/main.xe",
+      "queries": [
+        {
+          "id": "valid",
+          "method": "diagnostics"
+        },
+        {
+          "id": "tokens",
+          "method": "textDocument/semanticTokens/full",
+          "features": [
+            "free-functions"
+          ],
+          "direct": true
+        },
+        {
+          "id": "field-completion",
+          "method": "textDocument/completion",
+          "at": "field"
+        },
+        {
+          "id": "hover",
+          "method": "textDocument/hover",
+          "at": "fn.start",
+          "selection": "fn",
+          "features": [
+            "free-functions"
+          ],
+          "direct": true
+        },
+        {
+          "id": "signature",
+          "method": "textDocument/signatureHelp",
+          "at": "arg",
+          "features": [
+            "free-functions"
+          ],
+          "direct": true
+        },
+        {
+          "id": "definition",
+          "method": "textDocument/definition",
+          "at": "fn.start",
+          "features": [
+            "free-functions"
+          ],
+          "direct": true
+        },
+        {
+          "id": "type-definition",
+          "method": "textDocument/typeDefinition",
+          "at": "arg"
+        },
+        {
+          "id": "references",
+          "method": "textDocument/references",
+          "at": "fn.start",
+          "features": [
+            "free-functions"
+          ],
+          "direct": true
+        },
+        {
+          "id": "rename",
+          "method": "textDocument/rename",
+          "at": "fn.start",
+          "newName": "DoubleValue",
+          "features": [
+            "free-functions"
+          ],
+          "direct": true
+        },
+        {
+          "id": "prepare",
+          "method": "textDocument/prepareRename",
+          "at": "fn.start",
+          "selection": "fn"
+        },
+        {
+          "id": "outline",
+          "method": "textDocument/documentSymbol"
+        },
+        {
+          "id": "workspace",
+          "method": "workspace/symbol",
+          "search": "Twice",
+          "features": [
+            "free-functions"
+          ]
+        },
+        {
+          "id": "compiler-function",
+          "method": "compiler",
+          "at": "fn.start",
+          "features": [
+            "free-functions"
+          ],
+          "callSite": true
+        },
+        {
+          "id": "function-completion",
+          "method": "textDocument/completion",
+          "at": "fn.start",
+          "label": "Twice",
+          "features": [
+            "free-functions"
+          ],
+          "direct": true
+        }
+      ]
+    },
+    {
+      "file": "App/src/main.xe",
+      "text": "using Core;\nnamespace App;\nint Read(Box item) {\n    /* 🌒 */ return /*@fn.start*/Twice/*@fn.end*/(/*@arg*/item./*@field*/Length);\n}\n",
+      "queries": [
+        {
+          "id": "changed-diagnostics",
+          "method": "diagnostics"
+        }
+      ]
+    },
+    {
+      "file": "App/src/main.xe",
+      "text": "using Core;\nnamespace App;\nint Read(Box item) {\n    /* 🌒 */ return /*@fn.start*/Twice/*@fn.end*/(/*@arg*/item./*@field*/Size);\n}\n",
+      "queries": [
+        {
+          "id": "restored",
+          "method": "diagnostics"
+        }
+      ]
+    },
+    {
+      "file": "Core/src/lib.xe",
+      "queries": [
+        {
+          "id": "core-outline",
+          "method": "textDocument/documentSymbol",
+          "features": [
+            "free-functions"
+          ],
+          "outlineItems": {
+            "free-functions": "Twice"
+          }
+        },
+        {
+          "id": "function-result-type",
+          "method": "textDocument/typeDefinition",
+          "at": "identity",
+          "features": [
+            "free-functions"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "App/src/main.xe",
+      "text": "using Core;\nnamespace App;\nint Read(Box item) {\n    /* 🌒 */ return /*@fn.start*//*@rejected-free-functions.start*/Absent/*@fn.end*//*@rejected-free-functions.end*/(/*@arg*/item./*@field*/Size);\n}\n",
+      "queries": [
+        {
+          "id": "unresolved-function",
+          "method": "diagnostics",
+          "features": [
+            "free-functions"
+          ],
+          "direct": true
+        },
+        {
+          "id": "compiler-rejected-free-functions",
+          "method": "compiler",
+          "at": "rejected-free-functions.start"
+        }
+      ]
+    },
+    {
+      "file": "App/src/main.xe",
+      "text": "using Core; namespace App; int Read() { var value/*@hint-value*/ = Twice(2); return value; }",
+      "queries": [
+        {
+          "id": "inferred-call-result",
+          "method": "inlayHints",
+          "features": [
+            "free-functions"
+          ],
+          "at": "hint-value"
+        }
+      ]
+    }
+  ]
+}

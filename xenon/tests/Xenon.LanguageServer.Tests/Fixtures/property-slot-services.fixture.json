@@ -1,0 +1,127 @@
+{
+  "entry": "main.xe",
+  "files": {
+    "main.xe": "namespace Properties;\nstruct /*@result*/Result { public int N; }\ninterface View { Result /*@base*/Current { get; } }\nstruct Holder : View { public Result /*@decl*/Current { /*@getter*/get { return Result { 0 }; } set { var previous = value; } } }\nstruct Other { public Result Current; }\nResult Use(Holder holder) { var /*@inferred*/item/*@hint*/ = holder./*@use*/Current; return item; }\n"
+  },
+  "steps": [
+    {
+      "file": "main.xe",
+      "queries": [
+        {
+          "id": "compiler-getter",
+          "method": "compiler",
+          "at": "getter"
+        },
+        {
+          "id": "compiler-result",
+          "method": "compiler",
+          "at": "result"
+        },
+        {
+          "id": "compiler-base",
+          "method": "compiler",
+          "at": "base"
+        },
+        {
+          "id": "compiler-decl",
+          "method": "compiler",
+          "at": "decl"
+        },
+        {
+          "id": "compiler-inferred",
+          "method": "compiler",
+          "at": "inferred"
+        },
+        {
+          "id": "compiler-use",
+          "method": "compiler",
+          "at": "use"
+        },
+        {
+          "id": "hover",
+          "method": "textDocument/hover",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "definition",
+          "method": "textDocument/definition",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "type",
+          "method": "textDocument/typeDefinition",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "references",
+          "method": "textDocument/references",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "tokens",
+          "method": "textDocument/semanticTokens/full",
+          "at": "use",
+          "direct": true
+        },
+        {
+          "id": "outline",
+          "method": "textDocument/documentSymbol",
+          "direct": true
+        },
+        {
+          "id": "implementation",
+          "method": "textDocument/implementation",
+          "at": "base",
+          "direct": true
+        },
+        {
+          "id": "rename",
+          "method": "textDocument/rename",
+          "at": "use",
+          "direct": true,
+          "newName": "RenamedCurrent"
+        },
+        {
+          "id": "completion",
+          "method": "textDocument/completion",
+          "at": "use",
+          "direct": true,
+          "wireMethod": "textDocument/completion"
+        },
+        {
+          "id": "workspace",
+          "method": "workspace/symbol",
+          "direct": true,
+          "search": "Current"
+        },
+        {
+          "id": "hints",
+          "method": "inlayHints",
+          "at": "hint",
+          "direct": true,
+          "wireMethod": "textDocument/inlayHint"
+        }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Properties;\nstruct /*@result*/Result { public int N; }\ninterface View { Result /*@base*/Current { get; } }\nstruct Holder : View { public Result /*@decl*/Current { /*@getter*/get { return /*@invalid*/false; } set { var previous = value; } } }\nstruct Other { public Result Current; }\nResult Use(Holder holder) { var /*@inferred*/item/*@hint*/ = holder./*@use*/Current; return item; }\n",
+      "queries": [
+        {
+          "id": "compiler-invalid",
+          "method": "compiler",
+          "at": "invalid"
+        },
+        {
+          "id": "diagnostics",
+          "method": "diagnostics",
+          "direct": true
+        }
+      ]
+    }
+  ]
+}

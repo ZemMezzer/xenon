@@ -1,0 +1,368 @@
+{
+  "compiler-member": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "MemberAccessExpression"
+    ],
+    "spelling": "N",
+    "symbol": "int N",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 416
+  },
+  "compiler-use2.start": {
+    "diagnostics": [],
+    "editorKind": "Indexer",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "ReturnStatement",
+      "MemberAccessExpression",
+      "IndexExpression"
+    ],
+    "spelling": "[",
+    "symbol": "Result this[int key]",
+    "tokenKind": "OpenBracketToken",
+    "tokenStart": 409
+  },
+  "compiler-field": {
+    "diagnostics": [],
+    "editorKind": "Field",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "FieldDeclaration"
+    ],
+    "spelling": "N",
+    "symbol": "int N",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 46
+  },
+  "compiler-result": {
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration"
+    ],
+    "spelling": "Result",
+    "symbol": "Result",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 26
+  },
+  "compiler-base": {
+    "diagnostics": [],
+    "editorKind": "Indexer",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "IndexerDeclaration"
+    ],
+    "spelling": "this",
+    "symbol": "Result this[int key]",
+    "tokenKind": "ThisKeyword",
+    "tokenStart": 89
+  },
+  "compiler-sibling": {
+    "diagnostics": [],
+    "editorKind": "Indexer",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "IndexerDeclaration"
+    ],
+    "spelling": "this",
+    "symbol": "bool this[bool key]",
+    "tokenKind": "ThisKeyword",
+    "tokenStart": 150
+  },
+  "compiler-decl": {
+    "diagnostics": [],
+    "editorKind": "Indexer",
+    "nodes": [
+      "CompilationUnit",
+      "StructDeclaration",
+      "IndexerDeclaration"
+    ],
+    "spelling": "this",
+    "symbol": "Result this[int key]",
+    "tokenKind": "ThisKeyword",
+    "tokenStart": 237
+  },
+  "compiler-inferred": {
+    "diagnostics": [],
+    "editorKind": "LocalVariable",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement"
+    ],
+    "spelling": "item",
+    "symbol": "Result item",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 326
+  },
+  "compiler-use.start": {
+    "callArguments": {
+      "end": 342,
+      "start": 338
+    },
+    "diagnostics": [],
+    "editorKind": "Indexer",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "IndexExpression"
+    ],
+    "spelling": "[",
+    "symbol": "Result this[int key]",
+    "tokenKind": "OpenBracketToken",
+    "tokenStart": 337
+  },
+  "compiler-arg": {
+    "diagnostics": [],
+    "editorKind": "Parameter",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "IndexExpression",
+      "NameExpression"
+    ],
+    "spelling": "slot",
+    "symbol": "int slot",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 338
+  },
+  "hover": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```xenon\npublic override Result this[int key]\n```"
+    },
+    "range": "4:49..4:50"
+  },
+  "definition": [
+    {
+      "range": "3:46..3:50",
+      "uri": "main.xe"
+    }
+  ],
+  "type": [
+    {
+      "range": "1:7..1:13",
+      "uri": "main.xe"
+    }
+  ],
+  "references": [
+    {
+      "range": "3:46..3:50",
+      "uri": "main.xe"
+    },
+    {
+      "range": "4:49..4:50",
+      "uri": "main.xe"
+    },
+    {
+      "range": "5:49..5:50",
+      "uri": "main.xe"
+    }
+  ],
+  "tokens": [
+    "4:49-50 [ | property"
+  ],
+  "outline": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "detail": "int N",
+              "kind": 8,
+              "name": "N",
+              "range": "1:16..1:29",
+              "selectionRange": "1:27..1:28"
+            }
+          ],
+          "detail": "Result",
+          "kind": 23,
+          "name": "Result",
+          "range": "1:0..1:31",
+          "selectionRange": "1:7..1:13"
+        },
+        {
+          "children": [
+            {
+              "detail": "Result this[int key]",
+              "kind": 7,
+              "name": "this",
+              "range": "2:16..2:86",
+              "selectionRange": "2:38..2:42"
+            },
+            {
+              "detail": "bool this[bool key]",
+              "kind": 7,
+              "name": "this",
+              "range": "2:87..2:137",
+              "selectionRange": "2:99..2:103"
+            }
+          ],
+          "detail": "Parent",
+          "kind": 23,
+          "name": "Parent",
+          "range": "2:0..2:139",
+          "selectionRange": "2:7..2:13"
+        },
+        {
+          "children": [
+            {
+              "detail": "Result this[int key]",
+              "kind": 7,
+              "name": "this",
+              "range": "3:23..3:94",
+              "selectionRange": "3:46..3:50"
+            }
+          ],
+          "detail": "Leaf",
+          "kind": 23,
+          "name": "Leaf",
+          "range": "3:0..3:96",
+          "selectionRange": "3:7..3:11"
+        },
+        {
+          "detail": "Result Use(Leaf leaf, int slot)",
+          "kind": 12,
+          "name": "Use",
+          "range": "4:0..4:71",
+          "selectionRange": "4:7..4:10"
+        },
+        {
+          "detail": "int ReadNumber(Leaf leaf, int slot)",
+          "kind": 12,
+          "name": "ReadNumber",
+          "range": "5:0..5:60",
+          "selectionRange": "5:4..5:14"
+        }
+      ],
+      "detail": "Indexed",
+      "kind": 3,
+      "name": "Indexed",
+      "range": "0:0..6:0",
+      "selectionRange": "0:10..0:17"
+    }
+  ],
+  "implementation": [
+    {
+      "range": "3:46..3:50",
+      "uri": "main.xe"
+    }
+  ],
+  "rename": {
+    "error": -32602,
+    "message": "The symbol has no safe user-editable identifier."
+  },
+  "workspace": [
+    {
+      "containerName": "Indexed.Leaf",
+      "kind": 7,
+      "location": {
+        "range": "3:46..3:50",
+        "uri": "main.xe"
+      },
+      "name": "this"
+    },
+    {
+      "containerName": "Indexed.Parent",
+      "kind": 7,
+      "location": {
+        "range": "2:38..2:42",
+        "uri": "main.xe"
+      },
+      "name": "this"
+    },
+    {
+      "containerName": "Indexed.Parent",
+      "kind": 7,
+      "location": {
+        "range": "2:99..2:103",
+        "uri": "main.xe"
+      },
+      "name": "this"
+    }
+  ],
+  "signature": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Result this[int key]",
+        "parameters": [
+          {
+            "label": "int key"
+          }
+        ]
+      },
+      {
+        "label": "bool this[bool key]",
+        "parameters": [
+          {
+            "label": "bool key"
+          }
+        ]
+      }
+    ]
+  },
+  "hints": [
+    {
+      "position": 330,
+      "type": "Result"
+    }
+  ],
+  "completion": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "int N · field",
+        "filterText": "N",
+        "insertText": "N",
+        "kind": 5,
+        "label": "N",
+        "sortText": "0_N"
+      }
+    ]
+  },
+  "compiler-invalid": {
+    "diagnostics": [
+      "XE2212"
+    ],
+    "editorKind": "Parameter",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "IndexExpression"
+    ],
+    "spelling": "[",
+    "symbol": "Leaf leaf",
+    "tokenKind": "OpenBracketToken",
+    "tokenStart": 337
+  },
+  "diagnostics": [
+    {
+      "code": "XE2212",
+      "message": "no indexer of type 'Leaf' matches the provided arguments",
+      "range": "4:49..4:50",
+      "severity": 1,
+      "source": "xenon"
+    }
+  ]
+}

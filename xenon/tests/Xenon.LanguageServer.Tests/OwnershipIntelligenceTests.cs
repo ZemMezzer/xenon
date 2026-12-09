@@ -114,7 +114,7 @@ public sealed class OwnershipIntelligenceTests
         Assert.Equal("expressionKeyword", tokenTypes[21]);
         Assert.Equal("baseTypeKeyword", tokenTypes[22]);
         Assert.Equal("literalKeyword", tokenTypes[23]);
-        Assert.Equal(24, tokenTypes.Length);
+        Assert.Equal(new[] { "number", "string", "operator", "macro" }, tokenTypes.Skip(24));
         await session.HandleNotificationAsync("initialized", LspTestProtocol.Json(new { }), default);
         await session.HandleNotificationAsync("textDocument/didOpen", LspTestProtocol.Json(new
         {
@@ -781,10 +781,8 @@ public sealed class OwnershipIntelligenceTests
         Assert.Contains("shared<Resource>",
             hover.GetProperty("contents").GetProperty("value").GetString());
 
-        int expressionPosition = source.IndexOf("{\n", source.IndexOf("void Test", StringComparison.Ordinal),
-            StringComparison.Ordinal) + 2;
         JsonElement expressionCompletion = await RequestAtAsync(session, "textDocument/completion", uri, source,
-            expressionPosition);
+            lockPosition);
         Assert.Contains(expressionCompletion.GetProperty("items").EnumerateArray(), item =>
             item.GetProperty("label").GetString() == "lock" && item.GetProperty("kind").GetInt32() == 14);
 

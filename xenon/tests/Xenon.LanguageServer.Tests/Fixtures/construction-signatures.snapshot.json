@@ -1,0 +1,250 @@
+{
+  "compiler-allocator-call": {
+    "callArguments": {
+      "end": 550,
+      "start": 549
+    },
+    "diagnostics": [],
+    "editorKind": "Constructor",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NewExpression",
+      "NamedType"
+    ],
+    "spelling": "Heap",
+    "symbol": "Heap(int capacity)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 544
+  },
+  "signature-allocator-call-arg0": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Heap(int capacity)",
+        "parameters": [
+          {
+            "label": "int capacity"
+          }
+        ]
+      }
+    ]
+  },
+  "compiler-heap-context": {
+    "callArguments": {
+      "end": 570,
+      "start": 569
+    },
+    "diagnostics": [],
+    "editorKind": "Parameter",
+    "intrinsicForms": [
+      "@Box(Heap* heap)"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NewExpression",
+      "NameExpression"
+    ],
+    "spelling": "h",
+    "symbol": "Heap* h",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 569
+  },
+  "signature-heap-context-arg0": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "@Box(Heap* heap)",
+        "parameters": [
+          {
+            "label": "Heap* heap"
+          }
+        ]
+      },
+      {
+        "label": "@Box(Derived* pool)",
+        "parameters": [
+          {
+            "label": "Derived* pool"
+          }
+        ]
+      }
+    ]
+  },
+  "compiler-derived-context": {
+    "callArguments": {
+      "end": 597,
+      "start": 596
+    },
+    "diagnostics": [],
+    "editorKind": "Parameter",
+    "intrinsicForms": [
+      "@Box(Derived* pool)"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NewExpression",
+      "NameExpression"
+    ],
+    "spelling": "d",
+    "symbol": "Derived* d",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 596
+  },
+  "signature-derived-context-arg0": {
+    "activeParameter": 0,
+    "activeSignature": 1,
+    "signatures": [
+      {
+        "label": "@Box(Heap* heap)",
+        "parameters": [
+          {
+            "label": "Heap* heap"
+          }
+        ]
+      },
+      {
+        "label": "@Box(Derived* pool)",
+        "parameters": [
+          {
+            "label": "Derived* pool"
+          }
+        ]
+      }
+    ]
+  },
+  "compiler-allocated-box": {
+    "callArguments": {
+      "end": 604,
+      "start": 603
+    },
+    "diagnostics": [],
+    "editorKind": "Constructor",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "NewExpression",
+      "NamedType"
+    ],
+    "spelling": "Box",
+    "symbol": "Box(int n)",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 599
+  },
+  "signature-allocated-box-arg0": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Box(int n)",
+        "parameters": [
+          {
+            "label": "int n"
+          }
+        ]
+      }
+    ]
+  },
+  "compiler-field-list": {
+    "callArguments": {
+      "end": 634,
+      "start": 625
+    },
+    "diagnostics": [],
+    "editorKind": "Struct",
+    "intrinsicForms": [
+      "Pair { bool Ready, int Count }"
+    ],
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "StructPositionalConstructionExpression",
+      "NamedType"
+    ],
+    "spelling": "Pair",
+    "symbol": "Pair",
+    "tokenKind": "IdentifierToken",
+    "tokenStart": 619
+  },
+  "signature-field-list-arg0": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Pair { bool Ready, int Count }",
+        "parameters": [
+          {
+            "label": "bool Ready"
+          },
+          {
+            "label": "int Count"
+          }
+        ]
+      }
+    ]
+  },
+  "signature-field-list-arg1": {
+    "activeParameter": 1,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "Pair { bool Ready, int Count }",
+        "parameters": [
+          {
+            "label": "bool Ready"
+          },
+          {
+            "label": "int Count"
+          }
+        ]
+      }
+    ]
+  },
+  "compiler-cast-site": {
+    "callArguments": {
+      "end": 668,
+      "start": 667
+    },
+    "diagnostics": [],
+    "editorKind": "Method",
+    "nodes": [
+      "CompilationUnit",
+      "FunctionDeclaration",
+      "BlockStatement",
+      "VariableDeclarationStatement",
+      "CastExpression"
+    ],
+    "spelling": "cast",
+    "symbol": "int operator explicit(readonly Pair& pair)",
+    "tokenKind": "CastKeyword",
+    "tokenStart": 657
+  },
+  "signature-cast-site-arg0": {
+    "activeParameter": 0,
+    "activeSignature": 0,
+    "signatures": [
+      {
+        "label": "int operator explicit(readonly Pair& pair)",
+        "parameters": [
+          {
+            "label": "readonly Pair& pair"
+          }
+        ]
+      }
+    ]
+  }
+}

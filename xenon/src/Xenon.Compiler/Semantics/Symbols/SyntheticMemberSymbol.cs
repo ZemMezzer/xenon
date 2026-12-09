@@ -14,7 +14,13 @@ public sealed class SyntheticMemberSymbol : Symbol
     internal SyntheticMemberSymbol(string name, SyntheticMemberKind memberKind, TypeSymbol containingType,
         TypeSymbol type, ImmutableArray<ParameterSymbol> parameters = default,
         bool isStatic = false, bool isReadonly = true)
-        : base(name, memberKind == SyntheticMemberKind.Method ? SymbolKind.Function : SymbolKind.Property, containingType)
+#pragma warning disable CS8524 // Member kind is internal and supplied by the compiler.
+        : base(name, memberKind switch
+        {
+            SyntheticMemberKind.Method => SymbolKind.Function,
+            SyntheticMemberKind.Property => SymbolKind.Property,
+        }, containingType)
+#pragma warning restore CS8524
     {
         MemberKind = memberKind;
         Type = type;

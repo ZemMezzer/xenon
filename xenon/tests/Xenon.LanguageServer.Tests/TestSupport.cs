@@ -234,6 +234,11 @@ internal sealed class LspProcessClient : IAsyncDisposable
 
 internal static class LspTestProtocol
 {
+    public static object HierarchicalDocumentSymbols { get; } = new
+    {
+        documentSymbol = new { hierarchicalDocumentSymbolSupport = true },
+    };
+
     public static JsonElement Json(object value) => JsonSerializer.SerializeToElement(value);
 
     public static byte[] Frame(object value)

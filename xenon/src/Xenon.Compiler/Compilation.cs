@@ -50,12 +50,13 @@ public sealed partial class Compilation
                 SourceText source = syntaxTrees.FirstOrDefault()?.Source ?? SourceText.From("");
                 string name = reference is LibraryCompilationReference library ? library.Path ?? library.LibraryIdentity.Name : "source project";
                 targetDiagnostics.Report(new TextLocation(source, new TextSpan(0, 0)),
-                    $"XELIB/project target mismatch: '{name}' targets '{required}'; current compilation targets '{target}'", "XE1101");
+                    $"XELIB/project target mismatch: '{name}' targets '{required}'; current compilation targets '{target}'", DiagnosticIds.CompilationTargetMismatch);
             }
         }
         // Never bind source against an incompatible imported ABI.
         SemanticModel = targetDiagnostics.Count != 0
-            ? SemanticAnalyzer.Analyze([], TypeFactory).WithAdditionalDiagnostics([.. targetDiagnostics])
+            ? new SemanticModel(new NamespaceSymbol(string.Empty, null), TypeFactory, [], [.. targetDiagnostics],
+                syntaxTrees, new SemanticInfoStore())
             : SemanticAnalyzer.Analyze(syntaxTrees, TypeFactory,
                 references.Select(reference => reference.GlobalNamespace).ToImmutableArray(),
                 references.Select(reference => reference.GenericImplementations).ToImmutableArray(),
