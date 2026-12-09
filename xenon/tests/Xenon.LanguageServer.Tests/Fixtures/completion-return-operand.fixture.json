@@ -11,6 +11,23 @@
         { "id": "direct-return-operand", "method": "directCompletion", "at": "operand" },
         { "id": "complete-return-operand", "method": "textDocument/completion", "wireMethod": "textDocument/completion", "at": "operand" }
       ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Completion;\nint Read() {\n    int /*@visible*/answer = 42;\n    var sample = \"/*@caret*/answer\";\n    return answer;\n}\n",
+      "queries": [
+        { "id": "compiler-visible-local", "method": "compiler", "at": "visible" },
+        { "id": "compiler-excluded-caret", "method": "compiler", "at": "caret", "completionContext": true },
+        { "id": "excluded-ordinary", "method": "textDocument/completion", "at": "caret", "direct": true }
+      ]
+    },
+    {
+      "file": "main.xe",
+      "text": "namespace Completion;\nint Read() {\n    int answer = 42;\n    var sample =  /*@caret*/answer ;\n    return answer;\n}\n",
+      "queries": [
+        { "id": "compiler-restored-caret", "method": "compiler", "at": "caret", "completionContext": true },
+        { "id": "restored-ordinary", "method": "textDocument/completion", "at": "caret", "direct": true }
+      ]
     }
   ]
 }

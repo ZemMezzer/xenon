@@ -55,11 +55,12 @@ public sealed partial class DocumentLanguageServices
     public async Task<CompletionCandidate[]> GetCompletionsAsync(int position, string? triggerCharacter = null)
     {
         CheckPosition(position);
-        SemanticModel model = await GetModelAsync().ConfigureAwait(false);
         if (triggerCharacter == ">" &&
             (position < 2 || Document.EffectiveText[position - 2] != '-' ||
              Document.EffectiveText[position - 1] != '>'))
             return [];
+        var tree = Document.SyntaxTree;
+        if (tree.IsCompletionSuppressed(position)) return [];
         MemberAccessExpressionSyntax? access = SyntaxNavigator.DescendantNodesAndSelf(Document.SyntaxTree.Root)
             .OfType<MemberAccessExpressionSyntax>()
             .Where(candidate => candidate.OperatorToken.Location.Span.End <= position &&
@@ -78,9 +79,10 @@ public sealed partial class DocumentLanguageServices
             .OrderBy(type => SyntaxNavigator.GetSpan(type).Length).FirstOrDefault();
         int depth = name?.DotTokens.Count(dot => dot.Location.Span.End <= position) ?? 0;
         SyntaxCompletionContext? context = access is null && import is null && depth == 0
-            ? Document.SyntaxTree.GetCompletionContext(position, CancellationToken) : null;
+            ? tree.GetCompletionContext(position, CancellationToken) : null;
         if (context is { KeywordsOnly: true } targets)
             return targets.Keywords.Select(word => new CompletionCandidate(word, null, KeywordCompletionDetail(word), null)).ToArray();
+        SemanticModel model = await GetModelAsync().ConfigureAwait(false);
         IEnumerable<Symbol> symbols = import is not null
             ? model.GetUsingCompletionSymbols(Document.SyntaxTree, import, position, CancellationToken)
             : depth > 0 ? model.GetQualifiedTypeCompletions(Document.SyntaxTree,

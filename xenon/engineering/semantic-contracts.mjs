@@ -87,6 +87,21 @@ const rules = {
       value?.isIncomplete === false && Array.isArray(value.items) &&
       excludesCompletion(context.source, site.offset, value.items, value.itemDefaults, a.label),
   },
+  suppressedOrdinaryCompletion: {
+    capability: "completion", cursor: true, completionCaret: true, fields: { target: text, local: text, tokenKind: text },
+    matches(a, value, site, anchor, context) {
+      const visible = context.site(a.target);
+      // This string-literal fixture yields a completely empty list in the
+      // isolated editor host as well. Do not drop snippet-shaped leaks here.
+      return context.projected === false && value?.isIncomplete === false && Array.isArray(value.items) &&
+        value.items.length === 0 && anchor.completionContext?.isSuppressed === true && anchor.tokenKind === a.tokenKind &&
+        text(anchor.spelling) && anchor.tokenStart < site.offset && site.offset < anchor.tokenStart + anchor.spelling.length &&
+        Array.isArray(anchor.completionContext.visibleLocals) && context.anchors.some(other =>
+          sameSite(other, visible) && other.editorKind === "LocalVariable" && other.symbol === a.local &&
+          anchor.completionContext.visibleLocals.some(local => local.signature === other.symbol &&
+            local.declarationStart === other.tokenStart && local.declarationLength === other.spelling.length));
+    },
+  },
   typedLocalCompletion: {
     capability: "completion", cursor: true, fields: { label: text, detail: text },
     matches: (a, value, site, anchor, context) => context.layer === "languageServices" &&
@@ -346,7 +361,9 @@ export function checkContract(contract, context) {
       return result("FAIL", "Invalid, out-of-order or overlapping semantic token ranges");
     // The compiler supplies the full lexical range, including punctuation and
     // suffixes that a point marker alone cannot delimit.
-    const anchor = context.anchors.find(candidate => (rule.tokenOffset || ["lexical", "token", "hoverDisplay"].includes(assertion.kind))
+    const anchor = context.anchors.find(candidate => rule.completionCaret
+      ? candidate.uri === site.uri && candidate.completionContext?.offset === site.offset
+      : (rule.tokenOffset || ["lexical", "token", "hoverDisplay"].includes(assertion.kind))
       ? candidate.uri === site.uri && integer(candidate.offset) && candidate.offset === site.offset
       : sameSite(candidate, site));
     if (!anchor) return result("FAIL", `No compiler anchor for this feature at ${assertion.at}`);
@@ -356,10 +373,10 @@ export function checkContract(contract, context) {
     if (contract.capability === "completion") {
       const list = Array.isArray(value) ? value : value?.items;
       if (!Array.isArray(list)) return result("FAIL", "Expected a completion item list");
-      const semantic = context.layer === "editor" ? list.filter(item =>
+      const semantic = context.layer === "editor" && !rule.completionCaret ? list.filter(item =>
         !(item?.kind === 15 && item.insertTextFormat === 2)) : list;
       value = Array.isArray(value) ? semantic : { ...value, items: semantic };
-      if (assertion.kind !== "forbiddenCompletion") {
+      if (assertion.kind !== "forbiddenCompletion" && !rule.completionCaret) {
         const labels = assertion.kind === "protocolMemberList" ? assertion.fields.map(field => field.slice(field.lastIndexOf(" ") + 1))
           : assertion.kind === "constructorInitializerKeywords" ? ["this", "base"] : [assertion.label ?? assertion.name];
         for (const label of labels) {

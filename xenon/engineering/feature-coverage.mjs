@@ -84,11 +84,17 @@ function compilerAnchor(feature, anchor, sites, results, owners) {
     throw new Error(`Invalid compiler anchor: ${feature}/${key}`);
   if (anchor.diagnosticFree !== undefined && anchor.diagnosticFree !== true)
     throw new Error(`Invalid diagnostic-free requirement: ${feature}/${key}`);
+  if (anchor.completionSuppressed !== undefined &&
+      (typeof anchor.completionSuppressed !== "boolean" || entry.query.completionContext !== true))
+    throw new Error(`Invalid completion-context anchor: ${feature}/${key}`);
   if (anchor.facts !== undefined && (!entry.query.compilerFacts || !Array.isArray(anchor.facts) ||
       !anchor.facts.length || !anchor.facts.every(fact => typeof fact === "string" && fact.trim()) ||
       new Set(anchor.facts).size !== anchor.facts.length))
     throw new Error(`Invalid compiler facts: ${feature}/${key}`);
   const matches = value => value?.nodes?.includes(anchor.node) &&
+    (anchor.completionSuppressed === undefined ||
+      (value.completionContext?.isSuppressed === anchor.completionSuppressed &&
+        value.completionContext.offset === entry.site(entry.query.at).offset)) &&
     (!anchor.diagnosticFree || Array.isArray(value.diagnostics) && value.diagnostics.length === 0) &&
     (anchor.facts ?? []).every(fact => value.facts?.includes(fact)) &&
     ["editorKind", "tokenKind", "spelling", "symbol"].every(k => anchor[k] === undefined || value[k] === anchor[k]);

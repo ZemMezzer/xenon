@@ -4,7 +4,11 @@ using Xenon.Compiler.Text;
 
 namespace Xenon.Compiler.Syntax;
 
-public readonly record struct SyntaxCompletionContext(ImmutableArray<string> Keywords, bool KeywordsOnly);
+public readonly record struct SyntaxCompletionContext(ImmutableArray<string> Keywords, bool KeywordsOnly)
+{
+    public bool IsSuppressed { get; private init; }
+    internal static SyntaxCompletionContext Suppressed => new([], false) { IsSuppressed = true };
+}
 
 public sealed class SyntaxTree
 {
@@ -49,6 +53,18 @@ public sealed class SyntaxTree
     public ImmutableArray<string> GetCompletionKeywords(int position, CancellationToken cancellationToken = default)
         => GetCompletionContext(position, cancellationToken).Keywords;
 
+    /// <summary>Whether inserting an ordinary name or keyword here would split excluded text or a non-word token.</summary>
+    public bool IsCompletionSuppressed(int position)
+    {
+        var token = GetTokenAtPosition(position);
+        if (token is not null && token.Location.Span.Start < position &&
+            token.Kind != SyntaxKind.IdentifierToken && !SyntaxFacts.IsKeyword(token.Kind))
+            return true;
+
+        // These are inclusive caret bounds, including EOF in unterminated text.
+        return _excludedCarets.Any(span => span.Start <= position && position <= span.End);
+    }
+
     /// <summary>Returns the parser's keyword candidates and whether this position admits ordinary names.</summary>
     public SyntaxCompletionContext GetCompletionContext(int position, CancellationToken cancellationToken = default)
     {
@@ -57,8 +73,8 @@ public sealed class SyntaxTree
         cancellationToken.ThrowIfCancellationRequested();
         var cached = Volatile.Read(ref _lastKeywordResult);
         if (cached?.Position == position) return cached.Context;
-        if (_excludedCarets.Any(span => span.Start <= position && position <= span.End)) return new([], false);
-        var context = Parser.GetCompletionContext(this, position, cancellationToken);
+        var context = IsCompletionSuppressed(position) ? SyntaxCompletionContext.Suppressed
+            : Parser.GetCompletionContext(this, position, cancellationToken);
         Volatile.Write(ref _lastKeywordResult, new KeywordResult(position, context));
         return context;
     }

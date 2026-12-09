@@ -98,6 +98,8 @@ internal sealed class ConditionalSource
             if (start < text.Length && text[start] == '\r') start++;
             if (start < text.Length && text[start] == '\n') start++;
         }
+        if (!Active && text.Length > 0 && text[^1] is '\r' or '\n')
+            _excludedLines.Add(new TextSpan(text.Length, 0));
         foreach (Frame frame in _stack) Error(frame.Start, 3, "unterminated #if: expected #endif");
         return (new string(result), [.. _diagnostics], _targetDependent, [.. _directives], [.. _excludedLines]);
     }

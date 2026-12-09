@@ -160,6 +160,11 @@ public sealed partial class LanguageFixtureTests
                             symbol = occurrence?.Symbol.ToDisplayString(SymbolDisplayFormat.Signature),
                             editorKind = occurrence is { } match ? EditorSymbolClassifier.GetKind(match.Symbol).ToString() : null,
                             tokenKind = token?.Kind.ToString(), spelling = token?.Text, tokenStart = token?.Location.Span.Start, nodes,
+                            completionContext = query.CompletionContext ? new
+                            {
+                                offset, isSuppressed = doc.SyntaxTree.GetCompletionContext(offset).IsSuppressed,
+                                visibleLocals = VisibleLocalsAtCaret(model, doc.SyntaxTree, offset)
+                            } : null,
                             facts = query.CompilerFacts ? GetCompilerFacts(occurrence?.Symbol, enclosing, query.Documentation, model) : null,
                             initializer = query.Inference && enclosing.OfType<VariableDeclarationStatementSyntax>()
                                 .LastOrDefault(declaration => declaration.IdentifierToken == token &&
@@ -428,7 +433,7 @@ public sealed partial class LanguageFixtureTests
     private sealed record Step(string File, string? Text, Query[] Queries);
     private sealed record Query(string Id, string Method, string? At, string? Selection, string? NewName, string? Search, string? Label, int? ErrorCode,
         string? WireMethod, bool Direct = false, bool CallSite = false, bool CompilerFacts = false, bool Inference = false,
-        bool ReceiverType = false, string? Trivia = null, bool Documentation = false);
+        bool ReceiverType = false, string? Trivia = null, bool Documentation = false, bool CompletionContext = false);
 
     private sealed record MarkedText(SourceText Source, Dictionary<string, int> Offsets)
     {

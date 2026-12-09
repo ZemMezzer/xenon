@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "base": "fce4e1dd23a909c50fba4e651209f1a7363ce3f6",
+  "changes": [
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/ConditionalSource.cs",
+      "before": "c222d4b6968b62fca0ce2ce4b881e8d894ddb580",
+      "after": "07f7eefe0505773581d8aa5474c9b12056b0da47"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/LexedSource.cs",
+      "before": "3f12c79dd2180d27b04272a97cdaf60c3aa884e6",
+      "after": "eecf90b5919c16333eb7d60c13b2b5f5059129d3"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/Lexer.cs",
+      "before": "a61efc678e1a6b79db48ad27463506e050db709f",
+      "after": "0668989c2b55061d79c070bea417dfde6204926b"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/Parser.KeywordCompletion.cs",
+      "before": "f54f91933aab55c2e9ebf6208b8ecf7d0e21cf44",
+      "after": "640f24de455a467180851168cc25c09827a5f7ab"
+    },
+    {
+      "path": "xenon/src/Xenon.Compiler/Syntax/SyntaxTree.cs",
+      "before": "7342b3d85d4415283197054471563eca547483c6",
+      "after": "c6605b35677716ab8977b88eafc4cd49c12c67d0"
+    },
+    {
+      "path": "xenon/src/Xenon.ProjectSystem/LanguageServices/DocumentLanguageServices.Intelligence.cs",
+      "before": "27022ebb0a68099f9e8e693a9c373fa5518782d6",
+      "after": "b6a500716ab3d97e2caf06cb2b6433bb05a6ff7e"
+    }
+  ],
+  "features": [
+    {
+      "id": "locals",
+      "description": "Visible locals and other ordinary completion candidates are suppressed in lexical exclusions and restored at active expression positions after edits.",
+      "compilerTests": [
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/ContextualKeywordTests.cs",
+          "method": "ExcludedCaretsSuppressTheWholeTypedCompletionList"
+        },
+        {
+          "file": "xenon/tests/Xenon.Compiler.Tests/ProjectSystem/ContextualKeywordTests.cs",
+          "method": "CodeBoundariesAndSpecializedContextsPreserveTypedCompletions"
+        }
+      ],
+      "ideAssertions": [
+        {
+          "capability": "completion",
+          "layer": "languageServices",
+          "fixture": "completion-return-operand",
+          "query": "excluded-ordinary",
+          "assertion": "ordinary-list-suppressed"
+        },
+        {
+          "capability": "completion",
+          "layer": "languageServices",
+          "fixture": "completion-return-operand",
+          "query": "restored-ordinary",
+          "assertion": "visible-local-restored"
+        },
+        {
+          "capability": "completion",
+          "layer": "lsp",
+          "fixture": "completion-return-operand",
+          "query": "excluded-ordinary",
+          "assertion": "ordinary-list-suppressed"
+        },
+        {
+          "capability": "completion",
+          "layer": "lsp",
+          "fixture": "completion-return-operand",
+          "query": "restored-ordinary",
+          "assertion": "visible-local-restored"
+        },
+        {
+          "capability": "completion",
+          "layer": "editor",
+          "fixture": "completion-return-operand",
+          "query": "excluded-ordinary",
+          "assertion": "ordinary-list-suppressed"
+        },
+        {
+          "capability": "completion",
+          "layer": "editor",
+          "fixture": "completion-return-operand",
+          "query": "restored-ordinary",
+          "assertion": "visible-local-restored"
+        }
+      ],
+      "lspTests": [
+        {
+          "file": "xenon/tests/Xenon.LanguageServer.Tests/CompletionSuppressionTests.cs",
+          "method": "StdioSuppressesExcludedCaretsAndRestoresCandidatesAfterUnicodeEdits"
+        }
+      ]
+    }
+  ]
+}

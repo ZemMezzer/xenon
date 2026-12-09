@@ -75,6 +75,49 @@
     ]
   },
   {
+    "feature": "locals",
+    "capability": "completion",
+    "layers": [
+      "languageServices",
+      "session",
+      "lsp",
+      "editor"
+    ],
+    "fixture": "completion-return-operand",
+    "query": "excluded-ordinary",
+    "assertions": [
+      {
+        "id": "ordinary-list-suppressed",
+        "kind": "suppressedOrdinaryCompletion",
+        "at": "caret",
+        "target": "visible",
+        "local": "int answer",
+        "tokenKind": "StringLiteralToken"
+      }
+    ]
+  },
+  {
+    "feature": "locals",
+    "capability": "completion",
+    "layers": [
+      "languageServices",
+      "session",
+      "lsp",
+      "editor"
+    ],
+    "fixture": "completion-return-operand",
+    "query": "restored-ordinary",
+    "assertions": [
+      {
+        "id": "visible-local-restored",
+        "kind": "bindingCompletion",
+        "at": "caret",
+        "name": "answer",
+        "signature": "int answer"
+      }
+    ]
+  },
+  {
     "feature": "type-inference",
     "capability": "inlayHints",
     "layers": [

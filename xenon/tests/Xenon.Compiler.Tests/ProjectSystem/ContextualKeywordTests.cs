@@ -7,6 +7,76 @@ namespace Xenon.Compiler.Tests.ProjectSystem;
 public sealed class ContextualKeywordTests
 {
     [Theory]
+    [InlineData("//$$ note")]
+    [InlineData("// cou$$nter")]
+    [InlineData("// line ends here$$\r\nreturn counter; }")]
+    [InlineData("/// 🌒 doc$$umentation")]
+    [InlineData("/*$$ note */")]
+    [InlineData("/* first\r\n🌒 cou$$nter */")]
+    [InlineData("/* note *$$/")]
+    [InlineData("/** doc$$umentation */")]
+    [InlineData("/* unterminated at EOF$$")]
+    [InlineData("var s = \"$$\";")]
+    [InlineData("var s = \"🌒cou$$nter\";")]
+    [InlineData("var s = \"counter$$\";")]
+    [InlineData("var s = \"\\$$\"counter\";")]
+    [InlineData("var s = \"unterminated$$")]
+    [InlineData("var s = \"trailing escape\\$$")]
+    [InlineData("var c = '$$x';")]
+    [InlineData("var c = '🌒$$';")]
+    [InlineData("var c = '\\$$n';")]
+    [InlineData("var c = 'x$$")]
+    [InlineData("var c = '\\$$")]
+    [InlineData("return 12$$34;")]
+    [InlineData("return 1.2$$5f;")]
+    [InlineData("return 1 <$$= 2;")]
+    [InlineData("\r\n#i$$f OFF\r\n#endif")]
+    [InlineData("\r\n#if OFF\r\ncounter$$;\r\n#endif")]
+    [InlineData("\r\n#if OFF\r\n\r\n$$")]
+    public async Task ExcludedCaretsSuppressTheWholeTypedCompletionList(string tail)
+    {
+        const string prefix = "namespace Tools; struct Cell { public int Value; } int Read(Cell cell, int counter) { ";
+        string marked = prefix + tail;
+        int offset = marked.IndexOf("$$", StringComparison.Ordinal);
+        using var directory = new WorkspaceTestDirectory();
+        using var workspace = Workspace.CreateOpenLooseDocument(directory.PathOf("main.xe"),
+            marked.Remove(offset, 2), new DocumentVersion(1));
+        var snapshot = workspace.CurrentSnapshot;
+        var document = snapshot.Documents.Single();
+        var context = document.SyntaxTree.GetCompletionContext(offset);
+        Assert.True(context.IsSuppressed);
+        Assert.Empty(context.Keywords);
+        Assert.Empty(await new DocumentLanguageServices(snapshot, document.Id).GetCompletionsAsync(offset));
+    }
+
+    [Theory]
+    [InlineData("return $$/*note*/ counter;", "counter")]
+    [InlineData("return /*note*/$$counter;", "counter")]
+    [InlineData("// note\r\n$$return counter;", "counter")]
+    [InlineData("var s = $$\"🌒\";", "counter")]
+    [InlineData("var s = \"🌒\"$$;", "counter")]
+    [InlineData("var c = 'x'$$;", "counter")]
+    [InlineData("var s = \"x\"; $$return counter;", "return")]
+    [InlineData("return $$counter;", "counter")]
+    [InlineData("return cell.$$Value;", "Value")]
+    [InlineData("delete(new Tools.$$Cell());", "Cell")]
+    [InlineData("\r\n#if OFF\r\nbad syntax\r\n#else\r\nreturn $$counter;\r\n#endif", "counter")]
+    public async Task CodeBoundariesAndSpecializedContextsPreserveTypedCompletions(string tail, string label)
+    {
+        const string prefix = "namespace Tools; struct Cell { public int Value; } int Read(Cell cell, int counter) { ";
+        string marked = prefix + tail + "\r\n}";
+        int offset = marked.IndexOf("$$", StringComparison.Ordinal);
+        using var directory = new WorkspaceTestDirectory();
+        using var workspace = Workspace.CreateOpenLooseDocument(directory.PathOf("main.xe"),
+            marked.Remove(offset, 2), new DocumentVersion(1));
+        var snapshot = workspace.CurrentSnapshot;
+        var document = snapshot.Documents.Single();
+        Assert.False(document.SyntaxTree.GetCompletionContext(offset).IsSuppressed);
+        var candidates = await new DocumentLanguageServices(snapshot, document.Id).GetCompletionsAsync(offset);
+        Assert.Contains(candidates, c => c.Name == label);
+    }
+
+    [Theory]
     [InlineData("|")]
     [InlineData("ba|")]
     [InlineData("|base(1)")]
@@ -22,6 +92,7 @@ public sealed class ContextualKeywordTests
         var snapshot = workspace.CurrentSnapshot;
         var document = snapshot.Documents.Single();
         var context = document.SyntaxTree.GetCompletionContext(position);
+        Assert.False(context.IsSuppressed);
         Assert.True(context.KeywordsOnly);
         Assert.Equal(new[] { "base", "this" }, context.Keywords.ToArray());
         var items = await new DocumentLanguageServices(snapshot, document.Id).GetCompletionsAsync(position);

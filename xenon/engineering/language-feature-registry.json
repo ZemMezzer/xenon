@@ -808,6 +808,34 @@
           ]
         },
         {
+          "capability": "completion",
+          "layers": [
+            "languageServices",
+            "session",
+            "lsp",
+            "editor"
+          ],
+          "fixture": "completion-return-operand",
+          "query": "excluded-ordinary",
+          "ids": [
+            "ordinary-list-suppressed"
+          ]
+        },
+        {
+          "capability": "completion",
+          "layers": [
+            "languageServices",
+            "session",
+            "lsp",
+            "editor"
+          ],
+          "fixture": "completion-return-operand",
+          "query": "restored-ordinary",
+          "ids": [
+            "visible-local-restored"
+          ]
+        },
+        {
           "capability": "tokens",
           "layers": [
             "languageServices",
@@ -942,6 +970,31 @@
           "editorKind": "LocalVariable",
           "spelling": "answer",
           "symbol": "int answer"
+        },
+        {
+          "fixture": "completion-return-operand",
+          "query": "compiler-visible-local",
+          "node": "VariableDeclarationStatement",
+          "editorKind": "LocalVariable",
+          "spelling": "answer",
+          "symbol": "int answer"
+        },
+        {
+          "fixture": "completion-return-operand",
+          "query": "compiler-excluded-caret",
+          "node": "LiteralExpression",
+          "tokenKind": "StringLiteralToken",
+          "spelling": "\"answer\"",
+          "completionSuppressed": true
+        },
+        {
+          "fixture": "completion-return-operand",
+          "query": "compiler-restored-caret",
+          "node": "NameExpression",
+          "editorKind": "LocalVariable",
+          "spelling": "answer",
+          "symbol": "int answer",
+          "completionSuppressed": false
         },
         {
           "fixture": "bindings-and-scope",

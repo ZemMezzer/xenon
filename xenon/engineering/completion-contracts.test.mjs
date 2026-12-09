@@ -12,7 +12,8 @@ const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url), "ut
 const fixture = "completion-return-operand";
 const path = "../tests/Xenon.LanguageServer.Tests/Fixtures/" + fixture;
 const sites = fixtureSites(read(path + ".fixture.json"));
-const contracts = expandLayerBindings(read("./language-service-contracts.json")).filter(c => c.fixture === fixture);
+const contracts = expandLayerBindings(read("./language-service-contracts.json")).filter(c => c.fixture === fixture &&
+  ["direct-return-operand", "complete-return-operand"].includes(c.query));
 
 test("a differently labeled semantic candidate cannot filter or insert a forbidden return-operand keyword", () => {
   const observed = read(path + ".snapshot.json");

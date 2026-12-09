@@ -46,6 +46,6 @@ public sealed class LexedSource
         while (token.Kind != SyntaxKind.EndOfFileToken);
 
         return new LexedSource(source, tokens.ToImmutable(), [.. filtered.Diagnostics, .. lexer.Diagnostics],
-            filtered.TargetDependent, filtered.Directives, [.. filtered.ExcludedLines, .. lexer.CommentInteriors]);
+            filtered.TargetDependent, filtered.Directives, [.. filtered.ExcludedLines, .. lexer.ExcludedCarets]);
     }
 }

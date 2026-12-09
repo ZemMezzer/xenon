@@ -30,7 +30,6 @@ internal sealed partial class Parser
         var span = token.Location.Span;
         bool word = SyntaxFacts.IsKeyword(token.Kind) || token.Kind == SyntaxKind.IdentifierToken;
         bool replacing = word && span.Start <= position && position <= span.End;
-        if (!replacing && position > span.Start && position < span.End) return new([], false);
         if (!replacing && position == span.End && token.Kind != SyntaxKind.EndOfFileToken) index++;
         // Keep the suffix for grammatical lookahead (especially generic arguments). Stop at
         // the first consumption or recovery at the cursor so later productions add no words.

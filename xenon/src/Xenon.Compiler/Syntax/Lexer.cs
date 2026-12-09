@@ -11,7 +11,7 @@ internal sealed class Lexer
     private readonly SourceText _source;
     private readonly string _text;
     private int _position;
-    internal List<TextSpan> CommentInteriors { get; } = [];
+    internal List<TextSpan> ExcludedCarets { get; } = [];
 
     public Lexer(SourceText source, string? filteredText = null)
     {
@@ -292,6 +292,7 @@ internal sealed class Lexer
         SyntaxToken token = MakeToken(SyntaxKind.StringLiteralToken, start, value.ToString(), leadingDocumentation);
         if (!terminated)
         {
+            ExcludedCarets.Add(new TextSpan(_position, 0));
             Diagnostics.ReportUnterminatedString(token.Location);
         }
 
@@ -382,7 +383,10 @@ internal sealed class Lexer
 
         SyntaxToken token = MakeToken(SyntaxKind.CharacterLiteralToken, start, value, leadingDocumentation);
         if (!terminated)
+        {
+            ExcludedCarets.Add(new TextSpan(_position, 0));
             Diagnostics.ReportUnterminatedCharacter(token.Location);
+        }
         else if (scalarCount == 0)
             Diagnostics.ReportEmptyCharacter(token.Location);
         else if (scalarCount != 1)
@@ -418,7 +422,7 @@ internal sealed class Lexer
                     _position++;
                 }
 
-                CommentInteriors.Add(TextSpan.FromBounds(start + 1, _position));
+                ExcludedCarets.Add(TextSpan.FromBounds(start + 1, _position));
                 if (isDocumentation)
                 {
                     string line = _source.Text[contentStart.._position];
@@ -446,14 +450,14 @@ internal sealed class Lexer
 
                 if (IsAtEnd)
                 {
-                    CommentInteriors.Add(TextSpan.FromBounds(start + 1, _position));
+                    ExcludedCarets.Add(TextSpan.FromBounds(start + 1, _position));
                     Diagnostics.ReportUnterminatedBlockComment(
                         new TextLocation(_source, TextSpan.FromBounds(start, _position)));
                     return null;
                 }
 
                 _position += 2;
-                CommentInteriors.Add(TextSpan.FromBounds(start + 1, _position - 1));
+                ExcludedCarets.Add(TextSpan.FromBounds(start + 1, _position - 1));
                 documentation.Clear();
                 continue;
             }
