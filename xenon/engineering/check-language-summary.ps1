@@ -33,18 +33,3 @@ function Assert-LanguageServiceSummary([System.Collections.IDictionary]$Summary,
         throw 'Coverage evidence belongs to another producer run'
     }
 }
-
-function Read-LanguageHostReceipt([string]$Path, [string]$RunId) {
-    $required = @('using','allocators','xws','xeproj','dynamic-configuration','loose','outside-workspace','multi-root','nested-topology')
-    $scenarios = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-    foreach ($line in [IO.File]::ReadAllLines($Path)) {
-        $record = $line | ConvertFrom-Json -AsHashtable -ErrorAction Stop
-        if ($record -isnot [System.Collections.IDictionary] -or $record.runId -cne $RunId -or
-            $record.scenario -isnot [string] -or $record.scenario -cnotmatch '^[a-z0-9]+(?:-[a-z0-9]+)*$' -or
-            -not $scenarios.Add($record.scenario)) { throw 'Duplicate or invalid VS Code host receipt' }
-    }
-    foreach ($scenario in $required) {
-        if (-not $scenarios.Contains($scenario)) { throw "Missing VS Code host scenario: $scenario" }
-    }
-    return @{ scenarios = @($scenarios | Sort-Object); successfulHostExits = $scenarios.Count }
-}

@@ -35,21 +35,6 @@ try {
     }
     Add-Content -LiteralPath $coverageLog -Value "Xenon combined coverage run $producerId"
     Expect-Rejection { Assert-LanguageServiceSummary $control $directory }
-    $path = Join-Path $directory 'extension-integration.jsonl'
-    $lines = @('using','allocators','xws','xeproj','dynamic-configuration','loose','outside-workspace','multi-root','nested-topology') |
-        ForEach-Object { @{ runId = $id; scenario = $_ } | ConvertTo-Json -Compress }
-    Set-Content -LiteralPath $path -Value $lines
-    if ((Read-LanguageHostReceipt $path $id).successfulHostExits -ne 9) { throw 'Invalid VS Code receipt control' }
-    foreach ($bad in @(
-        ,@($lines[0..7])
-        ,@($lines[0..7] + $lines[0])
-        ,@($lines + $lines[0])
-        ,@($lines[0..7] + $lines[8].Replace($id, [guid]::NewGuid().ToString()))
-        ,@($lines[0..7] + 'Exit code: 0')
-    )) {
-        Set-Content -LiteralPath $path -Value $bad
-        Expect-Rejection { $null = Read-LanguageHostReceipt $path $id }
-    }
 } finally {
     $temp.Delete($true)
 }
