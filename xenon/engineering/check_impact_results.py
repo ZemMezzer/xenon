@@ -20,6 +20,10 @@ def verify(references, results_dir, required_assemblies=()):
         expected.add((parts[2] + ".dll", ref["className"], ref["method"]))
     passed = set()
     required_assemblies = set(required_assemblies)
+    native_profiles = {
+        ("Xenon.EndToEnd.Tests.dll", f"Xenon.EndToEnd.Tests.{profile}RegressionTests", "Fixture")
+        for profile in ("Debug", "Release")
+    } if "Xenon.EndToEnd.Tests.dll" in required_assemblies else set()
     executed_assemblies = set()
     ns = {"t": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"}
     for report in results_dir.glob("*.trx"):
@@ -41,13 +45,15 @@ def verify(references, results_dir, required_assemblies=()):
             if results.get(key) != ["Passed"]:
                 raise ValueError(f"Declared test case did not pass: {identity} {results.get(key)}")
             executed_assemblies.add(assembly)
-            if identity in expected:
+            if identity in expected or identity in native_profiles:
                 passed.add(identity)
     if missing := required_assemblies - executed_assemblies:
         raise ValueError(f"No passing execution for required test suites: {sorted(missing)}")
     if missing := expected - passed:
         raise ValueError(f"No passing execution for declared tests: {sorted(missing)}")
-    return len(passed)
+    if missing := native_profiles - passed:
+        raise ValueError(f"No passing native fixture execution for required profiles: {sorted(missing)}")
+    return len(expected)
 
 
 if __name__ == "__main__":

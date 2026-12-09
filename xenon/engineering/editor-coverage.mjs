@@ -14,8 +14,9 @@ function appHost(root) {
   return join(dirname(dll), basename(dll, extname(dll)) + (process.platform === "win32" ? ".exe" : ""));
 }
 
-function fingerprint({ root, extension }, executable) {
+export function editorFingerprint({ root, extension }, executable) {
   const paths = ["package.json", "package-lock.json", "esbuild.mjs", "src", "test/feature-coverage",
+    "resources/xenon.code-snippets", "language-configuration.json", "syntaxes/xenon.tmLanguage.json",
     "node_modules/vscode-languageclient", "node_modules/vscode-languageserver-protocol",
     "node_modules/vscode-languageserver-types", "node_modules/vscode-jsonrpc", "node_modules/@vscode/test-electron"];
   return fingerprintInputs([...paths.map(path => [path, join(extension, path)]),
@@ -25,7 +26,7 @@ function fingerprint({ root, extension }, executable) {
 }
 
 export function confirmEditorInputs(result, args) {
-  confirmInputs(result, () => fingerprint(args, appHost(args.root)));
+  confirmInputs(result, () => editorFingerprint(args, appHost(args.root)));
 }
 
 export function acceptEditor(envelope, current, plans) {
@@ -104,7 +105,7 @@ export function collectEditorCoverage(args) {
   const output = join(temp, "editor-output.json");
   let executable;
   const plans = [];
-  return collectLayer("editor", execution, () => fingerprint(args, executable ??= appHost(root)), current => {
+  return collectLayer("editor", execution, () => editorFingerprint(args, executable ??= appHost(root)), current => {
     if (!requested.length || !existsSync(executable)) throw new Error("No registered editor checks or built server");
     const scenarios = [];
     for (const name of new Set(requested.map(c => c.fixture))) {

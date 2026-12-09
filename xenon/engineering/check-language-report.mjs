@@ -60,11 +60,11 @@ function sameCounts(actual, counts) {
     Object.entries(counts).every(([key, count]) => actual[key] === count);
 }
 
-export function verifyLanguageReport(report, started) {
+export function verifyLanguageReport(report, started, expectedId) {
   const timestamp = Date.parse(report?.run?.started), earliest = Date.parse(started);
   if (!Number.isFinite(earliest) || !Number.isFinite(timestamp) || timestamp < earliest || timestamp > Date.now() ||
       !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(report?.run?.id) ||
-      report.run.mode !== "combined" || report.run.state !== "PASS" ||
+      (expectedId !== undefined && report.run.id !== expectedId) || report.run.mode !== "combined" || report.run.state !== "PASS" ||
       !Array.isArray(report.snapshotErrors) || report.snapshotErrors.length !== 0)
     throw Error("Missing, stale or unsuccessful combined coverage run");
   const producers = ["managed", "lexical", "languageServices", "lsp", "editor"];
@@ -111,6 +111,6 @@ export function verifyLanguageReport(report, started) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [file, started] = process.argv.slice(2);
-  console.log(JSON.stringify(verifyLanguageReport(JSON.parse(readFileSync(file, "utf8")), started)));
+  const [file, started, expectedId] = process.argv.slice(2);
+  console.log(JSON.stringify(verifyLanguageReport(JSON.parse(readFileSync(file, "utf8")), started, expectedId)));
 }

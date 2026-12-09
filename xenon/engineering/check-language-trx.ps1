@@ -1,5 +1,5 @@
 function Read-LanguageTestResult([string]$Path, [string]$Assembly, [DateTimeOffset]$Started,
-                                [string[]]$RequiredMethods = @(), [string[]]$RequiredClasses = @()) {
+                                [string[]]$RequiredMethods = @(), [string[]]$RequiredClasses = @(), [string[]]$RequiredCases = @()) {
     $document = [xml](Get-Content -LiteralPath $Path -Raw)
     $run = $document.TestRun
     if ($null -eq $run -or $run.NamespaceURI -ne 'http://microsoft.com/schemas/VisualStudio/TeamTest/2010' -or
@@ -24,13 +24,18 @@ function Read-LanguageTestResult([string]$Path, [string]$Assembly, [DateTimeOffs
     }
     $classes = [System.Collections.Generic.HashSet[string]]::new()
     $methods = [System.Collections.Generic.HashSet[string]]::new()
+    $cases = [System.Collections.Generic.HashSet[string]]::new()
     foreach ($result in $run.Results.UnitTestResult) {
         $key = "$($result.testId)/$($result.executionId)"
         $method = $definitions[$key]
         if ($result.outcome -ne 'Passed' -or $null -eq $method) { throw "Missing, skipped or failed test: $($result.testName)" }
         $definitions.Remove($key)
         [void]$classes.Add($method.className)
-        [void]$methods.Add("$($method.className).$($method.name)")
+        $identity = "$($method.className).$($method.name)"
+        [void]$methods.Add($identity)
+        if ($result.testName -and $result.testName.StartsWith("$identity(", [StringComparison]::Ordinal)) {
+            [void]$cases.Add($result.testName)
+        }
     }
     if ($definitions.Count -ne 0) { throw "Discovered tests without results in $Path" }
     foreach ($name in $RequiredClasses) {
@@ -39,5 +44,8 @@ function Read-LanguageTestResult([string]$Path, [string]$Assembly, [DateTimeOffs
     foreach ($name in $RequiredMethods) {
         if (-not $methods.Contains($name)) { throw "Required test method did not execute: $name" }
     }
-    return @{ assembly = $Assembly; passed = $total; requiredMethods = @($RequiredMethods); requiredClasses = @($RequiredClasses) }
+    foreach ($name in $RequiredCases) {
+        if (-not $cases.Contains($name)) { throw "Required test case did not execute: $name" }
+    }
+    return @{ assembly = $Assembly; passed = $total; requiredMethods = @($RequiredMethods); requiredClasses = @($RequiredClasses); requiredCases = @($RequiredCases) }
 }

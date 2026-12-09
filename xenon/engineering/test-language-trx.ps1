@@ -11,12 +11,12 @@ try {
   <TestDefinitions><UnitTest id="t"><Execution id="r"/>
     <TestMethod codeBase="/bin/Example.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="Example.Cases" name="Required"/>
   </UnitTest></TestDefinitions>
-  <Results><UnitTestResult testId="t" executionId="r" outcome="Passed"/></Results>
+  <Results><UnitTestResult testId="t" executionId="r" testName="Example.Cases.Required(scenario: member)" outcome="Passed"/></Results>
 </TestRun>
 '@
     function Verify([string]$xml) {
         Set-Content -LiteralPath $target -Value $xml
-        Read-LanguageTestResult $target 'Example.dll' $start @('Example.Cases.Required')
+        Read-LanguageTestResult $target 'Example.dll' $start @('Example.Cases.Required') @() @('Example.Cases.Required(scenario: member)')
     }
     if ((Verify $control).passed -ne 1) { throw 'Invalid TRX regression control' }
     foreach ($mutation in @(
@@ -24,6 +24,7 @@ try {
         $control.Replace('executed="1"', 'executed="0"'),
         $control.Replace('outcome="Passed"', 'outcome="NotExecuted"'),
         $control.Replace('name="Required"', 'name="Another"'),
+        $control.Replace('scenario: member', 'scenario: another'),
         $control.Replace('2001-01-01T00:00:01Z', '2000-01-01T00:00:00Z'),
         $control.Replace('Example.dll', 'Unrelated.dll'),
         $control.Replace('testId="t"', 'testId="other"')

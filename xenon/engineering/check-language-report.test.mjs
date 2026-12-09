@@ -38,6 +38,8 @@ test("the wrapper rejects stale reports, omitted cells and skipped required laye
   }
   const start = report.run.started;
   assert.equal(verifyLanguageReport(report, start).id, report.run.id);
+  assert.equal(verifyLanguageReport(report, start, report.run.id).id, report.run.id);
+  assert.throws(() => verifyLanguageReport(report, start, "51c42a26-c906-46f1-b820-6c62e6dbd488"));
   // Exercise the evaluator and the report gate together. Keep the surrounding
   // PASS summary and genuine binding IDs even when a required result is absent.
   const dir = new URL("../tests/Xenon.LanguageServer.Tests/Fixtures/", import.meta.url);

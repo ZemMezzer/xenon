@@ -36,7 +36,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ${{ inputs.compiler-ref && github.repository || 'ZemMezzer/xenon.vscode' }}
-          ref: ${{ inputs.compiler-ref && github.sha || 'da8ab14d463a088af315d3e72d138963399d5355' }}
+          ref: ${{ inputs.compiler-ref && github.sha || '7759d2b23edbc0b25de97d4e060e68ae268d08b9' }}
           path: xenon.vscode
           persist-credentials: false
 
@@ -55,7 +55,7 @@ jobs:
         shell: pwsh
         env:
           EXPECTED_COMPILER: ${{ inputs.compiler-ref || github.sha }}
-          EXPECTED_EXTENSION: ${{ inputs.compiler-ref && github.sha || 'da8ab14d463a088af315d3e72d138963399d5355' }}
+          EXPECTED_EXTENSION: ${{ inputs.compiler-ref && github.sha || '7759d2b23edbc0b25de97d4e060e68ae268d08b9' }}
         run: |
           $compiler = git -C xenon.lang rev-parse HEAD
           $extension = git -C xenon.vscode rev-parse HEAD
@@ -123,12 +123,17 @@ jobs:
           $runs = @(Get-ChildItem -LiteralPath xenon.lang/build/language-services -Directory -ErrorAction Stop)
           if ($runs.Count -ne 1) { throw "Expected one fresh evidence directory; found $($runs.Count)" }
           foreach ($name in 'summary.json', 'coverage.json', 'protocol-mutations.json', 'validator-mutations.json',
-                            'compiler.trx', 'lsp.trx', 'frontend.trx') {
+                            'compiler.trx', 'lsp.trx', 'frontend.trx', 'extension-integration.jsonl') {
             $file = Get-Item -LiteralPath (Join-Path $runs[0].FullName $name) -ErrorAction Stop
             if ($file.Length -eq 0) { throw "Empty evidence file: $name" }
           }
-          $summary = Get-Content -LiteralPath (Join-Path $runs[0].FullName 'summary.json') -Raw | ConvertFrom-Json
-          if ($summary.runId -cne $runs[0].Name -or $summary.state -cne 'PASS') { throw 'Evidence run identity or outcome differs' }
+          . ./xenon.lang/xenon/engineering/check-language-summary.ps1
+          $summary = Get-Content -LiteralPath (Join-Path $runs[0].FullName 'summary.json') -Raw | ConvertFrom-Json -AsHashtable
+          Assert-LanguageServiceSummary $summary $runs[0].FullName
+          $started = ([DateTimeOffset]$summary.gates.coverage.started).ToString('o')
+          node ./xenon.lang/xenon/engineering/check-language-report.mjs (Join-Path $runs[0].FullName 'coverage.json') $started $summary.gates.coverage.result.id
+          if ($LASTEXITCODE -ne 0) { throw 'Published coverage differs from the verified producer run' }
+          $null = Read-LanguageHostReceipt (Join-Path $runs[0].FullName 'extension-integration.jsonl') $runs[0].Name
 
       - name: Publish gate and layer outcomes
         if: always()
@@ -168,3 +173,14 @@ jobs:
             xenon.lang/build/language-services-ci/
           if-no-files-found: error
           retention-days: 14
+
+  required:
+    name: Required language services validation
+    needs: editor
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require successful compiler and editor contracts
+        env:
+          CONTRACTS: ${{ needs.editor.result }}
+        run: test "$CONTRACTS" = success

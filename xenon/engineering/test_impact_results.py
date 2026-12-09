@@ -15,7 +15,7 @@ class ImpactResultsTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.results_dir = Path(directory.name)
 
-    def report(self, cases, *, assembly="Xenon.Compiler.Tests.dll", class_name=None):
+    def report(self, cases, *, assembly="Xenon.Compiler.Tests.dll", class_name=None, method="Binds"):
         root = ET.Element("TestRun", xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010")
         definitions = ET.SubElement(root, "TestDefinitions")
         results = ET.SubElement(root, "Results")
@@ -24,7 +24,7 @@ class ImpactResultsTests(unittest.TestCase):
             definition = ET.SubElement(definitions, "UnitTest", id=uid)
             ET.SubElement(definition, "Execution", id=uid)
             ET.SubElement(definition, "TestMethod", codeBase="/build/" + assembly,
-                          className=class_name or self.reference["className"], name="Binds",
+                          className=class_name or self.reference["className"], name=method,
                           adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp")
             if outcome:
                 ET.SubElement(results, "UnitTestResult", testId=uid, executionId=uid, outcome=outcome)
@@ -33,6 +33,18 @@ class ImpactResultsTests(unittest.TestCase):
     def test_all_reported_theory_rows_pass(self):
         self.report(["Passed", "Passed"])
         self.assertEqual(verify([self.reference], self.results_dir), 1)
+
+    def test_native_harness_tests_cannot_replace_either_fixture_profile(self):
+        assembly = "Xenon.EndToEnd.Tests.dll"
+        self.report(["Passed"], assembly=assembly, class_name="Xenon.EndToEnd.Tests.HarnessTests")
+        with self.assertRaisesRegex(ValueError, "required profiles"):
+            verify([], self.results_dir, [assembly])
+        self.report(["Passed"], assembly=assembly, class_name="Xenon.EndToEnd.Tests.DebugRegressionTests", method="Fixture")
+        (self.results_dir / "run.trx").rename(self.results_dir / "debug.trx")
+        with self.assertRaisesRegex(ValueError, "ReleaseRegressionTests"):
+            verify([], self.results_dir, [assembly])
+        self.report(["Passed"], assembly=assembly, class_name="Xenon.EndToEnd.Tests.ReleaseRegressionTests", method="Fixture")
+        self.assertEqual(verify([], self.results_dir, [assembly]), 0)
 
     def test_rejects_partial_execution(self):
         for outcome in ("NotExecuted", "Failed", None):

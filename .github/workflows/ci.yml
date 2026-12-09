@@ -27,9 +27,35 @@ jobs:
         with:
           node-version: 22
       - name: Test impact declarations against temporary Git histories
-        run: node --test xenon/engineering/change-impact*.test.mjs
+        shell: pwsh
+        run: |
+          . ./xenon/engineering/check-language-tap.ps1
+          $tap = & node --test --test-reporter=tap 'xenon/engineering/change-impact*.test.mjs'
+          $tap | Write-Output
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Read-LanguageTap ($tap -join "`n") @(
+            'a new pointer-copy rule using existing syntax requires an impact review',
+            'excluded build directories, skipped tests and conditionally compiled test methods cannot supply evidence')
       - name: Test impact result verification
-        run: python3 -m unittest discover -s xenon/engineering -p test_impact_results.py
+        working-directory: xenon/engineering
+        shell: python
+        env:
+          PYTHONPATH: .
+        run: |
+          import unittest
+          import test_impact_results
+          suite = unittest.defaultTestLoader.loadTestsFromModule(test_impact_results)
+          required = {"test_rejects_partial_execution", "test_native_harness_tests_cannot_replace_either_fixture_profile",
+                      "test_full_managed_job_requires_each_suite_even_without_impact_declarations"}
+          passed = set()
+          class Results(unittest.TextTestResult):
+              def addSuccess(self, test):
+                  super().addSuccess(test)
+                  passed.add(test.id())
+          result = unittest.TextTestRunner(verbosity=2, resultclass=Results).run(suite)
+          expected = {"test_impact_results.ImpactResultsTests." + name for name in required}
+          if not expected.issubset(passed) or not result.wasSuccessful() or result.skipped or result.expectedFailures:
+              raise SystemExit("Incomplete impact verifier tests")
       - name: Verify compiler changes against their impact declarations
         id: impact
         env:
@@ -39,6 +65,21 @@ jobs:
           refs=$(node xenon/engineering/change-impact.mjs --test-refs "$IMPACT_BASE" "$IMPACT_HEAD")
           compact=$(jq -ce 'select(type == "array")' <<< "$refs")
           printf 'test-refs=%s\n' "$compact" >> "$GITHUB_OUTPUT"
+
+  required:
+    name: Required compiler validation
+    if: ${{ always() }}
+    needs: [language-impact, native, managed]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require success from every prerequisite
+        env:
+          IMPACT: ${{ needs.language-impact.result }}
+          NATIVE: ${{ needs.native.result }}
+          MANAGED: ${{ needs.managed.result }}
+        run: |
+          printf 'Language impact=%s, native=%s, managed=%s\n' "$IMPACT" "$NATIVE" "$MANAGED"
+          [[ "$IMPACT" == success && "$NATIVE" == success && "$MANAGED" == success ]]
 
   managed:
     name: Managed and end-to-end tests (${{ matrix.runner }})
@@ -85,6 +126,7 @@ jobs:
         run: |
           $results = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString()))
           "directory=$($results.FullName)" >> $env:GITHUB_OUTPUT
+          Remove-Item Env:VSTestTestCaseFilter -ErrorAction SilentlyContinue
           dotnet test Xenon.sln --configuration Release --logger trx --results-directory $results.FullName
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python engineering/check_impact_results.py $results.FullName Xenon.Compiler.Tests.dll Xenon.LanguageServer.Tests.dll Xenon.EndToEnd.Tests.dll

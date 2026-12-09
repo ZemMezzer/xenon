@@ -266,6 +266,7 @@ function main() {
     return !isAbsolute(path) && path !== ".." && !path.startsWith(".." + sep);
   })) throw new Error("Choose a report destination outside the registry and fixture source directories");
   const execution = { id: randomUUID(), mode, started: new Date().toISOString(), state: "NOT_RUN", layers: {} };
+  if (mode === "combined" && outputFile) console.log("Xenon combined coverage run " + execution.id);
   writeRunReport(outputFile, { run: execution, features: {} });
   const names = readdirSync(fixtures).filter(file => file.endsWith(".fixture.json"))
     .map(file => basename(file, ".fixture.json")).sort();
