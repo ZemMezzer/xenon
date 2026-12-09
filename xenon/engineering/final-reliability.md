@@ -76,3 +76,7 @@ The [independent review](final-reliability-review.md) answers all 15 questions a
 All 12 gates passed in `build/language-services/2c346880-c9c4-4b5e-9196-1c07adb1e9e4/`. Compiler tests passed 5,023/5,023, the complete LSP suite 467/467, editor frontend 195/195, Node 127/127 and extension units 43/43. Vocabulary, grammar, snapshots, 54 feature hosts and nine named smoke hosts passed. The ten validator mutation controls and two isolated protocol mutations also passed. The final matrix producer UUID was `abd0002e-98f2-46ae-91e5-7d141da9e40b`.
 
 The separate native E2E run passed all 300 tests: 145 debug fixtures, 121 release fixtures and 34 harness/process tests. The impact verifier matched all three methods declared for this change against the current compiler and LSP results and confirmed both native profiles. The three input TRXs and their SHA-256 hashes are recorded in `build/frh-final-impact.log`.
+
+## Stage 7 — Technical report
+
+The [final results](final-reliability-results.md) distinguish the original completion-contract gap from the production suppression defect and list corrected CI gaps, experiments, checked revisions and Windows x64 outcomes. A read-only GitHub check after stage 6 found zero hosted runs for the two local heads and both default branches unprotected. The maintainer retains publication, hosted platform testing and branch-rule activation.
